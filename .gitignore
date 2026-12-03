@@ -1,0 +1,10 @@
+.superpowers/
+local.properties
+.gradle/
+build/
+.kotlin/
+*.apk
+*.aab
+*.jks
+*.keystore
+.DS_Store
