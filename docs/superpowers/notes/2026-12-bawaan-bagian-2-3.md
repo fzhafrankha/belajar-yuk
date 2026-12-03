@@ -19,12 +19,12 @@ Temuan review bagian 1 yang belum dikerjakan karena kodenya belum punya pemakai.
 - `system` harus memuat paket panggilan darurat secara tersurat dan tetap bisa menelepon bila app telepon bawaan tidak terbaca. `hardBlocked` butuh nama paket Pengaturan dan pemasang per merek.
 - `minSdk` 26: kategori mode senyap untuk alarm dan media baru ada di API 28, jadi uji mode senyap terpisah di Android 8. Data zona waktu HP lama bisa usang; simpan dan tampilkan jadwal memakai zona perangkat, jangan menanam ID zona baru.
 - Niat disimpan hanya bila `intentionMatches(teks, teks)` benar.
-- Perlu keputusan pengguna: apakah beda apostrof (lurus/lengkung), titik akhir, dan harakat dimaafkan.
+- Diputuskan 2026-12-04: beda apostrof, titik akhir, dan harakat dimaafkan (spec §4.4).
 - Layar nyata pertama harus menangani inset (edge-to-edge) dan memilih tema. Di emulator API 35, `Text` placeholder ada di posisi [0,0], tertutup status bar dan action bar bawaan.
-- Domain beraksara non-Latin belum bisa didaftarkan (`java.net.IDN`). Peringatkan saat menambah domain seperti `co.id`.
 
 ## Bagian 3: browser belajar dan YouTube
 
+- Domain beraksara non-Latin belum bisa didaftarkan (`java.net.IDN`). Peringatkan saat menambah domain seperti `co.id`.
 - Izin per channel dicabut 2026-12-04 (spec §4.3). `PlayChannelUploads`, `channelKeys`, dan tesnya di `:core` tidak punya pemakai lagi: hapus, atau jadikan tautan channel diblokir. Butir tentang kunci channel di bawah gugur.
 - Pemutar hanya dibuka bila WebView memenuhi versi minimum (spec §4.3). Rencana harus memuat uji untuk menetapkan angkanya (58 gagal, 124 jalan) dan tampilan saat versinya kurang.
 - WebView memeriksa ulang setiap navigasi, redirect, dan muatan iframe. Tanpa ini, gerbangnya bisa dilewati.

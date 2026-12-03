@@ -94,7 +94,7 @@ Dasarnya: `docs/superpowers/notes/2026-12-youtube-ketentuan.md`. YouTube melaran
 - Bila versinya kurang, hanya bagian YouTube yang dinonaktifkan, dengan petunjuk memperbarui WebView di luar sesi **(usul)**. HP yang tidak bisa memperbaruinya tidak mendapat YouTube.
 
 ### 4.4 Berhenti lebih awal
-Tunggu 2 menit (bisa diatur di Pengaturan, di luar sesi), lalu ketik ulang niat belajar. Perbandingan mengabaikan huruf besar-kecil dan spasi berlebih **(usul)**. "Lanjut belajar" tetap tombol utama. Meninggalkan layar mengulang hitungan **(usul)**.
+Tunggu 2 menit (bisa diatur di Pengaturan, di luar sesi), lalu ketik ulang niat belajar. Perbandingan mengabaikan huruf besar-kecil dan spasi berlebih, serta memaafkan beda bentuk apostrof, satu titik di akhir, dan harakat Arab (diputuskan 2026-12-04). "Lanjut belajar" tetap tombol utama. Meninggalkan layar mengulang hitungan **(usul)**.
 
 ### 4.5 Kuis teknik belajar
 12 pertanyaan pilihan ganda **(usul)**, bisa dilewati dan diulang. Yang ditanyakan: tujuan belajar, jenis materi, lama bisa fokus, cepat lupa atau tidak, jarak ke ujian, jumlah mata pelajaran, cara mengecek pemahaman, gangguan utama, waktu belajar yang tersedia, kebiasaan menunda, kemampuan menjelaskan ulang, dan jenis soal yang sulit.
