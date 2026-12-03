@@ -15,7 +15,7 @@ Temuan review bagian 1 yang belum dikerjakan karena kodenya belum punya pemakai.
 - `system` harus memuat paket panggilan darurat secara tersurat dan tetap bisa menelepon bila app telepon bawaan tidak terbaca. `hardBlocked` butuh nama paket Pengaturan dan pemasang per merek.
 - Niat disimpan hanya bila `intentionMatches(teks, teks)` benar.
 - Perlu keputusan pengguna: apakah beda apostrof (lurus/lengkung), titik akhir, dan harakat dimaafkan.
-- Layar nyata pertama harus menangani inset (edge-to-edge).
+- Layar nyata pertama harus menangani inset (edge-to-edge) dan memilih tema. Di emulator API 35, `Text` placeholder ada di posisi [0,0], tertutup status bar dan action bar bawaan.
 - Domain beraksara non-Latin belum bisa didaftarkan (`java.net.IDN`). Peringatkan saat menambah domain seperti `co.id`.
 
 ## Bagian 3: browser belajar dan YouTube
@@ -28,4 +28,4 @@ Temuan review bagian 1 yang belum dikerjakan karena kodenya belum punya pemakai.
 - `/channel//videos` terurai sebagai kunci `channel/videos`; hanya berputar bila kunci itu terdaftar, jadi tolak saat pendaftaran.
 - `/embed/videoseries?list=...` sekarang diblokir. Bila perlu, urai sebagai playlist.
 - Halaman pencarian Google per negara (misalnya `google.co.id`) tidak tercakup sakelar Google.
-- Jalankan ulang contoh uji `SiteRules` dan `YouTubeRules` di HP: `java.net.URI` Android belum diuji.
+- Semua 53 tes `:core` lolos di ART pada emulator API 35 (2026-12-03). Pustaka Android 10 (API 29, `minSdk`) belum diuji; ubah tes menjadi `androidTest` agar bisa diulang.
