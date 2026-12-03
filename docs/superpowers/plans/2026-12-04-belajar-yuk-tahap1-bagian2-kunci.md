@@ -268,13 +268,13 @@ class SessionEngineTest {
 ```kotlin
 fun allowContext(ownPackage: String, dialer: String?, sms: String?, contacts: String?, messenger: String?,
                  system: Set<String>, hardBlocked: Set<String>, sessionAllowed: Set<String>): AllowContext
-fun shouldBlock(front: String?, ctx: AllowContext, callActive: Boolean): Boolean
+fun shouldBlock(front: String?, ctx: AllowContext): Boolean
 ```
 
 - `allowContext`: `system` dikurangi `hardBlocked`; `messenger` yang ada di `hardBlocked` dianggap `null`; selain itu memakai `alwaysAllowed`.
-- `shouldBlock`: `false` bila `front == null`, `callActive`, atau `decideApp` mengizinkan.
+- `shouldBlock`: `false` bila `front == null` atau `decideApp` mengizinkan.
 
-`callActive` berarti HP berdering atau sedang panggilan seluler **(usul)**: supaya layar panggilan pabrikan yang tidak dikenali tidak pernah tertutup. Harganya: selama menelepon, app lain bisa dibuka.
+Tidak ada pengecualian "sedang menelepon": menelepon nomor apa saja akan membuka semua app (anti-tujuan spec §2). Layar panggilan tetap bisa dipakai karena paketnya masuk `system` (Task 7).
 
 - [ ] **Step 1: Tambahkan tes**
 
@@ -284,16 +284,15 @@ private val built = allowContext("me", "dial", "sms", "contacts", "settings",
     sessionAllowed = setOf("pdf", "installer"))
 
 @Test fun settingsNeverBecomesAlwaysAllowed() {
-    assertTrue(shouldBlock("settings", built, callActive = false))
-    assertTrue(shouldBlock("installer", built, false))
-    assertFalse(shouldBlock("emergency", built, false))
-    assertFalse(shouldBlock("com.whatsapp", built, false)) // pengirim pesan yang ditolak → WhatsApp
+    assertTrue(shouldBlock("settings", built))
+    assertTrue(shouldBlock("installer", built))
+    assertFalse(shouldBlock("emergency", built))
+    assertFalse(shouldBlock("com.whatsapp", built)) // pengirim pesan yang ditolak → WhatsApp
 }
-@Test fun blocksAllElseExceptDuringACall() {
-    assertTrue(shouldBlock("game", built, false))
-    assertFalse(shouldBlock("game", built, callActive = true))
-    assertFalse(shouldBlock(null, built, false))
-    assertFalse(shouldBlock("pdf", built, false))
+@Test fun blocksEverythingElse() {
+    assertTrue(shouldBlock("game", built))
+    assertFalse(shouldBlock(null, built))
+    assertFalse(shouldBlock("pdf", built))
 }
 ```
 
@@ -386,7 +385,7 @@ sealed interface Screen {
 ```kotlin
 data class PermissionStatus(val usage: Boolean, val overlay: Boolean, val dnd: Boolean, val exactAlarm: Boolean,
                             val notifications: Boolean, val batteryUnrestricted: Boolean) {
-    val requiredGranted: Boolean get() = usage && overlay && dnd && exactAlarm
+    val requiredGranted: Boolean get() = usage && overlay && dnd && exactAlarm && notifications
 }
 fun permissionStatus(context: Context): PermissionStatus
 fun lockContext(context: Context, sessionAllowed: Set<String>, messenger: String?): AllowContext
@@ -395,15 +394,16 @@ fun pickableApps(context: Context, messenger: String?): List<AppEntry>
 data class AppEntry(val packageName: String, val label: String, val isBrowser: Boolean, val isYouTube: Boolean)
 ```
 
-- Wajib: akses penggunaan, tampil di atas app lain, Jangan Ganggu, alarm presisi. Dianjurkan **(usul)**: notifikasi, pengecualian baterai (buka daftar lewat `ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`), petunjuk autostart per `Build.MANUFACTURER` (xiaomi/redmi/poco, oppo/realme/oneplus, vivo/iqoo, huawei/honor, samsung, lainnya; belum diuji di HP). Tiap izin punya satu kalimat alasan dan statusnya diperbarui saat kembali ke layar.
+- Wajib: akses penggunaan, tampil di atas app lain, Jangan Ganggu, alarm presisi, dan notifikasi **(usul)** (peringatan 5 menit dan peringatan izin hilang hanya sampai lewat notifikasi; cek `areNotificationsEnabled()`). Dianjurkan **(usul)**: pengecualian baterai (buka daftar lewat `ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`), petunjuk autostart per `Build.MANUFACTURER` (xiaomi/redmi/poco, oppo/realme/oneplus, vivo/iqoo, huawei/honor, samsung, lainnya; belum diuji di HP). Tiap izin punya satu kalimat alasan dan statusnya diperbarui saat kembali ke layar.
 - Alarm presisi ditolak secara bawaan di Android 14 ke atas, jadi layar ini harus mengarahkannya.
-- `lockContext`: telepon dari `TelecomManager.defaultDialerPackage`, SMS dari `Telephony.Sms.getDefaultSmsPackage`, kontak dari `CATEGORY_APP_CONTACTS`; `system` = hasil query `com.android.phone.EmergencyDialer.DIAL`, `ACTION_DIAL`, dan `AlarmClock.ACTION_SHOW_ALARMS` (seluruh app jam ikut diizinkan **(usul)**, karena layar alarm tidak bisa dibedakan); `hardBlocked` = pemilik `Settings.ACTION_SETTINGS` dan pemasang/penghapus (query `ACTION_DELETE` pada `package:`). Tidak ada nama paket per merek yang ditanam.
+- `lockContext`: telepon dari `TelecomManager.defaultDialerPackage`, SMS dari `Telephony.Sms.getDefaultSmsPackage`, kontak dari `CATEGORY_APP_CONTACTS`; `system` = hasil query activity `com.android.phone.EmergencyDialer.DIAL`, `ACTION_DIAL`, `AlarmClock.ACTION_SHOW_ALARMS`, dan query service `android.telecom.InCallService` (layar panggilan), **hanya app sistem** (`FLAG_SYSTEM`) supaya app pasangan tidak bisa mendaftarkan diri jadi selalu diizinkan. Seluruh app jam ikut diizinkan **(usul)**, karena layar alarm tidak bisa dibedakan; app alarm pihak ketiga harus dimasukkan ke daftar izin; `hardBlocked` = pemilik `Settings.ACTION_SETTINGS` dan pemasang/penghapus (query `ACTION_DELETE` pada `package:`). Tidak ada nama paket per merek yang ditanam.
 - `messengerCandidates`: app peluncur yang menerima `ACTION_SEND` `text/plain`, tanpa browser dan `hardBlocked` **(usul)**. `pickableApps`: app peluncur tanpa app sendiri, `hardBlocked`, dan yang selalu diizinkan.
-- `<queries>` untuk semua intent di atas dan `MAIN`/`LAUNCHER`.
+- `<queries>` untuk semua intent di atas (termasuk `android.telecom.InCallService`) dan `MAIN`/`LAUNCHER`.
+- Manifest `:app` mendeklarasikan tepat delapan izin ini: `PACKAGE_USAGE_STATS`, `SYSTEM_ALERT_WINDOW`, `ACCESS_NOTIFICATION_POLICY`, `SCHEDULE_EXACT_ALARM`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`.
 
 - [ ] **Step 1:** Implementasikan; `./gradlew :app:lintDebug :app:assembleDebug` — Expected: PASS.
 - [ ] **Step 2:** Di API 35: buka tiap halaman izin dari layar, berikan, kembali. Expected: status berubah tanpa membuka ulang app.
-- [ ] **Step 3:** Cetak `lockContext` sementara (`Log.d`, dihapus sebelum commit) di API 35 dan 26. Expected: berisi paket telepon, SMS, kontak, jam, dan dialer darurat; tidak berisi Settings.
+- [ ] **Step 3:** Cetak `lockContext` sementara (`Log.d`, dihapus sebelum commit) di API 35 dan 26. Expected: berisi paket telepon, SMS, kontak, jam, dan dialer darurat; tidak berisi Settings. Di emulator API 35 (diperiksa 2026-12-04) `InCallService` dimiliki `com.google.android.dialer`, `com.google.android.bluetooth`, dan `com.google.android.as`; dialer darurat adalah `com.android.phone`.
 - [ ] **Step 4:** Commit `feat(app): add permission setup`
 
 ---
@@ -423,7 +423,7 @@ class SessionController(context: Context) {
     fun stopEarly()
 }
 class Alarms(context: Context) { fun scheduleWake(at: Instant?); fun scheduleGuard(); fun cancelGuard() }
-class LockService : Service()      // specialUse, START_STICKY
+class LockService : Service()      // specialUse (dengan property PROPERTY_SPECIAL_USE_FGS_SUBTYPE), START_STICKY
 class SessionReceiver : BroadcastReceiver()   // alarm sendiri, exported=false
 class SystemReceiver : BroadcastReceiver()    // BOOT_COMPLETED, MY_PACKAGE_REPLACED, TIME_SET, TIMEZONE_CHANGED,
                                               // SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED
@@ -457,7 +457,6 @@ class SystemReceiver : BroadcastReceiver()    // BOOT_COMPLETED, MY_PACKAGE_REPL
 **Interfaces:** Consumes `lockContext`, `shouldBlock`, `permissionStatus`.
 
 - Tiap `LOCK_POLL_MS`: baca `MOVE_TO_FOREGROUND` dalam `now - USAGE_WINDOW_MS .. now + USAGE_SKEW_MS` (pertama kali `FIRST_USAGE_WINDOW_MS`); simpan app depan terakhir; **jangan** menganggap `timeStamp` sebagai waktu dinding. Keputusan dievaluasi tiap tick, sehingga aktivasi yang ditolak sistem dicoba lagi.
-- `callActive` = `AudioManager.mode` adalah `MODE_RINGTONE` atau `MODE_IN_CALL`.
 - Blokir: pasang overlay gelap (`TYPE_APPLICATION_OVERLAY`), buka `LockActivity` (`singleTask`, `excludeFromRecents`). Overlay dilepas hanya bila app depan diizinkan.
 - `LockActivity`: Back tidak melakukan apa pun; sisa waktu, pelajaran, jam selesai; baris app yang diizinkan; baris selalu diizinkan (Telepon, SMS, Kontak, app pesan); tombol "Panggilan darurat" (`ACTION_DIAL`, tanpa izin `CALL_PHONE`); tautan kecil "Berhenti lebih awal" (Task 10).
 - Detak juga memeriksa izin: bila akses penggunaan, overlay, atau Jangan Ganggu hilang, tampilkan notifikasi peringatan dan simpan `permissionLost = true` **(usul)**.
@@ -465,7 +464,7 @@ class SystemReceiver : BroadcastReceiver()    // BOOT_COMPLETED, MY_PACKAGE_REPL
 - [ ] **Step 1:** Implementasikan; `./gradlew :app:lintDebug :app:installDebug` — Expected: PASS.
 - [ ] **Step 2:** API 35, sesi 5 menit. Untuk `com.android.chrome`, `com.google.android.deskclock`, `com.google.android.youtube`, dan Pengaturan: `adb shell monkey -p <pkg> -c android.intent.category.LAUNCHER 1`, sesudah 2 dtk `adb shell dumpsys activity activities | grep -m1 ResumedActivity`. Expected: `LockActivity`, **kecuali** jam (diizinkan, usul Task 7).
 - [ ] **Step 3:** Expected tetap di depan: dialer, SMS, kontak. Home dan daftar terbaru → kembali ke `LockActivity`.
-- [ ] **Step 4:** `adb emu gsm call 5550001` saat sesi. Expected: layar panggilan masuk tidak tertutup; sesudah `adb emu gsm cancel 5550001` kunci kembali.
+- [ ] **Step 4:** `adb emu gsm call 5550001` saat sesi. Expected: layar panggilan masuk tidak tertutup; `adb emu gsm accept 5550001`, layar panggilan tetap bisa dipakai; selagi panggilan tersambung, membuka Chrome tetap dilempar ke `LockActivity`; sesudah `adb emu gsm cancel 5550001` kunci kembali.
 - [ ] **Step 5:** `adb shell appops set app.belajaryuk.android GET_USAGE_STATS ignore`. Expected: dalam 30 dtk muncul notifikasi peringatan. Kembalikan ke `allow`.
 - [ ] **Step 6:** Ulangi langkah 2 dan 3 di API 26. Commit `feat(app): block other apps during a session`
 
@@ -483,7 +482,7 @@ class SystemReceiver : BroadcastReceiver()    // BOOT_COMPLETED, MY_PACKAGE_REPL
 - Layar selesai (hanya untuk `COMPLETED`): menit belajar, pelajaran, tombol ke beranda; hijau; tanpa konfeti.
 
 - [ ] **Step 1:** Implementasikan; `./gradlew :app:lintDebug :app:installDebug`.
-- [ ] **Step 2:** API 35: ketik niat dengan apostrof lengkung dan tanpa titik. Expected: tombol aktif; teks lain tidak mengaktifkannya.
+- [ ] **Step 2:** API 35: untuk niat `paham bab ini.` ketik `adb shell input text 'PAHAM%sbab%sini'`. Expected: tombol aktif; teks lain tidak mengaktifkannya. (`input text` hanya ASCII; apostrof dan harakat sudah ditutup tes Task 1.)
 - [ ] **Step 3:** Berhenti, tunggu 2 menit. Expected: tidak terkunci lagi, `zen_mode` `0`, tidak ada `ServiceRecord`.
 - [ ] **Step 4:** Biarkan satu sesi 1 menit habis. Expected: layar selesai.
 - [ ] **Step 5:** Commit `feat(app): add early exit and session summary`
@@ -530,12 +529,12 @@ class SystemReceiver : BroadcastReceiver()    // BOOT_COMPLETED, MY_PACKAGE_REPL
 Belum satu pun dari ini terbukti di perangkat mana pun. Catat tiap baris LULUS, GAGAL, atau TIDAK DIUJI beserta angkanya, di API 35 dan 26.
 
 - [ ] **Step 1: Restart di tengah sesi** — `adb reboot`, buka kunci layar, jangan buka app. Expected: kunci kembali sendiri. Catat bila Android menolak service `specialUse` dari `BOOT_COMPLETED`.
-- [ ] **Step 2: Restart dengan jam diubah** — ubah jam lewat layar Pengaturan sebelum restart. Expected: sisa tidak melebihi panjang sesi dan tidak negatif.
+- [ ] **Step 2: Restart dengan jam diubah** — Pengaturan terblokir saat sesi, jadi: `adb root`, `adb shell settings put global auto_time 0`, `adb shell date <MMDDhhmmYYYY.ss>`, lalu restart; kembalikan `auto_time 1` sesudahnya. Expected: sisa tidak melebihi panjang sesi dan tidak negatif.
 - [ ] **Step 3: Paksa berhenti** — `am force-stop`, buka app. Expected: terkunci lagi.
 - [ ] **Step 4: Tombol Stop** (API 35, daftar app aktif), layar menyala. Ukur detik sampai kunci kembali, tiga kali. LULUS bila ≤ 60. Bila lewat, turunkan `GUARD_SECONDS` dan ukur ulang.
 - [ ] **Step 5: Penjaga saat Doze** — tekan Stop, matikan layar, lalu `adb shell dumpsys battery unplug; adb shell dumpsys deviceidle force-idle`. Catat kapan service kembali; pulihkan dengan `deviceidle unforce` dan `battery reset`. Catat jedanya; bila jauh di atas 60 dtk, laporkan ke pengguna.
-- [ ] **Step 6: Jadwal sesudah perubahan** — ganti zona waktu dan jam lewat Pengaturan, lalu pasang ulang `adb install -r`. Expected: `dumpsys alarm` menunjukkan alarm bangun yang diperbarui. Catat apakah `TIME_SET` dan `TIMEZONE_CHANGED` sampai ke receiver.
-- [ ] **Step 7: Izin dicabut** — cabut overlay di tengah sesi. Expected: peringatan, riwayat `INTERRUPTED`.
+- [ ] **Step 6: Jadwal sesudah perubahan** — di luar sesi, ganti zona waktu dan jam lewat Pengaturan, lalu pasang ulang `adb install -r`. Expected: `dumpsys alarm` menunjukkan alarm bangun yang diperbarui. Catat apakah `TIME_SET` dan `TIMEZONE_CHANGED` sampai ke receiver.
+- [ ] **Step 7: Izin dicabut** — di tengah sesi `adb shell appops set app.belajaryuk.android SYSTEM_ALERT_WINDOW ignore`. Expected: peringatan, riwayat `INTERRUPTED`.
 - [ ] **Step 8: Peringatan 5 menit dan mulai terjadwal** saat layar mati dan `deviceidle force-idle`.
 - [ ] **Step 9:** `./gradlew :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` — Expected: PASS.
 - [ ] **Step 10:** Commit `docs: record stage 1 part 2 verification`. Laporkan; satu GAGAL pada langkah 1, 3, atau 4 dibicarakan dulu sebelum Bagian 3.
