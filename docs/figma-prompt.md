@@ -13,7 +13,7 @@ SCREENS
 
 3. Home. Schedule list, each row showing days, start time, duration, subject and an on/off switch. Examples: "Senin, Rabu · 19.30 · 60 menit · Nahwu" and "Setiap hari · 05.00 · 30 menit · Hafalan". Buttons "+ Jadwal baru" and "Mulai sekarang". Small card with the recommended technique. Include an empty state.
 
-4. Create or edit schedule. Form: subject name, day picker, start time, duration, one-line intention ("Niat belajar"). Allow list editor with three tabs: Apps (pick installed apps), Sites (add a domain), YouTube (add a specific video, playlist or channel; the YouTube home feed and Shorts stay blocked). Fixed, non-removable note: "Selalu diizinkan: Telepon, SMS, Kontak, WhatsApp. Notifikasi disenyapkan, panggilan tetap berdering."
+4. Create or edit schedule. Form: subject name, day picker, start time, duration, one-line intention ("Niat belajar"). Allow list editor with three tabs: Apps (pick installed apps), Sites (add a domain), YouTube (add a specific video or playlist; the YouTube home feed and Shorts stay blocked). Fixed, non-removable note: "Selalu diizinkan: Telepon, SMS, Kontak, WhatsApp. Notifikasi disenyapkan, panggilan tetap berdering."
 
 5. Five-minute warning. Small modal: "Sesi Nahwu mulai dalam 5 menit. Simpan pekerjaanmu." with a countdown and an "Oke" button.
 
