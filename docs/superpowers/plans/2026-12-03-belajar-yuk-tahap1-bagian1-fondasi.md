@@ -523,7 +523,7 @@ fun isGoogleSearchPage(url: String): Boolean
 fun isSiteAllowed(url: String, domains: Set<String>, googleEnabled: Boolean): Boolean
 ```
 
-- `normalizeDomain`: terima domain atau URL; kembalikan host huruf kecil tanpa `www.` dan titik akhir; `null` bila tanpa titik, kosong, `youtube.com`, `youtu.be`, `youtube-nocookie.com` (dan subdomainnya), atau tepat `google.com` (Google lewat sakelar tersendiri; subdomain seperti `scholar.google.com` boleh).
+- `normalizeDomain`: terima domain atau URL; kembalikan host huruf kecil tanpa `www.` dan titik akhir; `null` bila tanpa titik, kosong, `youtube.com`, `youtu.be`, `youtube-nocookie.com` (dan subdomainnya), atau tepat `google.com` (Google lewat sakelar tersendiri; subdomain seperti `scholar.google.com` boleh). Tambahan dari review akhir: juga `null` untuk domain Google per negara, `ipv4`/`ipv6`/`encrypted`/`www2.google.com`, `youtubekids.com`, dan `youtube.googleapis.com`.
 - `hostAllowed`: hanya `http`/`https`; host sama persis atau subdomain. URL yang gagal diurai `java.net.URI` ditolak. Beri komentar `// shortcut: host dengan garis bawah ditolak, ganti pengurai bila ada situs nyata yang terkena`.
 - `isGoogleSearchPage`: `https`, host `google.com`, `www.google.com`, atau `consent.google.com`; untuk dua yang pertama path hanya kosong, `/`, atau `/search`.
 - `unwrapGoogleRedirect`: untuk `/url` di google.com kembalikan parameter `q` atau `url` (sudah di-decode); selain itu kembalikan URL apa adanya.
