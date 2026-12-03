@@ -26,7 +26,7 @@ Temuan review bagian 1 yang belum dikerjakan karena kodenya belum punya pemakai.
 ## Bagian 3: browser belajar dan YouTube
 
 - Izin per channel dicabut 2026-12-04 (spec §4.3). `PlayChannelUploads`, `channelKeys`, dan tesnya di `:core` tidak punya pemakai lagi: hapus, atau jadikan tautan channel diblokir. Butir tentang kunci channel di bawah gugur.
-- Pemutar di WebView lama (Android 8, WebView 58) belum diputuskan; tanyakan sebelum menulis rencana.
+- Pemutar hanya dibuka bila WebView memenuhi versi minimum (spec §4.3). Rencana harus memuat uji untuk menetapkan angkanya (58 gagal, 124 jalan) dan tampilan saat versinya kurang.
 - WebView memeriksa ulang setiap navigasi, redirect, dan muatan iframe. Tanpa ini, gerbangnya bisa dilewati.
 - Muat target hasil `unwrapGoogleRedirect`, bukan alamat `google.com/url`. Pertimbangkan `isSiteAllowed` mengembalikan alamat yang harus dimuat.
 - Untuk tautan YouTube: pangkas spasi dan buka bungkus redirect Google sebelum `parseYouTube`. Hasil `null` diteruskan ke aturan situs atau diblokir, tidak pernah diizinkan.

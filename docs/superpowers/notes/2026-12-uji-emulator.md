@@ -96,7 +96,7 @@ Satu percobaan per bentuk. Keberadaan channel ILLIT dan Arab tidak dipastikan te
 
 ## Usulan perubahan dan keputusannya
 
-Disetujui 4 Desember 2026: butir 1 (pilihan pertama), 2, 3, dan 5 sudah ditulis ke spec. **Butir 4 belum diputuskan.**
+Disetujui 4 Desember 2026: butir 1 (pilihan pertama), 2, 3, dan 5 sudah ditulis ke spec. Butir 4 diputuskan pada hari yang sama: versi WebView minimum, sudah ditulis ke spec. Angka minimumnya belum diuji.
 
 1. **§4.2, force-stop:** perlu keputusan. Pilihannya:
    - Terima sebagai batas yang tertulis; saat app dibuka lagi, kunci dipasang kembali dan Jangan Ganggu diakhiri atau dipulihkan.

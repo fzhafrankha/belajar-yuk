@@ -1,7 +1,7 @@
 # Belajar Yuk! — Desain Tahap 1 (Android, tanpa akun)
 
 Tanggal: 2026-12-03. Status: disetujui 2026-12-03; bagian YouTube diubah 2026-12-03 atas pilihanmu (pemutar resmi saja) setelah ketentuan YouTube dibaca. Sudah dibaca satu reviewer sebelum diserahkan.
-Diubah 2026-12-04 atas persetujuanmu setelah uji di emulator (`docs/superpowers/notes/2026-12-uji-emulator.md`): batas force-stop, jeda penjaga, batas Jangan Ganggu, dan YouTube per channel diganti playlist.
+Diubah 2026-12-04 atas persetujuanmu setelah uji di emulator (`docs/superpowers/notes/2026-12-uji-emulator.md`): batas force-stop, jeda penjaga, batas Jangan Ganggu, dan YouTube per channel diganti playlist. Pada hari yang sama kamu memilih versi WebView minimum untuk YouTube.
 Tanda **(usul)** berarti keputusan saya yang belum kamu setujui secara tersurat.
 
 ## 1. Maksud
@@ -90,7 +90,8 @@ Dasarnya: `docs/superpowers/notes/2026-12-youtube-ketentuan.md`. YouTube melaran
 - Tautan keluar dari pemutar (judul, logo) diteruskan ke sistem, lalu kunci memperlakukannya seperti app lain. Apakah YouTube menerima ini tidak disebut di sumber yang dibaca.
 - Video yang pemiliknya melarang sematan tidak bisa diputar.
 - Aplikasi YouTube diblokir selama sesi, kecuali pengguna sengaja mengizinkannya (diberi peringatan).
-- **Android lama (belum diputuskan):** di emulator Android 8 dengan WebView bawaan 58, pemutar tidak mau memulai. Tidak ada error 152/153, jadi penyebabnya bukan Referer. Pilihan antara versi WebView minimum dan mematikan syarat ketukan masih terbuka.
+- **WebView minimum:** pemutar YouTube hanya dibuka bila Android System WebView memenuhi versi minimum; syarat ketukan tidak dimatikan. Di emulator Android 8 dengan WebView bawaan 58 pemutar tidak mau memulai (tanpa error 152/153, jadi bukan karena Referer); WebView 124 di Android 15 jalan. Angka minimumnya ditetapkan lewat uji dan disimpan di konfigurasi.
+- Bila versinya kurang, hanya bagian YouTube yang dinonaktifkan, dengan petunjuk memperbarui WebView di luar sesi **(usul)**. HP yang tidak bisa memperbaruinya tidak mendapat YouTube.
 
 ### 4.4 Berhenti lebih awal
 Tunggu 2 menit (bisa diatur di Pengaturan, di luar sesi), lalu ketik ulang niat belajar. Perbandingan mengabaikan huruf besar-kecil dan spasi berlebih **(usul)**. "Lanjut belajar" tetap tombol utama. Meninggalkan layar mengulang hitungan **(usul)**.
@@ -160,7 +161,7 @@ Syarat Play di atas dari pengetahuan saya dan harus dicek ulang sebelum rilis.
 
 Hasil uji emulator 2026-12-04 (bukan HP asli; rinciannya di `docs/superpowers/notes/2026-12-uji-emulator.md`):
 - Risiko 3: Stop pulih dalam sekitar 52 detik; setelah force-stop kunci tidak kembali (batasnya ditulis di §4.2).
-- Risiko 5: lulus di Android 15, gagal di Android 8 dengan WebView 58 (belum diputuskan, §4.3).
+- Risiko 5: lulus di Android 15, gagal di Android 8 dengan WebView 58 (diputuskan: versi WebView minimum, §4.3).
 - Risiko 6: gagal; channel diganti playlist (§4.3).
 - Risiko 1 dan penghemat baterai pabrikan (risiko 2) belum diuji.
 
