@@ -22,7 +22,7 @@ Ditulis setelah hasil Task 2–4 ada, karena hasilnya bisa mengubah desain:
 
 ## Global Constraints
 
-- `minSdk = 29` (Android 10), `targetSdk = 36`, `compileSdk = 37`, build tools `36.0.0`.
+- `minSdk = 29` (Android 10), `targetSdk = 36`, `compileSdk` 37.1 (`compileSdk { version = release(37) { minorApiLevel = 1 } }`, diwajibkan Compose BOM), build tools `36.0.0`.
 - `applicationId = "app.belajaryuk.android"`; paket core `app.belajaryuk.core`. Konfirmasi dengan pengguna sebelum rilis Play, karena tidak bisa diganti sesudahnya.
 - Nama app: `Belajar Yuk!`. Bahasa bawaan `values/` = Inggris; Indonesia di `values-in/`.
 - Dilarang: izin `QUERY_ALL_PACKAGES`, `USE_EXACT_ALARM`, AccessibilityService, SMS, pembaca notifikasi; server, akun, analitik.
@@ -57,7 +57,7 @@ spike/build.gradle.kts, spike/src/main/...  (buangan)
 docs/superpowers/notes/                     (hasil uji)
 ```
 
-Urutan: Task 1, lalu 2. Task 3 dan 4 butuh HP asli; kalau HP belum ada, kerjakan Task 5–9 dulu. Task 10 menunggu putusan Task 2.
+Urutan: Task 1, lalu 2. Task 3 dan 4 butuh HP asli; kalau HP belum ada, kerjakan Task 5–10 dulu.
 
 ---
 
@@ -209,25 +209,22 @@ Kode buangan: tanpa tes otomatis, tanpa dipakai ulang oleh `:app`.
 
 ---
 
-### Task 4: Uji coba pemutar YouTube (risiko 5, 6, 8)
-
-Hanya bila putusan Task 2 adalah A atau B.
+### Task 4: Uji coba pemutar YouTube (risiko 5, 6)
 
 **Files:**
 - Create: `spike/src/main/kotlin/app/belajaryuk/spike/PlayerActivity.kt`
 - Modify: `spike/src/main/AndroidManifest.xml` (izin `INTERNET`, daftarkan layar), `docs/superpowers/notes/2026-12-uji-hp.md`
 
-- [ ] **Step 1: Buat layar uji** — WebView memuat pemutar IFrame resmi lewat `loadDataWithBaseURL` dengan base URL `https://app.belajaryuk.android`; kolom untuk menempel video ID atau playlist ID; log setiap `onStateChange` dan video ID yang sedang diputar.
+> Sebelum perintah Gradle atau `sdkmanager` mana pun di task ini (shell tidak menyimpannya antar-panggilan), awali dengan: `export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home && …`
+
+- [ ] **Step 1: Buat layar uji** — WebView memuat pemutar sematan resmi dengan Referer `https://app.belajaryuk.android` (`loadDataWithBaseURL`); kolom untuk menempel video ID, playlist ID, atau nama channel (`listType=user_uploads`); parameter `rel=0`. Pemutar tidak ditutupi atau diubah.
 - [ ] **Step 2: Uji dan catat**
 
 | Risiko | Langkah | LULUS bila | Bila GAGAL |
 |---|---|---|---|
 | 5 Referer | Putar 3 video dan 1 playlist | Semua terputar tanpa error 152/153 | §4.3: cara pemutaran dibicarakan ulang |
-| 5b Pindah video | Ketuk video terkait, layar akhir, judul, logo | Video ID asing terdeteksi dan dihentikan, tidak keluar ke app YouTube | §4.3: tulis batasnya |
-| 6 oEmbed | `curl` endpoint oEmbed untuk 30 video berurutan, jeda 1 dtk | Semua 200 | §4.3: simpan hasil pemilik di HP (cache) |
-| 8 Short | Putar ID sebuah Short lewat pemutar; bandingkan data oEmbed (`width`, `height`) dan pemutar dengan video biasa | Ada tanda yang konsisten pada 5 Short dan 5 video | §4.3: batas disampaikan kepada pengguna |
-
-oEmbed: `https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=<ID>`
+| 5b Tautan keluar | Ketuk judul, logo, video terkait; catat ke mana tiap tautan pergi | Tercatat (hanya pengamatan, tidak diblokir) | — |
+| 6 Unggahan channel | `user_uploads` dengan 3 channel: bernama pengguna lama, hanya handle, handle huruf Arab; coba nama, `@handle`, dan ID channel | Ada satu bentuk nilai `list` yang jalan untuk ketiganya | §4.3: channel diganti playlist milik channel |
 
 - [ ] **Step 3: Commit** `chore: record YouTube player spike results`
 
@@ -575,61 +572,51 @@ class SiteRulesTest {
 
 ---
 
-### Task 10: Aturan YouTube
-
-> Sebelum perintah Gradle atau `sdkmanager` mana pun di task ini (shell tidak menyimpannya antar-panggilan), awali dengan: `export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home && …`
-
-Sesudah Task 2. Bila putusan B, hasil `ShowPage` dihapus (jadi `Block`) beserta tesnya. Bila C, jangan kerjakan; bicarakan dengan pengguna.
+### Task 10: Aturan YouTube (pemutar resmi saja)
 
 **Files:**
 - Create: `core/src/main/kotlin/app/belajaryuk/core/YouTubeRules.kt`
 - Test: `core/src/test/kotlin/app/belajaryuk/core/YouTubeRulesTest.kt`
+
+> Sebelum perintah Gradle atau `sdkmanager` mana pun di task ini (shell tidak menyimpannya antar-panggilan), awali dengan: `export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home && …`
 
 **Interfaces:**
 - Produces:
 
 ```kotlin
 sealed interface YouTubeTarget {
-    data class Video(val id: String, val playlistId: String? = null, val index: Int? = null) : YouTubeTarget
+    data class Video(val id: String, val playlistId: String? = null) : YouTubeTarget
     data class Playlist(val id: String) : YouTubeTarget
     data class Channel(val key: String) : YouTubeTarget
-    data object Shorts : YouTubeTarget
     data object Other : YouTubeTarget
 }
-data class ChannelRef(val authorKey: String, val pageKey: String)
 data class YouTubeAllow(val videoIds: Set<String> = emptySet(), val playlistIds: Set<String> = emptySet(),
-                        val channels: Set<ChannelRef> = emptySet())
-sealed interface Owner {
-    data object NotChecked : Owner
-    data object Unavailable : Owner
-    data class Known(val authorUrl: String) : Owner
-}
+                        val channelKeys: Set<String> = emptySet())
 sealed interface YouTubeDecision {
     data class PlayVideo(val videoId: String) : YouTubeDecision
-    data class PlayPlaylist(val playlistId: String, val index: Int) : YouTubeDecision
-    data object ShowPage : YouTubeDecision
-    data object NeedOwner : YouTubeDecision
+    data class PlayPlaylist(val playlistId: String) : YouTubeDecision
+    data class PlayChannelUploads(val channelKey: String) : YouTubeDecision
     data object Block : YouTubeDecision
 }
 fun parseYouTube(url: String): YouTubeTarget?          // null = bukan YouTube
-fun channelRef(channelUrl: String, authorUrl: String): ChannelRef?
-fun decideYouTube(target: YouTubeTarget, allow: YouTubeAllow, owner: Owner = Owner.NotChecked): YouTubeDecision
+fun decideYouTube(target: YouTubeTarget, allow: YouTubeAllow): YouTubeDecision
 ```
+
+Tidak ada pengecekan pemilik, tidak ada permintaan jaringan, tidak ada pembuatan URL pemutar (menunggu hasil Task 4).
 
 Penguraian:
 - Host: `youtube.com`, `www.`, `m.`, `music.` (selalu `Other`), `youtube-nocookie.com`, `youtu.be`; hanya `http`/`https`.
-- Video: `/watch?v=`, `youtu.be/<id>`, `/embed/<id>`, `/live/<id>`; ID `[A-Za-z0-9_-]{11}`, selain itu `Other`. `index` = parameter `index` (mulai dari 1).
+- Video: `/watch?v=`, `youtu.be/<id>`, `/embed/<id>`, `/live/<id>`; ID `[A-Za-z0-9_-]{11}`, selain itu `Other`. `playlistId` dari parameter `list`.
 - Playlist: `/playlist?list=`.
-- Channel: `/@nama`, `/channel/ID`, `/c/nama`, `/user/nama`, dengan sub-halaman kosong, `videos`, `playlists`, atau `streams`. `/shorts` di mana pun = `Shorts`; sub-halaman lain = `Other`.
-- Kunci channel: segmen path di-percent-decode (UTF-8), dinormalkan NFC; lalu `@nama`, `c/nama`, `user/nama` dihuruf-kecilkan, `channel/ID` apa adanya. Handle huruf Arab harus cocok baik ditulis mentah maupun ter-encode.
-- `channelRef`: `null` bila salah satu bukan alamat channel, atau keduanya `@nama` tetapi berbeda.
+- ID playlist harus `[A-Za-z0-9_-]+`; yang lain: video diurai tanpa playlist, `/playlist` menjadi `Other`.
+- Channel: `/@nama`, `/channel/ID`, `/c/nama`, `/user/nama`, dengan sub-halaman kosong, `videos`, `playlists`, atau `streams`; selain itu `Other`. `/shorts` di mana pun = `Other`.
+- Kunci channel: segmen path di-percent-decode (UTF-8), dinormalkan NFC; lalu `@nama`, `c/nama`, `user/nama` dihuruf-kecilkan, `channel/ID` apa adanya.
 
 Keputusan:
-- "Pemilik cocok" berarti kunci yang diturunkan dari `authorUrl` sama dengan `authorKey` salah satu `ChannelRef` terdaftar.
-- Video: ID terdaftar → `PlayVideo`. Selain itu bila `playlistId` terdaftar → `PlayPlaylist(playlistId, max(index - 1, 0))`; **jangan pernah** memutar `v` dari alamat atas dasar playlist saja. Selain itu bila tidak ada channel terdaftar → `Block`; pemilik `NotChecked` → `NeedOwner`; `Known` yang cocok → `PlayVideo`; selain itu `Block`.
-- Playlist: terdaftar → `ShowPage`; selain itu aturan pemilik yang sama, cocok → `ShowPage`.
-- Channel: kunci sama dengan `pageKey` atau `authorKey` → `ShowPage`; selain itu `Block`.
-- Shorts, Other → `Block`.
+- Video: ID terdaftar → `PlayVideo`. Selain itu bila `playlistId` terdaftar → `PlayPlaylist(playlistId)`; **jangan pernah** memutar `v` dari alamat atas dasar playlist saja. Selain itu `Block`.
+- Playlist: terdaftar → `PlayPlaylist`; selain itu `Block`.
+- Channel: kunci terdaftar → `PlayChannelUploads`; selain itu `Block`.
+- Other → `Block`.
 
 - [ ] **Step 1: Tulis tes yang gagal**
 
@@ -637,10 +624,8 @@ Keputusan:
 class YouTubeRulesTest {
     private val v = "jNQXAC9IVRw"
     private val other = "dQw4w9WgXcQ"
-    private val ref = ChannelRef(authorKey = "@jawed", pageKey = "@jawed")
-    private val allow = YouTubeAllow(videoIds = setOf(v), playlistIds = setOf("PL1"), channels = setOf(ref))
-    private val jawed = Owner.Known("https://www.youtube.com/@jawed")
-    private val stranger = Owner.Known("https://www.youtube.com/@other")
+    private val allow = YouTubeAllow(videoIds = setOf(v), playlistIds = setOf("PL1"), channelKeys = setOf("@jawed"))
+    private fun decide(url: String) = decideYouTube(parseYouTube(url)!!, allow)
 
     @Test fun parsesForms() {
         listOf("https://www.youtube.com/watch?v=$v", "https://youtu.be/$v?t=3",
@@ -649,51 +634,33 @@ class YouTubeRulesTest {
         assertEquals(YouTubeTarget.Playlist("PL1"), parseYouTube("https://youtube.com/playlist?list=PL1"))
         assertEquals(YouTubeTarget.Channel("@jawed"), parseYouTube("https://www.youtube.com/@Jawed/videos"))
         assertEquals(YouTubeTarget.Channel("channel/UCabc"), parseYouTube("https://www.youtube.com/channel/UCabc"))
-        assertEquals(YouTubeTarget.Shorts, parseYouTube("https://www.youtube.com/shorts/$v"))
-        assertEquals(YouTubeTarget.Shorts, parseYouTube("https://www.youtube.com/@jawed/shorts"))
-        assertEquals(YouTubeTarget.Other, parseYouTube("https://www.youtube.com/"))
-        assertEquals(YouTubeTarget.Other, parseYouTube("https://www.youtube.com/results?search_query=x"))
-        assertNull(parseYouTube("https://youtube.com.evil.com/watch?v=$v"))
+        listOf("https://www.youtube.com/", "https://www.youtube.com/results?search_query=x",
+               "https://www.youtube.com/shorts/$v", "https://www.youtube.com/@jawed/shorts",
+               "https://music.youtube.com/watch?v=$v", "https://www.youtube.com/watch?v=short",
+               "https://www.youtube.com/playlist?list=a%26b")
+            .forEach { assertEquals(YouTubeTarget.Other, parseYouTube(it), it) }
+        listOf("https://youtube.com.evil.com/watch?v=$v", "intent://youtube.com/watch?v=$v", "not a url")
+            .forEach { assertNull(parseYouTube(it), it) }
     }
-    @Test fun allowedVideoPlaysWithoutOwnerCheck() {
-        assertEquals(YouTubeDecision.PlayVideo(v), decideYouTube(YouTubeTarget.Video(v), allow))
+    @Test fun registeredItemsPlay() {
+        assertEquals(YouTubeDecision.PlayVideo(v), decide("https://youtu.be/$v"))
+        assertEquals(YouTubeDecision.PlayPlaylist("PL1"), decide("https://youtube.com/playlist?list=PL1"))
+        assertEquals(YouTubeDecision.PlayChannelUploads("@jawed"), decide("https://youtube.com/@Jawed"))
     }
-    @Test fun unknownVideoNeedsMatchingOwner() {
-        val t = YouTubeTarget.Video(other)
-        assertEquals(YouTubeDecision.NeedOwner, decideYouTube(t, allow))
-        assertEquals(YouTubeDecision.PlayVideo(other), decideYouTube(t, allow, jawed))
-        assertEquals(YouTubeDecision.Block, decideYouTube(t, allow, stranger))
-        assertEquals(YouTubeDecision.Block, decideYouTube(t, allow, Owner.Unavailable))
-        assertEquals(YouTubeDecision.Block, decideYouTube(t, YouTubeAllow()))
+    @Test fun everythingElseBlocked() {
+        listOf("https://youtu.be/$other", "https://youtube.com/playlist?list=PL2",
+               "https://youtube.com/@other", "https://youtube.com/")
+            .forEach { assertEquals(YouTubeDecision.Block, decide(it), it) }
     }
     @Test fun allowedPlaylistNeverUnlocksArbitraryVideo() {
-        val t = parseYouTube("https://www.youtube.com/watch?v=$other&list=PL1&index=3")!!
-        assertEquals(YouTubeDecision.PlayPlaylist("PL1", 2), decideYouTube(t, allow))
-    }
-    @Test fun playlistAndChannelPages() {
-        assertEquals(YouTubeDecision.ShowPage, decideYouTube(YouTubeTarget.Playlist("PL1"), allow))
-        assertEquals(YouTubeDecision.ShowPage, decideYouTube(YouTubeTarget.Playlist("PL2"), allow, jawed))
-        assertEquals(YouTubeDecision.Block, decideYouTube(YouTubeTarget.Playlist("PL2"), allow, stranger))
-        assertEquals(YouTubeDecision.ShowPage, decideYouTube(YouTubeTarget.Channel("@jawed"), allow))
-        assertEquals(YouTubeDecision.Block, decideYouTube(YouTubeTarget.Channel("@other"), allow))
-        assertEquals(YouTubeDecision.Block, decideYouTube(YouTubeTarget.Shorts, allow))
-        assertEquals(YouTubeDecision.Block, decideYouTube(YouTubeTarget.Other, allow))
+        assertEquals(YouTubeDecision.PlayPlaylist("PL1"),
+                     decide("https://www.youtube.com/watch?v=$other&list=PL1&index=3"))
     }
     @Test fun arabicHandleRawOrEncoded() {
-        val raw = "https://www.youtube.com/@\u0646\u062D\u0648"
-        val enc = "https://www.youtube.com/@%D9%86%D8%AD%D9%88"
-        val a = channelRef(raw, enc)!!
-        assertEquals(a, channelRef(enc, raw))
-        val only = YouTubeAllow(channels = setOf(a))
-        assertEquals(YouTubeDecision.PlayVideo(other), decideYouTube(YouTubeTarget.Video(other), only, Owner.Known(raw)))
-        assertEquals(YouTubeDecision.PlayVideo(other), decideYouTube(YouTubeTarget.Video(other), only, Owner.Known(enc)))
-    }
-    @Test fun channelRegistration() {
-        val author = "https://www.youtube.com/@jawed"
-        assertEquals(ref, channelRef("https://youtube.com/@Jawed", author))
-        assertEquals(ChannelRef("@jawed", "channel/UCabc"), channelRef("https://youtube.com/channel/UCabc", author))
-        assertNull(channelRef("https://youtube.com/@other", author))
-        assertNull(channelRef("https://youtu.be/$v", author))
+        val raw = parseYouTube("https://www.youtube.com/@\u0646\u062D\u0648")
+        val enc = parseYouTube("https://www.youtube.com/@%D9%86%D8%AD%D9%88")
+        assertEquals(YouTubeTarget.Channel("@\u0646\u062D\u0648"), raw)
+        assertEquals(raw, enc)
     }
 }
 ```

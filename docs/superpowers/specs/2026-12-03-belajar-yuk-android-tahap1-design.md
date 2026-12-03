@@ -1,6 +1,6 @@
 # Belajar Yuk! — Desain Tahap 1 (Android, tanpa akun)
 
-Tanggal: 2026-12-03. Status: disetujui 2026-12-03. Sudah dibaca satu reviewer sebelum diserahkan.
+Tanggal: 2026-12-03. Status: disetujui 2026-12-03; bagian YouTube diubah 2026-12-03 atas pilihanmu (pemutar resmi saja) setelah ketentuan YouTube dibaca. Sudah dibaca satu reviewer sebelum diserahkan.
 Tanda **(usul)** berarti keputusan saya yang belum kamu setujui secara tersurat.
 
 ## 1. Maksud
@@ -71,16 +71,21 @@ Karena izin per situs tidak bisa dipaksakan di browser lain, semua browser diblo
 - Unduhan dan tautan ke app lain dimatikan. PDF tidak tampil di browser ini: unduh sebelum sesi dan izinkan pembaca PDF **(usul)**.
 - Login akun Google di browser dalam app tidak didukung Google; situs yang butuh login itu tidak didukung.
 
-**YouTube**
-- Yang bisa diizinkan: video, playlist, dan channel. Beranda, Shorts, dan rekomendasi tidak bisa dibuka.
-- Mendaftarkan channel: tempel tautan channel dan tautan salah satu videonya. App menyimpan identitas pemilik yang dikembalikan layanan oEmbed publik YouTube (tanpa kunci API) untuk video itu, sehingga tidak bergantung pada bentuk tautan channel **(usul)**.
-- Menjelajah: di browser dalam app hanya halaman daftar video dan playlist milik channel terdaftar yang bisa dibuka. Alamat `/shorts/` diblokir.
-- Memutar: tautan video apa pun dipindahkan ke pemutar sematan. Video diputar bila video atau playlist-nya terdaftar, atau pemiliknya cocok dengan channel terdaftar. Bila pemilik tidak bisa dicek, video tidak diputar.
-- Pergantian video di dalam pemutar (video terkait, layar akhir) diblokir lewat kendali pemutar, bukan hanya pemeriksaan alamat.
-- Semua video channel terdaftar dianggap pelajaran. App tidak menilai isi video dan tidak menyadap lalu lintas jaringan.
-- Short yang dibuka lewat tautan video biasa mungkin belum bisa dikenali. Cara mengenalinya diuji dulu; bila tidak terbukti, batas ini disampaikan kepada pengguna **(usul)**.
+**YouTube (pemutar resmi saja)**
+
+Dasarnya: `docs/superpowers/notes/2026-12-youtube-ketentuan.md`. YouTube melarang menyaring halaman youtube.com dan memblokir apa pun di dalam pemutar sematan.
+
+- Yang bisa diizinkan: video, playlist, dan channel (lewat daftar unggahan channel di pemutar resmi; belum diuji).
+- Halaman youtube.com tidak pernah dibuka di browser dalam app. Beranda, pencarian, dan Shorts tidak dibuka.
+- App menampilkan daftar milikmu sendiri berisi video, playlist, dan channel yang didaftarkan. Mengetuknya membuka pemutar resmi.
+- Tautan YouTube yang diketuk di browser belajar: video terdaftar diputar; tautan yang membawa playlist terdaftar memutar playlist itu; tautan channel terdaftar memutar unggahannya; selain itu diblokir.
+- Tidak ada pengecekan pemilik video dan tidak memakai oEmbed. Video dari channel terdaftar yang ditautkan satu per satu tetap harus didaftarkan sendiri.
+- Pemutar tidak diubah, ditutupi, atau diblokir. Hanya parameter terdokumentasi yang dipakai (misalnya `rel=0`), dan app mengirim identitasnya lewat Referer `https://<applicationId>`.
+- **Batas yang harus dikatakan kepada pengguna:** dari dalam pemutar masih bisa berpindah ke video lain (video terkait, layar akhir, kartu). Yang dibatasi hanya titik mulainya.
+- Tautan keluar dari pemutar (judul, logo) diteruskan ke sistem, lalu kunci memperlakukannya seperti app lain. Apakah YouTube menerima ini tidak disebut di sumber yang dibaca.
 - Video yang pemiliknya melarang sematan tidak bisa diputar.
-- Aplikasi YouTube diblokir selama sesi; bila pengguna sengaja mengizinkannya, penyaringan ini tidak berlaku.
+- Aplikasi YouTube diblokir selama sesi, kecuali pengguna sengaja mengizinkannya (diberi peringatan).
+- Bila daftar unggahan channel terbukti tidak bisa diputar, channel diganti dengan playlist milik channel itu.
 
 ### 4.4 Berhenti lebih awal
 Tunggu 2 menit (bisa diatur di Pengaturan, di luar sesi), lalu ketik ulang niat belajar. Perbandingan mengabaikan huruf besar-kecil dan spasi berlebih **(usul)**. "Lanjut belajar" tetap tombol utama. Meninggalkan layar mengulang hitungan **(usul)**.
@@ -128,7 +133,8 @@ Sasarannya publik global, jadi rilis lewat **Google Play** **(usul)**. Uji sendi
 
 - Perlu akun developer Google Play (biaya sekali bayar, pemiliknya harus berusia 18 tahun ke atas).
 - Akun pribadi baru perlu uji tertutup dengan sejumlah penguji selama 14 hari sebelum boleh rilis.
-- Perlu kebijakan privasi dan formulir keamanan data, walau app tidak mengumpulkan data.
+- Perlu kebijakan privasi dan formulir keamanan data, walau app tidak mengumpulkan data. Pemutar YouTube mengirim data ke YouTube, jadi harus ikut dijelaskan.
+- Karena memakai pemutar YouTube: app menampilkan tautan ketentuan YouTube (https://www.youtube.com/t/terms), ketentuan app menyatakan pengguna terikat padanya, dan kebijakan privasi menyebut pemakaian YouTube API Services.
 - Usia sasaran di Play ditetapkan 13 tahun ke atas **(usul)**; pilihan ini menentukan apakah kebijakan Keluarga berlaku.
 - Izin akses penggunaan, overlay, alarm presisi, dan foreground service harus dijelaskan alasannya di Play Console dan di dalam app.
 - Semua merek HP harus ditangani, tidak hanya merek yang kita punya.
@@ -142,12 +148,12 @@ Syarat Play di atas dari pengetahuan saya dan harus dicek ulang sebelum rilis.
 3. Tombol "Stop" di daftar app aktif: seberapa cepat alarm penjaga menyalakan kunci kembali.
 4. Jeda deteksi membuat app terblokir terlihat sekilas.
 5. Pemutar sematan YouTube di WebView perlu alamat asal (referer) yang benar agar bisa memutar.
-6. Layanan oEmbed bisa membatasi jumlah permintaan.
-7. Menyaring dan menyembunyikan bagian youtube.com di dalam WebView bisa melanggar ketentuan YouTube dan membuat Play menolak app. Ketentuannya harus dibaca sebelum dibangun.
-8. Mengenali Short yang dibuka lewat tautan video biasa.
+6. Daftar unggahan channel di pemutar resmi (`listType=user_uploads`) mungkin tidak jalan untuk channel yang hanya punya handle.
+7. Selesai: ketentuan YouTube dibaca 2026-12-03; penyaringan halaman dan pemutar tidak dipakai.
+8. Dicabut: pengenalan Short tidak lagi diperlukan.
 9. Khusus pemasangan lewat ADB atau file APK (uji coba): Android bisa membatasi izin tertentu ("pengaturan terbatas") dan Play Protect bisa memperingatkan.
 
-Rencana implementasi dimulai dengan uji coba kecil di HP asli untuk risiko 1, 2, 3, 5, 7, dan 8.
+Rencana implementasi dimulai dengan uji coba kecil di HP asli untuk risiko 1, 2, 3, 5, dan 6.
 
 Mac dengan RAM 8 GB membuat emulator berat. JDK 17 (Homebrew) dan `adb` (di folder SDK) sudah ada tetapi tidak di PATH; Android Studio tidak diperlukan. Pengujian butuh HP Android asli.
 
