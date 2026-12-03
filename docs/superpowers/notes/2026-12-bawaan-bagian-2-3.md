@@ -13,6 +13,7 @@ Temuan review bagian 1 yang belum dikerjakan karena kodenya belum punya pemakai.
 - `elapsedMillis` harus dari `SystemClock.elapsedRealtime()`, `bootCount` dari penghitung boot asli.
 - Set "selalu diizinkan" mengalahkan blokir keras: jangan pernah memasukkan Pengaturan atau pemasang app ke sana. Pemilih app pesan menolak keduanya dan app yang bukan pengirim pesan.
 - `system` harus memuat paket panggilan darurat secara tersurat dan tetap bisa menelepon bila app telepon bawaan tidak terbaca. `hardBlocked` butuh nama paket Pengaturan dan pemasang per merek.
+- `minSdk` 26: kategori mode senyap untuk alarm dan media baru ada di API 28, jadi uji mode senyap terpisah di Android 8. Data zona waktu HP lama bisa usang; simpan dan tampilkan jadwal memakai zona perangkat, jangan menanam ID zona baru.
 - Niat disimpan hanya bila `intentionMatches(teks, teks)` benar.
 - Perlu keputusan pengguna: apakah beda apostrof (lurus/lengkung), titik akhir, dan harakat dimaafkan.
 - Layar nyata pertama harus menangani inset (edge-to-edge) dan memilih tema. Di emulator API 35, `Text` placeholder ada di posisi [0,0], tertutup status bar dan action bar bawaan.
@@ -28,4 +29,4 @@ Temuan review bagian 1 yang belum dikerjakan karena kodenya belum punya pemakai.
 - `/channel//videos` terurai sebagai kunci `channel/videos`; hanya berputar bila kunci itu terdaftar, jadi tolak saat pendaftaran.
 - `/embed/videoseries?list=...` sekarang diblokir. Bila perlu, urai sebagai playlist.
 - Halaman pencarian Google per negara (misalnya `google.co.id`) tidak tercakup sakelar Google.
-- Semua 53 tes `:core` lolos di ART pada emulator API 35 (2026-12-03). Pustaka Android 10 (API 29, `minSdk`) belum diuji; ubah tes menjadi `androidTest` agar bisa diulang.
+- Tes `:core` di ART (2026-12-03): emulator API 35, 53/53 lolos; emulator API 26 (`minSdk`), 51/53. Dua tes Nuuk gagal di API 26 karena `tzdata2017b` belum mengenal `America/Nuuk`. Ubah tes menjadi `androidTest` agar bisa diulang.

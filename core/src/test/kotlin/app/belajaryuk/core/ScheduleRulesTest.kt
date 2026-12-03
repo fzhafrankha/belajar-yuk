@@ -72,7 +72,8 @@ class ScheduleRulesTest {
     }
 
     // Nuuk springs forward from Saturday 23:00 to Sunday 00:00, so Saturday 23:30 runs on Sunday.
-    private val nuuk = ZoneId.of("America/Nuuk")
+    // Lazy: tzdata before 2020 (Android 8.0) lacks this ID; only the two tests that use it should fail there.
+    private val nuuk by lazy { ZoneId.of("America/Nuuk") }
     private val nuukSat = sched(DayOfWeek.SATURDAY, "23:30", 30)
 
     @Test fun nextStartLooksAtPreviousDayWhenGapCrossesMidnight() {

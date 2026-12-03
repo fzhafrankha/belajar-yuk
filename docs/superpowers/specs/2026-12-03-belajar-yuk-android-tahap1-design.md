@@ -114,7 +114,7 @@ Suara tetap jalan saat layar mati.
 
 ## 5. Bagian teknis
 
-- Kotlin, Jetpack Compose, Android 10 ke atas **(usul)**.
+- Kotlin, Jetpack Compose, Android 8.0 (API 26) ke atas (diturunkan dari Android 10 atas permintaan pengguna, 2026-12-03).
 - **Mesin sesi:** satu foreground service dan alarm penjaga; satu sumber kebenaran status sesi yang disimpan di HP. Setelah restart, kunci dilanjutkan tetapi musik tidak diputar otomatis. Jenis service untuk Android 14 ke atas kemungkinan `specialUse`, yang perlu pernyataan di Play Console; harus diverifikasi.
 - **Deteksi:** UsageStatsManager diperiksa berkala (interval ada di konfigurasi) dan overlay.
 - **Daftar app terpasang:** memakai `<queries>` untuk intent peluncur, bukan izin `QUERY_ALL_PACKAGES`.

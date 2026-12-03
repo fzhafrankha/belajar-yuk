@@ -22,7 +22,7 @@ Ditulis setelah hasil Task 2–4 ada, karena hasilnya bisa mengubah desain:
 
 ## Global Constraints
 
-- `minSdk = 29` (Android 10), `targetSdk = 36`, `compileSdk` 37.1 (`compileSdk { version = release(37) { minorApiLevel = 1 } }`, diwajibkan Compose BOM), build tools `36.0.0`.
+- `minSdk = 26` (Android 8.0), `targetSdk = 36`, `compileSdk` 37.1 (`compileSdk { version = release(37) { minorApiLevel = 1 } }`, diwajibkan Compose BOM), build tools `36.0.0`.
 - `applicationId = "app.belajaryuk.android"`; paket core `app.belajaryuk.core`. Konfirmasi dengan pengguna sebelum rilis Play, karena tidak bisa diganti sesudahnya.
 - Nama app: `Belajar Yuk!`. Bahasa bawaan `values/` = Inggris; Indonesia di `values-in/`.
 - Dilarang: izin `QUERY_ALL_PACKAGES`, `USE_EXACT_ALARM`, AccessibilityService, SMS, pembaca notifikasi; server, akun, analitik.
