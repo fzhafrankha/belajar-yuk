@@ -6,6 +6,8 @@ Dijalankan 4 Desember 2026 untuk Task 3 dan Task 4 dari rencana bagian 1. **Semu
 
 **Berhenti sebelum Bagian 2.** Syarat di Task 3 Step 6 terpicu: risiko 3 GAGAL di Android 15. Setelah `am force-stop`, kunci tidak kembali. Hal yang sama teramati di Android 8.
 
+**Keputusan pemilik proyek (4 Desember 2026):** force-stop diterima sebagai batas tertulis; saat app dibuka lagi, kunci dan Jangan Ganggu dipulihkan.
+
 ## Lingkungan
 
 | | Android 15 | Android 8 |
@@ -92,9 +94,9 @@ App digeser dari daftar terbaru, layar mati, kabel "dicabut", dan Doze dipaksa. 
 
 Satu percobaan per bentuk. Keberadaan channel ILLIT dan Arab tidak dipastikan terpisah; kesimpulan bertumpu pada TED. Memutar ID playlist unggahan `UU…` secara langsung **belum diuji**. Android 8 hanya mencoba bentuk username lama.
 
-## Usulan perubahan (belum diterapkan ke spec)
+## Usulan perubahan dan keputusannya
 
-Menunggu persetujuan pemilik proyek.
+Disetujui 4 Desember 2026: butir 1 (pilihan pertama), 2, 3, dan 5 sudah ditulis ke spec. **Butir 4 belum diputuskan.**
 
 1. **§4.2, force-stop:** perlu keputusan. Pilihannya:
    - Terima sebagai batas yang tertulis; saat app dibuka lagi, kunci dipasang kembali dan Jangan Ganggu diakhiri atau dipulihkan.

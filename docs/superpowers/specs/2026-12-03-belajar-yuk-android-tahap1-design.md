@@ -1,6 +1,7 @@
 # Belajar Yuk! — Desain Tahap 1 (Android, tanpa akun)
 
 Tanggal: 2026-12-03. Status: disetujui 2026-12-03; bagian YouTube diubah 2026-12-03 atas pilihanmu (pemutar resmi saja) setelah ketentuan YouTube dibaca. Sudah dibaca satu reviewer sebelum diserahkan.
+Diubah 2026-12-04 atas persetujuanmu setelah uji di emulator (`docs/superpowers/notes/2026-12-uji-emulator.md`): batas force-stop, jeda penjaga, batas Jangan Ganggu, dan YouTube per channel diganti playlist.
 Tanda **(usul)** berarti keputusan saya yang belum kamu setujui secara tersurat.
 
 ## 1. Maksud
@@ -28,7 +29,7 @@ Berhasil bila sesi terjadwal benar-benar mulai, pengganggu tidak bisa dibuka den
 | Kelebihan | Tampilan bisa dipakai lagi di laptop | Satu bahasa, paling pas dengan fitur Android |
 | Kekurangan | Dua bahasa dan penghubung yang harus dijaga | Laptop kemungkinan perlu tampilan baru |
 
-**Dipilih: B** (pilihanmu). Jeda istirahat dengan kunci tetap menyala, izin per channel YouTube, dan sasaran pengguna global juga pilihanmu. React Native dan web dicoret: web tidak bisa mengunci app lain, dan React Native lemah di laptop Linux.
+**Dipilih: B** (pilihanmu). Jeda istirahat dengan kunci tetap menyala, izin per channel YouTube, dan sasaran pengguna global juga pilihanmu. (Izin per channel diganti izin playlist pada 2026-12-04, lihat §4.3.) React Native dan web dicoret: web tidak bisa mengunci app lain, dan React Native lemah di laptop Linux.
 
 **Cara mendeteksi app yang dibuka (usul):**
 
@@ -57,11 +58,14 @@ Dipilih UsageStats + overlay karena app akan dirilis di Google Play. App tidak m
 - Layar panggilan bawaan pabrikan dan layar alarm jam yang sedang berbunyi tetap bisa dipakai **(usul)**.
 - Membuka app terblokir langsung membawa pengguna kembali ke layar kunci, bukan hanya menutupinya, karena Android bisa menyembunyikan overlay di layar sistem. Layar kunci selalu mode gelap.
 - Pengaturan HP dan pemasang/penghapus app diblokir selama sesi **(usul)**. Wi-Fi dan data tetap bisa diatur dari panel cepat.
-- Notifikasi disenyapkan lewat Jangan Ganggu; panggilan, alarm, dan suara belajar tetap terdengar. Setelah sesi, keadaan notifikasi kembali seperti semula. Di Android 15 ke atas app memakai aturan Jangan Ganggu miliknya sendiri.
+- Notifikasi disenyapkan lewat Jangan Ganggu; panggilan, alarm, dan suara belajar tetap terdengar. Setelah sesi, app mengembalikan keadaan notifikasi seperti semula sejauh Android mengizinkan. Di Android 15 ke atas app memakai aturan Jangan Ganggu miliknya sendiri.
+  - Di emulator Android 8, Jangan Ganggu manual yang berdurasi berubah menjadi tanpa batas waktu, dan sistem mencatatnya sebagai dinyalakan oleh app.
+  - Di emulator Android 15, satu pengaturan efek visual (`SUPPRESSED_EFFECT_SCREEN_ON`) tetap tertinggal; dampaknya tidak terlihat.
+  - Bila Jangan Ganggu milik pengguna sudah menyala dan membatasi panggilan, panggilan itu tetap senyap selama sesi (diuji di emulator Android 15: hanya kontak berbintang, penelepon tak dikenal tidak berdering).
 - Restart HP tidak mengakhiri sesi: sisa sesi dilanjutkan setelah menyala.
 - Sisa waktu dihitung dengan jam internal yang tidak terpengaruh perubahan jam HP; setelah restart memakai jam biasa.
 
-**Batas yang harus diketahui pengguna:** app biasa tidak bisa membuat kunci yang mustahil ditembus. Safe mode, mencabut izin lewat jalan yang tidak terduga, atau mematikan HP tetap bisa melewatinya. Di Android 13 ke atas, tombol "Stop" pada daftar app aktif di panel notifikasi bisa mematikan app dalam beberapa ketukan; app memasang alarm penjaga untuk menyalakan kunci kembali, tetapi ada jeda. Gambar-dalam-gambar, layar terbagi, jendela mengambang, ruang kedua, dan app kloning juga bisa lolos. Bila izin penting hilang saat sesi, app menampilkan peringatan dan mencatat sesi sebagai terputus **(usul)**.
+**Batas yang harus diketahui pengguna:** app biasa tidak bisa membuat kunci yang mustahil ditembus. Safe mode, mencabut izin lewat jalan yang tidak terduga, atau mematikan HP tetap bisa melewatinya. Di Android 13 ke atas, tombol "Stop" pada daftar app aktif di panel notifikasi bisa mematikan app dalam beberapa ketukan; app memasang alarm penjaga untuk menyalakan kunci kembali, tetapi ada jeda (di emulator sekitar 52 detik dengan penjaga 60 detik; kasus terburuk menurut hitungan sekitar 61 detik). Karena itu selang penjaga harus di bawah 60 detik; angkanya disimpan di konfigurasi dan ditetapkan setelah diuji saat Doze. "Paksa berhenti" (force-stop) membatalkan alarm penjaga: kunci tidak kembali sampai app dibuka lagi, restart HP pun diperkirakan tidak menyalakannya (belum diuji), dan aturan Jangan Ganggu milik app tetap menyala sementara itu. Saat dibuka lagi, app mengunci kembali bila sesi masih berjalan, atau mengakhiri dan memulihkan Jangan Ganggu bila sesi sudah lewat. Gambar-dalam-gambar, layar terbagi, jendela mengambang, ruang kedua, dan app kloning juga bisa lolos. Bila izin penting hilang saat sesi, app menampilkan peringatan dan mencatat sesi sebagai terputus **(usul)**.
 
 ### 4.3 Browser belajar
 Karena izin per situs tidak bisa dipaksakan di browser lain, semua browser diblokir saat sesi, kecuali bila pengguna sengaja memasukkannya ke daftar izin (diberi peringatan) **(usul)**. Situs yang diizinkan dibuka di browser dalam app.
@@ -75,17 +79,18 @@ Karena izin per situs tidak bisa dipaksakan di browser lain, semua browser diblo
 
 Dasarnya: `docs/superpowers/notes/2026-12-youtube-ketentuan.md`. YouTube melarang menyaring halaman youtube.com dan memblokir apa pun di dalam pemutar sematan.
 
-- Yang bisa diizinkan: video, playlist, dan channel (lewat daftar unggahan channel di pemutar resmi; belum diuji).
+- Yang bisa diizinkan: video dan playlist. Channel tidak bisa didaftarkan; sebagai gantinya daftarkan playlist milik channel itu.
+- Alasannya: di emulator Android 15, daftar unggahan channel (`listType=user_uploads`) hanya jalan untuk username lama; nama, handle, dan ID channel menghasilkan error 150. Memutar ID playlist unggahan (`UU…`) secara langsung belum diuji dan tidak dipakai.
 - Halaman youtube.com tidak pernah dibuka di browser dalam app. Beranda, pencarian, dan Shorts tidak dibuka.
-- App menampilkan daftar milikmu sendiri berisi video, playlist, dan channel yang didaftarkan. Mengetuknya membuka pemutar resmi.
-- Tautan YouTube yang diketuk di browser belajar: video terdaftar diputar; tautan yang membawa playlist terdaftar memutar playlist itu; tautan channel terdaftar memutar unggahannya; selain itu diblokir.
-- Tidak ada pengecekan pemilik video dan tidak memakai oEmbed. Video dari channel terdaftar yang ditautkan satu per satu tetap harus didaftarkan sendiri.
+- App menampilkan daftar milikmu sendiri berisi video dan playlist yang didaftarkan. Mengetuknya membuka pemutar resmi.
+- Tautan YouTube yang diketuk di browser belajar: video terdaftar diputar; tautan yang membawa playlist terdaftar memutar playlist itu; selain itu, termasuk tautan channel, diblokir.
+- Tidak ada pengecekan pemilik video dan tidak memakai oEmbed.
 - Pemutar tidak diubah, ditutupi, atau diblokir. Hanya parameter terdokumentasi yang dipakai (misalnya `rel=0`), dan app mengirim identitasnya lewat Referer `https://<applicationId>`.
 - **Batas yang harus dikatakan kepada pengguna:** dari dalam pemutar masih bisa berpindah ke video lain (video terkait, layar akhir, kartu). Yang dibatasi hanya titik mulainya.
 - Tautan keluar dari pemutar (judul, logo) diteruskan ke sistem, lalu kunci memperlakukannya seperti app lain. Apakah YouTube menerima ini tidak disebut di sumber yang dibaca.
 - Video yang pemiliknya melarang sematan tidak bisa diputar.
 - Aplikasi YouTube diblokir selama sesi, kecuali pengguna sengaja mengizinkannya (diberi peringatan).
-- Bila daftar unggahan channel terbukti tidak bisa diputar, channel diganti dengan playlist milik channel itu.
+- **Android lama (belum diputuskan):** di emulator Android 8 dengan WebView bawaan 58, pemutar tidak mau memulai. Tidak ada error 152/153, jadi penyebabnya bukan Referer. Pilihan antara versi WebView minimum dan mematikan syarat ketukan masih terbuka.
 
 ### 4.4 Berhenti lebih awal
 Tunggu 2 menit (bisa diatur di Pengaturan, di luar sesi), lalu ketik ulang niat belajar. Perbandingan mengabaikan huruf besar-kecil dan spasi berlebih **(usul)**. "Lanjut belajar" tetap tombol utama. Meninggalkan layar mengulang hitungan **(usul)**.
@@ -153,13 +158,19 @@ Syarat Play di atas dari pengetahuan saya dan harus dicek ulang sebelum rilis.
 8. Dicabut: pengenalan Short tidak lagi diperlukan.
 9. Khusus pemasangan lewat ADB atau file APK (uji coba): Android bisa membatasi izin tertentu ("pengaturan terbatas") dan Play Protect bisa memperingatkan.
 
+Hasil uji emulator 2026-12-04 (bukan HP asli; rinciannya di `docs/superpowers/notes/2026-12-uji-emulator.md`):
+- Risiko 3: Stop pulih dalam sekitar 52 detik; setelah force-stop kunci tidak kembali (batasnya ditulis di §4.2).
+- Risiko 5: lulus di Android 15, gagal di Android 8 dengan WebView 58 (belum diputuskan, §4.3).
+- Risiko 6: gagal; channel diganti playlist (§4.3).
+- Risiko 1 dan penghemat baterai pabrikan (risiko 2) belum diuji.
+
 Rencana implementasi dimulai dengan uji coba kecil di HP asli untuk risiko 1, 2, 3, 5, dan 6.
 
 Mac dengan RAM 8 GB membuat emulator berat. JDK 17 (Homebrew) dan `adb` (di folder SDK) sudah ada tetapi tidak di PATH; Android Studio tidak diperlukan. Pengujian butuh HP Android asli.
 
 ## 8. Pengujian
 
-- Tes otomatis untuk logika: jadwal berikutnya, tumpang tindih, sisa waktu (termasuk restart dan jam diubah), fase belajar dan istirahat, aturan izin app, alamat, dan channel, penilaian kuis, pencocokan niat.
+- Tes otomatis untuk logika: jadwal berikutnya, tumpang tindih, sisa waktu (termasuk restart dan jam diubah), fase belajar dan istirahat, aturan izin app, alamat, dan YouTube, penilaian kuis, pencocokan niat.
 - Daftar periksa manual di HP asli untuk kunci, izin, restart, Jangan Ganggu, panggilan, suara, dan dua bahasa.
 
 ## 9. Diserahkan ke pembangun

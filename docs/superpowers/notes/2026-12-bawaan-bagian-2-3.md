@@ -4,6 +4,10 @@ Temuan review bagian 1 yang belum dikerjakan karena kodenya belum punya pemakai.
 
 ## Bagian 2: mesin sesi dan kunci (kerjakan lebih dulu)
 
+- Dari uji emulator (`2026-12-uji-emulator.md`): saat app dibuka setelah dimatikan paksa, pasang kembali kunci atau pulihkan Jangan Ganggu (spec §4.2). Selang penjaga di bawah 60 detik, ditetapkan setelah diuji saat Doze.
+- Jangan anggap `event.timeStamp` milik `UsageStats` sebagai waktu dinding yang tepat. Di Android 8 perubahan Jangan Ganggu tidak berlaku seketika.
+- Dialer darurat, layar panggilan pabrikan, dan layar alarm berbunyi harus ada di daftar yang tidak diblokir (app uji tidak memasukkannya).
+- Teks antarmuka tidak boleh menjanjikan panggilan selalu berdering (spec §4.2). `docs/figma-prompt.md` masih memuat kalimat itu.
 - `isFrozen` mengabaikan `notBefore` dan `handledStart`: jadwal yang disimpan di tengah jamnya tidak mengunci tetapi tidak bisa diubah sampai jendelanya habis.
 - Catatan sesi berjalan harus menyimpan `windowStart` (itulah nilai `handledStart`). Lama sesi yang mulai terlambat = `window.end - sekarang`, bukan `durationMinutes`.
 - Selama sesi berjalan, sumber kebenaran adalah sesi tersimpan dan `remaining()`; `dueWindow` hanya untuk memulai. Jangan menghitung ulang jendela sesudah zona waktu berubah.
@@ -21,6 +25,8 @@ Temuan review bagian 1 yang belum dikerjakan karena kodenya belum punya pemakai.
 
 ## Bagian 3: browser belajar dan YouTube
 
+- Izin per channel dicabut 2026-12-04 (spec §4.3). `PlayChannelUploads`, `channelKeys`, dan tesnya di `:core` tidak punya pemakai lagi: hapus, atau jadikan tautan channel diblokir. Butir tentang kunci channel di bawah gugur.
+- Pemutar di WebView lama (Android 8, WebView 58) belum diputuskan; tanyakan sebelum menulis rencana.
 - WebView memeriksa ulang setiap navigasi, redirect, dan muatan iframe. Tanpa ini, gerbangnya bisa dilewati.
 - Muat target hasil `unwrapGoogleRedirect`, bukan alamat `google.com/url`. Pertimbangkan `isSiteAllowed` mengembalikan alamat yang harus dimuat.
 - Untuk tautan YouTube: pangkas spasi dan buka bungkus redirect Google sebelum `parseYouTube`. Hasil `null` diteruskan ke aturan situs atau diblokir, tidak pernah diizinkan.
