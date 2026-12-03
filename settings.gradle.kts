@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "BelajarYuk"
 
-include(":core", ":app")
+include(":core", ":app", ":spike")
