@@ -24,6 +24,8 @@ Temuan review bagian 1 yang belum dikerjakan karena kodenya belum punya pemakai.
 - Muat target hasil `unwrapGoogleRedirect`, bukan alamat `google.com/url`. Pertimbangkan `isSiteAllowed` mengembalikan alamat yang harus dimuat.
 - Untuk tautan YouTube: pangkas spasi dan buka bungkus redirect Google sebelum `parseYouTube`. Hasil `null` diteruskan ke aturan situs atau diblokir, tidak pernah diizinkan.
 - URL pemutar dibangun dari `YouTubeDecision`, bukan dari tautan asli. Kunci channel di-encode atau dipetakan sebelum masuk URL.
+- Kunci channel yang didaftarkan harus hasil `parseYouTube` (huruf kecil, NFC). Bila `@Nama` disimpan mentah, tautan yang benar ikut diblokir.
+- `/channel//videos` terurai sebagai kunci `channel/videos`; hanya berputar bila kunci itu terdaftar, jadi tolak saat pendaftaran.
 - `/embed/videoseries?list=...` sekarang diblokir. Bila perlu, urai sebagai playlist.
 - Halaman pencarian Google per negara (misalnya `google.co.id`) tidak tercakup sakelar Google.
 - Jalankan ulang contoh uji `SiteRules` dan `YouTubeRules` di HP: `java.net.URI` Android belum diuji.
