@@ -30,6 +30,8 @@ private val YOUTUBE_HOSTS = setOf(
     "youtube-nocookie.com", "www.youtube-nocookie.com", "youtu.be",
 )
 private val VIDEO_ID = Regex("[A-Za-z0-9_-]{11}")
+// Embed keywords that happen to be 11 characters long.
+private val NOT_VIDEO_IDS = setOf("videoseries", "live_stream")
 private val PLAYLIST_ID = Regex("[A-Za-z0-9_-]+")
 private val CHANNEL_SUBPAGES = setOf("videos", "playlists", "streams")
 
@@ -55,7 +57,8 @@ fun parseYouTube(url: String): YouTubeTarget? {
     fun param(name: String) = query.firstOrNull { it.startsWith("$name=") }?.substringAfter('=')
     val playlistId = param("list")?.takeIf { PLAYLIST_ID.matches(it) }
     fun video(id: String?) =
-        if (id != null && VIDEO_ID.matches(id)) YouTubeTarget.Video(id, playlistId) else YouTubeTarget.Other
+        if (id != null && VIDEO_ID.matches(id) && id !in NOT_VIDEO_IDS) YouTubeTarget.Video(id, playlistId)
+        else YouTubeTarget.Other
 
     return when {
         host == "youtu.be" -> video(path.singleOrNull())
@@ -91,7 +94,7 @@ private fun decodeSegment(raw: String): String? {
         return null
     }
     // U+FFFD marks invalid UTF-8; different bad bytes would otherwise share one key.
-    if ('/' in decoded || '�' in decoded) return null
+    if ('/' in decoded || '\uFFFD' in decoded) return null
     return Normalizer.normalize(decoded, Normalizer.Form.NFC)
 }
 

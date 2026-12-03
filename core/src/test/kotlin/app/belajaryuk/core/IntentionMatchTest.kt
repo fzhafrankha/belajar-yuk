@@ -23,4 +23,8 @@ class IntentionMatchTest {
     @Test fun formatCharBetweenLetterAndMarkDoesNotBlockComposition() {
         assertTrue(intentionMatches("caf\u00E9", "cafe\u200C\u0301"))
     }
+
+    @Test fun emptyTypedTextNeverMatches() {
+        assertFalse(intentionMatches("Aku mau paham bab ini.", ""))
+    }
 }

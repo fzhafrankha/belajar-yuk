@@ -22,4 +22,14 @@ class AppRulesTest {
         val set = alwaysAllowed(null, null, null, "org.signal", emptySet())
         assertEquals(setOf("org.signal"), set)
     }
+
+    @Test fun alwaysAllowedBeatsHardBlocked() {
+        val both = ctx.copy(hardBlocked = ctx.hardBlocked + "dial")
+        assertEquals(AppDecision.ALLOW, decideApp("dial", both))
+    }
+    @Test fun emptySessionListKeepsOnlyAlwaysAllowed() {
+        val empty = ctx.copy(sessionAllowed = emptySet())
+        assertEquals(AppDecision.BLOCK, decideApp("pdf", empty))
+        assertEquals(AppDecision.ALLOW, decideApp("dial", empty))
+    }
 }

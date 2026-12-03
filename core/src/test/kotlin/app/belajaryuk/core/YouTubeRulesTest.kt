@@ -59,4 +59,17 @@ class YouTubeRulesTest {
         val target = parseYouTube(url)
         if (target != null) assertEquals(YouTubeTarget.Other, target, url)
     }
+
+    @Test fun playerKeywordsAreNotVideoIds() {
+        listOf("https://www.youtube.com/embed/videoseries?list=PL1",
+               "https://www.youtube.com/embed/live_stream?channel=UCabc",
+               "https://www.youtube.com/watch?v=videoseries", "https://youtu.be/live_stream")
+            .forEach { assertEquals(YouTubeTarget.Other, parseYouTube(it), it) }
+    }
+    @Test fun registeredVideoWithUnregisteredListPlaysTheVideo() {
+        assertEquals(YouTubeDecision.PlayVideo(v), decide("https://www.youtube.com/watch?v=$v&list=PL2"))
+    }
+    @Test fun malformedListIsDroppedFromVideo() {
+        assertEquals(YouTubeTarget.Video(v), parseYouTube("https://www.youtube.com/watch?v=$v&list=a%26b"))
+    }
 }

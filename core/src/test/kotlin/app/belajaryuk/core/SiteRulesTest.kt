@@ -63,4 +63,39 @@ class SiteRulesTest {
         assertFalse(isGoogleSearchPage("https://www.google.com/search/../maps"))
         assertFalse(isGoogleSearchPage("https://www.google.com.evil.com/search"))
     }
+
+    @Test fun percentEncodedQueryKeysAreRead() {
+        val target = "https%3A%2F%2Fexample.org%2Fa"
+        assertEquals("https://example.org/a", unwrapGoogleRedirect("https://www.google.com/url?%71=$target"))
+        val hidden = "https://www.google.com/url?%71=https%3A%2F%2Fevil.com&url=$target"
+        assertEquals(hidden, unwrapGoogleRedirect(hidden))
+        assertFalse(isSiteAllowed(hidden, sites, true))
+    }
+    @Test fun malformedEscapeInQueryIsLeftAlone() {
+        listOf("https://www.google.com/url?%7=x&url=https%3A%2F%2Fexample.org",
+               "https://www.google.com/url?url=%zz")
+            .forEach { assertEquals(it, unwrapGoogleRedirect(it), it) }
+    }
+    @Test fun otherGoogleSearchHostsAreNotPlainSites() {
+        listOf("google.co.id", "www.google.co.id", "google.de", "www.google.de", "google.com.au",
+               "google.co.uk", "google.cat", "https://www.google.com.sa/search?q=a",
+               "ipv4.google.com", "ipv6.google.com", "encrypted.google.com", "www2.google.com")
+            .forEach { assertNull(normalizeDomain(it), it) }
+        listOf("scholar.google.com", "google.org", "google.dev", "notgoogle.de", "google.de.example.org")
+            .forEach { assertEquals(it, normalizeDomain(it), it) }
+    }
+    @Test fun otherYouTubeDomainsAreNotPlainSites() {
+        listOf("youtubekids.com", "www.youtubekids.com", "m.youtubekids.com",
+               "youtube.googleapis.com", "a.youtube.googleapis.com")
+            .forEach { assertNull(normalizeDomain(it), it) }
+        assertEquals("fonts.googleapis.com", normalizeDomain("fonts.googleapis.com"))
+    }
+    @Test fun youtubeHostsNeverAllowedAsPlainSites() {
+        val set = setOf("youtube.com", "youtu.be", "youtube-nocookie.com", "youtubekids.com", "googleapis.com")
+        listOf("https://youtube.com/", "https://WWW.YouTube.com./watch?v=a", "https://youtu.be/a",
+               "https://www.youtube-nocookie.com/embed/a", "https://www.youtubekids.com/",
+               "https://youtube.googleapis.com/v/a")
+            .forEach { assertFalse(hostAllowed(it, set), it) }
+        assertTrue(hostAllowed("https://fonts.googleapis.com/", set))
+    }
 }

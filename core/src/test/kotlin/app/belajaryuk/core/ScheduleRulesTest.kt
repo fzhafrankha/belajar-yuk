@@ -70,4 +70,37 @@ class ScheduleRulesTest {
         assertTrue(isFrozen(mon, at("2026-12-07T20:29"), jkt))
         assertFalse(isFrozen(mon, at("2026-12-07T20:30"), jkt))
     }
+
+    // Nuuk springs forward from Saturday 23:00 to Sunday 00:00, so Saturday 23:30 runs on Sunday.
+    private val nuuk = ZoneId.of("America/Nuuk")
+    private val nuukSat = sched(DayOfWeek.SATURDAY, "23:30", 30)
+
+    @Test fun nextStartLooksAtPreviousDayWhenGapCrossesMidnight() {
+        assertEquals(Instant.parse("2027-03-28T01:30:00Z"),
+                     nextStart(nuukSat, Instant.parse("2027-03-28T01:10:00Z"), nuuk))
+    }
+    @Test fun dueWindowLooksAtPreviousDayWhenGapCrossesMidnight() {
+        val w = dueWindow(nuukSat, Instant.parse("2027-03-28T01:40:00Z"), nuuk, epoch, null)
+        assertEquals(Instant.parse("2027-03-28T01:30:00Z"), w?.start)
+    }
+    @Test fun nextStartPicksEarliestOfSeveralDays() {
+        val s = mon.copy(days = setOf(DayOfWeek.FRIDAY, DayOfWeek.TUESDAY))
+        assertEquals(at("2026-12-04T19:30"), nextStart(s, at("2026-12-03T10:00"), jkt))
+    }
+    @Test fun conflictOnSecondDayOfSet() {
+        val two = mon.copy(id = "b", days = setOf(DayOfWeek.TUESDAY, DayOfWeek.FRIDAY))
+        val fri = sched(DayOfWeek.FRIDAY, "19:30", 60)
+        assertEquals(fri, findConflict(two, listOf(fri)))
+        assertEquals(two, findConflict(fri, listOf(two)))
+    }
+    @Test fun disabledIsNeitherFrozenNorDue() {
+        val off = mon.copy(enabled = false)
+        val during = at("2026-12-07T20:00")
+        assertFalse(isFrozen(off, during, jkt))
+        assertNull(dueWindow(off, during, jkt, epoch, null))
+    }
+    @Test fun enabledExactlyAtStartIsDue() {
+        val start = at("2026-12-07T19:30")
+        assertEquals(start, dueWindow(mon, at("2026-12-07T20:00"), jkt, start, null)?.start)
+    }
 }
