@@ -23,6 +23,10 @@ android {
     }
 }
 
+kotlin {
+    jvmToolchain(17)
+}
+
 dependencies {
     implementation(project(":core"))
     implementation(platform(libs.compose.bom))
