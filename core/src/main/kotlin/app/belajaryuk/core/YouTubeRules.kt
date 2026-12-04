@@ -43,6 +43,10 @@ private val CHANNEL_SUBPAGES = setOf("videos", "playlists", "streams")
 // A channel's uploads lists (UU, UUSH, ...) are the channel itself, which cannot be registered.
 private const val UPLOADS_PLAYLIST_PREFIX = "UU"
 
+/** False for an item [registerYouTube] could never have produced, so stored data cannot add one. */
+fun isStorable(item: YouTubeItem): Boolean =
+    PLAYLIST_ID.matches(item.id) && !(item.isPlaylist && item.id.startsWith(UPLOADS_PLAYLIST_PREFIX))
+
 /** Null means "not recognised as YouTube", never "allowed". */
 fun parseYouTube(url: String): YouTubeTarget? {
     val uri = try {

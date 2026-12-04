@@ -4,12 +4,19 @@ import app.belajaryuk.core.CoreConfig
 import app.belajaryuk.core.Outcome
 import app.belajaryuk.core.RunningSession
 import app.belajaryuk.core.ScheduleState
+import app.belajaryuk.core.WebAllow
 import java.time.Duration
 import java.time.Instant
 
 enum class ThemeChoice { SYSTEM, LIGHT, DARK }
 
-data class Schedule(val state: ScheduleState, val subject: String, val intention: String, val allowedApps: Set<String>)
+data class Schedule(
+    val state: ScheduleState,
+    val subject: String,
+    val intention: String,
+    val allowedApps: Set<String>,
+    val web: WebAllow = WebAllow(),
+)
 
 data class ActiveSession(
     val running: RunningSession,
@@ -18,6 +25,7 @@ data class ActiveSession(
     val allowedApps: Set<String>,
     val lastSeenRemaining: Duration,
     val permissionLost: Boolean = false,
+    val web: WebAllow = WebAllow(),
 )
 
 data class AppSettings(

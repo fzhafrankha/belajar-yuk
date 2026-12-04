@@ -14,6 +14,7 @@ import app.belajaryuk.core.ClockReading
 import app.belajaryuk.core.CoreConfig
 import app.belajaryuk.core.Outcome
 import app.belajaryuk.core.SessionStep
+import app.belajaryuk.core.WebAllow
 import app.belajaryuk.core.endOutcome
 import app.belajaryuk.core.intentionMatches
 import app.belajaryuk.core.manualSession
@@ -72,7 +73,7 @@ internal fun planSync(
     }
     val session = when (step) {
         is SessionStep.Start -> list.first { it.state.time.id == step.session.scheduleId }.let {
-            ActiveSession(step.session, it.subject, it.intention, it.allowedApps, step.session.timing.length)
+            ActiveSession(step.session, it.subject, it.intention, it.allowedApps, step.session.timing.length, web = it.web)
         }
         // Keep may carry a timing re-anchored after a reboot.
         is SessionStep.Keep -> checkNotNull(stored).copy(running = step.session)
@@ -193,12 +194,13 @@ class SessionController(private val context: Context) {
      * False without the required permissions, during a session, while [frozenSchedules] is not empty, or
      * for an empty intention or bad length.
      */
-    fun startNow(subject: String, intention: String, minutes: Int, allowedApps: Set<String>): Boolean {
+    fun startNow(subject: String, intention: String, minutes: Int, allowedApps: Set<String>, web: WebAllow): Boolean {
         if (!permitted() || store.session != null || frozenSchedules().isNotEmpty() || !isStartable(intention, minutes)) {
             return false
         }
         val running = manualSession(minutes, readClock(context))
-        run(ActiveSession(running, subject.trim(), intention.trim(), allowedApps, running.timing.length), fresh = true)
+        val session = ActiveSession(running, subject.trim(), intention.trim(), allowedApps, running.timing.length, web = web)
+        run(session, fresh = true)
         sync()
         return true
     }

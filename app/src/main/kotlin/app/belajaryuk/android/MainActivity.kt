@@ -44,6 +44,7 @@ import app.belajaryuk.android.ui.StartNowScreen
 import app.belajaryuk.android.ui.WelcomeScreen
 import app.belajaryuk.android.ui.localized
 import app.belajaryuk.core.CoreConfig
+import app.belajaryuk.core.WebAllow
 
 sealed interface Screen {
     data object Welcome : Screen
@@ -158,7 +159,7 @@ class MainActivity : ComponentActivity() {
                             Screen.StartNow -> StartNowScreen(
                                 onStart = { subject, intention, minutes, allowedApps ->
                                     val controller = SessionController(this@MainActivity)
-                                    if (controller.startNow(subject, intention, minutes, allowedApps)) {
+                                    if (controller.startNow(subject, intention, minutes, allowedApps, WebAllow())) {
                                         screen = Screen.Home
                                         openLock()
                                         null
