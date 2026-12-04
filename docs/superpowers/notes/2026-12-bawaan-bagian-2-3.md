@@ -70,3 +70,13 @@ Temuan review bagian 2 yang belum dikerjakan. Tidak ada yang kritis menurut revi
 - Android 8 untuk perbaikan penjaga, izin, pemilih app pesan, dan layar kunci saat app di depan.
 - Pemulihan sesudah alarm presisi dicabut saat tidak ada activity app di task; penjaga di bawah batas app standby.
 - Sesi Doze 60 menit yang sungguhan.
+
+## Bawaan dari uji HP asli (2026-12-04)
+
+Sumber: `2026-12-uji-hp-asli.md`.
+
+- Belum diperbaiki: alarm jadwal terlambat (peringatan +5,7 dtk, mulai +17,3 dtk; satu kali diukur, dengan charger).
+- Belum diperbaiki: Security yang sudah tersimpan di daftar izin lama tetap dihitung di "extra apps" dan tidak bisa dicentang lepas. Kuncinya tetap memblokir.
+- Dugaan, belum diuji: layar sandi App Lock Xiaomi adalah activity milik `com.miui.securitycenter`. Bila WhatsApp, telepon, atau SMS dilindungi App Lock, membukanya saat sesi kemungkinan dilempar ke layar kunci, bertentangan dengan aturan bahwa app itu tidak pernah dikunci. Sejak Security diblokir keras, pengguna juga tidak bisa mengizinkannya.
+- Dugaan, belum diuji: di build Xiaomi lain, bila `com.miui.securitycenter` pemilik dialer atau layar panggilan, blokir keras mengeluarkannya dari daftar selalu diizinkan.
+- Belum diuji di HP: Security tetap diblokir saat sesi pada build baru; app pesan dikenal yang terpasang muncul sebagai pilihan; teks bahasa Indonesia yang baru.
