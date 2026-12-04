@@ -38,10 +38,8 @@ private val YOUTUBE_HOSTS = setOf(
 private val VIDEO_ID = Regex("[A-Za-z0-9_-]{11}")
 // Embed keywords that happen to be 11 characters long.
 private val NOT_VIDEO_IDS = setOf("videoseries", "live_stream")
-private val PLAYLIST_ID = Regex("[A-Za-z0-9_-]+")
+internal val PLAYLIST_ID = Regex("[A-Za-z0-9_-]+")
 private val CHANNEL_SUBPAGES = setOf("videos", "playlists", "streams")
-// Anchored: a "://" further in, as in a redirect's query, is not the link's own scheme.
-private val LEADING_SCHEME = Regex("^[A-Za-z][A-Za-z0-9+.-]*://")
 // A channel's uploads lists (UU, UUSH, ...) are the channel itself, which cannot be registered.
 private const val UPLOADS_PLAYLIST_PREFIX = "UU"
 
@@ -99,8 +97,7 @@ fun decideYouTube(target: YouTubeTarget, allow: YouTubeAllow): YouTubeDecision =
 
 /** What a pasted link registers. A video inside a list registers the video alone. */
 fun registerYouTube(input: String, label: String = ""): YouTubeRegistration {
-    val text = input.trim()
-    val url = if (LEADING_SCHEME.containsMatchIn(text)) text else "https://$text"
+    val url = withScheme(input)
     fun item(id: String, isPlaylist: Boolean) =
         YouTubeRegistration.Item(YouTubeItem(id, isPlaylist, label.trim()))
     return when (val target = parseYouTube(unwrapGoogleRedirect(url))) {
