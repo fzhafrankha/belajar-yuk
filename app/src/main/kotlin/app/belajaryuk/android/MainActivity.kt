@@ -5,6 +5,8 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -41,6 +43,7 @@ import app.belajaryuk.android.ui.SetupScreen
 import app.belajaryuk.android.ui.StartNowScreen
 import app.belajaryuk.android.ui.WelcomeScreen
 import app.belajaryuk.android.ui.localized
+import app.belajaryuk.core.CoreConfig
 
 sealed interface Screen {
     data object Welcome : Screen
@@ -71,6 +74,14 @@ private val ScreenSaver = Saver<Screen, String>(save = { it.toSaved() }, restore
 class MainActivity : ComponentActivity() {
     /** A completed session waiting to be shown. */
     private var finished by mutableStateOf<HistoryEntry?>(null)
+
+    // Only reads the store: sync() here would restart the session's service every tick.
+    private val handler = Handler(Looper.getMainLooper())
+    private val watchSession = object : Runnable {
+        override fun run() {
+            if (Store(this@MainActivity).session != null) openLock() else handler.postDelayed(this, CoreConfig.SCREEN_REFRESH_MS)
+        }
+    }
 
     override fun attachBaseContext(newBase: Context) =
         super.attachBaseContext(newBase.localized(Store(newBase).settings.language))
@@ -190,7 +201,8 @@ class MainActivity : ComponentActivity() {
 
     /**
      * Opening the app during a session shows the lock; sync() first restores one after a force-stop.
-     * Without a session, a completed one not shown yet gets its done screen.
+     * Without a session, a completed one not shown yet gets its done screen, and a scheduled session
+     * that starts while this screen is in front opens the lock.
      */
     override fun onResume() {
         super.onResume()
@@ -203,8 +215,18 @@ class MainActivity : ComponentActivity() {
                 store.pendingDone = null
                 finished = it
             }
+            handler.postDelayed(watchSession, CoreConfig.SCREEN_REFRESH_MS)
         }
     }
 
-    private fun openLock() = startActivity(Intent(this, LockActivity::class.java))
+    override fun onPause() {
+        handler.removeCallbacks(watchSession)
+        super.onPause()
+    }
+
+    /** Stops the watch too, so a start from this screen does not open the lock a second time. */
+    private fun openLock() {
+        handler.removeCallbacks(watchSession)
+        startActivity(Intent(this, LockActivity::class.java))
+    }
 }
