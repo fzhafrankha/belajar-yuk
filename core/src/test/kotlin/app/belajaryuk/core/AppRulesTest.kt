@@ -2,6 +2,8 @@ package app.belajaryuk.core
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class AppRulesTest {
     private val ctx = AllowContext(
@@ -31,5 +33,21 @@ class AppRulesTest {
         val empty = ctx.copy(sessionAllowed = emptySet())
         assertEquals(AppDecision.BLOCK, decideApp("pdf", empty))
         assertEquals(AppDecision.ALLOW, decideApp("dial", empty))
+    }
+
+    private val built = allowContext("me", "dial", "sms", "contacts", "settings",
+        system = setOf("emergency", "settings"), hardBlocked = setOf("settings", "installer"),
+        sessionAllowed = setOf("pdf", "installer"))
+
+    @Test fun settingsNeverBecomesAlwaysAllowed() {
+        assertTrue(shouldBlock("settings", built))
+        assertTrue(shouldBlock("installer", built))
+        assertFalse(shouldBlock("emergency", built))
+        assertFalse(shouldBlock("com.whatsapp", built)) // pengirim pesan yang ditolak → WhatsApp
+    }
+    @Test fun blocksEverythingElse() {
+        assertTrue(shouldBlock("game", built))
+        assertFalse(shouldBlock(null, built))
+        assertFalse(shouldBlock("pdf", built))
     }
 }

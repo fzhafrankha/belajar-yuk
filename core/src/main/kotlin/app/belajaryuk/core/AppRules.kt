@@ -30,3 +30,28 @@ fun decideApp(pkg: String, ctx: AllowContext): AppDecision = when (pkg) {
     in ctx.sessionAllowed -> AppDecision.ALLOW
     else -> AppDecision.BLOCK
 }
+
+/** Keeps Settings and installers out of the always-allowed set when they arrive as [system] or [messenger]. */
+fun allowContext(
+    ownPackage: String,
+    dialer: String?,
+    sms: String?,
+    contacts: String?,
+    messenger: String?,
+    system: Set<String>,
+    hardBlocked: Set<String>,
+    sessionAllowed: Set<String>,
+): AllowContext = AllowContext(
+    ownPackage = ownPackage,
+    alwaysAllowed = alwaysAllowed(
+        dialer, sms, contacts,
+        messenger = messenger?.takeUnless { it in hardBlocked },
+        system = system - hardBlocked,
+    ),
+    sessionAllowed = sessionAllowed,
+    hardBlocked = hardBlocked,
+)
+
+/** A null [front] means the foreground app is unknown, so nothing is blocked. */
+fun shouldBlock(front: String?, ctx: AllowContext): Boolean =
+    front != null && decideApp(front, ctx) == AppDecision.BLOCK
