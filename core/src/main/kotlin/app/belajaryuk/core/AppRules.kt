@@ -2,6 +2,9 @@ package app.belajaryuk.core
 
 val WHATSAPP_PACKAGES: Set<String> = setOf("com.whatsapp", "com.whatsapp.w4b")
 
+/** The Google app opens web pages itself, though it does not answer as a browser. */
+const val GOOGLE_APP_PACKAGE = "com.google.android.googlequicksearchbox"
+
 /**
  * The only apps that may take WhatsApp's place: anything that merely takes text also lets in video
  * editors and social feeds. Each id was checked on its Google Play page; the ".web" build is the one

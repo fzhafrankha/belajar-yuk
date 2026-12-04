@@ -44,6 +44,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.belajaryuk.android.R
+import app.belajaryuk.android.data.Codec
 import app.belajaryuk.android.data.Schedule
 import app.belajaryuk.android.data.Store
 import app.belajaryuk.android.session.ScheduleChange
@@ -51,6 +52,7 @@ import app.belajaryuk.android.session.SessionController
 import app.belajaryuk.core.CoreConfig
 import app.belajaryuk.core.ScheduleState
 import app.belajaryuk.core.ScheduleTime
+import app.belajaryuk.core.WebAllow
 import app.belajaryuk.core.intentionMatches
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -139,15 +141,22 @@ fun ScheduleScreen(scheduleId: String?, onDone: () -> Unit, onSetup: () -> Unit)
     }
     var apps by rememberSaveable { mutableStateOf(ArrayList(old?.allowedApps.orEmpty())) }
     var picking by rememberSaveable { mutableStateOf(false) }
+    var webText by rememberSaveable { mutableStateOf(Codec.encodeWeb(old?.web ?: WebAllow())) }
+    var editingWeb by rememberSaveable { mutableStateOf(false) }
     var pickingTime by rememberSaveable { mutableStateOf(false) }
     var confirmingDelete by rememberSaveable { mutableStateOf(false) }
     var savedOff by rememberSaveable { mutableStateOf(false) }
     var refused by remember { mutableStateOf<ScheduleChange?>(null) }
     val frozen by rememberPolled { id in SessionController(context).frozenSchedules() }
     val start = LocalTime.ofSecondOfDay(startMinute * 60L)
+    val web = remember(webText) { Codec.decodeWeb(webText) }
 
     if (picking) {
         AppPicker(apps, { apps = ArrayList(it) }, onDone = { picking = false })
+        return
+    }
+    if (editingWeb) {
+        WebAllowEditor(web, { webText = Codec.encodeWeb(it) }, onDone = { editingWeb = false })
         return
     }
     BackHandler(onBack = onDone)
@@ -236,6 +245,9 @@ fun ScheduleScreen(scheduleId: String?, onDone: () -> Unit, onSetup: () -> Unit)
             Text(stringResource(R.string.apps_choose))
         }
         Text(stringResource(R.string.apps_always), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        OutlinedButton({ editingWeb = true }, Modifier.fillMaxWidth(), enabled = !frozen) {
+            Text(stringResource(R.string.web_button, web.entryCount))
+        }
         refused?.let { change ->
             refusalText(change)?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         }
@@ -244,7 +256,7 @@ fun ScheduleScreen(scheduleId: String?, onDone: () -> Unit, onSetup: () -> Unit)
                 val time = ScheduleTime(id, days.map(DayOfWeek::of).toSet(), start, minutes ?: 0)
                 val draft = Schedule(
                     ScheduleState(time, Instant.EPOCH, null),
-                    subject.trim(), intention.trim(), apps.toSet(),
+                    subject.trim(), intention.trim(), apps.toSet(), web,
                 )
                 when (val change = SessionController(context).saveSchedule(draft)) {
                     is ScheduleChange.Applied -> if (change.switchedOff) savedOff = true else onDone()
