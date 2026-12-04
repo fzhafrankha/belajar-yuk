@@ -1,5 +1,6 @@
 package app.belajaryuk.android.lock
 
+import android.webkit.ServiceWorkerClient
 import android.webkit.ServiceWorkerController
 import android.webkit.WebView
 import androidx.activity.compose.BackHandler
@@ -19,6 +20,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,6 +70,10 @@ fun BrowserScreen(
             webViewClient = gate
             if (startUrl.isNotEmpty()) gate.open(this, startUrl)
         }
+    }
+    // The client is process-wide: without this the player would inherit the browser's gate.
+    DisposableEffect(Unit) {
+        onDispose { ServiceWorkerController.getInstance().setServiceWorkerClient(ServiceWorkerClient()) }
     }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { webView.onPause() }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { webView.onResume() }

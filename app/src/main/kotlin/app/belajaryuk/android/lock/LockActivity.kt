@@ -58,11 +58,15 @@ import app.belajaryuk.android.ui.BelajarTheme
 import app.belajaryuk.android.ui.DarkAmber
 import app.belajaryuk.android.ui.formatTime
 import app.belajaryuk.android.ui.localized
+import app.belajaryuk.android.ui.webViewVersion
 import app.belajaryuk.core.GOOGLE_HOME_URL
 import app.belajaryuk.core.WebAllow
 import app.belajaryuk.core.Window
+import app.belajaryuk.core.YouTubeDecision
+import app.belajaryuk.core.YouTubeItem
 import app.belajaryuk.core.isBroadDomain
 import app.belajaryuk.core.remaining
+import app.belajaryuk.core.webViewSupportsPlayer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -169,6 +173,7 @@ private fun LockScreen(onGone: () -> Unit, open: (Intent) -> Unit, onEmergency: 
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { exitingFor = null }
     // The open browser and its start address, kept when leaving so Home and back finds the page again.
     var browsing by remember { mutableStateOf<Pair<Window, String>?>(null) }
+    var playing by remember { mutableStateOf<Pair<Window, YouTubeDecision>?>(null) }
     // Reread every second while shown: the service, an alarm or the clock may have changed the session.
     LifecycleResumeEffect(Unit) {
         val ticker = scope.launch {
@@ -198,9 +203,22 @@ private fun LockScreen(onGone: () -> Unit, open: (Intent) -> Unit, onEmergency: 
         )
         return
     }
+    playing?.takeIf { it.first == s.running.window }?.let { (_, play) ->
+        PlayerScreen(play, left, onClose = { playing = null })
+        return
+    }
     browsing?.takeIf { it.first == s.running.window }?.let { (_, url) ->
-        // The YouTube player comes with task 7; until then a registered video link does nothing.
-        BrowserScreen(s.web, url, left, onPlay = {}, onClose = { browsing = null })
+        BrowserScreen(
+            s.web,
+            url,
+            left,
+            // The player takes the browser's place, and its button leads back to the lock.
+            onPlay = {
+                browsing = null
+                playing = s.running.window to it
+            },
+            onClose = { browsing = null },
+        )
         return
     }
     val subject = s.subject.ifBlank { stringResource(R.string.session_untitled) }
@@ -229,6 +247,7 @@ private fun LockScreen(onGone: () -> Unit, open: (Intent) -> Unit, onEmergency: 
         AppRow(stringResource(R.string.lock_always_open), always, open)
         AppRow(stringResource(R.string.lock_session_apps), sessionApps, open)
         WebRow(s.web) { browsing = s.running.window to it }
+        YouTubeRow(s.web.youtube) { playing = s.running.window to it }
         Button(onClick = onEmergency) {
             Text(stringResource(R.string.lock_emergency_call))
         }
@@ -272,6 +291,36 @@ private fun WebRow(web: WebAllow, open: (String) -> Unit) {
             if (web.google) FilledTonalButton(onClick = { open(GOOGLE_HOME_URL) }) { Text("Google") }
             if (web.sites.isNotEmpty()) {
                 FilledTonalButton(onClick = { open("") }) { Text(stringResource(R.string.lock_type_address)) }
+            }
+        }
+    }
+}
+
+/** The session's videos and playlists, or how to make them playable when the WebView is too old. */
+@Composable
+private fun YouTubeRow(items: List<YouTubeItem>, play: (YouTubeDecision) -> Unit) {
+    if (items.isEmpty()) return
+    val supported = remember { webViewSupportsPlayer(webViewVersion()) }
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            stringResource(R.string.web_youtube),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (!supported) {
+            Text(stringResource(R.string.web_youtube_update_webview), textAlign = TextAlign.Center)
+            return@Column
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+            for (item in items) {
+                FilledTonalButton(
+                    onClick = {
+                        play(
+                            if (item.isPlaylist) YouTubeDecision.PlayPlaylist(item.id)
+                            else YouTubeDecision.PlayVideo(item.id),
+                        )
+                    },
+                ) { Text(item.label.ifBlank { item.id }) }
             }
         }
     }

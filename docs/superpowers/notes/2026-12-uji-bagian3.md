@@ -88,3 +88,65 @@ Cara membedakan blokir dari muat sungguhan: respons blokir gerbang berstatus `40
 - `./gradlew :app:connectedDebugAndroidTest`: 3 tes LULUS di `BelajarYuk_API_35` dan `BelajarYuk_API_26`, juga pada `3a3d024`. Langkah 2 (GAGAL kompilasi sebelum implementasi) diperiksa dengan `:app:compileDebugAndroidTestKotlin`.
 - `./gradlew :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`: `BUILD SUCCESSFUL`, 197 tes unit, 0 gagal; lint 0 error.
 - Sesudah uji, app sudah dicopot dari kedua AVD (oleh `connectedDebugAndroidTest`) dan Jangan Ganggu dimatikan. Di Android 8 Jangan Ganggu masih menyala dari sesi uji dan dimatikan lewat ubin pengaturan cepat.
+
+## Task 7: pemutar YouTube
+
+Dijalankan 5 Desember 2026 di cabang `tahap1-bagian3`. **Semua hasil berasal dari emulator tanpa layar (headless).**
+
+### Kesimpulan
+
+- Video dan playlist terdaftar terputar di Android 15 sesudah ketukan, dengan cookie pihak ketiga dimatikan.
+- Android 8 (WebView 58): daftar diganti petunjuk memperbarui WebView, juga bila video dibuka dari browser.
+- **Ditemukan dan diperbaiki saat uji:** Home tidak menghentikan video. Kunci kembali ke depan dalam kurang dari 1 detik, sebelum activity sempat `onStop`; yang terjadi hanya `onPause` lalu `onResume`. Sekarang pemutar menjeda WebView pada `onPause`. Akibatnya sesudah Home pemutar **tetap terbuka dalam keadaan terjeda**, tidak tertutup. Pemutar baru tertutup bila activity sampai `onStop` (misalnya layar dimatikan).
+- Uji jalan: 26 LULUS, 0 GAGAL, 7 TIDAK DIUJI.
+
+### Cara memeriksa suara
+
+Emulator dijalankan tanpa jendela, jadi suara **tidak didengar**. Yang diperiksa: `adb shell dumpsys audio` (ada atau tidaknya pemutar audio milik app dengan `state:started`), tangkapan layar yang gambarnya berubah atau diam, dan posisi waktu di pemutar. Sesaat sesudah video terjeda, pemutar audio masih bisa tercatat `state:started`; sekitar 20 detik kemudian sudah tidak ada.
+
+### Lingkungan
+
+Sama dengan Task 6 (AVD dan versi WebView). APK debug dari pohon kerja sebelum commit task ini. Baris 6, 8 dan 9, serta bagian "video tetap jalan" di baris 7, hanya dijalankan dengan build sebelum perbaikan `onPause` (selisihnya hanya jeda dan lanjut WebView); baris lain dijalankan atau diulang dengan build sesudahnya. Izin diberikan lewat `adb` atau halaman pengaturan. Sesi dimulai lewat "Mulai sekarang", daftar diisi lewat layar "Situs dan YouTube" (situs `httpbin.org`, satu video Blender Foundation, satu playlist MIT OpenCourseWare). Tidak ada login dan tidak ada data pribadi yang diketik. Tautan uji di baris 16 dan 18-20 disisipkan ke halaman lewat WebView DevTools (build debug), lalu diketuk dengan `adb shell input tap`.
+
+### Hasil uji jalan, Android 15
+
+| # | Uji | Hasil |
+|---|---|---|
+| 1 | Layar kunci menampilkan video dan playlist dengan namanya | **LULUS** |
+| 2 | Video tidak mulai sendiri; terputar sesudah ketukan (gambar berubah, audio `started`) | **LULUS** |
+| 3 | Playlist terputar sesudah ketukan, ada tombol video sebelumnya dan berikutnya | **LULUS** |
+| 4 | Cookie pihak ketiga mati: video dan playlist jalan, tidak ada error 152/153 | **LULUS** |
+| 5 | `origin` dan alamat dasar halaman `https://app.belajaryuk.android`; app hanya memberi `rel=0` dan `origin`, ditambah `listType` dan `list` untuk playlist (parameter lain ditambahkan IFrame API sendiri) | **LULUS** |
+| 6 | Ukuran: potret 393×222 dp; lanskap lebar penuh, tinggi 297 dp; baris sisa waktu di atas pemutar, tidak menumpuk | **LULUS** |
+| 7 | Layar penuh masuk; Back keluar dari layar penuh dulu, video tetap jalan | **LULUS** |
+| 8 | Keluar dari layar penuh lewat tombol pemutar | **LULUS** |
+| 9 | Putar layar ke lanskap saat video jalan: terus jalan, tidak mulai ulang | **LULUS** |
+| 10 | Ketuk judul video: `ACTION_VIEW` + `BROWSABLE` dikirim, kunci mengambil alih lagi, tidak crash, video terjeda | **LULUS** |
+| 11 | Home saat video jalan: video terjeda di posisi saat Home, tidak ada pemutar audio sesudahnya | **LULUS** (sesudah perbaikan) |
+| 12 | Home dari layar penuh: terjeda; Back dua kali kembali ke layar kunci yang tampil normal | **LULUS** |
+| 13 | Layar dimatikan saat video jalan: pemutar tertutup, audio berhenti, layar kunci tampil | **LULUS** |
+| 14 | "Kembali ke kunci" dan Back menutup pemutar | **LULUS** |
+| 15 | Alamat ketikan di browser: video terdaftar dan playlist terdaftar membuka pemutar | **LULUS** |
+| 16 | Ketuk tautan ke video terdaftar di halaman situs yang diizinkan: pemutar terbuka | **LULUS** |
+| 17 | Video tidak terdaftar (ketikan `youtu.be` dan `watch?v=`, juga tautan diketuk): "Blocked" | **LULUS** |
+| 18 | Dari halaman pemutar: `intent:` (jendela sama dan baru), `market:`, `tel:`, `file:` diketuk: tidak ada yang dikirim ke app lain | **LULUS** |
+| 19 | Dari halaman pemutar: tautan `https` jendela sama, jendela baru, dan `window.open`: dikirim ke sistem, halaman pemutar tetap, jendela baru tidak memuat apa pun | **LULUS** |
+| 20 | Formulir POST ke youtube.com sebagai halaman utama: halaman youtube.com tidak dimuat; pemutar menampilkan halaman galat WebView sampai ditutup | **LULUS** |
+| 21 | Proses renderer mati (`Page.crash`): pemutar tertutup, app dan kunci tetap, video bisa dibuka lagi | **LULUS** |
+| 22 | Sesi berakhir saat video layar penuh: "Session finished", tidak ada tampilan hitam tersisa, tidak ada audio, Jangan Ganggu mati | **LULUS** |
+| 23 | Berhenti lebih awal sesudah memakai pemutar: Jangan Ganggu mati | **LULUS** |
+| 24 | Tautan keluar saat tidak ada app yang menanganinya | **TIDAK DIUJI** |
+| 25 | Tautan non-web dari dalam bingkai YouTube sendiri (saringan skema diuji di `PlayerLinkTest`) | **TIDAK DIUJI** |
+| 26 | Klien service worker browser sudah dilepas saat pemutar jalan | **TIDAK DIUJI** |
+| 27 | Suara benar-benar terdengar | **TIDAK DIUJI** |
+| 28 | Tombol bagikan, logo YouTube, nama channel, video terkait dan layar akhir | **TIDAK DIUJI** |
+| 29 | Layar penuh di orientasi lanskap | **TIDAK DIUJI** |
+
+### Android 8 (WebView 58)
+
+| # | Uji | Hasil |
+|---|---|---|
+| 30 | Layar kunci: daftar YouTube diganti petunjuk memperbarui WebView | **LULUS** |
+| 31 | Alamat video terdaftar diketik di browser: petunjuk yang sama, tanpa pemutar, tidak crash | **LULUS** |
+| 32 | Berhenti lebih awal: Jangan Ganggu mati | **LULUS** |
+| 33 | Sesi di Android 8 berjalan sampai waktunya habis | **TIDAK DIUJI** |
