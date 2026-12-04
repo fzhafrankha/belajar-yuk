@@ -46,7 +46,7 @@
     <string name="autostart_other">If your phone\'s settings have autostart or background limits, allow this app there.</string>
     <string name="autostart_untested">Menu names may differ between phones and versions.</string>
     <string name="messenger_title">Messaging app</string>
-    <string name="messenger_intro">WhatsApp stays open during sessions. You can swap it for one other messaging app.</string>
+    <string name="messenger_intro">WhatsApp stays open during sessions. You can swap it for one other messaging app. Only well-known messaging apps installed on this phone are listed.</string>
     <string name="messenger_locked">This cannot be changed while a session is running or about to start.</string>
     <string name="messenger_whatsapp">WhatsApp and WhatsApp Business (default)</string>
 

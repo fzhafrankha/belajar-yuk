@@ -11,6 +11,7 @@ import android.provider.Settings
 import android.provider.Telephony
 import android.telecom.TelecomManager
 import app.belajaryuk.core.AllowContext
+import app.belajaryuk.core.KNOWN_MESSENGER_PACKAGES
 import app.belajaryuk.core.SECURITY_MANAGER_PACKAGES
 import app.belajaryuk.core.WHATSAPP_PACKAGES
 import app.belajaryuk.core.allowContext
@@ -58,7 +59,7 @@ fun lockContext(context: Context, sessionAllowed: Set<String>, messenger: String
         sms = Telephony.Sms.getDefaultSmsPackage(context)?.takeUnless { it in hardBlocked },
         contacts = defaultContacts?.takeUnless { it in hardBlocked },
         // A stored messenger that is gone or no longer qualifies falls back to WhatsApp.
-        messenger = messenger?.takeIf { it in messengerPackages(pm, context.packageName, hardBlocked) },
+        messenger = messenger?.takeIf { it in messengerPackages(pm, hardBlocked) },
         system = if (defaultContacts == null) system + systemContacts else system,
         hardBlocked = hardBlocked,
         sessionAllowed = sessionAllowed,
@@ -104,7 +105,7 @@ private fun List<AppEntry>.sortedByLabel() = sortedWith(compareBy(Collator.getIn
 
 /** Apps that can take WhatsApp's place. WhatsApp itself is the null choice, which keeps both its apps. */
 fun messengerCandidates(context: Context): List<AppEntry> {
-    val packages = messengerPackages(context.packageManager, context.packageName, hardBlocked(context))
+    val packages = messengerPackages(context.packageManager, hardBlocked(context))
     return launcherApps(context.packageManager) { it in packages }
 }
 
@@ -129,26 +130,19 @@ private fun hardBlocked(context: Context): Set<String> {
         SECURITY_MANAGER_PACKAGES
 }
 
-private fun messengerPackages(pm: PackageManager, ownPackage: String, hardBlocked: Set<String>): Set<String> =
+private fun messengerPackages(pm: PackageManager, hardBlocked: Set<String>): Set<String> =
     eligibleMessengers(
         launchable = pm.activities(launcherIntent()).map { it.activityInfo.packageName }.toSet(),
-        takesText = pm.activities(Intent(Intent.ACTION_SEND).setType("text/plain"))
-            .map { it.activityInfo.packageName }.toSet(),
-        // The Google app answers web searches, so as the messenger it would keep the web open too.
-        browsers = browsers(pm) + pm.activities(Intent(Intent.ACTION_WEB_SEARCH)).map { it.activityInfo.packageName },
+        browsers = browsers(pm),
         hardBlocked = hardBlocked,
-        ownPackage = ownPackage,
     )
 
-/** A browser or YouTube as the messenger would keep the web or video open in every session. */
+/** A browser as the messenger would keep the web open in every session. */
 internal fun eligibleMessengers(
     launchable: Set<String>,
-    takesText: Set<String>,
     browsers: Set<String>,
     hardBlocked: Set<String>,
-    ownPackage: String,
-): Set<String> =
-    (launchable intersect takesText) - browsers - hardBlocked - WHATSAPP_PACKAGES - YOUTUBE_PACKAGE - ownPackage
+): Set<String> = (launchable intersect KNOWN_MESSENGER_PACKAGES) - browsers - hardBlocked
 
 /** Apps that open any web address. MATCH_ALL, or Android may answer with the default browser only. */
 private fun browsers(pm: PackageManager): Set<String> = listOf("https://example.com", "http://example.com")

@@ -45,7 +45,7 @@
     <string name="autostart_other">Bila Pengaturan HP punya batasan mulai otomatis atau latar belakang, izinkan app ini di sana.</string>
     <string name="autostart_untested">Nama menu bisa berbeda antar HP dan versi.</string>
     <string name="messenger_title">App pesan</string>
-    <string name="messenger_intro">WhatsApp tetap bisa dibuka selama sesi. Kamu boleh menggantinya dengan satu app pesan lain.</string>
+    <string name="messenger_intro">WhatsApp tetap bisa dibuka selama sesi. Kamu boleh menggantinya dengan satu app pesan lain. Hanya app pesan terkenal yang terpasang di HP ini yang ditampilkan.</string>
     <string name="messenger_locked">Tidak bisa diubah saat sesi berjalan atau segera mulai.</string>
     <string name="messenger_whatsapp">WhatsApp dan WhatsApp Business (bawaan)</string>
 

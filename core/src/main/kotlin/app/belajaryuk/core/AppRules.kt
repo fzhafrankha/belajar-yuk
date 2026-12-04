@@ -3,6 +3,24 @@ package app.belajaryuk.core
 val WHATSAPP_PACKAGES: Set<String> = setOf("com.whatsapp", "com.whatsapp.w4b")
 
 /**
+ * The only apps that may take WhatsApp's place: anything that merely takes text also lets in video
+ * editors and social feeds. Each id was checked on its Google Play page; the ".web" build is the one
+ * from telegram.org, checked in Telegram's own source.
+ */
+val KNOWN_MESSENGER_PACKAGES: Set<String> = setOf(
+    "org.telegram.messenger",
+    "org.telegram.messenger.web",
+    "org.thoughtcrime.securesms",
+    "jp.naver.line.android",
+    "com.facebook.orca",
+    "com.viber.voip",
+    "com.tencent.mm",
+    "com.kakao.talk",
+    "com.zing.zalo",
+    "com.imo.android.imoim",
+)
+
+/**
  * Xiaomi's Security app holds App info with Force stop, Uninstall and Clear data, so it is blocked like
  * Settings. No standard intent names it.
  * shortcut: only Xiaomi's manager was observed, add another vendor's only once it is seen on a device.

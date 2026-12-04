@@ -1,33 +1,30 @@
 package app.belajaryuk.android.system
 
+import app.belajaryuk.core.KNOWN_MESSENGER_PACKAGES
 import app.belajaryuk.core.WHATSAPP_PACKAGES
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class MessengerChoiceTest {
-    @Test fun onlyAPlainTextTakingAppCanReplaceWhatsApp() {
-        val takesText = setOf("signal", "browser", "com.google.android.youtube", "store", "me", "hidden") +
-            WHATSAPP_PACKAGES
+    private val telegram = "org.telegram.messenger"
+    private val signal = "org.thoughtcrime.securesms"
+
+    @Test fun onlyAKnownAndLaunchableAppCanReplaceWhatsApp() {
+        val others = setOf("videoeditor", "socialfeed", "com.google.android.youtube") + WHATSAPP_PACKAGES
         val eligible = eligibleMessengers(
-            launchable = takesText - "hidden" + "calculator",
-            takesText = takesText,
-            browsers = setOf("browser"),
-            hardBlocked = setOf("store"),
-            ownPackage = "me",
+            launchable = others + signal,
+            browsers = emptySet(),
+            hardBlocked = emptySet(),
         )
-        assertEquals(setOf("signal"), eligible)
+        assertEquals(setOf(signal), eligible) // telegram is known but not installed
     }
 
-    /** messengerPackages passes web-search owners (the Google app) in with the browsers. */
-    @Test fun aWebSearchAppCannotReplaceWhatsApp() {
-        val apps = setOf("signal", "com.google.android.googlequicksearchbox")
+    @Test fun aBrowserOrHardBlockedAppCannotReplaceWhatsApp() {
         val eligible = eligibleMessengers(
-            launchable = apps,
-            takesText = apps,
-            browsers = setOf("com.google.android.googlequicksearchbox"),
-            hardBlocked = emptySet(),
-            ownPackage = "me",
+            launchable = KNOWN_MESSENGER_PACKAGES,
+            browsers = setOf(telegram),
+            hardBlocked = setOf(signal),
         )
-        assertEquals(setOf("signal"), eligible)
+        assertEquals(KNOWN_MESSENGER_PACKAGES - telegram - signal, eligible)
     }
 }
