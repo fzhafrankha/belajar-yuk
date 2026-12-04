@@ -105,6 +105,52 @@ class LockWatchTest {
         assertTrue(w.canLock)
     }
 
+    @Test fun watchdogTripsAfterTheLimitOfCountedPolls() {
+        val w = CoverWatchdog(3)
+        repeat(2) { assertTrue(w.blocked(countable = true)) }
+        assertFalse(w.blocked(countable = true))
+        assertTrue(w.tripped)
+    }
+
+    @Test fun watchdogDoesNotCountWhileTheScreenIsOffOrLocked() {
+        val w = CoverWatchdog(2)
+        repeat(10) { assertTrue(w.blocked(countable = false)) }
+        assertFalse(w.tripped)
+        assertTrue(w.blocked(countable = true))
+        assertFalse(w.tripped)
+    }
+
+    @Test fun lockInFrontResetsTheCount() {
+        val w = CoverWatchdog(3)
+        repeat(2) { w.blocked(countable = true) }
+        w.lockInFront()
+        repeat(2) { assertTrue(w.blocked(countable = true)) }
+        assertFalse(w.tripped)
+    }
+
+    @Test fun anAllowedAppResetsTheCount() {
+        val w = CoverWatchdog(3)
+        repeat(2) { w.blocked(countable = true) }
+        w.allowed()
+        repeat(2) { assertTrue(w.blocked(countable = true)) }
+        assertFalse(w.tripped)
+    }
+
+    @Test fun noCoverAfterTrippingUntilTheLockIsInFront() {
+        val w = CoverWatchdog(1)
+        assertFalse(w.blocked(countable = true))
+        w.allowed()
+        assertFalse(w.blocked(countable = false))
+        assertTrue(w.tripped)
+        w.lockInFront()
+        assertFalse(w.tripped)
+        assertTrue(w.blocked(countable = false))
+    }
+
+    @Test fun watchdogWaitsLongerThanAndroid8sStartDelay() {
+        assertTrue(CoreConfig.LOCK_START_LIMIT_POLLS * CoreConfig.LOCK_POLL_MS >= 8_000)
+    }
+
     @Test fun lostReadingsTakeAFewSeconds() {
         assertTrue(CoreConfig.PERMISSION_OFF_READINGS * CoreConfig.LOCK_POLL_MS >= 3_000)
     }

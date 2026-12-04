@@ -20,6 +20,10 @@ object CoreConfig {
     // Off readings in a row, LOCK_POLL_MS apart (5 s), before a permission counts as lost:
     // Android 8 briefly reads the overlay permission as off around system pages.
     const val PERMISSION_OFF_READINGS = 10
+
+    // Polls (10 s) a blocked app may stay covered without the lock screen coming in front;
+    // Android 8 delays the lock about 5 s after Home.
+    const val LOCK_START_LIMIT_POLLS = 20
     const val DEFAULT_NOW_MINUTES = 25
     const val MIN_EXIT_WAIT_SECONDS = 30
     const val SETUP_REFRESH_MS = 1_000L

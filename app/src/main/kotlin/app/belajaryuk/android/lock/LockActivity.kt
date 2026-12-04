@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.telecom.TelecomManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.addCallback
@@ -79,7 +80,7 @@ class LockActivity : ComponentActivity() {
         setContent {
             BelajarTheme(dark = true) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    LockScreen(onGone = ::finish, open = ::open)
+                    LockScreen(onGone = ::finish, open = { open(it) }, onEmergency = ::dial)
                 }
             }
         }
@@ -91,12 +92,21 @@ class LockActivity : ComponentActivity() {
     }
 
     /** In a task of its own, so the app picks up where it was and not on this screen. */
-    private fun open(intent: Intent) {
-        try {
-            startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        } catch (_: ActivityNotFoundException) {
-            // Uninstalled since the list was built.
-        }
+    private fun open(intent: Intent): Boolean = try {
+        startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        true
+    } catch (_: ActivityNotFoundException) {
+        // Uninstalled since the list was built.
+        false
+    }
+
+    /**
+     * The default dialer, which the lock always lets through, or any dialer if that fails.
+     * ACTION_DIAL needs no CALL_PHONE permission; the dialer places emergency calls itself.
+     */
+    private fun dial() {
+        val dialer = getSystemService(TelecomManager::class.java)?.defaultDialerPackage
+        if (dialer == null || !open(Intent(Intent.ACTION_DIAL).setPackage(dialer))) open(Intent(Intent.ACTION_DIAL))
     }
 
     companion object {
@@ -117,7 +127,7 @@ class LockActivity : ComponentActivity() {
 }
 
 @Composable
-private fun LockScreen(onGone: () -> Unit, open: (Intent) -> Unit) {
+private fun LockScreen(onGone: () -> Unit, open: (Intent) -> Unit, onEmergency: () -> Unit) {
     val context = LocalContext.current
     val store = remember { Store(context) }
     var session by remember { mutableStateOf<ActiveSession?>(null) }
@@ -161,8 +171,7 @@ private fun LockScreen(onGone: () -> Unit, open: (Intent) -> Unit) {
         Text(endsAt, color = MaterialTheme.colorScheme.onSurfaceVariant)
         AppRow(stringResource(R.string.lock_always_open), always, open)
         AppRow(stringResource(R.string.lock_session_apps), sessionApps, open)
-        // ACTION_DIAL needs no CALL_PHONE permission; the dialer places emergency calls itself.
-        Button(onClick = { open(Intent(Intent.ACTION_DIAL)) }) {
+        Button(onClick = onEmergency) {
             Text(stringResource(R.string.lock_emergency_call))
         }
         // Early exit comes with its own screen later.

@@ -58,3 +58,32 @@ internal class PermissionWatch(private val needed: Int) {
     val canLock: Boolean get() = usageOff < needed && overlayOff < needed
     val anyLost: Boolean get() = !canLock || dndOff >= needed
 }
+
+/**
+ * Gives up the overlay when the lock screen never comes in front: some phones refuse the start in
+ * silence, and the overlay alone would leave a dark screen with no emergency call until the end.
+ * Polls count only while the user can see and use the screen.
+ */
+internal class CoverWatchdog(private val limit: Int) {
+    private var count = 0
+
+    /** Stays true, with no overlay, until the lock screen is really in front. */
+    var tripped = false
+        private set
+
+    /** A poll that wants the lock in front; true while the overlay may cover. */
+    fun blocked(countable: Boolean): Boolean {
+        if (tripped) return false
+        if (countable && ++count >= limit) tripped = true
+        return !tripped
+    }
+
+    fun allowed() {
+        count = 0
+    }
+
+    fun lockInFront() {
+        count = 0
+        tripped = false
+    }
+}

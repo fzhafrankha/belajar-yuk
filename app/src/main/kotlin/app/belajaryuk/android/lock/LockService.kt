@@ -1,6 +1,7 @@
 package app.belajaryuk.android.lock
 
 import android.annotation.SuppressLint
+import android.app.KeyguardManager
 import android.app.Service
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
@@ -14,6 +15,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.PowerManager
 import android.view.View
 import android.view.WindowManager
 import app.belajaryuk.android.R
@@ -42,6 +44,7 @@ class LockService : Service() {
 
     private val tracker = ForegroundTracker()
     private val permissions = PermissionWatch(CoreConfig.PERMISSION_OFF_READINGS)
+    private val watchdog = CoverWatchdog(CoreConfig.LOCK_START_LIMIT_POLLS)
     private var overlay: View? = null
 
     // Built once per session and again when apps change: it makes many PackageManager calls.
@@ -129,11 +132,7 @@ class LockService : Service() {
         val session = store.session ?: return uncover()
         val p = permissionStatus(this)
         permissions.read(p.usage, p.overlay, p.dnd)
-        if (permissions.anyLost && !session.permissionLost) {
-            // Only on the change, from a fresh read, so the heartbeat's lastSeenRemaining is kept.
-            store.session = session.copy(permissionLost = true)
-            Notifications.showPermissionWarning(this)
-        }
+        if (permissions.anyLost && !session.permissionLost) markLost(store)
         if (!permissions.canLock) {
             // Without usage access the last known app goes stale; without the overlay nothing can be covered.
             tracker.forget()
@@ -143,16 +142,32 @@ class LockService : Service() {
         val front = tracker.front
         // An app still unknown after reading counts as blocked: the lock's own event then makes it known.
         if (front == null || shouldBlock(front, lockFor(session))) {
-            cover()
+            if (watchdog.blocked(countable = canSeeScreen())) cover() else uncover()
             try {
                 startActivity(Intent(this, LockActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             } catch (_: RuntimeException) {
                 // Tried again on the next poll.
             }
         } else {
+            watchdog.allowed()
             uncover()
         }
+        if (watchdog.tripped && !session.permissionLost) markLost(store)
     }
+
+    /** The lock cannot work: warn, and record it so the session ends as interrupted. */
+    private fun markLost(store: Store) {
+        // A fresh read, so the heartbeat's lastSeenRemaining is kept; written only on the change.
+        val s = store.session ?: return
+        if (s.permissionLost) return
+        store.session = s.copy(permissionLost = true)
+        Notifications.showPermissionWarning(this)
+    }
+
+    /** Screen on and not locked: only then is a lock screen that never comes a real failure. */
+    private fun canSeeScreen(): Boolean =
+        getSystemService(PowerManager::class.java).isInteractive &&
+            !getSystemService(KeyguardManager::class.java).isKeyguardLocked
 
     private fun lockFor(session: ActiveSession): AllowContext {
         val key = session.running.window to session.allowedApps
@@ -215,6 +230,7 @@ class LockService : Service() {
         fun lockInFront() {
             instance?.let {
                 it.tracker.inFront(it.packageName)
+                it.watchdog.lockInFront()
                 it.uncover()
             }
         }

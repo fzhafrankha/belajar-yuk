@@ -36,7 +36,7 @@
     <string name="permission_battery">Tanpa pembatasan baterai</string>
     <string name="permission_battery_reason">Memperkecil kemungkinan penghemat baterai menghentikan sesi terjadwal.</string>
     <string name="autostart_title">Mulai otomatis (autostart)</string>
-    <string name="autostart_xiaomi">Xiaomi, Redmi, POCO: di halaman info app ini, nyalakan Mulai otomatis dan atur penghemat baterai ke tanpa pembatasan.</string>
+    <string name="autostart_xiaomi">Xiaomi, Redmi, POCO: di halaman info app ini, nyalakan Mulai otomatis, izinkan \"Tampilkan jendela pop-up saat berjalan di latar belakang\", dan atur penghemat baterai ke tanpa pembatasan.</string>
     <string name="autostart_oppo">OPPO, realme, OnePlus: di halaman info app ini, buka penggunaan baterai lalu izinkan mulai otomatis dan aktivitas latar belakang.</string>
     <string name="autostart_vivo">vivo, iQOO: di Pengaturan HP, izinkan app ini mulai otomatis dan berjalan di latar belakang.</string>
     <string name="autostart_huawei">Huawei, HONOR: di Pengaturan HP, buka Peluncuran app, kelola app ini secara manual, lalu nyalakan semua sakelarnya.</string>
@@ -56,7 +56,7 @@
     <string name="lock_emergency_call">Panggilan darurat</string>
     <string name="lock_stop_early">Berhenti lebih awal</string>
     <string name="permission_lost_title">Kunci kehilangan izin</string>
-    <string name="permission_lost_text">Akses penggunaan, tampil di atas app lain, atau akses Jangan Ganggu dimatikan, jadi sesi ini dicatat terputus. Bila akses Jangan Ganggu dicabut, Jangan Ganggu bisa tetap menyala sampai aksesnya diberikan lagi.</string>
+    <string name="permission_lost_text">Akses penggunaan, tampil di atas app lain, atau akses Jangan Ganggu dimatikan, atau layar kunci tidak bisa terbuka, jadi sesi ini dicatat terputus. Di sebagian HP, app ini juga harus diizinkan menampilkan jendela pop-up saat berjalan di latar belakang. Bila akses Jangan Ganggu dicabut, Jangan Ganggu bisa tetap menyala sampai aksesnya diberikan lagi.</string>
     <string name="channel_session">Sesi berjalan</string>
     <string name="channel_warning">Peringatan sesi</string>
     <plurals name="warning_title">
