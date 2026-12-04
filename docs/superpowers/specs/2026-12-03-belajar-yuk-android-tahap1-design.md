@@ -2,6 +2,7 @@
 
 Tanggal: 2026-12-03. Status: disetujui 2026-12-03; bagian YouTube diubah 2026-12-03 atas pilihanmu (pemutar resmi saja) setelah ketentuan YouTube dibaca. Sudah dibaca satu reviewer sebelum diserahkan.
 Diubah 2026-12-04 atas persetujuanmu setelah uji di emulator (`docs/superpowers/notes/2026-12-uji-emulator.md`): batas force-stop, jeda penjaga, batas Jangan Ganggu, dan YouTube per channel diganti playlist. Pada hari yang sama kamu memilih versi WebView minimum untuk YouTube.
+Diubah lagi 2026-12-04 atas persetujuanmu setelah uji bagian 2 dan uji HP asli: §4.2 memuat batas kunci yang baru, hanya app pesan yang dikenal bisa menggantikan WhatsApp, dan app Keamanan Xiaomi diblokir.
 Tanda **(usul)** berarti keputusan saya yang belum kamu setujui secara tersurat.
 
 ## 1. Maksud
@@ -55,9 +56,11 @@ Dipilih UsageStats + overlay karena app akan dirilis di Google Play. App tidak m
 - Semua app diblokir kecuali daftar izin. Daftar kosong berarti kunci total.
 - Selalu diizinkan: app telepon bawaan, app SMS bawaan, Kontak, WhatsApp (termasuk WhatsApp Business), dan panggilan darurat.
 - Karena pengguna global, saat penyiapan (bukan saat sesi) WhatsApp boleh diganti satu app pesan lain **(usul)**.
+- Penggantinya hanya app pesan yang dikenal dan terpasang (pilihanmu, 2026-12-04): Telegram (versi Play Store dan versi dari telegram.org), Signal, LINE, Messenger, Viber, WeChat, KakaoTalk, Zalo, dan imo. App lain yang sekadar bisa menerima teks tidak ditawarkan. Sebagian app itu punya linimasa, cerita, atau channel, dan bagian itu ikut terbuka bila dipilih.
 - Layar panggilan bawaan pabrikan dan layar alarm jam yang sedang berbunyi tetap bisa dipakai **(usul)**.
 - Membuka app terblokir langsung membawa pengguna kembali ke layar kunci, bukan hanya menutupinya, karena Android bisa menyembunyikan overlay di layar sistem. Layar kunci selalu mode gelap.
 - Pengaturan HP dan pemasang/penghapus app diblokir selama sesi **(usul)**. Wi-Fi dan data tetap bisa diatur dari panel cepat.
+- App Keamanan Xiaomi (`com.miui.securitycenter`) diblokir seperti Pengaturan dan tidak bisa dimasukkan ke daftar izin (disetujui 2026-12-04): di HP uji, halaman info app miliknya memuat Force stop, Uninstall, dan Clear data. App pengelola merek lain ditambahkan hanya setelah terlihat di perangkat.
 - Notifikasi disenyapkan lewat Jangan Ganggu; panggilan, alarm, dan suara belajar tetap terdengar. Setelah sesi, app mengembalikan keadaan notifikasi seperti semula sejauh Android mengizinkan. Di Android 15 ke atas app memakai aturan Jangan Ganggu miliknya sendiri.
   - Di emulator Android 8, Jangan Ganggu manual yang berdurasi berubah menjadi tanpa batas waktu, dan sistem mencatatnya sebagai dinyalakan oleh app.
   - Di emulator Android 15, satu pengaturan efek visual (`SUPPRESSED_EFFECT_SCREEN_ON`) tetap tertinggal; dampaknya tidak terlihat.
@@ -65,7 +68,19 @@ Dipilih UsageStats + overlay karena app akan dirilis di Google Play. App tidak m
 - Restart HP tidak mengakhiri sesi: sisa sesi dilanjutkan setelah menyala.
 - Sisa waktu dihitung dengan jam internal yang tidak terpengaruh perubahan jam HP; setelah restart memakai jam biasa.
 
-**Batas yang harus diketahui pengguna:** app biasa tidak bisa membuat kunci yang mustahil ditembus. Safe mode, mencabut izin lewat jalan yang tidak terduga, atau mematikan HP tetap bisa melewatinya. Di Android 13 ke atas, tombol "Stop" pada daftar app aktif di panel notifikasi bisa mematikan app dalam beberapa ketukan; app memasang alarm penjaga untuk menyalakan kunci kembali, tetapi ada jeda (di emulator sekitar 52 detik dengan penjaga 60 detik; kasus terburuk menurut hitungan sekitar 61 detik). Karena itu selang penjaga harus di bawah 60 detik; angkanya disimpan di konfigurasi dan ditetapkan setelah diuji saat Doze. "Paksa berhenti" (force-stop) membatalkan alarm penjaga: kunci tidak kembali sampai app dibuka lagi, restart HP pun diperkirakan tidak menyalakannya (belum diuji), dan aturan Jangan Ganggu milik app tetap menyala sementara itu. Saat dibuka lagi, app mengunci kembali bila sesi masih berjalan, atau mengakhiri dan memulihkan Jangan Ganggu bila sesi sudah lewat. Gambar-dalam-gambar, layar terbagi, jendela mengambang, ruang kedua, dan app kloning juga bisa lolos. Bila izin penting hilang saat sesi, app menampilkan peringatan dan mencatat sesi sebagai terputus **(usul)**.
+**Batas yang harus diketahui pengguna:** app biasa tidak bisa membuat kunci yang mustahil ditembus. Safe mode, mencabut izin lewat jalan yang tidak terduga, atau mematikan HP tetap bisa melewatinya.
+
+- **Tombol "Stop"** pada daftar app aktif di panel notifikasi (Android 13 ke atas) bisa mematikan app dalam beberapa ketukan. Alarm penjaga setiap 45 detik (`CoreConfig.GUARD_SECONDS`) menyalakan kunci kembali, jadi ada jeda; selang penjaga harus tetap di bawah 60 detik. Di emulator Android 15 jedanya 19,9, 45,6, dan 25,9 detik, lalu 10,9 dan 39,3 detik setelah jenis alarm penjaga diubah. Di HP asli pemulihan ini **belum diukur**. (Riwayat: dengan penjaga 60 detik yang lama, emulator menunjukkan sekitar 52 detik.)
+- **Doze:** alarm penjaga tidak berjalan saat Doze, supaya tidak menghabiskan kuota alarm yang dibutuhkan akhir sesi. App yang mati saat Doze baru kembali saat HP bangun, dan sesinya bisa tercatat terputus. Doze sungguhan di HP asli **belum diuji** (HP uji tersambung ke charger).
+- **Tanpa izin alarm exact**, alarm menjadi tidak tepat waktu: menurut jendela alarm di emulator (hitungan, bukan pengukuran), penjaga bisa terlambat sampai sekitar 79 detik dan alarm akhir sesi sampai sekitar 25 menit. Bila izin ini hilang saat sesi, kunci tetap menutup app dan sesi dicatat terputus.
+- **Alarm terjadwal di HP asli** pernah terlambat: peringatan 5,7 detik dan mulai 17,3 detik (satu pengukuran, dengan charger; sebabnya belum dibuktikan).
+- **"Paksa berhenti" (force-stop)** membatalkan alarm penjaga: kunci tidak kembali sampai app dibuka lagi, restart HP pun diperkirakan tidak menyalakannya (belum diuji), dan aturan Jangan Ganggu milik app tetap menyala sementara itu. Saat dibuka lagi, app mengunci kembali bila sesi masih berjalan, atau mengakhiri dan memulihkan Jangan Ganggu bila sesi sudah lewat.
+- **Sematkan layar (screen pinning)** yang dimulai sebelum jadwal tetap bisa dipakai selama sesi (batas yang diterima). Setelah sekitar 10 detik kunci berhenti menutupinya dan sesi dicatat terputus (diuji di emulator Android 15); hal yang sama terjadi bila layar kunci tidak bisa terbuka karena sebab lain.
+- **Menghindari jadwal:** sebelum peringatan muncul, jadwal masih bisa dimatikan atau didahului "Mulai sekarang". Mengubah jam atau zona waktu selama peringatan, menghapus data app, mencopot app, atau mencabut izin juga bisa menghindarinya.
+- **Daftar terbaru:** di emulator Android 15 dengan navigasi gestur, daftar itu bisa tetap terlihat (memilih app tetap ditangkap). Di HP asli yang diuji, kunci kembali.
+- Gambar-dalam-gambar, layar terbagi, jendela mengambang, ruang kedua, dan app kloning juga bisa lolos.
+
+Bila izin penting hilang saat sesi, app menampilkan peringatan dan mencatat sesi sebagai terputus **(usul)**.
 
 ### 4.3 Browser belajar
 Karena izin per situs tidak bisa dipaksakan di browser lain, semua browser diblokir saat sesi, kecuali bila pengguna sengaja memasukkannya ke daftar izin (diberi peringatan) **(usul)**. Situs yang diizinkan dibuka di browser dalam app.
