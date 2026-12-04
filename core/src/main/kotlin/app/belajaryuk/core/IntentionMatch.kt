@@ -21,9 +21,9 @@ fun intentionMatches(expected: String, typed: String): Boolean {
 // Format characters go before NFC: one between a letter and its mark would block composition.
 private fun normalize(text: String): String =
     Normalizer.normalize(text.replace(FORMAT_CHARS, ""), Normalizer.Form.NFC)
+        .replace(HARAKAT, "") // before collapsing spaces: a lone haraka would leave two
         .replace(SPACE_RUN, " ")
         .trim()
         .replace(APOSTROPHES, "'")
-        .replace(HARAKAT, "")
         .removeSuffix(".")
         .trim()

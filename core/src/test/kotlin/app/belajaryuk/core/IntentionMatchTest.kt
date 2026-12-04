@@ -39,6 +39,9 @@ class IntentionMatchTest {
         assertFalse(intentionMatches("paham bab 1.5", "paham bab 15"))
         assertFalse(intentionMatches(".", "."))
     }
+    @Test fun standaloneHarakahLeavesNoDoubleSpace() {
+        assertTrue(intentionMatches("\u0628 \u0628", "\u0628 \u064E \u0628"))
+    }
     @Test fun arabicHarakatAreOptionalButLettersAreNot() {
         assertTrue(intentionMatches("\u0642\u064E\u0631\u064E\u0623\u064E", "\u0642\u0631\u0623"))
         assertTrue(intentionMatches("\u0647\u0670\u0630\u0627", "\u0647\u0630\u0627"))
