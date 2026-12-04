@@ -17,4 +17,17 @@ class MessengerChoiceTest {
         )
         assertEquals(setOf("signal"), eligible)
     }
+
+    /** messengerPackages passes web-search owners (the Google app) in with the browsers. */
+    @Test fun aWebSearchAppCannotReplaceWhatsApp() {
+        val apps = setOf("signal", "com.google.android.googlequicksearchbox")
+        val eligible = eligibleMessengers(
+            launchable = apps,
+            takesText = apps,
+            browsers = setOf("com.google.android.googlequicksearchbox"),
+            hardBlocked = emptySet(),
+            ownPackage = "me",
+        )
+        assertEquals(setOf("signal"), eligible)
+    }
 }

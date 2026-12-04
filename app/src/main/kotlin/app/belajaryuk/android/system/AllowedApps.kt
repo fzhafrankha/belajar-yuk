@@ -132,7 +132,8 @@ private fun messengerPackages(pm: PackageManager, ownPackage: String, hardBlocke
         launchable = pm.activities(launcherIntent()).map { it.activityInfo.packageName }.toSet(),
         takesText = pm.activities(Intent(Intent.ACTION_SEND).setType("text/plain"))
             .map { it.activityInfo.packageName }.toSet(),
-        browsers = browsers(pm),
+        // The Google app answers web searches, so as the messenger it would keep the web open too.
+        browsers = browsers(pm) + pm.activities(Intent(Intent.ACTION_WEB_SEARCH)).map { it.activityInfo.packageName },
         hardBlocked = hardBlocked,
         ownPackage = ownPackage,
     )
