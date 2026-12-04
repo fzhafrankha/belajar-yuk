@@ -99,7 +99,7 @@ fun SettingsScreen(onRecreate: () -> Unit, onSetup: () -> Unit, onBack: () -> Un
 
         SectionTitle(R.string.settings_exit_wait)
         // Said once: at the top while a session runs, here when only the lock's own settings are fixed.
-        if (settled && !running) Text(stringResource(R.string.settings_locked))
+        if (settled && !running) Text(stringResource(R.string.messenger_locked))
         ExitWait(settings.exitWaitSeconds, enabled = !settled) { seconds ->
             change { it.copy(exitWaitSeconds = seconds) }
             store.settings.exitWaitSeconds
