@@ -76,8 +76,8 @@ Dipilih UsageStats + overlay karena app akan dirilis di Google Play. App tidak m
 - **Alarm terjadwal di HP asli** pernah terlambat: peringatan 5,7 detik dan mulai 17,3 detik (satu pengukuran, dengan charger; sebabnya belum dibuktikan).
 - **"Paksa berhenti" (force-stop)** membatalkan alarm penjaga: kunci tidak kembali sampai app dibuka lagi, restart HP pun diperkirakan tidak menyalakannya (belum diuji), dan aturan Jangan Ganggu milik app tetap menyala sementara itu. Saat dibuka lagi, app mengunci kembali bila sesi masih berjalan, atau mengakhiri dan memulihkan Jangan Ganggu bila sesi sudah lewat.
 - **Sematkan layar (screen pinning)** yang dimulai sebelum jadwal tetap bisa dipakai selama sesi (batas yang diterima). Setelah sekitar 10 detik kunci berhenti menutupinya dan sesi dicatat terputus (diuji di emulator Android 15); hal yang sama terjadi bila layar kunci tidak bisa terbuka karena sebab lain.
-- **Menghindari jadwal:** sebelum peringatan muncul, jadwal masih bisa dimatikan atau didahului "Mulai sekarang". Mengubah jam atau zona waktu selama peringatan, menghapus data app, mencopot app, atau mencabut izin juga bisa menghindarinya.
-- **Daftar terbaru:** di emulator Android 15 dengan navigasi gestur, daftar itu bisa tetap terlihat (memilih app tetap ditangkap). Di HP asli yang diuji, kunci kembali.
+- **Menghindari jadwal** (dari pembacaan kode, belum diuji): sebelum peringatan muncul, jadwal masih bisa dimatikan atau didahului "Mulai sekarang". Mengubah jam atau zona waktu selama peringatan, menghapus data app, mencopot app, atau mencabut izin juga bisa menghindarinya.
+- **Daftar terbaru:** di emulator dengan navigasi 3 tombol dan di HP asli yang diuji (navigasi gestur), kunci kembali. Di emulator Android 15 dengan navigasi gestur belum dipastikan: gesekan ke atas dikembalikan ke kunci, tetapi tidak bisa dibedakan dari gerakan Home.
 - Gambar-dalam-gambar, layar terbagi, jendela mengambang, ruang kedua, dan app kloning juga bisa lolos.
 
 Bila izin penting hilang saat sesi, app menampilkan peringatan dan mencatat sesi sebagai terputus **(usul)**.

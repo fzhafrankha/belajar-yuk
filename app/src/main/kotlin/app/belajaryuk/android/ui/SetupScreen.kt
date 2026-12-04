@@ -131,7 +131,7 @@ fun SetupScreen(
         InfoCard {
             Text(stringResource(R.string.autostart_title), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(autostartHint(Build.MANUFACTURER)))
-            Muted(R.string.autostart_untested)
+            Muted(if (xiaomi) R.string.autostart_names_vary else R.string.autostart_untested)
         }
 
         MessengerChoice(chosen, messengerLocked) { chosen = onMessenger(it) }
