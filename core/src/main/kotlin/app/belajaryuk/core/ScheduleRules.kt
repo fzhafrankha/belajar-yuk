@@ -76,10 +76,13 @@ private fun lockableWindow(
     notBefore: Instant,
     handled: Window?,
 ): Window? = unendedWindow(s, now, zone)?.takeIf { w ->
-    // shortcut: pindah zona lebih jauh dari durasi sesi bisa memicu ulang
-    val isHandled = handled != null && w.start < handled.end && handled.start < w.end
-    w.start >= notBefore && !isHandled
+    w.start >= notBefore && !isHandled(w, handled)
 }
+
+// shortcut: pindah zona lebih jauh dari durasi sesi bisa memicu ulang
+/** True if [w] overlaps [handled]. */
+internal fun isHandled(w: Window, handled: Window?): Boolean =
+    handled != null && w.start < handled.end && handled.start < w.end
 
 /** The earliest window, running or upcoming, whose end is after [now]. Duration is real time. */
 private fun unendedWindow(s: ScheduleTime, now: Instant, zone: ZoneId): Window? {

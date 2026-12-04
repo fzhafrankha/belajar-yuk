@@ -7,4 +7,20 @@ object CoreConfig {
     // Duration bounds are a proposal, not yet confirmed by the spec.
     const val MIN_DURATION_MINUTES = 1
     const val MAX_DURATION_MINUTES = 720
+
+    // Provisional until measured on a device (Task 13).
+    const val GUARD_SECONDS = 45
+
+    const val HEARTBEAT_SECONDS = 30
+    const val LOCK_POLL_MS = 500L
+    const val USAGE_WINDOW_MS = 10_000L
+    const val USAGE_SKEW_MS = 5_000L
+    const val FIRST_USAGE_WINDOW_MS = 3_600_000L
+    const val DEFAULT_NOW_MINUTES = 25
+    const val MIN_EXIT_WAIT_SECONDS = 30
+
+    // Proposals, not yet confirmed by the spec.
+    const val INTERRUPTED_AFTER_SECONDS = 120
+    const val MAX_EXIT_WAIT_SECONDS = 600
+    const val HISTORY_LIMIT = 200
 }
