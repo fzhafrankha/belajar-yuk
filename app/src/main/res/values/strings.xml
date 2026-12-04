@@ -38,13 +38,13 @@
     <string name="permission_battery_reason">Lowers the chance that battery saving stops a scheduled session.</string>
     <string name="permission_battery_reason_xiaomi">Lowers the chance that battery saving stops a scheduled session. On the page that opens, tap \"Power\", then \"No restrictions\".</string>
     <string name="autostart_title">Autostart</string>
-    <string name="autostart_xiaomi">Xiaomi, Redmi, POCO: on this app\'s info page, turn on Autostart, allow \"Display pop-up windows while running in the background\" and set the battery saver to no restrictions.</string>
+    <string name="autostart_xiaomi">Xiaomi, Redmi, POCO: on this app\'s info page, open \"Other permissions\" and set \"Open new windows while running in the background\" to \"Always allow\". \"Display pop-up windows\" is a different permission and may already be on. Under \"Power\", choose \"No restrictions\". Autostart is not on the info page: allow this app on the separate \"Background autostart\" page.</string>
     <string name="autostart_oppo">OPPO, realme, OnePlus: on this app\'s info page, open battery usage and allow auto launch and background activity.</string>
     <string name="autostart_vivo">vivo, iQOO: in your phone\'s settings, allow this app to autostart and to run in the background.</string>
     <string name="autostart_huawei">Huawei, HONOR: in your phone\'s settings, open App launch, manage this app manually and turn on every switch.</string>
     <string name="autostart_samsung">Samsung: in battery settings, keep this app out of the sleeping and deep sleeping app lists.</string>
     <string name="autostart_other">If your phone\'s settings have autostart or background limits, allow this app there.</string>
-    <string name="autostart_untested">Not tested on real phones; menu names may differ.</string>
+    <string name="autostart_untested">Menu names may differ between phones and versions.</string>
     <string name="messenger_title">Messaging app</string>
     <string name="messenger_intro">WhatsApp stays open during sessions. You can swap it for one other messaging app.</string>
     <string name="messenger_locked">This cannot be changed while a session is running or about to start.</string>
@@ -71,7 +71,7 @@
     </plurals>
     <string name="done_home">Back to home</string>
     <string name="permission_lost_title">The lock lost a permission</string>
-    <string name="permission_lost_text">Usage access, display over other apps, Do Not Disturb access or Alarms and reminders was turned off, or the lock screen could not open, so this session is recorded as interrupted. On some phones the app must also be allowed to show pop-up windows while running in the background. If Do Not Disturb access was removed, Do Not Disturb may stay on until you allow it again.</string>
+    <string name="permission_lost_text">Usage access, display over other apps, Do Not Disturb access or Alarms and reminders was turned off, or the lock screen could not open, so this session is recorded as interrupted. On some phones, such as Xiaomi, the app must also be allowed to \"Open new windows while running in the background\". If Do Not Disturb access was removed, Do Not Disturb may stay on until you allow it again.</string>
     <string name="channel_session">Running session</string>
     <string name="channel_warning">Session warnings</string>
     <plurals name="warning_title">

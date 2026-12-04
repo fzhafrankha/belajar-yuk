@@ -37,13 +37,13 @@
     <string name="permission_battery_reason">Memperkecil kemungkinan penghemat baterai menghentikan sesi terjadwal.</string>
     <string name="permission_battery_reason_xiaomi">Memperkecil kemungkinan penghemat baterai menghentikan sesi terjadwal. Di halaman yang terbuka, ketuk menu daya (di HP berbahasa Inggris: \"Power\"), lalu pilih tanpa pembatasan (\"No restrictions\").</string>
     <string name="autostart_title">Mulai otomatis (autostart)</string>
-    <string name="autostart_xiaomi">Xiaomi, Redmi, POCO: di halaman info app ini, nyalakan Mulai otomatis, izinkan \"Tampilkan jendela pop-up saat berjalan di latar belakang\", dan atur penghemat baterai ke tanpa pembatasan.</string>
+    <string name="autostart_xiaomi">Xiaomi, Redmi, POCO: di halaman info app ini, buka menu izin lainnya (\"Other permissions\"), lalu atur izin membuka jendela baru saat berjalan di latar belakang (\"Open new windows while running in the background\") ke selalu izinkan (\"Always allow\"). \"Display pop-up windows\" adalah izin lain dan bisa sudah menyala. Di menu daya (\"Power\"), pilih tanpa pembatasan (\"No restrictions\"). Mulai otomatis tidak ada di halaman info app: izinkan app ini di halaman tersendiri untuk mulai otomatis di latar belakang (\"Background autostart\").</string>
     <string name="autostart_oppo">OPPO, realme, OnePlus: di halaman info app ini, buka penggunaan baterai lalu izinkan mulai otomatis dan aktivitas latar belakang.</string>
     <string name="autostart_vivo">vivo, iQOO: di Pengaturan HP, izinkan app ini mulai otomatis dan berjalan di latar belakang.</string>
     <string name="autostart_huawei">Huawei, HONOR: di Pengaturan HP, buka Peluncuran app, kelola app ini secara manual, lalu nyalakan semua sakelarnya.</string>
     <string name="autostart_samsung">Samsung: di pengaturan baterai, jangan masukkan app ini ke daftar app tidur atau tidur nyenyak.</string>
     <string name="autostart_other">Bila Pengaturan HP punya batasan mulai otomatis atau latar belakang, izinkan app ini di sana.</string>
-    <string name="autostart_untested">Belum diuji di HP asli; nama menunya bisa berbeda.</string>
+    <string name="autostart_untested">Nama menu bisa berbeda antar HP dan versi.</string>
     <string name="messenger_title">App pesan</string>
     <string name="messenger_intro">WhatsApp tetap bisa dibuka selama sesi. Kamu boleh menggantinya dengan satu app pesan lain.</string>
     <string name="messenger_locked">Tidak bisa diubah saat sesi berjalan atau segera mulai.</string>
@@ -69,7 +69,7 @@
     </plurals>
     <string name="done_home">Ke beranda</string>
     <string name="permission_lost_title">Kunci kehilangan izin</string>
-    <string name="permission_lost_text">Akses penggunaan, tampil di atas app lain, akses Jangan Ganggu, atau Alarm dan pengingat dimatikan, atau layar kunci tidak bisa terbuka, jadi sesi ini dicatat terputus. Di sebagian HP, app ini juga harus diizinkan menampilkan jendela pop-up saat berjalan di latar belakang. Bila akses Jangan Ganggu dicabut, Jangan Ganggu bisa tetap menyala sampai aksesnya diberikan lagi.</string>
+    <string name="permission_lost_text">Akses penggunaan, tampil di atas app lain, akses Jangan Ganggu, atau Alarm dan pengingat dimatikan, atau layar kunci tidak bisa terbuka, jadi sesi ini dicatat terputus. Di sebagian HP, misalnya Xiaomi, app ini juga harus diizinkan membuka jendela baru saat berjalan di latar belakang (\"Open new windows while running in the background\"). Bila akses Jangan Ganggu dicabut, Jangan Ganggu bisa tetap menyala sampai aksesnya diberikan lagi.</string>
     <string name="channel_session">Sesi berjalan</string>
     <string name="channel_warning">Peringatan sesi</string>
     <plurals name="warning_title">
