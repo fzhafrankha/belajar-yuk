@@ -15,7 +15,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
@@ -38,6 +39,22 @@ sealed interface Screen {
     data object Settings : Screen
     data class Done(val entry: HistoryEntry) : Screen
 }
+
+/** What survives recreation. Done carries a whole history entry, so it comes back as Home. */
+fun Screen.toSaved(): String = when (this) {
+    is Screen.Edit -> if (scheduleId == null) "Edit" else "Edit:$scheduleId"
+    is Screen.Done -> "Home"
+    else -> toString()
+}
+
+fun screenFromSaved(saved: String): Screen = when {
+    saved == "Edit" -> Screen.Edit(null)
+    saved.startsWith("Edit:") -> Screen.Edit(saved.removePrefix("Edit:"))
+    else -> listOf(Screen.Welcome, Screen.Setup, Screen.StartNow, Screen.Settings)
+        .firstOrNull { it.toString() == saved } ?: Screen.Home
+}
+
+private val ScreenSaver = Saver<Screen, String>(save = { it.toSaved() }, restore = ::screenFromSaved)
 
 class MainActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) =
@@ -65,7 +82,7 @@ class MainActivity : ComponentActivity() {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     // Insets are applied once here, for every screen.
                     Box(Modifier.safeDrawingPadding()) {
-                        var screen by remember {
+                        var screen by rememberSaveable(stateSaver = ScreenSaver) {
                             mutableStateOf(if (store.settings.welcomed) Screen.Home else Screen.Welcome)
                         }
                         when (screen) {
