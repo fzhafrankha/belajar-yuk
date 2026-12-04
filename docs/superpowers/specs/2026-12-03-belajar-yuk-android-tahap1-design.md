@@ -85,12 +85,13 @@ Bila izin penting hilang saat sesi, app menampilkan peringatan dan mencatat sesi
 ### 4.3 Browser belajar
 Karena izin per situs tidak bisa dipaksakan di browser lain, semua browser diblokir saat sesi, kecuali bila pengguna sengaja memasukkannya ke daftar izin (diberi peringatan) **(usul)**. Situs yang diizinkan dibuka di browser dalam app.
 
-- **Situs:** domain yang didaftarkan beserta subdomainnya.
+- **Situs:** domain yang didaftarkan beserta subdomainnya. Yang dibatasi hanya halaman dan dokumen bingkai; isi lain sebuah halaman bisa datang dari host mana pun (lihat batas di bawah).
 - **Google:** hanya tersedia bila dimasukkan ke daftar izin jadwal itu **(usul)**. Halaman hasil pencarian boleh; tautan hanya terbuka bila domainnya terdaftar.
 - Unduhan dan tautan ke app lain dimatikan. PDF tidak tampil di browser ini: unduh sebelum sesi dan izinkan pembaca PDF **(usul)**.
 - Login akun Google di browser dalam app tidak didukung Google; situs yang butuh login itu tidak didukung.
 - **Batas yang terukur di emulator** (`docs/superpowers/notes/2026-12-uji-bagian3.md`):
-  - Iframe di situs yang diizinkan yang dialihkan server ke host lain memuat halaman tujuan itu. WebView tidak memberi tahu app tentang pengalihan di dalam iframe, jadi ini tidak diblokir.
+  - Iframe di situs yang diizinkan yang dialihkan server ke host lain memuat halaman tujuan itu, karena WebView tidak memberi tahu gerbang tentang pengalihan di dalam iframe. Bila situs yang diizinkan punya pengalihan terbuka, tiap tautan di bingkai itu yang lewat pengalihan tersebut juga tembus, jadi orang bisa menjelajah langkah demi langkah dari situs mana pun yang diizinkan dan menampilkan HTML tulisan pengguna. Situs yang menolak dimuat di bingkai (`X-Frame-Options`, `frame-ancestors`) membatasinya; ini belum diuji. Menutupnya mungkin bisa, dengan gerbang mengambil sendiri dokumen bingkai (pengalihan dimatikan, cookie disalin); cara ini belum dibuat dan belum dicoba.
+  - Gerbang hanya memeriksa dokumen. Gambar, skrip, CSS, video dan audio, `fetch`/XHR, WebSocket, dan isi `<object>`/`<embed>` yang tidak meminta `text/html` dimuat dari host mana pun. Halaman yang diizinkan dan penggunanya bisa menulis skrip (misalnya tempat uji kode) bisa menampilkan isi situs lain. Yang diuji hanya gambar dan stylesheet dari host lain (dimuat); sisanya belum diuji.
   - Formulir POST yang dijawab pengalihan 307/308 ke host lain: permintaannya sampai ke host itu dan halamannya sempat dimuat, lalu browser langsung kembali ke halaman sebelumnya.
   - Alamat di situs yang diizinkan diblokir bila query-nya memuat `|`, `{`, `}` atau `%` telanjang, atau path-nya memuat `%` telanjang.
   - Bila Google meminta verifikasi "unusual traffic" (`/sorry/`), pencarian diblokir; beranda Google tetap terbuka.
