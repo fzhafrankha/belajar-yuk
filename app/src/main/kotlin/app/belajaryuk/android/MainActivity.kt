@@ -27,6 +27,7 @@ import app.belajaryuk.android.ui.BelajarTheme
 import app.belajaryuk.android.ui.DarkColors
 import app.belajaryuk.android.ui.HomeScreen
 import app.belajaryuk.android.ui.LightColors
+import app.belajaryuk.android.ui.SetupScreen
 import app.belajaryuk.android.ui.WelcomeScreen
 import app.belajaryuk.android.ui.localized
 
@@ -91,7 +92,15 @@ class MainActivity : ComponentActivity() {
                                     store.settings = store.settings.copy(language = it)
                                     recreate()
                                 },
-                                onStart = {
+                                onStart = { screen = Screen.Setup },
+                            )
+                            Screen.Setup -> SetupScreen(
+                                messenger = store.settings.messenger,
+                                messengerLocked = store.session != null,
+                                onMessenger = { store.settings = store.settings.copy(messenger = it) },
+                                onBack = { screen = if (store.settings.welcomed) Screen.Home else Screen.Welcome },
+                                // Set here, not on Welcome, so leaving halfway shows the setup again.
+                                onDone = {
                                     store.settings = store.settings.copy(welcomed = true)
                                     screen = Screen.Home
                                 },

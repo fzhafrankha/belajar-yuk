@@ -18,6 +18,7 @@ object CoreConfig {
     const val FIRST_USAGE_WINDOW_MS = 3_600_000L
     const val DEFAULT_NOW_MINUTES = 25
     const val MIN_EXIT_WAIT_SECONDS = 30
+    const val SETUP_REFRESH_MS = 1_000L
 
     // Proposals, not yet confirmed by the spec.
     const val INTERRUPTED_AFTER_SECONDS = 120
