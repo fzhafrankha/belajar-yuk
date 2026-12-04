@@ -34,7 +34,7 @@ Izin diberikan lewat shell sesuai rencana. Di Android 8 akses Jangan Ganggu suda
 | 4 | Tombol Stop, layar menyala, ≤ 60 dtk, 3 kali | **LULUS**: 19,9 / 45,6 / 25,9 dtk | TIDAK DIUJI (tidak ada tombol Stop) |
 | 5 | Penjaga saat Doze setelah Stop | **LULUS**: service kembali 16,4 dtk setelah Stop (penjaga dijadwalkan 15,6 dtk lagi) | TIDAK DIUJI (tidak ada tombol Stop) |
 | 5b | Alarm akhir sesi saat Doze, kuota bawaan, sesi 4 menit | **LULUS**: berakhir +20 ms | **LULUS**: berakhir 18:44:00 (resolusi 1 dtk) |
-| 5c | Alarm akhir sesi saat kuota allow-while-idle habis (kuota diturunkan ke 3 untuk mencapai keadaan itu) | **GAGAL** (simulasi): alarm akhir ditunda sekitar 11 menit | TIDAK DIUJI |
+| 5c | Alarm akhir sesi saat kuota allow-while-idle habis (kuota diturunkan ke 3 untuk mencapai keadaan itu) | **GAGAL** (simulasi): alarm akhir ditunda sekitar 11 menit. **Diperbaiki dan diuji ulang: LULUS**, lihat "Perbaikan akhir" | TIDAK DIUJI |
 | 6 | Zona waktu diganti lewat Pengaturan: alarm bangun diperbarui | **LULUS** | **LULUS** |
 | 6 | Tanggal diganti lewat Pengaturan: alarm bangun diperbarui | **LULUS** | **LULUS** |
 | 6 | `TIME_SET` dan `TIMEZONE_CHANGED` sampai ke receiver | **LULUS**: keduanya | **LULUS**: keduanya |
@@ -65,7 +65,7 @@ Izin diberikan lewat shell sesuai rencana. Di Android 8 akses Jangan Ganggu suda
 | Jangan Ganggu global milik pengguna dipulihkan setelah berhenti lebih awal | TIDAK DIUJI (Android 15 memakai aturan milik app) | **LULUS**: kembali ke "hanya alarm" |
 | Layar sesi selesai | TIDAK DIUJI (sudah di Task 10) | **LULUS** |
 | App disematkan (app pinning) sebelum sesi terjadwal | **GAGAL**: Chrome tetap bisa dipakai | TIDAK DIUJI |
-| Riwayat setelah restart dengan jam 1970 | TIDAK DIUJI (jam tidak rusak di Android 15) | **GAGAL**: awal sesi tercatat `6097` (1970) |
+| Riwayat setelah restart dengan jam 1970 | TIDAK DIUJI (jam tidak rusak di Android 15) | **GAGAL**: awal sesi tercatat `6097` (1970). Diperbaiki di kode dan diuji unit, belum diuji ulang di perangkat |
 
 ## Rincian
 
@@ -266,3 +266,47 @@ Izin overlay dicabut di luar sesi agar kartu izin muncul. Home, "Open permission
 - Sesi panjang (lebih dari sekitar 54 menit) dalam Doze sungguhan, dengan CPU benar-benar tidur (lihat langkah 5c).
 
 Log dan tangkapan layar mentah hanya ada di komputer pengembang dan tidak ikut repositori.
+
+## Perbaikan akhir, 4 Desember 2026 (malam)
+
+Gelombang perbaikan setelah review akhir, commit `ee983b4`..`e4f389f`. Semua angka dari emulator `BelajarYuk_API_35` dan `BelajarYuk_API_26`, APK debug dari `e4f389f`.
+
+**Yang diubah:**
+- Alarm penjaga memakai `setExact` / `set` (tiga jalurnya), bukan varian allow-while-idle. Alarm akhir sesi (WAKE) tidak berubah. Akibatnya: proses yang mati saat Doze baru kembali saat perangkat bangun.
+- Izin alarm exact yang hilang di tengah sesi memunculkan peringatan dan mencatat sesi `INTERRUPTED`. Kunci tetap menutup app.
+- Pengaturan saat jadwal hanya diperingatkan atau segera mulai memakai teks "sedang berjalan atau segera mulai".
+- Pemilik `WEB_SEARCH` (app Google) tidak ditawarkan sebagai app pesan.
+- Jadwal yang mulai saat layar app terbuka langsung membuka layar kunci.
+- Awal dan akhir riwayat dijaga di dalam jendela sesi, dan akhir tidak pernah sebelum awal.
+
+**Uji ulang:**
+
+| Uji | Android 15 | Android 8 |
+|---|---|---|
+| Tes dan build: `./gradlew :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` | **LULUS**: 167 tes, 0 gagal; lint 0 error, 15 peringatan | - |
+| Jadwal uji sisa dihapus | Sharaf 16:26, Tauhid, Fiqih, Hadits (Jumat, aktif) | Tafsir |
+| Bendera alarm | GUARD `flags=0x1`, WAKE `flags=0x5` | GUARD `flags=0x1`, WAKE `flags=0x5` |
+| Tombol Stop asli ("1 app is active") | **LULUS**: kunci kembali 10,9 dtk dan 39,3 dtk; `Background started FGS: Allowed ... code:ALARM_MANAGER` | TIDAK DIUJI |
+| 5c: kuota 3, sesi 4 menit, `force-idle` | **LULUS**: alarm akhir tidak ditunda | TIDAK DIUJI |
+| Jadwal mulai saat Home app di depan | **LULUS**: layar kunci 0,41 dtk setelah mulai | TIDAK DIUJI |
+| "Mulai sekarang": layar kunci dibuka sekali | **LULUS**: satu `START`, tanpa `am_new_intent` | TIDAK DIUJI |
+| Izin alarm exact dicabut di sesi bersih: peringatan dan `INTERRUPTED` | **LULUS** | TIDAK DIUJI (tidak ada izinnya) |
+| Daftar app pesan tanpa app Google | **LULUS**: WhatsApp (bawaan), Drive, Gmail, Messages | TIDAK DIUJI |
+| Pengaturan, Setup, Back, Back | **LULUS**: Pengaturan, lalu Home | TIDAK DIUJI |
+| Sesi 1 menit mulai dan selesai | - | **LULUS**: `COMPLETED` |
+| Teks Pengaturan saat jadwal segera mulai | TIDAK DIUJI | TIDAK DIUJI |
+| Riwayat setelah restart dengan jam 1970 | TIDAK DIUJI | TIDAK DIUJI (hanya tes unit) |
+
+**Rincian:**
+- Tombol Stop 1: `Stopping app` pada `...6999.030`, `LockActivity` kembali pada `...7009.953`. Tombol Stop 2: `...7106.181` ke `...7145.490`; penjaga waktu itu dijadwalkan 40,9 dtk lagi. Baris FGS Stop 2 terpotong dalam catatan sebelum kolom `code`, jadi `ALARM_MANAGER` hanya tercatat untuk Stop 1. Sesi 6 menit itu tetap selesai `COMPLETED`.
+- 5c, 12 dtk sebelum akhir (`mState=IDLE`):
+  ```
+  WAKE   policyWhenElapsed: requester=+12s32ms app_standby=-3m47s753ms device_idle=-3m45s783ms
+  GUARD  policyWhenElapsed: requester=-3m2s756ms app_standby=-3m47s755ms device_idle=+11m14s216ms
+  ```
+  "Allow while idle history" kosong untuk app ini selama Doze. Setelah akhir sesi ada satu entri (`-9s49ms`, alarm akhir). Riwayat: akhir `1796387602408`, sama dengan waktu alarm WAKE. Penjaga yang ditunda Doze adalah biaya yang diterima, bukan kegagalan. Kuota dipulihkan (`allow_while_idle_quota=72`), Doze `unforce`, `battery reset`.
+- Jadwal saat Home di depan: mulai 19:36:00; `START u0 {cmp=.../.lock.LockActivity}` pada `...7760.411`, `MainActivity` dijeda `...7760.422`.
+- Izin alarm exact dicabut dengan `appops set ... SCHEDULE_EXACT_ALARM deny`: `Killing ... schedule_exact_alarm revoked`, lalu `Start proc ... for top-activity`; layar kunci kembali 0,63 dtk kemudian. Notifikasi "The lock lost a permission" berisi teks baru. Selama dicabut: GUARD `flags=0x0` (jendela `+33s750ms`), WAKE `flags=0x20` (jendela `+2m53s`). Riwayat: `{"start":1796387938978,"end":1796388178978,"subject":"","outcome":"INTERRUPTED"}`. Izin diberikan lagi (`SCHEDULE_EXACT_ALARM: allow`).
+- Yang membangkitkan sesi setelah pencabutan adalah aktivitas teratas, bukan penjaga: alarm exact ikut terhapus. Tanpa izin itu, alarm akhir tidak exact dan bisa terlambat sampai jendelanya (di sini sekitar 3 menit); sesi ini tetap berakhir 19:42:59 karena layar menyala.
+- App Google: `cmd package query-activities -a android.intent.action.WEB_SEARCH` hanya memberi `com.google.android.googlequicksearchbox`. Drive dan Gmail masih bisa dipilih.
+- Android 8: sesi 1 menit 19:44:04 sampai 19:45:04, `COMPLETED`.
