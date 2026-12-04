@@ -85,11 +85,11 @@ fun nextWake(
     return (scheduled + listOfNotNull(sessionEnd)).filter { it > now.wall }.minOrNull()
 }
 
-/** The schedule starting within the warning time after [now]; the earliest, then smallest id. */
+/** The schedule that will lock within the warning time after [now]; the earliest, then smallest id. */
 fun scheduleToWarn(schedules: List<ScheduleState>, now: Instant, zone: ZoneId): ScheduleState? =
     schedules
         .mapNotNull { s -> nextUnhandledStart(s, now, zone)?.let { s to it } }
-        .filter { (_, start) -> start <= now + warningLead() }
+        .filter { (s, start) -> start >= s.notBefore && start <= now + warningLead() }
         .minWithOrNull(compareBy({ it.second }, { it.first.time.id }))
         ?.first
 

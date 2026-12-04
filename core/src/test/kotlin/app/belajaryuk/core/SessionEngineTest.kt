@@ -78,6 +78,12 @@ class SessionEngineTest {
     @Test fun doesNotWarnForAHandledOccurrence() {
         assertNull(scheduleToWarn(listOf(state(handled = evening)), at("2026-12-07T19:25"), jkt))
     }
+    @Test fun doesNotWarnForAStartBeforeNotBefore() {
+        fun warned(notBefore: String) = scheduleToWarn(
+            listOf(state().copy(notBefore = at(notBefore))), at("2026-12-07T19:25"), jkt)
+        assertNull(warned("2026-12-07T19:31"))
+        assertEquals("a", warned("2026-12-07T19:30")?.time?.id)
+    }
     @Test fun manualAndStorable() {
         val m = manualSession(25, clock("2026-12-07T10:00"))
         assertNull(m.scheduleId)
