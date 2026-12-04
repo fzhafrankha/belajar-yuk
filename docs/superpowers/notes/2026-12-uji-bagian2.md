@@ -1,0 +1,221 @@
+# Hasil uji Bagian 2 di emulator (bukan HP asli)
+
+Dijalankan 4 Desember 2026 untuk Task 13 rencana bagian 2, pada commit `2386fc9` (cabang `tahap1-bagian2`). **Semua angka di bawah berasal dari emulator.** Hasil ini tidak menggantikan uji di HP asli.
+
+## Kesimpulan
+
+- Langkah 1, 3, dan 4 **LULUS** di Android 15. Tidak ada GAGAL yang menghalangi Bagian 3.
+- `GUARD_SECONDS` tetap 45. Tombol Stop: kunci kembali dalam 19,9, 45,6, dan 25,9 dtk (batas 60).
+- **Risiko baru (GAGAL dalam simulasi):** penjaga 45 dtk memakai kuota alarm "allow while idle" Android 12+ (72 per jam saat Doze), yang juga dipakai alarm akhir sesi. Penjaga sendiri sudah 80 per jam. Setelah kuota habis, alarm akhir sesi ditunda. Lihat rincian langkah 5.
+- Juga GAGAL: app yang disematkan (app pinning) tetap bisa dipakai selama sesi; sesi tercatat terputus.
+- Android 8: semua langkah yang bisa dijalankan LULUS. Satu GAGAL kecil: setelah restart yang membuat jam kembali ke 1970, riwayat mencatat awal sesi pada 1970.
+
+## Lingkungan
+
+| | Android 15 | Android 8 |
+|---|---|---|
+| AVD | `BelajarYuk_API_35` (API 35, google_apis) | `BelajarYuk_API_26` (8.0.0, API 26, google_apis) |
+| Navigasi | gestur (3 tombol hanya untuk satu uji) | 3 tombol |
+| APK | debug dari `2386fc9`, dipasang dengan `adb install -r` | sama |
+
+Izin diberikan lewat shell sesuai rencana. Di Android 8 akses Jangan Ganggu sudah terdaftar dari Task 8. Pengukuran waktu memakai stempel waktu perangkat dan logcat (`-v epoch`), bukan riwayat: riwayat memotong akhir sesi ke `window.end`, jadi tidak bisa menunjukkan akhir yang terlambat.
+
+## Hasil per langkah
+
+| # | Uji | Android 15 | Android 8 |
+|---|---|---|---|
+| 1 | Restart di tengah sesi, app tidak dibuka | **LULUS**: kunci di depan 1,8 dtk setelah `BOOT_COMPLETED` sampai | **LULUS**: kunci di depan 0,2 dtk setelah `SystemReceiver` dibangunkan |
+| 1 | Service `specialUse` dari `BOOT_COMPLETED` ditolak? | **LULUS**: tidak ditolak (`Background started FGS: Allowed`) | **LULUS**: service berjalan (Android 8 belum punya batasan jenis service saat boot) |
+| 2 | Restart dengan jam diubah: sisa 0 sampai panjang sesi | **LULUS**, dengan catatan: jam kembali ke jam host saat boot | **LULUS**, dengan catatan: jam jadi 1 Januari 1970 saat boot; sisa 14:35 |
+| 3 | `am force-stop`, lalu buka app | **LULUS**: kunci 1,2 dtk setelah dibuka | **LULUS**: kunci kurang dari 1 dtk setelah dibuka |
+| 4 | Tombol Stop, layar menyala, ≤ 60 dtk, 3 kali | **LULUS**: 19,9 / 45,6 / 25,9 dtk | TIDAK DIUJI (tidak ada tombol Stop) |
+| 5 | Penjaga saat Doze setelah Stop | **LULUS**: service kembali 16,4 dtk setelah Stop (penjaga dijadwalkan 15,6 dtk lagi) | TIDAK DIUJI (tidak ada tombol Stop) |
+| 5b | Alarm akhir sesi saat Doze, kuota bawaan, sesi 4 menit | **LULUS**: berakhir +20 ms | **LULUS**: berakhir 18:44:00 (resolusi 1 dtk) |
+| 5c | Alarm akhir sesi saat kuota allow-while-idle habis (kuota diturunkan ke 3 untuk mencapai keadaan itu) | **GAGAL** (simulasi): alarm akhir ditunda sekitar 11 menit | TIDAK DIUJI |
+| 6 | Zona waktu diganti lewat Pengaturan: alarm bangun diperbarui | **LULUS** | **LULUS** |
+| 6 | Tanggal diganti lewat Pengaturan: alarm bangun diperbarui | **LULUS** | **LULUS** |
+| 6 | `TIME_SET` dan `TIMEZONE_CHANGED` sampai ke receiver | **LULUS**: keduanya | **LULUS**: keduanya |
+| 6 | `adb install -r` (`MY_PACKAGE_REPLACED`), di luar sesi | **LULUS**: alarm bangun dipasang lagi | **LULUS** |
+| 7 | Izin overlay dicabut di tengah sesi | **LULUS**: peringatan ≤ 7,7 dtk, riwayat `INTERRUPTED` | **LULUS**: peringatan 5 dtk, `INTERRUPTED` |
+| 8 | Peringatan 5 menit dan mulai terjadwal, layar mati, `force-idle` | **LULUS**: peringatan +0,13 dtk, mulai +0,01 dtk | **LULUS**: peringatan 18:35:00, mulai 18:40:00 |
+
+**Langkah 9, LULUS:** `./gradlew :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --rerun-tasks` selesai dengan `BUILD SUCCESSFUL`: 163 tes, 0 gagal, 0 dilewati; lint 0 error, 15 peringatan.
+
+### Pemeriksaan tambahan
+
+| Uji | Android 15 | Android 8 |
+|---|---|---|
+| `adb install -r` di tengah sesi (`MY_PACKAGE_REPLACED`) | **LULUS**: kunci kembali 1,6 dtk setelah proses dimatikan | TIDAK DIUJI |
+| Izin alarm exact dicabut di tengah sesi | **LULUS**, dengan catatan (lihat rincian) | TIDAK DIUJI (tidak ada izinnya) |
+| Izin alarm exact diberikan lagi: siaran sampai, alarm kembali exact | **LULUS** | TIDAK DIUJI |
+| Tombol Stop: restart sticky | **LULUS**: tidak ada restart sticky; kunci kembali lewat alarm penjaga | TIDAK DIUJI |
+| Daftar terbaru, navigasi 3 tombol | **LULUS**: dilempar kembali 0,2 dtk | **LULUS**: dilempar kembali sekitar 0,3 dtk |
+| App terblokir dibuka dengan `monkey --pct-syskeys 0` (Chrome, Pengaturan, YouTube) | **LULUS**: ketiganya dilempar ke layar kunci | **LULUS** (YouTube, Pengaturan, Kalender; tanpa `--pct-syskeys`) |
+| R40: peringatan yang digeser saat sesi berjalan tidak muncul lagi | **LULUS** | TIDAK DIUJI |
+| Setup dari Home, lalu Back | **LULUS**: kembali ke Home | TIDAK DIUJI |
+| Setup dari "Mulai sekarang" (gagal karena izin), lalu Back | **LULUS**: kembali ke Home | TIDAK DIUJI |
+| Setup dari Pengaturan, Back, lalu Setup dari Home dan Back | **LULUS**: Pengaturan, Home, Home | TIDAK DIUJI |
+| Pengaturan (tunggu 30 dtk, tema, bahasa) | TIDAK DIUJI (sudah di Task 12) | **LULUS** |
+| Jadwal dibuat lewat layar jadwal | TIDAK DIUJI (sudah di Task 11) | **LULUS** |
+| Berhenti lebih awal | TIDAK DIUJI (sudah di Task 10) | **LULUS**: tunggu 0:30, ketik ulang, `STOPPED` |
+| Jangan Ganggu global milik pengguna dipulihkan setelah berhenti lebih awal | TIDAK DIUJI (Android 15 memakai aturan milik app) | **LULUS**: kembali ke "hanya alarm" |
+| Layar sesi selesai | TIDAK DIUJI (sudah di Task 10) | **LULUS** |
+| App disematkan (app pinning) sebelum sesi terjadwal | **GAGAL**: Chrome tetap bisa dipakai | TIDAK DIUJI |
+| Riwayat setelah restart dengan jam 1970 | TIDAK DIUJI (jam tidak rusak di Android 15) | **GAGAL**: awal sesi tercatat `6097` (1970) |
+
+## Rincian
+
+### 1: restart di tengah sesi (Android 15)
+
+Sesi 15 menit, `adb reboot`, layar dibuka tanpa PIN, app tidak disentuh. `sys.boot_completed` 16 dtk setelah perintah restart.
+```
+18:22:26.054 Start proc ... for broadcast {.../.session.SystemReceiver}
+18:22:26.980 Background started FGS: Allowed [... intent: Intent { cmp=app.belajaryuk.android/.lock.LockService }
+18:22:27.800 START u0 {... cmp=app.belajaryuk.android/.lock.LockActivity} ... (BAL_ALLOW_SAW_PERMISSION) result code=0
+```
+Sisa sesi sesudah boot: `length` 873552 ms, sama dengan `end` dikurangi `startedWall` baru. Waktu selama HP mati ikut terhitung. Jangan Ganggu tetap menyala.
+
+### 2: restart dengan jam diubah (Android 15)
+
+`adb root` berhasil (image google_apis). Di tengah sesi: `settings put global auto_time 0`, lalu `date 120421302026.00` (maju sekitar 3 jam).
+- Sebelum restart, layar kunci tetap menghitung dengan jam internal: "Time left 14:11", "Until 9:44 PM".
+- **Setelah restart, emulator memakai jam host lagi** (`device=1796383393 host=1796383394`), walau `auto_time` masih 0. Jadi yang teruji hanyalah: jam dimajukan sebelum restart, lalu kembali benar saat boot. Jam yang tetap salah sesudah boot tidak bisa dibuat di emulator ini.
+- Sesudah boot: "Time left 13:35", `length` 816425 ms, antara 0 dan 900000. Kunci kembali sendiri.
+- `auto_time` dikembalikan ke 1.
+
+### 3: force-stop (Android 15)
+
+`am force-stop`: service 0, alarm app 0, launcher di depan, Jangan Ganggu tetap menyala. App dibuka: layar kunci 1,15 dtk kemudian, alarm penjaga dan alarm bangun terpasang lagi.
+
+### 4: tombol Stop (Android 15)
+
+Tombol "Stop" di dialog "Active apps" (panel cepat, "1 app is active") ditekan lewat uiautomator. Waktu diukur dari baris logcat `Stopping app for user` sampai `wm_set_resumed_activity ... LockActivity`.
+
+| Percobaan | Penjaga berbunyi lagi dalam | Kunci kembali |
+|---|---|---|
+| 1 | 21,2 dtk | 19,9 dtk |
+| 2 (ditunggu sampai penjaga baru dipasang, kasus terburuk) | 45,0 dtk | 45,6 dtk |
+| 3 | 25,4 dtk | 25,9 dtk |
+
+- Kunci selalu kembali lewat alarm penjaga: `Start proc ... for broadcast {.../.session.SessionReceiver}`, lalu `Background started FGS: Allowed ... code:ALARM_MANAGER`.
+- Tidak ada restart sticky: logcat menulis `fully stop app.belajaryuk.android/0 by user request` dan tidak ada `Scheduling restart`.
+- Amatan: dialog "Active apps" sistem tetap tampil di atas layar kunci dengan tombol "Stopped" yang mati, sampai ditutup dengan Back.
+
+### 5: Doze (Android 15)
+
+**5. Penjaga setelah Stop.** Stop ditekan, layar dimatikan, `battery unplug`, `deviceidle force-idle` (`mState=IDLE`). Penjaga dijadwalkan 15,6 dtk lagi; service kembali 16,4 dtk setelah Stop, masih `IDLE`.
+
+**5b. Alarm akhir sesi, kuota bawaan.** Sesi 4 menit, Doze dipaksa sejak awal. `zen_mode` jadi 0 pada 946,009 untuk akhir 945,989 (+20 ms), masih `IDLE`. Riwayat allow-while-idle app berisi 6 entri: 5 penjaga dengan jarak 45 dtk dan alarm akhir.
+
+**5c. Alarm akhir sesi saat kuota habis.**
+- Konstanta sistem: `allow_while_idle_quota=72`, `allow_while_idle_window=+1h`. Kuota hanya terpakai saat Doze, dan penjaga 45 dtk memakai 80 per jam. Jadi pada sesi Doze yang lebih dari sekitar 54 menit, kuota habis sebelum alarm akhir sesi.
+- Agar keadaan itu tercapai tanpa menunggu satu jam, kuota diturunkan: `device_config put alarm_manager allow_while_idle_quota 3`, lalu sesi 4 menit dalam Doze. Kuota sudah habis oleh sesi 5b sebelumnya.
+  ```
+  tag=*walarm*:app.belajaryuk.android.GUARD  policyWhenElapsed: requester=-2m38s290ms ... device_idle=+11m36s870ms
+  tag=*walarm*:app.belajaryuk.android.WAKE   policyWhenElapsed: requester=+36s486ms  ... device_idle=+11m36s870ms
+  ```
+- Alarm akhir sesi ditunda sekitar 11 menit dari waktunya (36,5 dtk lagi menjadi 11 mnt 36,9 dtk lagi); penjaga terlambat sekitar 14 menit. Sesi tetap berakhir tepat waktu (+22 ms) hanya karena detak jantung service masih berjalan: CPU emulator tidak tidur. Di HP asli dalam Doze dalam, CPU tidur dan sesi diperkirakan baru berakhir saat alarm akhirnya berbunyi. Bagian ini belum diukur.
+- Kuota dikembalikan (`device_config delete`, terbaca lagi 72).
+- Perlu keputusan: selang penjaga, atau alarm akhir sesi yang tidak berbagi kuota (misalnya `setAlarmClock`), atau batas ini ditulis di spec.
+
+### 6: jadwal sesudah perubahan (Android 15)
+
+Di luar sesi. Proses app dimatikan dulu (`am kill`), supaya siaran terlihat sebagai `Start proc ... for broadcast`.
+- **Zona:** Pengaturan, "Set automatically" dimatikan, zona diganti ke Jayapura (GMT+9, dari Jakarta GMT+7). `TIMEZONE_CHANGED` membangunkan `SystemReceiver`. Alarm bangun tetap tercetak `2026-12-11 16:21:00` dalam zona baru; alarm yang tidak diperbarui akan tercetak 18:21.
+- **Tanggal:** "Set time automatically" dimatikan, tanggal diganti ke 11 Desember (jam 20:21). `TIME_SET` membangunkan `SystemReceiver`. Alarm bangun pindah dari 11 Desember 16:21 (sudah lewat) ke `2026-12-18 16:21:00`.
+- **`adb install -r`** dengan tanggal masih 11 Desember: `Start proc ... for broadcast {.../.session.SystemReceiver}`, alarm bangun `2026-12-18 16:21:00`.
+- Waktu dan zona otomatis dinyalakan lagi lewat Pengaturan; alarm kembali ke 11 Desember 16:21 WIB, jam perangkat sama dengan host.
+
+### 7: izin overlay dicabut (Android 15)
+
+`appops set ... SYSTEM_ALERT_WINDOW ignore` di tengah sesi. `permissionLost` tersimpan dalam 7,7 dtk. Notifikasi `id=3` "The lock lost a permission" muncul. Izin dikembalikan; sesi dihentikan lebih awal dan tercatat `INTERRUPTED`.
+
+### 8: peringatan dan mulai terjadwal saat Doze (Android 15)
+
+Jadwal disuntikkan ke preferensi (`run-as`), lalu app dibuka. Layar mati, `battery unplug`, `force-idle` sejak 17:57.
+```
+17:59:00.145 zen=0 IDLE   (sesi sebelumnya berakhir, +145 ms)
+18:03:00.125 warn=1 IDLE  (peringatan untuk mulai 18:08)
+18:08:00.149 zen=1 IDLE   (startedWall 18:08:00.011)
+```
+
+### Izin alarm exact dicabut (Android 15)
+
+`appops set ... SCHEDULE_EXACT_ALARM ignore` di tengah sesi.
+- Sistem mematikan proses: `Killing ...: schedule_exact_alarm revoked`, dan membatalkan alarmnya.
+- Tugas MainActivity ada di belakang layar kunci, jadi sistem langsung membuka MainActivity lagi. Kunci kembali dalam sekitar 0,7 dtk. Restart service juga dijadwalkan (1000 ms).
+- **Alarm sesudahnya tidak exact:** penjaga `window=+33s750ms`, alarm akhir sesi `window=+25m39s85ms`, `flags=0x20` (kuota kompatibilitas, `allow_while_idle_compat_quota=7` per jam). Penjaga bisa terlambat sampai sekitar 79 dtk, dan alarm akhir sampai 25 menit. Sesi tidak dicatat terputus.
+- Izin diberikan lagi: `SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED` sampai ke `SystemReceiver` dalam 1 ms. Kedua alarm exact lagi (`window=0 exactAllowReason=permission`).
+- Pengaturan diblokir saat sesi, jadi pengguna biasa sulit mencabutnya di tengah sesi.
+
+### `adb install -r` di tengah sesi (Android 15)
+
+Dua kali (APK percobaan, lalu APK asli). `Killing ...: stop app.belajaryuk.android due to installPackageLI`, lalu `Start proc ... for broadcast {.../.session.SystemReceiver}`. Layar kunci kembali 1,6 dtk setelah proses dimatikan.
+
+### Daftar terbaru dan `onTopResumedActivityChanged` (Android 15)
+
+- **3 tombol:** `KEYCODE_APP_SWITCH` saat layar kunci di depan. Launcher sempat di depan, lalu layar kunci kembali 0,2 dtk kemudian; tangkapan layar 5 dtk kemudian menunjukkan layar kunci.
+  - Catatan: setelah navigasi diganti, tombol Recents tidak berbuat apa-apa sampai launcher dimulai ulang (`am force-stop` launcher). Hasil di atas diambil sesudah launcher dimulai ulang. Ketukan tombol Recents di layar (bukan tombol keyboard) tidak memicu apa-apa dua kali; sebabnya tidak dicari.
+- **Gestur:** satu gesekan ke atas yang ditahan memicu `topResumed=false` dan layar kunci kembali 0,4 dtk kemudian. Ini tidak sama dengan Task 9 (gambaran terbaru tertinggal); satu percobaan saja, batas R31 tetap berlaku.
+- **Percobaan sementara (tidak di-commit, sudah dikembalikan):** log di `onTopResumedActivityChanged` dan `onWindowFocusChanged` di `LockActivity`.
+  - Panel notifikasi dan panel cepat: hanya `focus=false` lalu `focus=true`. `onTopResumedActivityChanged(false)` **tidak** terpanggil.
+  - Daftar terbaru (gestur): `topResumed=false`, karena launcher menjadi aktivitas teratas.
+  - Jadi di emulator Android 15 callback itu bisa membedakan daftar terbaru dari panel notifikasi. Belum dicoba di 3 tombol atau HP lain.
+
+### R40 saat sesi berjalan (Android 15)
+
+Jadwal "Tauhid" mulai 17:57. "Mulai sekarang" 6 menit pada 17:48. Peringatan muncul 17:52:00 saat sesi berjalan, digeser pada 17:52:10. Dari 17:52:14 sampai 17:57:00 (15360 sampel) jumlah notifikasi `id=2` tetap 0. Rentang itu melewati beberapa alarm penjaga dan akhir sesi pada 17:54:04. "Tauhid" mulai sendiri pada 17:57:00.
+
+### App disematkan (Android 15)
+
+`settings put secure lock_to_app_enabled 1`. Menu kartu Chrome di daftar terbaru tidak menampilkan "Pin" (sebab tidak dicari), jadi Chrome disematkan dengan `am task lock <id>` (`mLockTaskModeState=PINNED`). Jadwal "Hadits" mulai 18:18:00:
+```
+18:18:00.195 top=Chrome ourwin=0 lost=0 zen=1
+18:18:00.673 top=Chrome ourwin=1 lost=0 zen=1   (overlay menutupi)
+18:18:09.745 top=Chrome ourwin=1 lost=1 zen=1   (watchdog R34)
+18:18:09.799 top=Chrome ourwin=0 lost=1 zen=1   (overlay dilepas)
+```
+Sesudah itu Chrome bisa dipakai sampai sesi berakhir. Riwayat: `INTERRUPTED`. Setelah `am task lock stop`, layar kunci langsung di depan. Peringatan 5 menit tetap muncul saat Chrome disematkan.
+
+### Setup dan Pengaturan (Android 15)
+
+Izin overlay dicabut di luar sesi agar kartu izin muncul. Home, "Open permission setup", Back: Home. "Start now", Start (gagal: "The session did not start..."), "Open permission setup", Back: Home. Pengaturan, "Open permission setup", Back: Pengaturan; Back: Home; kartu Home, Setup, Back: Home.
+
+### Android 8
+
+- **Pengaturan:** penggeser tunggu ke ujung kiri: tampil `0:30`, tersimpan `exitWaitSeconds:30`. Tema Gelap lalu "Follow the phone", bahasa Indonesia lalu English: tersimpan dan tampilan berganti.
+- **Jangan Ganggu global:** pengguna menyalakan Jangan Ganggu dari panel cepat ("alarms only", `zen_mode=3`). Sesi mulai: `ZEN_MODE_IMPORTANT_INTERRUPTIONS`, snapshot `filter:4`. Berhenti lebih awal (tunggu 0:29, ketik ulang): `zen_mode=3` dan `ZEN_MODE_ALARMS` lagi, tetap 3 dalam 6 dtk berikutnya. Aturan manual kini tercatat `enabler=app.belajaryuk.android`, sesuai catatan spec §4.2.
+- **Layar sesi selesai:** sesi 1 menit berakhir saat layar kunci di depan; tampil "Session finished", "1 minute of study", "Sharaf", "Back to home".
+- **Langkah 3:** `am force-stop`: service 0, alarm 0, launcher di depan. Dibuka lagi: layar kunci, kedua alarm terpasang lagi.
+- **Langkah 7:** `permissionLost` 5 dtk setelah izin overlay dicabut, notifikasi "The lock lost a permission", riwayat `INTERRUPTED`.
+- **Jadwal lewat layar jadwal:** "+ New schedule", subjek, Jumat, jam 6:40 PM lewat pemilih jam, 4 menit, niat. Tersimpan; alarm bangun 18:35:00. Keyboard emulator mengoreksi niat menjadi "paham baby ini"; ini akibat cara mengetik, bukan app.
+- **Langkah 8 dan 5b:** layar mati, `force-idle` sejak 18:32:18:
+  ```
+  18:35:00 warn=1 zen=0 svc=0 IDLE
+  18:40:00 warn=1 zen=1 svc=1 IDLE   (startedWall 18:40:00.002)
+  18:44:00 warn=1 zen=0 svc=0 IDLE   (COMPLETED)
+  ```
+  Penjaga tetap berbunyi 45 dtk setelah mulai, walau Android 8 membatasi alarm allow-while-idle sekali per 9 menit (`allow_while_idle_long_time=+9m0s0ms`). Diduga karena service latar depan memakai batas pendek (`allow_while_idle_short_time=+5s0ms`); sebabnya tidak dibuktikan.
+- **Langkah 6:** zona diganti ke Tokyo (GMT+9) lewat Pengaturan: `SystemReceiver` ada di daftar penerima `TIMEZONE_CHANGED`, alarm bangun tetap `2026-12-11 18:35:00` dalam zona baru. Tanggal diganti ke 11 Desember: `SystemReceiver` menerima `TIME_SET`, alarm pindah ke `2026-12-18 18:35:00`. `adb install -r`: `SystemReceiver` menerima `MY_PACKAGE_REPLACED`, alarm tetap `2026-12-18 18:35:00`. Otomatis dinyalakan lagi.
+- **Daftar terbaru (3 tombol):** `RecentsActivity` dibuka, layar kunci kembali di depan sekitar 0,3 dtk kemudian; tangkapan layar 3 dtk kemudian menunjukkan layar kunci.
+- **Langkah 1:** sesi 15 menit, `adb reboot`. `sys.boot_completed` 10 dtk kemudian. `Start proc ... for broadcast app.belajaryuk.android/.session.SystemReceiver` pada 18:48:02.679, layar kunci 18:48:02.906.
+- **Langkah 2:** `adb root` berhasil. `date 120421502026.00` (maju sekitar 3 jam) di tengah sesi: layar kunci "Time left 14:25", "Until 10:04 PM". Restart.
+  - **Jam perangkat jadi 1 Januari 1970** setelah boot (`date +%s` = 3), bukan jam yang diubah dan bukan jam host.
+  - Layar kunci kembali sendiri: "Time left 14:35", "Until 7:14 AM". Sisa naik 10 dtk dibanding sebelum restart, tetapi tetap di bawah 15 menit dan tidak negatif.
+  - Setelah `auto_time 1`, jam benar lagi; layar kunci "Time left 14:24", "Until 7:03 PM".
+  - **GAGAL (ringan):** sesi dihentikan lebih awal dan riwayat mencatat `{"start":6097,"end":1796384963918,...,"outcome":"STOPPED"}`. Awal sesi diambil dari jam 1970 saat boot. Lama belajar yang dihitung dari riwayat ini salah. Cara mengulang: Android 8 emulator, sesi berjalan, `adb root`, `settings put global auto_time 0`, `date <jam lain>`, `adb reboot`, tunggu kunci kembali, nyalakan `auto_time`, lalu akhiri sesi.
+
+## Yang masih butuh HP asli
+
+- Panggilan WhatsApp saat sesi.
+- Penghemat baterai pabrikan.
+- Layar panggilan bawaan pabrikan.
+- "Pengaturan terbatas" dan Play Protect.
+- Android 9 sampai 14, dan Android 16.
+- Play Store diblokir saat sesi (emulator ini tidak punya Play Store).
+- Panggilan darurat dan SOS.
+- Xiaomi: izin pop-up saat berjalan di latar belakang. Tanpa izin itu kunci menyerah sekitar 10 dtk (R34).
+- Warna ikon bilah navigasi bila tema app berlawanan dengan tema HP.
+- Sesi panjang (lebih dari sekitar 54 menit) dalam Doze sungguhan, dengan CPU benar-benar tidur (lihat langkah 5c).
+
+Log dan tangkapan layar mentah hanya ada di komputer pengembang dan tidak ikut repositori.
