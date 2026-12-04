@@ -134,4 +134,35 @@ class WebRulesTest {
         for (bad in listOf("intent://example.org", "file:///a.b", "javascript:alert(1)", "dua kata.com"))
             assertNull(typedAddress(bad), bad)
     }
+    @Test fun iframeEmbedOnlyForTheRegisteredItemAlone() {
+        val allow = YouTubeAllow(videoIds = setOf(v), playlistIds = setOf("PL1"))
+        for (ok in listOf("https://www.youtube.com/embed/$v", "https://www.youtube-nocookie.com/embed/$v?rel=0&start=5",
+                          "https://www.youtube.com/embed/videoseries?list=PL1",
+                          "https://www.youtube.com/embed/videoseries?listType=playlist&list=PL1"))
+            assertTrue(isAllowedEmbed(ok, allow), ok)
+        for (bad in listOf(
+            "https://www.youtube.com/embed/dQw4w9WgXcQ",
+            "https://www.youtube.com/watch?v=$v",
+            "http://www.youtube.com/embed/$v",
+            "https://m.youtube.com/embed/$v",
+            "https://www.youtube.com:444/embed/$v",
+            "https://www.youtube.com/embed/$v/x",
+            "https://www.youtube.com/embed/$v?list=",
+            "https://www.youtube.com/embed/$v?list=PL1",
+            "https://www.youtube.com/embed/$v?listType=user_uploads&list=jawed",
+            "https://www.youtube.com/embed/$v?playlist=dQw4w9WgXcQ",
+            "https://www.youtube.com/embed/$v?%6Cist=PLx",
+            "https://www.youtube.com/embed/$v?LIST=PLx",
+            "https://www.youtube.com/embed/$v?rel=0&rel=1",
+            "https://www.youtube.com/embed/$v?a=%zz",
+            "https://www.youtube.com/embed/videoseries",
+            "https://www.youtube.com/embed/videoseries?list=",
+            "https://www.youtube.com/embed/videoseries?list=PL2",
+            "https://www.youtube.com/embed/videoseries?list=PL1&list=PL2",
+            "https://www.youtube.com/embed/videoseries?list=PL1&%6Cist=PL2",
+            "https://www.youtube.com/embed/videoseries?listType=user_uploads&list=PL1",
+            "https://www.youtube.com/embed/videoseries?list=PL1&playlist=$v",
+            "https://example.org/embed/$v"))
+            assertFalse(isAllowedEmbed(bad, allow), bad)
+    }
 }

@@ -137,4 +137,14 @@
     <string name="settings_exit_wait_intro">Menit dan detik yang kamu tunggu sebelum bisa berhenti lebih awal.</string>
     <string name="settings_always">Selalu diizinkan</string>
     <string name="settings_always_intro">App ini tetap bisa dibuka di setiap sesi. Bagian sistem untuk panggilan, darurat, dan alarm juga tidak diblokir.</string>
+
+    <!-- Study browser on the lock screen (task 6). -->
+    <string name="lock_websites">Situs belajar</string>
+    <string name="lock_type_address">Ketik alamat</string>
+    <string name="browser_back_to_lock">Kembali ke kunci</string>
+    <string name="browser_reload">Muat ulang</string>
+    <string name="browser_address">Alamat</string>
+    <string name="browser_open">Buka</string>
+    <string name="browser_blocked">Diblokir: %1$s</string>
+    <string name="browser_downloads_off">Unduhan dimatikan</string>
 </resources>

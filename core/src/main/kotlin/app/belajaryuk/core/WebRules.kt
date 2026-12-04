@@ -1,6 +1,7 @@
 package app.belajaryuk.core
 
 import java.net.URI
+import java.net.URLDecoder
 
 /** What a session lets the browser and the player open. */
 data class WebAllow(
@@ -78,6 +79,36 @@ fun decidePage(url: String, web: WebAllow): PageDecision {
     val allowed = unwrapGoogleRedirect(secure) == secure && isSiteAllowed(secure, web.sites, web.google)
     return if (allowed) PageDecision.Load(secure) else PageDecision.Block
 }
+
+private val EMBED_HOSTS = setOf("youtube.com", "www.youtube.com", "youtube-nocookie.com", "www.youtube-nocookie.com")
+// Parameters that make an embed play something other than the one item in its path.
+private val LIST_KEYS = setOf("list", "listtype", "playlist")
+
+/**
+ * The one iframe exception: the embed player of a registered video, or of a registered playlist.
+ * Strict on purpose: any extra, repeated or encoded list parameter could start something unregistered.
+ */
+fun isAllowedEmbed(url: String, allow: YouTubeAllow): Boolean {
+    val uri = runCatching { URI(url) }.getOrNull() ?: return false
+    if (uri.scheme?.lowercase() != "https" || uri.rawUserInfo != null || uri.port != -1) return false
+    if (uri.host?.lowercase() !in EMBED_HOSTS) return false
+    val path = uri.rawPath.orEmpty().removePrefix("/embed/").takeIf { it != uri.rawPath } ?: return false
+    val params = uri.rawQuery?.split('&').orEmpty().filter { it.isNotEmpty() }.map {
+        // Keys compare decoded, trimmed and in lower case, so LIST= and %6Cist= count as list=.
+        val key = decodeParam(it.substringBefore('='))?.trim()?.lowercase() ?: return false
+        key to (decodeParam(it.substringAfter('=', "")) ?: return false)
+    }
+    if (params.map { it.first }.toSet().size != params.size) return false
+    val lists = params.filter { it.first in LIST_KEYS }.toMap()
+    return when (path) {
+        "videoseries" -> lists["list"] in allow.playlistIds && "playlist" !in lists &&
+            lists["listtype"].let { it == null || it == "playlist" }
+        else -> lists.isEmpty() && path in allow.videoIds
+    }
+}
+
+private fun decodeParam(raw: String): String? =
+    runCatching { URLDecoder.decode(raw, "UTF-8") }.getOrNull()
 
 /** The IFrame player page, or null when there is nothing safe to play. [origin] is the app's own, never input. */
 fun playerHtml(play: YouTubeDecision, origin: String): String? {

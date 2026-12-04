@@ -58,7 +58,10 @@ import app.belajaryuk.android.ui.BelajarTheme
 import app.belajaryuk.android.ui.DarkAmber
 import app.belajaryuk.android.ui.formatTime
 import app.belajaryuk.android.ui.localized
+import app.belajaryuk.core.GOOGLE_HOME_URL
+import app.belajaryuk.core.WebAllow
 import app.belajaryuk.core.Window
+import app.belajaryuk.core.isBroadDomain
 import app.belajaryuk.core.remaining
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -164,6 +167,8 @@ private fun LockScreen(onGone: () -> Unit, open: (Intent) -> Unit, onEmergency: 
     var exitingFor by remember { mutableStateOf<Window?>(null) }
     // Leaving starts the wait again.
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { exitingFor = null }
+    // The open browser and its start address, kept when leaving so Home and back finds the page again.
+    var browsing by remember { mutableStateOf<Pair<Window, String>?>(null) }
     // Reread every second while shown: the service, an alarm or the clock may have changed the session.
     LifecycleResumeEffect(Unit) {
         val ticker = scope.launch {
@@ -193,6 +198,11 @@ private fun LockScreen(onGone: () -> Unit, open: (Intent) -> Unit, onEmergency: 
         )
         return
     }
+    browsing?.takeIf { it.first == s.running.window }?.let { (_, url) ->
+        // The YouTube player comes with task 7; until then a registered video link does nothing.
+        BrowserScreen(s.web, url, left, onPlay = {}, onClose = { browsing = null })
+        return
+    }
     val subject = s.subject.ifBlank { stringResource(R.string.session_untitled) }
     val endsAt = stringResource(R.string.session_until, context.formatTime(Instant.now() + left))
     val time = formatRemaining(left)
@@ -218,6 +228,7 @@ private fun LockScreen(onGone: () -> Unit, open: (Intent) -> Unit, onEmergency: 
         Text(endsAt, color = MaterialTheme.colorScheme.onSurfaceVariant)
         AppRow(stringResource(R.string.lock_always_open), always, open)
         AppRow(stringResource(R.string.lock_session_apps), sessionApps, open)
+        WebRow(s.web) { browsing = s.running.window to it }
         Button(onClick = onEmergency) {
             Text(stringResource(R.string.lock_emergency_call))
         }
@@ -238,6 +249,29 @@ private fun AppRow(title: String, apps: List<AppEntry>, open: (Intent) -> Unit) 
                 FilledTonalButton(onClick = { pm.getLaunchIntentForPackage(app.packageName)?.let(open) }) {
                     Text(app.label)
                 }
+            }
+        }
+    }
+}
+
+/** A button per site with a home page, Google if chosen, and a typed address whenever sites are allowed. */
+@Composable
+private fun WebRow(web: WebAllow, open: (String) -> Unit) {
+    if (web.sites.isEmpty() && !web.google) return
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            stringResource(R.string.lock_websites),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+            // A broad entry such as co.id has no page of its own: its sites are typed.
+            for (site in web.sites.filterNot(::isBroadDomain).sorted()) {
+                FilledTonalButton(onClick = { open("https://$site/") }) { Text(site) }
+            }
+            if (web.google) FilledTonalButton(onClick = { open(GOOGLE_HOME_URL) }) { Text("Google") }
+            if (web.sites.isNotEmpty()) {
+                FilledTonalButton(onClick = { open("") }) { Text(stringResource(R.string.lock_type_address)) }
             }
         }
     }

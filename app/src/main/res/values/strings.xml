@@ -143,4 +143,14 @@
     <string name="settings_exit_wait_intro">Minutes and seconds you wait before you can stop a session early.</string>
     <string name="settings_always">Always allowed</string>
     <string name="settings_always_intro">These stay open in every session. System parts for calls, emergencies and alarms are not blocked either.</string>
+
+    <!-- Study browser on the lock screen (task 6). -->
+    <string name="lock_websites">Study websites</string>
+    <string name="lock_type_address">Type an address</string>
+    <string name="browser_back_to_lock">Back to lock</string>
+    <string name="browser_reload">Reload</string>
+    <string name="browser_address">Address</string>
+    <string name="browser_open">Open</string>
+    <string name="browser_blocked">Blocked: %1$s</string>
+    <string name="browser_downloads_off">Downloads are turned off</string>
 </resources>
