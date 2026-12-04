@@ -2,12 +2,12 @@
 
 ## Task 6: browser belajar di layar kunci
 
-Dijalankan 5 Desember 2026 pada commit `4f41e7b` (cabang `tahap1-bagian3-t6`). **Semua hasil berasal dari emulator.**
+Dijalankan 5 Desember 2026 di cabang `tahap1-bagian3-t6`. **Semua hasil berasal dari emulator.**
 
 ### Kesimpulan
 
 - Tes perangkat `WebGateTest` (3 tes) **LULUS** di Android 15 dan Android 8.
-- Uji jalan Android 15: 26 LULUS, 3 GAGAL, 5 TIDAK DIUJI (rincian di tabel).
+- Uji jalan Android 15: 29 LULUS, 3 GAGAL, 5 TIDAK DIUJI (rincian di tabel).
 - **Batas yang tembus (bukan diblokir):**
   - Iframe di situs yang diizinkan, yang dialihkan server ke host lain, memuat halaman host itu. Gerbang tidak melihat alamat tujuan pengalihan di bingkai selain utama: `shouldInterceptRequest` tidak dipanggil untuk pengalihan, dan `shouldOverrideUrlLoading` juga tidak. Yang tembus hanya halaman tujuan pengalihan itu. Tautan di dalamnya yang membuka halaman baru tetap lewat gerbang.
   - Formulir POST yang dijawab pengalihan 307 (atau 308) ke host lain: permintaan POST sampai ke host itu, dan halamannya sempat dimuat. Cadangan `onPageStarted` langsung menghentikannya dan kembali ke halaman sebelumnya. Pengalihan 302 setelah POST terlihat oleh gerbang dan diblokir.
@@ -21,7 +21,9 @@ Dijalankan 5 Desember 2026 pada commit `4f41e7b` (cabang `tahap1-bagian3-t6`). *
 |---|---|---|
 | AVD | `BelajarYuk_API_35` | `BelajarYuk_API_26` |
 | WebView | 124.0.6367.219 | 58.0.3029.125 |
-| APK | debug dari commit di atas | sama |
+| APK | debug, lihat "Build yang dipakai" | debug dari `4f41e7b` |
+
+Build yang dipakai di Android 15: putaran pertama memakai pohon kerja sebelum commit, termasuk satu build dengan log debug sementara (untuk mencari tahu pemblokiran pencarian Google). Keputusan gerbangnya sama dengan commit; yang berbeda hanya teks pesan blokir untuk alamat non-web ("Blocked: scan" untuk `intent://scan`, sekarang "Blocked: intent"). Putaran kedua memakai build dari `3a3d024` dan mengulang baris 2-4, 7-13, 16, 17, 20, 21, 23 dan 24 dengan hasil yang sama, lalu menjalankan baris 30-32. Baris 1, 5, 6, 14, 15, 18, 19, 22 dan 25-29 hanya dijalankan di putaran pertama.
 
 Sesi nyata: dimulai lewat "Mulai sekarang". Cabang ini belum punya layar untuk mengisi daftar situs (Task 5). Karena itu app dihentikan paksa, lalu daftar `web` sesi yang tersimpan diisi lewat `run-as`: situs `httpbin.org`, `wikipedia.org`, `ac.id` (entri luas), Google hidup, satu video YouTube terdaftar. Setelah app dibuka lagi, kunci kembali dengan daftar itu.
 
@@ -62,11 +64,14 @@ Cara membedakan blokir dari muat sungguhan: respons blokir gerbang berstatus `40
 | 27 | Tombol Back: mundur di riwayat, lalu ke layar kunci; Back di layar kunci tidak keluar | **LULUS** |
 | 28 | Sesi berakhir saat browser terbuka (panjang sesi tersimpan dipendekkan agar berakhir dalam 100 dtk) | **LULUS**: layar "Session finished", tidak ada crash |
 | 29 | Proses renderer mati (`Page.crash` lewat DevTools) | **LULUS**: browser tertutup, app dan kunci tetap; browser bisa dibuka lagi |
-| 30 | Google lalu klik hasil | **TIDAK DIUJI**: pencarian dialihkan ke `/sorry/` dan diblokir (lihat Kesimpulan) |
-| 31 | Konten sematan di hasil Google | **TIDAK DIUJI**: sebab sama |
-| 32 | Pengalihan setelah POST formulir persetujuan Google | **TIDAK DIUJI**: halaman persetujuan tidak muncul di jaringan uji; diganti uji 10 dan 11 |
-| 33 | Tautan video YouTube terdaftar | **TIDAK DIUJI**: pemutarnya Task 7; sampai itu tautannya tidak membuka apa pun |
-| 34 | Permintaan dari service worker | **TIDAK DIUJI** |
+| 30 | Tautan `http://` ke situs yang diizinkan (`decidePage` menjawab alamat https yang lain) | **LULUS**: navigasi asli dibatalkan, alamat https dimuat sekali, tanpa pesan blokir dan tanpa ulangan |
+| 31 | Pengganti "klik hasil Google", disimulasikan dari beranda google.com: `www.google.com/url?q=` ke Wikipedia | **LULUS**: Wikipedia dimuat sekali, langsung tanpa lewat `/url` |
+| 32 | Sama, `/url?q=` ke domain lain | **LULUS**: dibatalkan, "Blocked: example.com" |
+| 33 | Google lalu klik hasil sungguhan | **TIDAK DIUJI**: pencarian dialihkan ke `/sorry/` dan diblokir (lihat Kesimpulan) |
+| 34 | Konten sematan di hasil Google | **TIDAK DIUJI**: sebab sama |
+| 35 | Pengalihan setelah POST formulir persetujuan Google | **TIDAK DIUJI**: halaman persetujuan tidak muncul di jaringan uji; diganti uji 10 dan 11 |
+| 36 | Tautan video YouTube terdaftar | **TIDAK DIUJI**: pemutarnya Task 7; sampai itu tautannya tidak membuka apa pun |
+| 37 | Permintaan dari service worker | **TIDAK DIUJI** |
 
 ### Android 8 (WebView 58)
 
@@ -74,5 +79,6 @@ Cara membedakan blokir dari muat sungguhan: respons blokir gerbang berstatus `40
 
 ### Tes dan build
 
-- `./gradlew :app:connectedDebugAndroidTest`: 3 tes LULUS di `BelajarYuk_API_35` dan `BelajarYuk_API_26`. Langkah 2 (GAGAL kompilasi sebelum implementasi) diperiksa dengan `:app:compileDebugAndroidTestKotlin`.
+- `./gradlew :app:connectedDebugAndroidTest`: 3 tes LULUS di `BelajarYuk_API_35` dan `BelajarYuk_API_26`, juga pada `3a3d024`. Langkah 2 (GAGAL kompilasi sebelum implementasi) diperiksa dengan `:app:compileDebugAndroidTestKotlin`.
 - `./gradlew :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`: `BUILD SUCCESSFUL`, 197 tes unit, 0 gagal; lint 0 error.
+- Sesudah uji, app sudah dicopot dari kedua AVD (oleh `connectedDebugAndroidTest`) dan Jangan Ganggu dimatikan. Di Android 8 Jangan Ganggu masih menyala dari sesi uji dan dimatikan lewat ubin pengaturan cepat.
