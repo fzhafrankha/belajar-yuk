@@ -44,10 +44,10 @@ Dua dari enam bagian selesai; rencana rinci ditulis per bagian, sebelum bagian i
 | --- | --- | --- | --- |
 | 1. Fondasi | Kerangka proyek, uji coba kecil, logika inti beserta tesnya | Selesai | [Rencana](plans/2026-12-03-belajar-yuk-tahap1-bagian1-fondasi.md), PR #1 |
 | 2. Mesin sesi dan kunci | Jadwal, izin, Jangan Ganggu, restart, berhenti lebih awal, layar, dua bahasa | Selesai | [Rencana](plans/2026-12-04-belajar-yuk-tahap1-bagian2-kunci.md), [PR #2](https://github.com/fzhafrankha/belajar-yuk/pull/2) |
-| 3. Browser belajar dan YouTube | Situs yang diizinkan, Google bila dipilih, video dan playlist di pemutar resmi, versi WebView minimum | Berikutnya | Mulai dari [catatan bawaan](notes/2026-12-bawaan-bagian-2-3.md) |
+| 3. Browser belajar dan YouTube | Situs yang diizinkan, Google bila dipilih, video dan playlist di pemutar resmi, versi WebView minimum | Berikutnya | [Rencana](plans/2026-12-04-belajar-yuk-tahap1-bagian3-browser.md), [catatan bawaan](notes/2026-12-bawaan-bagian-2-3.md) |
 | 4. Kuis dan jeda istirahat | 12 pertanyaan, rekomendasi teknik, fase belajar dan istirahat di layar | Belum mulai | Isi kuis diperiksa pemilik proyek dulu (masih usul) |
 | 5. Suara | File sendiri, ambience online, noise; tetap jalan saat layar mati | Belum mulai | |
-| 6. Rilis Google Play | Akun developer, uji tertutup, kebijakan privasi, formulir keamanan data | Belum mulai | Syarat Play harus dicek ulang sebelum rilis |
+| 6. Rilis Google Play | Akun developer, uji tertutup, kebijakan privasi, formulir keamanan data | Ditunda | Diputuskan 2026-12-04: belum diunggah ke Google Play. Syaratnya dicek ulang sebelum rilis |
 
 Rincian perilaku tiap fitur ada di [spec tahap 1](specs/2026-12-03-belajar-yuk-android-tahap1-design.md). Tes terakhir di `main` pada 2026-12-04: 168 tes lulus, dijalankan lokal, tanpa CI.
 
