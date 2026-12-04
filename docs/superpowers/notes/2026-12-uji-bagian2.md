@@ -10,7 +10,7 @@ Dijalankan 4 Desember 2026 untuk Task 13 rencana bagian 2, pada commit `2386fc9`
 - Juga GAGAL: app yang disematkan (app pinning) tetap bisa dipakai selama sesi; sesi tercatat terputus.
 - Perlu keputusan: tanpa izin alarm exact, penjaga menjadi tidak exact dan bisa terlambat sampai sekitar 79 dtk, dan hilangnya izin itu di tengah sesi tidak diawasi `LockService` (dari pembacaan kode).
 - Restart dengan jam yang tetap salah sesudah boot tidak bisa dibuat di emulator Android 15; di Android 8 jam menjadi 1970.
-- Android 8: semua langkah yang bisa dijalankan LULUS. Satu GAGAL kecil: setelah restart yang membuat jam kembali ke 1970, riwayat mencatat awal sesi pada 1970.
+- Android 8: semua yang dijalankan LULUS, kecuali satu GAGAL kecil: setelah restart yang membuat jam kembali ke 1970, riwayat mencatat awal sesi pada 1970.
 
 ## Lingkungan
 
@@ -26,11 +26,11 @@ Izin diberikan lewat shell sesuai rencana. Di Android 8 akses Jangan Ganggu suda
 
 | # | Uji | Android 15 | Android 8 |
 |---|---|---|---|
-| 1 | Restart di tengah sesi, app tidak dibuka | **LULUS**: kunci di depan 1,8 dtk setelah siaran saat boot membangunkan `SystemReceiver` | **LULUS**: kunci di depan 0,2 dtk setelah `SystemReceiver` dibangunkan |
-| 1 | Service `specialUse` saat boot ditolak? | **LULUS**: tidak ditolak (`Background started FGS: Allowed`) | **LULUS**: service berjalan (Android 8 belum punya batasan jenis service saat boot) |
-| 2 | Jam dimajukan di tengah sesi (sebelum restart): sisa tetap | **LULUS**: "Time left 14:11", "Until 9:44 PM" | TIDAK DIUJI (hanya sebelum restart, lihat baris berikut) |
+| 1 | Restart di tengah sesi, app tidak dibuka | **LULUS**: kunci di depan 1,7 dtk setelah siaran saat boot membangunkan `SystemReceiver` | **LULUS**: kunci di depan 0,2 dtk setelah `SystemReceiver` dibangunkan |
+| 1 | Service `specialUse` saat boot ditolak? | **LULUS**: tidak ditolak (`Background started FGS: Allowed`) | **LULUS**: service berjalan (`svc=1`; Android 8 belum punya batasan jenis service saat boot). Siaran yang membangunkan `SystemReceiver` tidak tercatat, jadi peran `BOOT_COMPLETED` baru terjawab sebagian |
+| 2 | Jam dimajukan di tengah sesi (sebelum restart): sisa tetap | **LULUS**: "Time left 14:11", "Until 9:44 PM" | **LULUS**: "Time left 14:25", "Until 10:04 PM" |
 | 2 | Restart dengan jam diubah: sisa 0 sampai panjang sesi | TIDAK DIUJI: emulator kembali ke jam host saat boot, jadi ini sama dengan langkah 1 | **LULUS**, dengan catatan: jam jadi 1 Januari 1970 saat boot; sisa 14:35 |
-| 3 | `am force-stop`, lalu buka app | **LULUS**: kunci 1,2 dtk setelah dibuka | **LULUS**: kunci kurang dari 1 dtk setelah dibuka |
+| 3 | `am force-stop`, lalu buka app | **LULUS**: kunci 1,15 dtk setelah dibuka | **LULUS**: kunci 0 dtk setelah dibuka, pada resolusi 1 dtk |
 | 4 | Tombol Stop, layar menyala, ≤ 60 dtk, 3 kali | **LULUS**: 19,9 / 45,6 / 25,9 dtk | TIDAK DIUJI (tidak ada tombol Stop) |
 | 5 | Penjaga saat Doze setelah Stop | **LULUS**: service kembali 16,4 dtk setelah Stop (penjaga dijadwalkan 15,6 dtk lagi) | TIDAK DIUJI (tidak ada tombol Stop) |
 | 5b | Alarm akhir sesi saat Doze, kuota bawaan, sesi 4 menit | **LULUS**: berakhir +20 ms | **LULUS**: berakhir 18:44:00 (resolusi 1 dtk) |
@@ -38,7 +38,7 @@ Izin diberikan lewat shell sesuai rencana. Di Android 8 akses Jangan Ganggu suda
 | 6 | Zona waktu diganti lewat Pengaturan: alarm bangun diperbarui | **LULUS** | **LULUS** |
 | 6 | Tanggal diganti lewat Pengaturan: alarm bangun diperbarui | **LULUS** | **LULUS** |
 | 6 | `TIME_SET` dan `TIMEZONE_CHANGED` sampai ke receiver | **LULUS**: keduanya | **LULUS**: keduanya |
-| 6 | `adb install -r` (`MY_PACKAGE_REPLACED`), di luar sesi | **LULUS**: alarm bangun dipasang lagi | **LULUS** |
+| 6 | `adb install -r` (`MY_PACKAGE_REPLACED`), di luar sesi | **LULUS**: `SystemReceiver` dibangunkan; alarm bangun sudah 18 Desember sebelumnya, jadi bukti hanya menunjukkan receiver berjalan | **LULUS**: sama, `SystemReceiver` menerima siaran; alarm sudah 18 Desember sebelumnya |
 | 7 | Izin overlay dicabut di tengah sesi | **LULUS**: peringatan ≤ 7,7 dtk, riwayat `INTERRUPTED` | **LULUS**: peringatan 5 dtk, `INTERRUPTED` |
 | 8 | Peringatan 5 menit dan mulai terjadwal, layar mati, `force-idle` | **LULUS**: peringatan +0,13 dtk, mulai +0,01 dtk | **LULUS**: peringatan 18:35:00, mulai 18:40:00 |
 
@@ -90,6 +90,16 @@ Sisa sesi sesudah boot: `length` 873552 ms, sama dengan `end` dikurangi `started
 ### 3: force-stop (Android 15)
 
 `am force-stop`: service 0, alarm app 0, launcher di depan, Jangan Ganggu tetap menyala. App dibuka: layar kunci 1,15 dtk kemudian, alarm penjaga dan alarm bangun terpasang lagi.
+```
+fs=1796380347.204972278
+17:32:27.294 zen=1 svc=0 top=com.google.android.apps.nexuslauncher/.NexusLauncherActivity sess=1
+0
+open=1796380347.464236945
+lock=1796380348.617793987
+17:32:28.650 zen=1 svc=1 top=app.belajaryuk.android/.lock.LockActivity sess=1
+ELAPSED_WAKEUP #5: Alarm{c89e57 type 2 origWhen 456186 whenElapsed 456186 app.belajaryuk.android}
+RTC_WAKEUP #17: Alarm{99eff62 type 0 origWhen 1796382420264 whenElapsed 2482815 app.belajaryuk.android}
+```
 
 ### 4: tombol Stop (Android 15)
 
@@ -155,7 +165,15 @@ Jadwal disuntikkan ke preferensi (`run-as`), lalu app dibuka. Layar mati, `batte
 
 ### `adb install -r` di tengah sesi (Android 15)
 
-Dua kali (APK percobaan, lalu APK asli). `Killing ...: stop app.belajaryuk.android due to installPackageLI`, lalu `Start proc ... for broadcast {.../.session.SystemReceiver}`. Layar kunci kembali 1,6 dtk setelah proses dimatikan.
+Dua kali (APK percobaan, lalu APK asli). `Killing ...: stop app.belajaryuk.android due to installPackageLI`, lalu `Start proc ... for broadcast {.../.session.SystemReceiver}`. Layar kunci kembali 1,6 dtk setelah proses dimatikan (478,332 dikurangi 476,688). Keluaran percobaan kedua:
+```
+installed=1796380477.214393924
+lock=1796380478.331557507
+1796380476.688 ActivityManager: Killing 9301:app.belajaryuk.android/u0a208 (adj 0): stop app.belajaryuk.android due to installPackageLI
+1796380477.261 ActivityManager: Start proc 865:app.belajaryuk.android/u0a208 for broadcast {app.belajaryuk.android/app.belajaryuk.android.session.SystemReceiver}
+1796380478.165 ActivityManager: Background started FGS: Allowed [callingPackage: app.belajaryuk.android; callingUid: 10208; uidState: RCVR; ...
+1796380478.293 ActivityTaskManager: START u0 {flg=0x10000000 cmp=app.belajaryuk.android/.lock.LockActivity} with LAUNCH_SINGLE_TASK from uid 10208 (BAL_ALLOW_SAW_PERMISSION) ...
+```
 
 ### Daftar terbaru dan `onTopResumedActivityChanged` (Android 15)
 
@@ -191,7 +209,15 @@ Izin overlay dicabut di luar sesi agar kartu izin muncul. Home, "Open permission
 - **Pengaturan:** penggeser tunggu ke ujung kiri: tampil `0:30`, tersimpan `exitWaitSeconds:30`. Tema Gelap lalu "Follow the phone", bahasa Indonesia lalu English: tersimpan dan tampilan berganti.
 - **Jangan Ganggu global:** pengguna menyalakan Jangan Ganggu dari panel cepat ("alarms only", `zen_mode=3`). Sesi mulai: `ZEN_MODE_IMPORTANT_INTERRUPTIONS`, snapshot `filter:4`. Berhenti lebih awal (tunggu 0:29, ketik ulang): `zen_mode=3` dan `ZEN_MODE_ALARMS` lagi, tetap 3 dalam 6 dtk berikutnya. Aturan manual kini tercatat `enabler=app.belajaryuk.android`, sesuai catatan spec §4.2.
 - **Layar sesi selesai:** sesi 1 menit berakhir saat layar kunci di depan; tampil "Session finished", "1 minute of study", "Sharaf", "Back to home".
-- **Langkah 3:** `am force-stop`: service 0, alarm 0, launcher di depan. Dibuka lagi: layar kunci, kedua alarm terpasang lagi.
+- **Langkah 3:** `am force-stop`: service 0, alarm 0, launcher di depan. Dibuka lagi: layar kunci, kedua alarm terpasang lagi. Jam diukur per detik:
+  ```
+  18:30:05.N zen=1 svc=0 top=com.google.android.apps.nexuslauncher/.NexusLauncherActivity sess=1
+  0
+  lock_after=0s
+  18:30:05.N zen=1 svc=1 top=app.belajaryuk.android/.lock.LockActivity sess=1
+  ELAPSED_WAKEUP #0: Alarm{abbf7e1 type 2 when 275596 app.belajaryuk.android}
+  RTC_WAKEUP #0: Alarm{836bf8c type 0 when 1796384404853 app.belajaryuk.android}
+  ```
 - **Langkah 7:** `permissionLost` 5 dtk setelah izin overlay dicabut, notifikasi "The lock lost a permission", riwayat `INTERRUPTED`.
 - **Jadwal lewat layar jadwal:** "+ New schedule", subjek, Jumat, jam 6:40 PM lewat pemilih jam, 4 menit, niat. Tersimpan; alarm bangun 18:35:00. Keyboard emulator mengoreksi niat menjadi "paham baby ini"; ini akibat cara mengetik, bukan app.
 - **Langkah 8 dan 5b:** layar mati, `force-idle` sejak 18:32:18:
@@ -202,8 +228,24 @@ Izin overlay dicabut di luar sesi agar kartu izin muncul. Home, "Open permission
   ```
   Penjaga tetap berbunyi 45 dtk setelah mulai, walau Android 8 membatasi alarm allow-while-idle sekali per 9 menit (`allow_while_idle_long_time=+9m0s0ms`). Diduga karena service latar depan memakai batas pendek (`allow_while_idle_short_time=+5s0ms`); sebabnya tidak dibuktikan.
 - **Langkah 6:** zona diganti ke Tokyo (GMT+9) lewat Pengaturan: `SystemReceiver` ada di daftar penerima `TIMEZONE_CHANGED`, alarm bangun tetap `2026-12-11 18:35:00` dalam zona baru. Tanggal diganti ke 11 Desember: `SystemReceiver` menerima `TIME_SET`, alarm pindah ke `2026-12-18 18:35:00`. `adb install -r`: `SystemReceiver` menerima `MY_PACKAGE_REPLACED`, alarm tetap `2026-12-18 18:35:00`. Otomatis dinyalakan lagi.
+- **App terblokir dibuka dengan `monkey`:** untuk tiap paket `monkey -p <paket> -c android.intent.category.LAUNCHER 1`, tunggu 7 dtk, lalu aktivitas teratas:
+  ```
+  Events injected: 1
+  com.google.android.youtube -> app.belajaryuk.android/.lock.LockActivity
+  Events injected: 1
+  com.android.settings -> app.belajaryuk.android/.lock.LockActivity
+  Events injected: 1
+  com.google.android.calendar -> app.belajaryuk.android/.lock.LockActivity
+  ```
 - **Daftar terbaru (3 tombol):** `RecentsActivity` dibuka, layar kunci kembali di depan sekitar 0,3 dtk kemudian; tangkapan layar 3 dtk kemudian menunjukkan layar kunci.
-- **Langkah 1:** sesi 15 menit, `adb reboot`. `sys.boot_completed` 10 dtk kemudian. `Start proc ... for broadcast app.belajaryuk.android/.session.SystemReceiver` pada 18:48:02.679, layar kunci 18:48:02.906.
+- **Langkah 1:** sesi 15 menit, `adb reboot`. `sys.boot_completed` 10 dtk kemudian. Siaran mana yang membangunkan `SystemReceiver` tidak tercatat.
+  ```
+  lock_at=18:48:02 uptime=6.81
+  18:48:02.N zen=1 svc=1 top=app.belajaryuk.android/.lock.LockActivity sess=1
+  18:48:02.679 I/ActivityManager: Start proc 4396:app.belajaryuk.android/u0a76 for broadcast app.belajaryuk.android/.session.SystemReceiver
+  18:48:02.901 I/ActivityManager: START u0 {flg=0x10000000 cmp=app.belajaryuk.android/.lock.LockActivity} from uid 10076
+  18:48:02.906 I/am_set_resumed_activity: [0,app.belajaryuk.android/.lock.LockActivity,minimalResumeActivityLocked]
+  ```
 - **Langkah 2:** `adb root` berhasil. `date 120421502026.00` (maju sekitar 3 jam) di tengah sesi: layar kunci "Time left 14:25", "Until 10:04 PM". Restart.
   - **Jam perangkat jadi 1 Januari 1970** setelah boot (`date +%s` = 3), bukan jam yang diubah dan bukan jam host.
   - Layar kunci kembali sendiri: "Time left 14:35", "Until 7:14 AM". Sisa naik 10 dtk dibanding sebelum restart, tetapi tetap di bawah 15 menit dan tidak negatif.
