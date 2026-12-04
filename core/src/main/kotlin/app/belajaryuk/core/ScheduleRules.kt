@@ -42,25 +42,47 @@ fun nextStart(s: ScheduleTime, after: Instant, zone: ZoneId): Instant? {
 
 /**
  * Returns the window that should be locking at [now]. [notBefore] is when the schedule was saved or
- * enabled; [handledStart] is the start of a session already finished or stopped.
+ * enabled; [handled] is the window of a session already finished or stopped, and any window
+ * overlapping it counts as handled too.
  */
 fun dueWindow(
     s: ScheduleTime,
     now: Instant,
     zone: ZoneId,
     notBefore: Instant,
-    handledStart: Instant?,
-): Window? {
-    val window = unendedWindow(s, now, zone) ?: return null
-    val isDue = window.start <= now && window.start >= notBefore && window.start != handledStart
-    return window.takeIf { isDue }
-}
+    handled: Window?,
+): Window? = lockableWindow(s, now, zone, notBefore, handled)?.takeIf { it.start <= now }
 
-/** True from [CoreConfig.WARNING_MINUTES] before a start until that window ends. */
-fun isFrozen(s: ScheduleTime, now: Instant, zone: ZoneId): Boolean {
-    val window = unendedWindow(s, now, zone) ?: return false
+/**
+ * True from [CoreConfig.WARNING_MINUTES] before a start until that window ends, only for a window
+ * that will lock or is locking. Parameters as in [dueWindow].
+ */
+fun isFrozen(
+    s: ScheduleTime,
+    now: Instant,
+    zone: ZoneId,
+    notBefore: Instant,
+    handled: Window?,
+): Boolean {
+    val window = lockableWindow(s, now, zone, notBefore, handled) ?: return false
     return window.start <= now + Duration.ofMinutes(CoreConfig.WARNING_MINUTES.toLong())
 }
+
+/** The unended window, unless it started before [notBefore] or was already handled. */
+private fun lockableWindow(
+    s: ScheduleTime,
+    now: Instant,
+    zone: ZoneId,
+    notBefore: Instant,
+    handled: Window?,
+): Window? = unendedWindow(s, now, zone)?.takeIf { w ->
+    w.start >= notBefore && !isHandled(w, handled)
+}
+
+// shortcut: pindah zona lebih jauh dari durasi sesi bisa memicu ulang
+/** True if [w] overlaps [handled]. */
+internal fun isHandled(w: Window, handled: Window?): Boolean =
+    handled != null && w.start < handled.end && handled.start < w.end
 
 /** The earliest window, running or upcoming, whose end is after [now]. Duration is real time. */
 private fun unendedWindow(s: ScheduleTime, now: Instant, zone: ZoneId): Window? {

@@ -1,0 +1,62 @@
+package app.belajaryuk.android.data
+
+import android.content.Context
+import app.belajaryuk.core.CoreConfig
+
+/**
+ * Keeps no copy in memory: activity, service and receivers each make their own Store. The session,
+ * the Do-Not-Disturb snapshot and the pending done screen use commit(), so they are on disk if the
+ * process dies next.
+ */
+class Store(context: Context) {
+    private val prefs = context.getSharedPreferences("belajaryuk", Context.MODE_PRIVATE)
+
+    var schedules: List<Schedule>
+        get() = Codec.decodeSchedules(prefs.getString(SCHEDULES, null))
+        set(value) = prefs.edit().putString(SCHEDULES, Codec.encodeSchedules(value)).apply()
+
+    var session: ActiveSession?
+        get() = Codec.decodeSession(prefs.getString(SESSION, null))
+        set(value) = commit(SESSION, value?.let(Codec::encodeSession))
+
+    var settings: AppSettings
+        get() = Codec.decodeSettings(prefs.getString(SETTINGS, null))
+        set(value) = prefs.edit().putString(SETTINGS, Codec.encodeSettings(value)).apply()
+
+    var zenSnapshot: String?
+        get() = prefs.getString(ZEN_SNAPSHOT, null)
+        set(value) = commit(ZEN_SNAPSHOT, value)
+
+    /** A completed session whose done screen has not been shown yet. */
+    var pendingDone: HistoryEntry?
+        get() = Codec.decodeHistory(prefs.getString(PENDING_DONE, null)).firstOrNull()
+        set(value) = commit(PENDING_DONE, value?.let { Codec.encodeHistory(listOf(it)) })
+
+    /** The schedule occurrence whose 5-minute warning was already posted. */
+    var warned: String?
+        get() = prefs.getString(WARNED, null)
+        set(value) = commit(WARNED, value)
+
+    val history: List<HistoryEntry>
+        get() = Codec.decodeHistory(prefs.getString(HISTORY, null))
+
+    fun addHistory(e: HistoryEntry) {
+        val kept = (history + e).takeLast(CoreConfig.HISTORY_LIMIT)
+        prefs.edit().putString(HISTORY, Codec.encodeHistory(kept)).apply()
+    }
+
+    /** A null [value] removes the key. */
+    private fun commit(key: String, value: String?) {
+        prefs.edit().putString(key, value).commit()
+    }
+
+    private companion object {
+        const val SCHEDULES = "schedules"
+        const val SESSION = "session"
+        const val SETTINGS = "settings"
+        const val ZEN_SNAPSHOT = "zenSnapshot"
+        const val HISTORY = "history"
+        const val PENDING_DONE = "pendingDone"
+        const val WARNED = "warned"
+    }
+}

@@ -1,4 +1,140 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Belajar Yuk!</string>
+
+    <string name="language_code">in</string>
+    <string name="language_indonesian">Bahasa Indonesia</string>
+    <string name="language_english">English</string>
+
+    <string name="welcome_intro">Mengunci HP selama jam belajar, supaya kamu fokus pada yang memang ingin kamu pelajari.</string>
+    <string name="welcome_start">Mulai</string>
+
+    <string name="home_title">Jadwal belajar</string>
+    <string name="home_empty">Belum ada jadwal.</string>
+    <string name="home_start_now">Mulai sekarang</string>
+    <string name="home_settings">Pengaturan</string>
+
+    <string name="setup_title">Izin</string>
+    <string name="setup_intro">Kunci memerlukan izin berikut. Berikan sekarang; tiap tombol membuka halaman di Pengaturan HP.</string>
+    <string name="setup_required">Wajib</string>
+    <string name="setup_recommended">Dianjurkan</string>
+    <string name="setup_incomplete">Jadwal tidak bisa diaktifkan sebelum semua izin wajib diberikan.</string>
+    <string name="setup_continue">Lanjut</string>
+    <string name="permission_allow">Izinkan</string>
+    <string name="permission_allow_named">Izinkan: %1$s</string>
+    <string name="permission_granted">Diizinkan</string>
+    <string name="permission_usage">Akses penggunaan</string>
+    <string name="permission_usage_reason">Supaya app tahu app mana yang sedang dibuka, lalu memblokir yang tidak kamu izinkan.</string>
+    <string name="permission_overlay">Tampil di atas app lain</string>
+    <string name="permission_overlay_reason">Supaya layar kunci bisa menutupi app yang diblokir.</string>
+    <string name="permission_dnd">Akses Jangan Ganggu</string>
+    <string name="permission_dnd_reason">Supaya app bisa menyenyapkan notifikasi selama sesi.</string>
+    <string name="permission_alarm">Alarm dan pengingat</string>
+    <string name="permission_alarm_reason">Supaya sesi mulai tepat pada jam yang kamu jadwalkan.</string>
+    <string name="permission_notifications">Notifikasi</string>
+    <string name="permission_notifications_reason">Peringatan 5 menit dan peringatan izin hilang hanya bisa sampai lewat notifikasi.</string>
+    <string name="permission_battery">Tanpa pembatasan baterai</string>
+    <string name="permission_battery_reason">Memperkecil kemungkinan penghemat baterai menghentikan sesi terjadwal.</string>
+    <string name="permission_battery_reason_xiaomi">Memperkecil kemungkinan penghemat baterai menghentikan sesi terjadwal. Di halaman yang terbuka, ketuk menu daya (di HP berbahasa Inggris: \"Power\"), lalu pilih tanpa pembatasan (\"No restrictions\").</string>
+    <string name="autostart_title">Mulai otomatis (autostart)</string>
+    <string name="autostart_xiaomi">Xiaomi, Redmi, POCO: di halaman info app ini, buka menu izin lainnya (di HP berbahasa Inggris: \"Other permissions\"), lalu atur izin membuka jendela baru saat berjalan di latar belakang (\"Open new windows while running in the background\") ke selalu izinkan (\"Always allow\"). \"Display pop-up windows\" adalah izin lain dan bisa sudah menyala. Di menu daya (\"Power\"), pilih tanpa pembatasan (\"No restrictions\"). Bila mulai otomatis tidak ada di halaman info app, izinkan app ini di halaman tersendiri untuk mulai otomatis di latar belakang (\"Background autostart\").</string>
+    <string name="autostart_oppo">OPPO, realme, OnePlus: di halaman info app ini, buka penggunaan baterai lalu izinkan mulai otomatis dan aktivitas latar belakang.</string>
+    <string name="autostart_vivo">vivo, iQOO: di Pengaturan HP, izinkan app ini mulai otomatis dan berjalan di latar belakang.</string>
+    <string name="autostart_huawei">Huawei, HONOR: di Pengaturan HP, buka Peluncuran app, kelola app ini secara manual, lalu nyalakan semua sakelarnya.</string>
+    <string name="autostart_samsung">Samsung: di pengaturan baterai, jangan masukkan app ini ke daftar app tidur atau tidur nyenyak.</string>
+    <string name="autostart_other">Bila Pengaturan HP punya batasan mulai otomatis atau latar belakang, izinkan app ini di sana.</string>
+    <string name="autostart_names_vary">Nama menu bisa berbeda antar HP dan versi.</string>
+    <string name="autostart_untested">Belum diuji di HP asli; nama menunya bisa berbeda.</string>
+    <string name="messenger_title">App pesan</string>
+    <string name="messenger_intro">WhatsApp tetap bisa dibuka selama sesi. Kamu boleh menggantinya dengan satu app pesan lain. Hanya app pesan terkenal yang terpasang di HP ini yang ditampilkan.</string>
+    <string name="messenger_locked">Tidak bisa diubah saat sesi berjalan atau segera mulai.</string>
+    <string name="messenger_whatsapp">WhatsApp dan WhatsApp Business (bawaan)</string>
+
+    <string name="session_untitled">Belajar</string>
+    <string name="session_until">Sampai %1$s</string>
+    <string name="lock_time_left">Sisa waktu</string>
+    <string name="lock_always_open">Selalu bisa dibuka</string>
+    <string name="lock_session_apps">Bisa dibuka di sesi ini</string>
+    <string name="lock_emergency_call">Panggilan darurat</string>
+    <string name="lock_stop_early">Berhenti lebih awal</string>
+    <string name="exit_title">Tunggu dulu</string>
+    <string name="exit_time_left">Sisa belajarmu: %1$s</string>
+    <string name="exit_wait">Setelah hitungan ini selesai, kamu bisa mengetik niat belajarmu. Meninggalkan layar ini mengulang hitungan.</string>
+    <string name="exit_wait_left">Sisa hitungan</string>
+    <string name="exit_stay">Lanjut belajar</string>
+    <string name="exit_retype">Untuk berhenti, ketik lagi niat belajarmu:</string>
+    <string name="exit_stop">Berhenti</string>
+    <string name="done_title">Sesi selesai</string>
+    <plurals name="done_minutes">
+        <item quantity="other">%1$d menit belajar</item>
+    </plurals>
+    <string name="done_home">Ke beranda</string>
+    <string name="permission_lost_title">Kunci kehilangan izin</string>
+    <string name="permission_lost_text">Akses penggunaan, tampil di atas app lain, akses Jangan Ganggu, atau Alarm dan pengingat dimatikan, atau layar kunci tidak bisa terbuka, jadi sesi ini dicatat terputus. Di sebagian HP, misalnya Xiaomi, app ini mungkin juga perlu diizinkan membuka jendela baru saat berjalan di latar belakang (di HP berbahasa Inggris: \"Open new windows while running in the background\"). Bila akses Jangan Ganggu dicabut, Jangan Ganggu bisa tetap menyala sampai aksesnya diberikan lagi.</string>
+    <string name="channel_session">Sesi berjalan</string>
+    <string name="channel_warning">Peringatan sesi</string>
+    <plurals name="warning_title">
+        <item quantity="other">Sesi %1$s mulai dalam %2$d menit</item>
+    </plurals>
+    <string name="warning_text">Simpan pekerjaanmu. HP terkunci saat sesi mulai.</string>
+
+    <string name="start_now_subject">Pelajaran</string>
+    <string name="start_now_intention">Niat belajar</string>
+    <string name="start_now_intention_hint">Satu kalimat tentang yang akan kamu pelajari. Untuk berhenti lebih awal, kamu mengetiknya lagi.</string>
+    <string name="start_now_minutes">Menit</string>
+    <string name="start_now_minutes_range">Dari %1$d sampai %2$d</string>
+    <string name="start_now_failed">Sesi tidak dimulai. Izinkan dulu semua izin wajib.</string>
+    <string name="start_now_open_setup">Buka penyiapan izin</string>
+    <string name="start_now_start">Mulai</string>
+    <string name="start_now_cancel">Batal</string>
+
+    <string name="dialog_ok">OK</string>
+    <string name="home_new_schedule">+ Jadwal baru</string>
+    <string name="home_permissions_missing">Izin wajib belum lengkap, jadi sesi terjadwal bisa tidak mengunci.</string>
+    <string name="start_now_copy">Salin daftar dari jadwal:</string>
+    <string name="start_now_schedule_soon">Ada sesi terjadwal yang segera mulai atau seharusnya berjalan, jadi Mulai sekarang tidak bisa dipakai.</string>
+
+    <string name="schedule_new">Jadwal baru</string>
+    <string name="schedule_edit">Ubah jadwal</string>
+    <string name="schedule_days">Hari</string>
+    <string name="schedule_start">Jam mulai</string>
+    <string name="schedule_every_day">Setiap hari</string>
+    <plurals name="schedule_minutes">
+        <item quantity="other">%1$d menit</item>
+    </plurals>
+    <string name="schedule_save">Simpan</string>
+    <string name="schedule_delete">Hapus jadwal</string>
+    <string name="schedule_delete_confirm">Hapus jadwal ini?</string>
+    <string name="schedule_switch">Jadwal aktif: %1$s, %2$s</string>
+    <string name="schedule_locked_row">Terkunci: segera mulai atau sedang berjalan</string>
+    <plurals name="schedule_frozen">
+        <item quantity="other">Jadwal ini tidak bisa diubah, dinonaktifkan, atau dihapus sejak %1$d menit sebelum mulai sampai selesai.</item>
+    </plurals>
+    <string name="schedule_invalid">Pilih minimal satu hari dan durasi dari %1$d sampai %2$d menit.</string>
+    <string name="schedule_no_intention">Isi niat belajarmu.</string>
+    <string name="schedule_conflict">Bertumpuk dengan %1$s (%2$s).</string>
+    <string name="schedule_no_permissions">Lengkapi izin wajib sebelum mengaktifkan jadwal.</string>
+    <string name="schedule_saved_off">Tersimpan, tetapi nonaktif: izin wajib belum lengkap. Berikan izinnya, lalu aktifkan jadwal ini.</string>
+
+    <string name="apps_title">App yang diizinkan</string>
+    <string name="apps_choose">Pilih app</string>
+    <string name="apps_done">Selesai</string>
+    <string name="apps_loading">Memuat daftar app…</string>
+    <string name="apps_always">Telepon, SMS, Kontak, dan app pesanmu selalu diizinkan. Notifikasi disenyapkan selama sesi.</string>
+    <plurals name="apps_allowed_count">
+        <item quantity="other">%1$d app tambahan diizinkan</item>
+    </plurals>
+    <string name="apps_warning_browser">Browser membuka situs apa saja selama sesi.</string>
+    <string name="apps_warning_youtube">YouTube membuka video apa saja selama sesi.</string>
+
+    <string name="settings_locked">Tidak bisa diubah saat sesi berjalan</string>
+    <string name="settings_language">Bahasa</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_system">Ikut sistem</string>
+    <string name="theme_light">Terang</string>
+    <string name="theme_dark">Gelap</string>
+    <string name="settings_exit_wait">Lama tunggu berhenti</string>
+    <string name="settings_exit_wait_intro">Menit dan detik yang kamu tunggu sebelum bisa berhenti lebih awal.</string>
+    <string name="settings_always">Selalu diizinkan</string>
+    <string name="settings_always_intro">App ini tetap bisa dibuka di setiap sesi. Bagian sistem untuk panggilan, darurat, dan alarm juga tidak diblokir.</string>
 </resources>

@@ -21,6 +21,17 @@ android {
     buildFeatures {
         compose = true
     }
+
+    lint {
+        error += "MissingTranslation"
+    }
+
+    // The language is chosen inside the app, so an app bundle must ship both languages to every phone.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
 }
 
 kotlin {
@@ -32,4 +43,7 @@ dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.material3)
     implementation(libs.activity.compose)
+    testImplementation(libs.kotlin.test.junit)
+    // Unit tests only: Android ships its own org.json.
+    testImplementation(libs.org.json)
 }

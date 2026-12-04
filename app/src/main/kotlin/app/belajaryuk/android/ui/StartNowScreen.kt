@@ -1,0 +1,134 @@
+package app.belajaryuk.android.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import app.belajaryuk.android.R
+import app.belajaryuk.android.data.Store
+import app.belajaryuk.core.CoreConfig
+import app.belajaryuk.core.intentionMatches
+
+/**
+ * [onStart] returns null once the session started, else the string saying why not. The allow list is
+ * copied from a schedule or built here.
+ */
+@Composable
+fun StartNowScreen(
+    onStart: (subject: String, intention: String, minutes: Int, allowedApps: Set<String>) -> Int?,
+    onSetup: () -> Unit,
+    onBack: () -> Unit,
+) {
+    val context = LocalContext.current
+    val schedules = remember { Store(context).schedules.filter { it.allowedApps.isNotEmpty() } }
+    var apps by rememberSaveable { mutableStateOf(ArrayList<String>()) }
+    var picking by rememberSaveable { mutableStateOf(false) }
+    var subject by rememberSaveable { mutableStateOf("") }
+    var intention by rememberSaveable { mutableStateOf("") }
+    var minutesText by rememberSaveable { mutableStateOf(CoreConfig.DEFAULT_NOW_MINUTES.toString()) }
+    var failure by rememberSaveable { mutableStateOf<Int?>(null) }
+    val intentionOk = intentionMatches(intention, intention)
+    val minutes = minutesText.toIntOrNull()?.takeIf { it in CoreConfig.MIN_DURATION_MINUTES..CoreConfig.MAX_DURATION_MINUTES }
+    if (picking) {
+        AppPicker(apps, { apps = ArrayList(it) }, onDone = { picking = false })
+        return
+    }
+    BackHandler(onBack = onBack)
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            stringResource(R.string.home_start_now),
+            Modifier.semantics { heading() },
+            style = MaterialTheme.typography.headlineMedium,
+        )
+        OutlinedTextField(
+            subject,
+            { subject = it },
+            Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.start_now_subject)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
+        )
+        OutlinedTextField(
+            intention,
+            { intention = it },
+            Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.start_now_intention)) },
+            supportingText = { Text(stringResource(R.string.start_now_intention_hint)) },
+            isError = intention.isNotEmpty() && !intentionOk,
+            keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
+        )
+        OutlinedTextField(
+            minutesText,
+            { minutesText = it.filter(Char::isDigit).take(4) },
+            Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.start_now_minutes)) },
+            supportingText = {
+                Text(stringResource(R.string.start_now_minutes_range, CoreConfig.MIN_DURATION_MINUTES, CoreConfig.MAX_DURATION_MINUTES))
+            },
+            isError = minutes == null,
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+        )
+        Text(pluralStringResource(R.plurals.apps_allowed_count, apps.size, apps.size), style = MaterialTheme.typography.titleMedium)
+        if (schedules.isNotEmpty()) {
+            Text(stringResource(R.string.start_now_copy), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (s in schedules) {
+                    FilterChip(
+                        selected = apps.toSet() == s.allowedApps,
+                        onClick = { apps = ArrayList(s.allowedApps) },
+                        label = { Text(s.subject.ifBlank { stringResource(R.string.session_untitled) }) },
+                    )
+                }
+            }
+        }
+        OutlinedButton({ picking = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.apps_choose)) }
+        Text(stringResource(R.string.apps_always), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        failure?.let {
+            Text(stringResource(it), color = MaterialTheme.colorScheme.error)
+            if (it == R.string.start_now_failed) {
+                OutlinedButton(onSetup, Modifier.fillMaxWidth()) { Text(stringResource(R.string.start_now_open_setup)) }
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+        Button(
+            { failure = onStart(subject, intention, checkNotNull(minutes), apps.toSet()) },
+            Modifier.fillMaxWidth(),
+            enabled = intentionOk && minutes != null,
+        ) { Text(stringResource(R.string.start_now_start)) }
+        OutlinedButton(onBack, Modifier.fillMaxWidth()) { Text(stringResource(R.string.start_now_cancel)) }
+    }
+}

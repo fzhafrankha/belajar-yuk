@@ -61,14 +61,14 @@ class ScheduleRulesTest {
     }
     @Test fun handledOrNewlyEnabledDoesNotLock() {
         val now = at("2026-12-07T20:00")
-        assertNull(dueWindow(mon, now, jkt, epoch, at("2026-12-07T19:30")))
+        assertNull(dueWindow(mon, now, jkt, epoch, Window(at("2026-12-07T19:30"), at("2026-12-07T20:30"))))
         assertNull(dueWindow(mon, now, jkt, at("2026-12-07T19:45"), null))
     }
     @Test fun frozenFromWarningUntilEnd() {
-        assertFalse(isFrozen(mon, at("2026-12-07T19:24"), jkt))
-        assertTrue(isFrozen(mon, at("2026-12-07T19:25"), jkt))
-        assertTrue(isFrozen(mon, at("2026-12-07T20:29"), jkt))
-        assertFalse(isFrozen(mon, at("2026-12-07T20:30"), jkt))
+        assertFalse(isFrozen(mon, at("2026-12-07T19:24"), jkt, epoch, null))
+        assertTrue(isFrozen(mon, at("2026-12-07T19:25"), jkt, epoch, null))
+        assertTrue(isFrozen(mon, at("2026-12-07T20:29"), jkt, epoch, null))
+        assertFalse(isFrozen(mon, at("2026-12-07T20:30"), jkt, epoch, null))
     }
 
     // Nuuk springs forward from Saturday 23:00 to Sunday 00:00, so Saturday 23:30 runs on Sunday.
@@ -97,11 +97,23 @@ class ScheduleRulesTest {
     @Test fun disabledIsNeitherFrozenNorDue() {
         val off = mon.copy(enabled = false)
         val during = at("2026-12-07T20:00")
-        assertFalse(isFrozen(off, during, jkt))
+        assertFalse(isFrozen(off, during, jkt, epoch, null))
         assertNull(dueWindow(off, during, jkt, epoch, null))
     }
     @Test fun enabledExactlyAtStartIsDue() {
         val start = at("2026-12-07T19:30")
         assertEquals(start, dueWindow(mon, at("2026-12-07T20:00"), jkt, start, null)?.start)
+    }
+    private val ran = Window(at("2026-12-07T19:30"), at("2026-12-07T20:30"))
+    @Test fun handledWindowSurvivesZoneChange() {
+        // Yangon = UTC+6:30, jadi 19:30 di sana jatuh 30 menit sesudah 19:30 Jakarta.
+        val yangon = ZoneId.of("Asia/Yangon")
+        val now = Instant.parse("2026-12-07T13:10:00Z")
+        assertNotNull(dueWindow(mon, now, yangon, epoch, null))
+        assertNull(dueWindow(mon, now, yangon, epoch, ran))
+    }
+    @Test fun notFrozenWhenItWillNotLock() {
+        assertFalse(isFrozen(mon, at("2026-12-07T20:00"), jkt, at("2026-12-07T19:45"), null))
+        assertFalse(isFrozen(mon, at("2026-12-07T20:00"), jkt, epoch, ran))
     }
 }
