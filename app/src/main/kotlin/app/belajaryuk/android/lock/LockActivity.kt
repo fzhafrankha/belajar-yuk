@@ -1,6 +1,9 @@
 package app.belajaryuk.android.lock
 
+import android.app.ActivityManager
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -10,14 +13,18 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +45,8 @@ import app.belajaryuk.android.R
 import app.belajaryuk.android.data.ActiveSession
 import app.belajaryuk.android.data.Store
 import app.belajaryuk.android.session.SessionController
+import app.belajaryuk.android.system.AppEntry
+import app.belajaryuk.android.system.lockScreenApps
 import app.belajaryuk.android.system.readClock
 import app.belajaryuk.android.ui.BelajarTheme
 import app.belajaryuk.android.ui.DarkAmber
@@ -70,7 +79,37 @@ class LockActivity : ComponentActivity() {
         setContent {
             BelajarTheme(dark = true) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    LockScreen(onGone = ::finish)
+                    LockScreen(onGone = ::finish, open = ::open)
+                }
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        LockService.lockInFront()
+    }
+
+    /** In a task of its own, so the app picks up where it was and not on this screen. */
+    private fun open(intent: Intent) {
+        try {
+            startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: ActivityNotFoundException) {
+            // Uninstalled since the list was built.
+        }
+    }
+
+    companion object {
+        /**
+         * Removes the lock screen's task once no session runs, also when another app is in front
+         * or the process died since, so it neither stays behind nor flashes when the app is opened.
+         */
+        fun close(context: Context) {
+            for (task in context.getSystemService(ActivityManager::class.java).appTasks) {
+                try {
+                    if (task.taskInfo?.baseActivity?.className == LockActivity::class.java.name) task.finishAndRemoveTask()
+                } catch (_: IllegalArgumentException) {
+                    // The task went away meanwhile.
                 }
             }
         }
@@ -78,7 +117,7 @@ class LockActivity : ComponentActivity() {
 }
 
 @Composable
-private fun LockScreen(onGone: () -> Unit) {
+private fun LockScreen(onGone: () -> Unit, open: (Intent) -> Unit) {
     val context = LocalContext.current
     val store = remember { Store(context) }
     var session by remember { mutableStateOf<ActiveSession?>(null) }
@@ -103,6 +142,9 @@ private fun LockScreen(onGone: () -> Unit) {
     val endsAt = stringResource(R.string.session_until, context.formatTime(Instant.now() + left))
     val time = formatRemaining(left)
     val timeLeft = stringResource(R.string.lock_time_left)
+    val (always, sessionApps) = remember(s.allowedApps) {
+        lockScreenApps(context, s.allowedApps, store.settings.messenger)
+    }
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
@@ -117,5 +159,31 @@ private fun LockScreen(onGone: () -> Unit) {
             style = MaterialTheme.typography.displayLarge.copy(fontFeatureSettings = "tnum"),
         )
         Text(endsAt, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        AppRow(stringResource(R.string.lock_always_open), always, open)
+        AppRow(stringResource(R.string.lock_session_apps), sessionApps, open)
+        // ACTION_DIAL needs no CALL_PHONE permission; the dialer places emergency calls itself.
+        Button(onClick = { open(Intent(Intent.ACTION_DIAL)) }) {
+            Text(stringResource(R.string.lock_emergency_call))
+        }
+        // Early exit comes with its own screen later.
+        TextButton(onClick = {}) {
+            Text(stringResource(R.string.lock_stop_early), style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun AppRow(title: String, apps: List<AppEntry>, open: (Intent) -> Unit) {
+    if (apps.isEmpty()) return
+    val pm = LocalContext.current.packageManager
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+            for (app in apps) {
+                FilledTonalButton(onClick = { pm.getLaunchIntentForPackage(app.packageName)?.let(open) }) {
+                    Text(app.label)
+                }
+            }
+        }
     }
 }

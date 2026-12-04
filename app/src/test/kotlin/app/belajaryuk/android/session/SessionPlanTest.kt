@@ -133,6 +133,11 @@ class SessionPlanTest {
         assertEquals(evening, e.schedules.single().state.handled)
     }
 
+    @Test fun stoppingAfterALostPermissionIsInterrupted() {
+        assertEquals(Outcome.STOPPED, stopOutcome(started()))
+        assertEquals(Outcome.INTERRUPTED, stopOutcome(started(permissionLost = true)))
+    }
+
     @Test fun startableNeedsAnIntentionAndMinutesInBounds() {
         assertTrue(isStartable("paham bab ini", CoreConfig.MIN_DURATION_MINUTES))
         assertTrue(isStartable("paham bab ini", CoreConfig.MAX_DURATION_MINUTES))

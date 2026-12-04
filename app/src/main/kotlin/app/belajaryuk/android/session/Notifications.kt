@@ -21,6 +21,8 @@ import java.time.Instant
 object Notifications {
     const val SESSION_ID = 1
     private const val WARNING_ID = 2
+    // Its own id: sync() cancels WARNING_ID whenever no schedule is near.
+    private const val PERMISSION_ID = 3
     private const val SESSION_CHANNEL = "session"
     private const val WARNING_CHANNEL = "warning"
 
@@ -53,6 +55,22 @@ object Notifications {
             .setCategory(Notification.CATEGORY_REMINDER)
             .build()
         c.getSystemService(NotificationManager::class.java).notify(WARNING_ID, notification)
+    }
+
+    /** A required permission went off during a session; the text also covers Do Not Disturb staying on. */
+    fun showPermissionWarning(context: Context) {
+        val c = setUp(context)
+        val text = c.getString(R.string.permission_lost_text)
+        val notification = Notification.Builder(c, WARNING_CHANNEL)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(c.getString(R.string.permission_lost_title))
+            .setContentText(text)
+            .setStyle(Notification.BigTextStyle().bigText(text))
+            .setContentIntent(openApp(c))
+            .setOnlyAlertOnce(true)
+            .setCategory(Notification.CATEGORY_ERROR)
+            .build()
+        c.getSystemService(NotificationManager::class.java).notify(PERMISSION_ID, notification)
     }
 
     fun cancelWarning(context: Context) =

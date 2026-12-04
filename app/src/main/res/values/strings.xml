@@ -52,6 +52,12 @@
     <string name="session_untitled">Study</string>
     <string name="session_until">Until %1$s</string>
     <string name="lock_time_left">Time left</string>
+    <string name="lock_always_open">Always open</string>
+    <string name="lock_session_apps">Open in this session</string>
+    <string name="lock_emergency_call">Emergency call</string>
+    <string name="lock_stop_early">Stop early</string>
+    <string name="permission_lost_title">The lock lost a permission</string>
+    <string name="permission_lost_text">Usage access, display over other apps or Do Not Disturb access was turned off, so this session is recorded as interrupted. If Do Not Disturb access was removed, Do Not Disturb may stay on until you allow it again.</string>
     <string name="channel_session">Running session</string>
     <string name="channel_warning">Session warnings</string>
     <plurals name="warning_title">

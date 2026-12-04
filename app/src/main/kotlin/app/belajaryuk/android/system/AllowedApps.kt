@@ -13,6 +13,7 @@ import android.telecom.TelecomManager
 import app.belajaryuk.core.AllowContext
 import app.belajaryuk.core.WHATSAPP_PACKAGES
 import app.belajaryuk.core.allowContext
+import app.belajaryuk.core.shouldBlock
 import java.text.Collator
 
 // Every intent queried here needs a matching <queries> entry in the manifest.
@@ -61,6 +62,31 @@ fun lockContext(context: Context, sessionAllowed: Set<String>, messenger: String
         hardBlocked = hardBlocked,
         sessionAllowed = sessionAllowed,
     )
+}
+
+/** What the lock screen offers to open: phone, SMS, contacts and messenger first, then the session's own apps. */
+fun lockScreenApps(context: Context, sessionAllowed: Set<String>, messenger: String?): Pair<List<AppEntry>, List<AppEntry>> {
+    val pm = context.packageManager
+    val lock = lockContext(context, sessionAllowed, messenger)
+    val contacts = pm.activities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CONTACTS))
+        .map { it.activityInfo.packageName }
+    val always = listOfNotNull(
+        context.getSystemService(TelecomManager::class.java)?.defaultDialerPackage,
+        Telephony.Sms.getDefaultSmsPackage(context),
+    ) + contacts + listOfNotNull(messenger) + WHATSAPP_PACKAGES
+    // Only what the lock really lets through, and only apps that can be opened.
+    fun entries(packages: List<String>, allowed: Set<String>) = packages.distinct()
+        .filter { it in allowed && pm.getLaunchIntentForPackage(it) != null }
+        .mapNotNull { pkg ->
+            try {
+                AppEntry(pkg, pm.getApplicationInfo(pkg, 0).loadLabel(pm).toString(), isBrowser = false, isYouTube = false)
+            } catch (_: PackageManager.NameNotFoundException) {
+                null
+            }
+        }
+    val session = (lock.sessionAllowed - lock.alwaysAllowed).filterNot { shouldBlock(it, lock) }
+    return entries(always, lock.alwaysAllowed) to
+        entries(session, session.toSet()).sortedWith(compareBy(Collator.getInstance()) { it.label })
 }
 
 /** Apps that can take WhatsApp's place. WhatsApp itself is the null choice, which keeps both its apps. */

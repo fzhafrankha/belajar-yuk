@@ -16,6 +16,10 @@ object CoreConfig {
     const val USAGE_WINDOW_MS = 10_000L
     const val USAGE_SKEW_MS = 5_000L
     const val FIRST_USAGE_WINDOW_MS = 3_600_000L
+
+    // Off readings in a row, LOCK_POLL_MS apart (5 s), before a permission counts as lost:
+    // Android 8 briefly reads the overlay permission as off around system pages.
+    const val PERMISSION_OFF_READINGS = 10
     const val DEFAULT_NOW_MINUTES = 25
     const val MIN_EXIT_WAIT_SECONDS = 30
     const val SETUP_REFRESH_MS = 1_000L

@@ -90,8 +90,10 @@
 
         <activity
             android:name=".lock.LockActivity"
+            android:excludeFromRecents="true"
             android:exported="false"
             android:launchMode="singleTask"
+            android:taskAffinity="app.belajaryuk.android.lock"
             android:theme="@style/Theme.BelajarYuk.Lock" />
 
         <service

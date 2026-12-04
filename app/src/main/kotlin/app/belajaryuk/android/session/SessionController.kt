@@ -5,6 +5,7 @@ import app.belajaryuk.android.data.ActiveSession
 import app.belajaryuk.android.data.HistoryEntry
 import app.belajaryuk.android.data.Schedule
 import app.belajaryuk.android.data.Store
+import app.belajaryuk.android.lock.LockActivity
 import app.belajaryuk.android.lock.LockService
 import app.belajaryuk.android.system.Zen
 import app.belajaryuk.android.system.permissionStatus
@@ -85,6 +86,9 @@ internal fun ending(s: ActiveSession, outcome: Outcome, schedules: List<Schedule
     return Ended(entry, marked)
 }
 
+/** A lost permission stays on record however the session ends. */
+internal fun stopOutcome(s: ActiveSession): Outcome = if (s.permissionLost) Outcome.INTERRUPTED else Outcome.STOPPED
+
 internal fun isStartable(intention: String, minutes: Int): Boolean =
     intentionMatches(intention, intention) &&
         minutes in CoreConfig.MIN_DURATION_MINUTES..CoreConfig.MAX_DURATION_MINUTES
@@ -113,6 +117,7 @@ class SessionController(private val context: Context) {
             // Also ends a Do Not Disturb left on by a session that broken data or a crash lost.
             Zen.end(context, store)
             LockService.stop()
+            LockActivity.close(context)
             alarms.cancelGuard()
         }
         alarms.scheduleWake(plan.wake)
@@ -136,7 +141,7 @@ class SessionController(private val context: Context) {
         val s = store.session ?: return
         // No Zen.end here: sync() ends it when nothing follows and keeps the snapshot when a due
         // schedule starts next, and the snapshot outlives a crash before record().
-        record(ending(s, Outcome.STOPPED, store.schedules, readClock(context).wall))
+        record(ending(s, stopOutcome(s), store.schedules, readClock(context).wall))
         sync()
     }
 

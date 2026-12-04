@@ -51,6 +51,12 @@
     <string name="session_untitled">Belajar</string>
     <string name="session_until">Sampai %1$s</string>
     <string name="lock_time_left">Sisa waktu</string>
+    <string name="lock_always_open">Selalu bisa dibuka</string>
+    <string name="lock_session_apps">Bisa dibuka di sesi ini</string>
+    <string name="lock_emergency_call">Panggilan darurat</string>
+    <string name="lock_stop_early">Berhenti lebih awal</string>
+    <string name="permission_lost_title">Kunci kehilangan izin</string>
+    <string name="permission_lost_text">Akses penggunaan, tampil di atas app lain, atau akses Jangan Ganggu dimatikan, jadi sesi ini dicatat terputus. Bila akses Jangan Ganggu dicabut, Jangan Ganggu bisa tetap menyala sampai aksesnya diberikan lagi.</string>
     <string name="channel_session">Sesi berjalan</string>
     <string name="channel_warning">Peringatan sesi</string>
     <plurals name="warning_title">
