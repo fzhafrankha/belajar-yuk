@@ -29,9 +29,17 @@ internal fun decodeZenSnapshot(saved: String): List<Int>? =
     }
 
 /**
+ * Whether ending has anything to do. From Android 15 the app's own rule goes even without a snapshot,
+ * which may not have survived when the rule did; below, no snapshot means the global state is the user's.
+ */
+internal fun zenEndDue(hasSnapshot: Boolean, hasAccess: Boolean, sdk: Int): Boolean =
+    hasAccess && (hasSnapshot || sdk >= Build.VERSION_CODES.VANILLA_ICE_CREAM)
+
+/**
  * Do Not Disturb for a session: calls from anyone, repeat callers, alarms and media get through.
  * Android 15+ uses a rule owned by this app; older versions change the global state and restore it.
- * The snapshot is written on every version before anything changes: it is the sign that [end] is due.
+ * The snapshot is written on every version before anything changes: below Android 15 it is the sign that
+ * [end] is due.
  * Nothing throws out of here (a revoked permission, a rejected value), and a failed restore keeps the
  * snapshot for a retry.
  * Results are not read back: on Android 8 the change lands a moment later.
@@ -49,12 +57,17 @@ object Zen {
         }
     }
 
+    /** Only for when no session runs. */
     fun end(context: Context, store: Store) {
-        val saved = store.zenSnapshot ?: return
+        val saved = store.zenSnapshot
         val manager = context.getSystemService(NotificationManager::class.java)
         try {
-            if (!manager.isNotificationPolicyAccessGranted) return
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) endRule(manager) else restoreGlobal(manager, saved)
+            if (!zenEndDue(saved != null, manager.isNotificationPolicyAccessGranted, Build.VERSION.SDK_INT)) return
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                endRule(manager)
+            } else {
+                restoreGlobal(manager, checkNotNull(saved))
+            }
             store.zenSnapshot = null
         } catch (_: RuntimeException) {
         }

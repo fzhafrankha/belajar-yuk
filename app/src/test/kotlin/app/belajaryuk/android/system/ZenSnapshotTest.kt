@@ -2,7 +2,9 @@ package app.belajaryuk.android.system
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class ZenSnapshotTest {
     private fun snapshot(filter: Int) =
@@ -21,5 +23,27 @@ class ZenSnapshotTest {
         assertNull(decodeZenSnapshot("not json"))
         assertNull(decodeZenSnapshot("""{"filter":1}"""))
         assertNull(decodeZenSnapshot(snapshot(1).replace("380", "\"380\"")))
+    }
+
+    // A rule can outlive its snapshot, and it is the app's own, so removing it is always safe.
+    @Test fun fromAndroid15TheOwnRuleIsEndedWithOrWithoutASnapshot() {
+        for (sdk in listOf(35, 36)) {
+            assertTrue(zenEndDue(hasSnapshot = true, hasAccess = true, sdk = sdk))
+            assertTrue(zenEndDue(hasSnapshot = false, hasAccess = true, sdk = sdk))
+        }
+    }
+
+    // Without a snapshot, global Do Not Disturb may be the user's own.
+    @Test fun belowAndroid15OnlyASnapshotIsRestored() {
+        for (sdk in listOf(26, 34)) {
+            assertTrue(zenEndDue(hasSnapshot = true, hasAccess = true, sdk = sdk))
+            assertFalse(zenEndDue(hasSnapshot = false, hasAccess = true, sdk = sdk))
+        }
+    }
+
+    @Test fun nothingWithoutPolicyAccess() {
+        for (sdk in listOf(26, 34, 35)) {
+            for (hasSnapshot in listOf(true, false)) assertFalse(zenEndDue(hasSnapshot, hasAccess = false, sdk = sdk))
+        }
     }
 }
