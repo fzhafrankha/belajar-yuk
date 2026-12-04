@@ -17,6 +17,7 @@ import app.belajaryuk.core.WebAllow
 import app.belajaryuk.core.YouTubeDecision
 import app.belajaryuk.core.decidePage
 import app.belajaryuk.core.isAllowedEmbed
+import app.belajaryuk.core.unwrapGoogleRedirect
 import java.io.ByteArrayInputStream
 
 private const val BLANK = "about:blank"
@@ -102,9 +103,10 @@ class WebGate(
     private fun blockedResponse() =
         WebResourceResponse("text/html", "utf-8", 403, "Blocked", emptyMap(), ByteArrayInputStream(ByteArray(0)))
 
-    // The host for web addresses; the scheme otherwise, so intent://scan names "intent", not "scan".
+    // The host for web addresses, a Google result link's target included; the scheme otherwise,
+    // so intent://scan names "intent", not "scan".
     private fun hostOf(url: String): String {
-        val uri = Uri.parse(url)
+        val uri = Uri.parse(unwrapGoogleRedirect(url))
         return uri.host?.takeIf { uri.scheme == "http" || uri.scheme == "https" } ?: uri.scheme ?: url
     }
 }
