@@ -141,6 +141,7 @@
     <string name="web_remove_named">Remove %1$s</string>
     <string name="web_sites">Sites</string>
     <string name="web_site_address">Site address, such as example.org</string>
+    <string name="web_site_hint">Add the main domain, such as wikipedia.org rather than en.wikipedia.org: a site may send phones to another subdomain.</string>
     <string name="web_site_add">Add site</string>
     <string name="web_site_broad">This allows every site whose address ends in %1$s, not just one owner\'s.</string>
     <string name="web_site_google">Google cannot be added as a site. Use the Google search switch.</string>
@@ -160,7 +161,7 @@
     <string name="web_youtube_limit">This only limits what you start. Inside the player you can still move to other videos.</string>
     <string name="web_youtube_terms">By using this YouTube feature, you agree to be bound by the YouTube Terms of Service.</string>
     <string name="web_youtube_terms_link">YouTube Terms of Service (youtube.com/t/terms)</string>
-    <string name="web_youtube_update_webview">YouTube cannot play on this phone yet. Update Android System WebView outside a session.</string>
+    <string name="web_youtube_update_webview">YouTube cannot play on this phone yet. Update Chrome or Android System WebView outside a session.</string>
 
     <string name="settings_locked">This cannot be changed while a session is running</string>
     <string name="settings_language">Language</string>

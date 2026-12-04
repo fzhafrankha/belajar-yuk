@@ -29,4 +29,24 @@ class WebAllowAddTest {
         assertEquals(WebAdd(web, R.string.web_youtube_channel), addYouTube(web, "youtube.com/@jawed", ""))
         assertEquals(WebAdd(web, R.string.web_youtube_invalid), addYouTube(web, "example.org", ""))
     }
+
+    @Test fun doneAddsWhatIsStillTypedAndStaysOnARefusal() {
+        val start = WebAllow(sites = setOf("example.org"))
+        val clip = YouTubeItem("jNQXAC9IVRw", false, "clip")
+        // Blank fields add nothing, and a name without a link is no entry.
+        assertEquals(PendingAdd(start), addPending(start, " ", "", "name only"))
+        assertEquals(
+            PendingAdd(start.copy(sites = start.sites + "wikipedia.org", youtube = listOf(clip))),
+            addPending(start, "wikipedia.org", video, "clip"),
+        )
+        // What was accepted is kept; the refused field is reported so the editor stays open.
+        assertEquals(
+            PendingAdd(start.copy(sites = start.sites + "wikipedia.org"), linkRefusal = R.string.web_youtube_invalid),
+            addPending(start, "wikipedia.org", "example.org", ""),
+        )
+        assertEquals(
+            PendingAdd(start.copy(youtube = listOf(clip)), siteRefusal = R.string.web_site_google),
+            addPending(start, "google.com", video, "clip"),
+        )
+    }
 }

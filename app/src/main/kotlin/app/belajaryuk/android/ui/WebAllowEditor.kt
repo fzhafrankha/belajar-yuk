@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -83,10 +84,44 @@ internal fun addYouTube(web: WebAllow, link: String, name: String): WebAdd =
         YouTubeRegistration.Invalid -> WebAdd(web, R.string.web_youtube_invalid)
     }
 
-/** The sites, Google search and YouTube items a session may open. */
+/** [web] with what is still typed in the site and link fields added; a refusal names the field it is for. */
+internal data class PendingAdd(val web: WebAllow, val siteRefusal: Int? = null, val linkRefusal: Int? = null)
+
+internal fun addPending(web: WebAllow, address: String, link: String, name: String): PendingAdd {
+    val site = if (address.isBlank()) WebAdd(web) else addSite(web, address)
+    val video = if (link.isBlank()) WebAdd(site.web) else addYouTube(site.web, link, name)
+    return PendingAdd(video.web, site.refusal, video.refusal)
+}
+
+/** Text typed in the editor but not added yet; it survives rotation. */
+private class Typed {
+    var address by mutableStateOf("")
+    var siteRefusal by mutableStateOf<Int?>(null)
+    var link by mutableStateOf("")
+    var name by mutableStateOf("")
+    var linkRefusal by mutableStateOf<Int?>(null)
+}
+
+/**
+ * The sites, Google search and YouTube items a session may open. Done and Back first add what is still
+ * typed, since the lists freeze once a session starts; a refusal keeps the editor open to show why.
+ */
 @Composable
 fun WebAllowEditor(web: WebAllow, onChange: (WebAllow) -> Unit, onDone: () -> Unit) {
-    BackHandler(onBack = onDone)
+    val typed = rememberSaveable(saver = TypedSaver) { Typed() }
+    fun done() {
+        val result = addPending(web, typed.address, typed.link, typed.name)
+        if (result.web != web) onChange(result.web)
+        typed.siteRefusal = result.siteRefusal
+        typed.linkRefusal = result.linkRefusal
+        if (result.siteRefusal == null) typed.address = ""
+        if (result.linkRefusal == null) {
+            typed.link = ""
+            typed.name = ""
+        }
+        if (result.siteRefusal == null && result.linkRefusal == null) onDone()
+    }
+    BackHandler(onBack = ::done)
     Column(Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = 24.dp),
@@ -97,42 +132,56 @@ fun WebAllowEditor(web: WebAllow, onChange: (WebAllow) -> Unit, onDone: () -> Un
                 Modifier.semantics { heading() },
                 style = MaterialTheme.typography.headlineMedium,
             )
-            Sites(web, onChange)
+            Sites(web, typed, onChange)
             GoogleSwitch(web.google) { onChange(web.copy(google = it)) }
-            YouTube(web, onChange)
+            YouTube(web, typed, onChange)
         }
-        Button(onDone, Modifier.fillMaxWidth().padding(vertical = 16.dp)) { Text(stringResource(R.string.apps_done)) }
+        Button(::done, Modifier.fillMaxWidth().padding(vertical = 16.dp)) { Text(stringResource(R.string.apps_done)) }
     }
 }
 
+private val TypedSaver = listSaver<Typed, Any?>(
+    save = { listOf(it.address, it.siteRefusal, it.link, it.name, it.linkRefusal) },
+    restore = {
+        Typed().apply {
+            address = it[0] as String
+            siteRefusal = it[1] as Int?
+            link = it[2] as String
+            name = it[3] as String
+            linkRefusal = it[4] as Int?
+        }
+    },
+)
+
 @Composable
-private fun Sites(web: WebAllow, onChange: (WebAllow) -> Unit) {
-    var address by rememberSaveable { mutableStateOf("") }
-    var refusal by rememberSaveable { mutableStateOf<Int?>(null) }
+private fun Sites(web: WebAllow, typed: Typed, onChange: (WebAllow) -> Unit) {
     fun add() {
-        val result = addSite(web, address)
-        refusal = result.refusal
+        // The keyboard's Done on an empty field is no attempt to add.
+        if (typed.address.isBlank()) return
+        val result = addSite(web, typed.address)
+        typed.siteRefusal = result.refusal
         if (result.refusal == null) {
             onChange(result.web)
-            address = ""
+            typed.address = ""
         }
     }
     SectionTitle(R.string.web_sites)
     OutlinedTextField(
-        address,
+        typed.address,
         {
-            address = it
-            refusal = null
+            typed.address = it
+            typed.siteRefusal = null
         },
         Modifier.fillMaxWidth(),
         label = { Text(stringResource(R.string.web_site_address)) },
-        isError = refusal != null,
+        supportingText = { Text(stringResource(R.string.web_site_hint)) },
+        isError = typed.siteRefusal != null,
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { add() }),
     )
-    Refusal(refusal)
-    OutlinedButton(::add, Modifier.fillMaxWidth(), enabled = address.isNotBlank()) {
+    Refusal(typed.siteRefusal)
+    OutlinedButton(::add, Modifier.fillMaxWidth(), enabled = typed.address.isNotBlank()) {
         Text(stringResource(R.string.web_site_add))
     }
     for (site in web.sites) {
@@ -166,19 +215,18 @@ private fun GoogleSwitch(checked: Boolean, onChecked: (Boolean) -> Unit) {
 }
 
 @Composable
-private fun YouTube(web: WebAllow, onChange: (WebAllow) -> Unit) {
+private fun YouTube(web: WebAllow, typed: Typed, onChange: (WebAllow) -> Unit) {
     val context = LocalContext.current
-    var link by rememberSaveable { mutableStateOf("") }
-    var name by rememberSaveable { mutableStateOf("") }
-    var refusal by rememberSaveable { mutableStateOf<Int?>(null) }
     val playerWorks = remember { webViewSupportsPlayer(webViewVersion()) }
     fun add() {
-        val result = addYouTube(web, link, name)
-        refusal = result.refusal
+        // The keyboard's Done in the name field with no link is no attempt to add.
+        if (typed.link.isBlank()) return
+        val result = addYouTube(web, typed.link, typed.name)
+        typed.linkRefusal = result.refusal
         if (result.refusal == null) {
             onChange(result.web)
-            link = ""
-            name = ""
+            typed.link = ""
+            typed.name = ""
         }
     }
     SectionTitle(R.string.web_youtube)
@@ -193,28 +241,28 @@ private fun YouTube(web: WebAllow, onChange: (WebAllow) -> Unit) {
         }
     }) { Text(stringResource(R.string.web_youtube_terms_link)) }
     OutlinedTextField(
-        link,
+        typed.link,
         {
-            link = it
-            refusal = null
+            typed.link = it
+            typed.linkRefusal = null
         },
         Modifier.fillMaxWidth(),
         label = { Text(stringResource(R.string.web_youtube_link)) },
-        isError = refusal != null,
+        isError = typed.linkRefusal != null,
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
     )
-    Refusal(refusal)
+    Refusal(typed.linkRefusal)
     OutlinedTextField(
-        name,
-        { name = it },
+        typed.name,
+        { typed.name = it },
         Modifier.fillMaxWidth(),
         label = { Text(stringResource(R.string.web_youtube_name)) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { add() }),
     )
-    OutlinedButton(::add, Modifier.fillMaxWidth(), enabled = link.isNotBlank()) {
+    OutlinedButton(::add, Modifier.fillMaxWidth(), enabled = typed.link.isNotBlank()) {
         Text(stringResource(R.string.web_youtube_add))
     }
     for (item in web.youtube) {

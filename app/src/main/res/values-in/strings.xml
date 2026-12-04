@@ -135,6 +135,7 @@
     <string name="web_remove_named">Hapus %1$s</string>
     <string name="web_sites">Situs</string>
     <string name="web_site_address">Alamat situs, misalnya example.org</string>
+    <string name="web_site_hint">Daftarkan domain utamanya, misalnya wikipedia.org, bukan en.wikipedia.org: situs bisa mengarahkan HP ke subdomain lain.</string>
     <string name="web_site_add">Tambah situs</string>
     <string name="web_site_broad">Ini mengizinkan semua situs yang alamatnya berakhiran %1$s, bukan hanya milik satu pihak.</string>
     <string name="web_site_google">Google tidak bisa ditambahkan sebagai situs. Pakai sakelar pencarian Google.</string>
@@ -154,7 +155,7 @@
     <string name="web_youtube_limit">Yang dibatasi hanya titik mulainya. Dari dalam pemutar kamu masih bisa pindah ke video lain.</string>
     <string name="web_youtube_terms">Dengan memakai fitur YouTube ini, kamu setuju terikat pada Persyaratan Layanan YouTube.</string>
     <string name="web_youtube_terms_link">Persyaratan Layanan YouTube (youtube.com/t/terms)</string>
-    <string name="web_youtube_update_webview">YouTube belum bisa diputar di HP ini. Perbarui Android System WebView di luar sesi.</string>
+    <string name="web_youtube_update_webview">YouTube belum bisa diputar di HP ini. Perbarui Chrome atau Android System WebView di luar sesi.</string>
 
     <string name="settings_locked">Tidak bisa diubah saat sesi berjalan</string>
     <string name="settings_language">Bahasa</string>
