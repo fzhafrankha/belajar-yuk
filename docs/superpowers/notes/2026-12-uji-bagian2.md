@@ -8,6 +8,8 @@ Dijalankan 4 Desember 2026 untuk Task 13 rencana bagian 2, pada commit `2386fc9`
 - `GUARD_SECONDS` tetap 45. Tombol Stop: kunci kembali dalam 19,9, 45,6, dan 25,9 dtk (batas 60).
 - **Risiko baru (GAGAL dalam simulasi):** penjaga 45 dtk memakai kuota alarm "allow while idle" Android 12+ (72 per jam saat Doze), yang juga dipakai alarm akhir sesi. Penjaga sendiri sudah 80 per jam. Setelah kuota habis, alarm akhir sesi ditunda. Lihat rincian langkah 5.
 - Juga GAGAL: app yang disematkan (app pinning) tetap bisa dipakai selama sesi; sesi tercatat terputus.
+- Perlu keputusan: tanpa izin alarm exact, penjaga menjadi tidak exact dan bisa terlambat sampai sekitar 79 dtk, dan hilangnya izin itu di tengah sesi tidak diawasi `LockService` (dari pembacaan kode).
+- Restart dengan jam yang tetap salah sesudah boot tidak bisa dibuat di emulator Android 15; di Android 8 jam menjadi 1970.
 - Android 8: semua langkah yang bisa dijalankan LULUS. Satu GAGAL kecil: setelah restart yang membuat jam kembali ke 1970, riwayat mencatat awal sesi pada 1970.
 
 ## Lingkungan
@@ -24,9 +26,10 @@ Izin diberikan lewat shell sesuai rencana. Di Android 8 akses Jangan Ganggu suda
 
 | # | Uji | Android 15 | Android 8 |
 |---|---|---|---|
-| 1 | Restart di tengah sesi, app tidak dibuka | **LULUS**: kunci di depan 1,8 dtk setelah `BOOT_COMPLETED` sampai | **LULUS**: kunci di depan 0,2 dtk setelah `SystemReceiver` dibangunkan |
-| 1 | Service `specialUse` dari `BOOT_COMPLETED` ditolak? | **LULUS**: tidak ditolak (`Background started FGS: Allowed`) | **LULUS**: service berjalan (Android 8 belum punya batasan jenis service saat boot) |
-| 2 | Restart dengan jam diubah: sisa 0 sampai panjang sesi | **LULUS**, dengan catatan: jam kembali ke jam host saat boot | **LULUS**, dengan catatan: jam jadi 1 Januari 1970 saat boot; sisa 14:35 |
+| 1 | Restart di tengah sesi, app tidak dibuka | **LULUS**: kunci di depan 1,8 dtk setelah siaran saat boot membangunkan `SystemReceiver` | **LULUS**: kunci di depan 0,2 dtk setelah `SystemReceiver` dibangunkan |
+| 1 | Service `specialUse` saat boot ditolak? | **LULUS**: tidak ditolak (`Background started FGS: Allowed`) | **LULUS**: service berjalan (Android 8 belum punya batasan jenis service saat boot) |
+| 2 | Jam dimajukan di tengah sesi (sebelum restart): sisa tetap | **LULUS**: "Time left 14:11", "Until 9:44 PM" | TIDAK DIUJI (hanya sebelum restart, lihat baris berikut) |
+| 2 | Restart dengan jam diubah: sisa 0 sampai panjang sesi | TIDAK DIUJI: emulator kembali ke jam host saat boot, jadi ini sama dengan langkah 1 | **LULUS**, dengan catatan: jam jadi 1 Januari 1970 saat boot; sisa 14:35 |
 | 3 | `am force-stop`, lalu buka app | **LULUS**: kunci 1,2 dtk setelah dibuka | **LULUS**: kunci kurang dari 1 dtk setelah dibuka |
 | 4 | Tombol Stop, layar menyala, ≤ 60 dtk, 3 kali | **LULUS**: 19,9 / 45,6 / 25,9 dtk | TIDAK DIUJI (tidak ada tombol Stop) |
 | 5 | Penjaga saat Doze setelah Stop | **LULUS**: service kembali 16,4 dtk setelah Stop (penjaga dijadwalkan 15,6 dtk lagi) | TIDAK DIUJI (tidak ada tombol Stop) |
@@ -46,7 +49,8 @@ Izin diberikan lewat shell sesuai rencana. Di Android 8 akses Jangan Ganggu suda
 | Uji | Android 15 | Android 8 |
 |---|---|---|
 | `adb install -r` di tengah sesi (`MY_PACKAGE_REPLACED`) | **LULUS**: kunci kembali 1,6 dtk setelah proses dimatikan | TIDAK DIUJI |
-| Izin alarm exact dicabut di tengah sesi | **LULUS**, dengan catatan (lihat rincian) | TIDAK DIUJI (tidak ada izinnya) |
+| Izin alarm exact dicabut di tengah sesi: kunci kembali | **LULUS**: sekitar 0,7 dtk, tetapi alarm sesudahnya tidak exact (lihat rincian) | TIDAK DIUJI (tidak ada izinnya) |
+| Izin alarm exact hilang: peringatan dan `INTERRUPTED` | TIDAK DIUJI (sesi yang sama sudah `permissionLost` dari langkah 7) | TIDAK DIUJI |
 | Izin alarm exact diberikan lagi: siaran sampai, alarm kembali exact | **LULUS** | TIDAK DIUJI |
 | Tombol Stop: restart sticky | **LULUS**: tidak ada restart sticky; kunci kembali lewat alarm penjaga | TIDAK DIUJI |
 | Daftar terbaru, navigasi 3 tombol | **LULUS**: dilempar kembali 0,2 dtk | **LULUS**: dilempar kembali sekitar 0,3 dtk |
@@ -67,7 +71,7 @@ Izin diberikan lewat shell sesuai rencana. Di Android 8 akses Jangan Ganggu suda
 
 ### 1: restart di tengah sesi (Android 15)
 
-Sesi 15 menit, `adb reboot`, layar dibuka tanpa PIN, app tidak disentuh. `sys.boot_completed` 16 dtk setelah perintah restart.
+Sesi 15 menit, `adb reboot`, layar dibuka tanpa PIN, app tidak disentuh. `sys.boot_completed` 16 dtk setelah perintah restart. Siaran mana yang membangunkan `SystemReceiver` tidak tercatat.
 ```
 18:22:26.054 Start proc ... for broadcast {.../.session.SystemReceiver}
 18:22:26.980 Background started FGS: Allowed [... intent: Intent { cmp=app.belajaryuk.android/.lock.LockService }
@@ -144,7 +148,8 @@ Jadwal disuntikkan ke preferensi (`run-as`), lalu app dibuka. Layar mati, `batte
 `appops set ... SCHEDULE_EXACT_ALARM ignore` di tengah sesi.
 - Sistem mematikan proses: `Killing ...: schedule_exact_alarm revoked`, dan membatalkan alarmnya.
 - Tugas MainActivity ada di belakang layar kunci, jadi sistem langsung membuka MainActivity lagi. Kunci kembali dalam sekitar 0,7 dtk. Restart service juga dijadwalkan (1000 ms).
-- **Alarm sesudahnya tidak exact:** penjaga `window=+33s750ms`, alarm akhir sesi `window=+25m39s85ms`, `flags=0x20` (kuota kompatibilitas, `allow_while_idle_compat_quota=7` per jam). Penjaga bisa terlambat sampai sekitar 79 dtk, dan alarm akhir sampai 25 menit. Sesi tidak dicatat terputus.
+- **Alarm sesudahnya tidak exact:** penjaga `window=+33s750ms`, alarm akhir sesi `window=+25m39s85ms`, `flags=0x20` (kuota kompatibilitas, `allow_while_idle_compat_quota=7` per jam). Penjaga bisa terlambat sampai sekitar 79 dtk, di atas batas 60 dtk langkah 4, dan alarm akhir sampai 25 menit.
+- Apakah hilangnya izin ini saja memicu peringatan dan `INTERRUPTED` tidak bisa dilihat di sini: sesi ini sudah `permissionLost` dari langkah 7. Dari pembacaan kode: `LockService.poll()` hanya memeriksa akses penggunaan, overlay, dan Jangan Ganggu, padahal `requiredGranted` juga memuat alarm exact, dan spec §4.2 meminta peringatan bila izin penting hilang. Perlu keputusan.
 - Izin diberikan lagi: `SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED` sampai ke `SystemReceiver` dalam 1 ms. Kedua alarm exact lagi (`window=0 exactAllowReason=permission`).
 - Pengaturan diblokir saat sesi, jadi pengguna biasa sulit mencabutnya di tengah sesi.
 
@@ -156,11 +161,11 @@ Dua kali (APK percobaan, lalu APK asli). `Killing ...: stop app.belajaryuk.andro
 
 - **3 tombol:** `KEYCODE_APP_SWITCH` saat layar kunci di depan. Launcher sempat di depan, lalu layar kunci kembali 0,2 dtk kemudian; tangkapan layar 5 dtk kemudian menunjukkan layar kunci.
   - Catatan: setelah navigasi diganti, tombol Recents tidak berbuat apa-apa sampai launcher dimulai ulang (`am force-stop` launcher). Hasil di atas diambil sesudah launcher dimulai ulang. Ketukan tombol Recents di layar (bukan tombol keyboard) tidak memicu apa-apa dua kali; sebabnya tidak dicari.
-- **Gestur:** satu gesekan ke atas yang ditahan memicu `topResumed=false` dan layar kunci kembali 0,4 dtk kemudian. Ini tidak sama dengan Task 9 (gambaran terbaru tertinggal); satu percobaan saja, batas R31 tetap berlaku.
+- **Gestur:** satu gesekan ke atas (1,2 dtk) membuat launcher di depan dan layar kunci kembali 0,4 dtk kemudian, tanpa gambaran terbaru yang tertinggal. Hasilnya sama dengan gerakan Home, jadi tidak pasti daftar terbaru yang terbuka. Batas R31 tetap berlaku.
 - **Percobaan sementara (tidak di-commit, sudah dikembalikan):** log di `onTopResumedActivityChanged` dan `onWindowFocusChanged` di `LockActivity`.
   - Panel notifikasi dan panel cepat: hanya `focus=false` lalu `focus=true`. `onTopResumedActivityChanged(false)` **tidak** terpanggil.
-  - Daftar terbaru (gestur): `topResumed=false`, karena launcher menjadi aktivitas teratas.
-  - Jadi di emulator Android 15 callback itu bisa membedakan daftar terbaru dari panel notifikasi. Belum dicoba di 3 tombol atau HP lain.
+  - Gesekan ke atas (Home atau daftar terbaru, tidak terbedakan): `topResumed=false`, karena launcher menjadi aktivitas teratas.
+  - Jadi panel hanya mengubah fokus, sedangkan meninggalkan layar kunci ke launcher memicu `topResumed=false`. Daftar terbaru sendiri belum dipastikan: tekanan 3 tombol yang bersih dijalankan dengan APK asli, tanpa log percobaan.
 
 ### R40 saat sesi berjalan (Android 15)
 
