@@ -89,6 +89,11 @@ Karena izin per situs tidak bisa dipaksakan di browser lain, semua browser diblo
 - **Google:** hanya tersedia bila dimasukkan ke daftar izin jadwal itu **(usul)**. Halaman hasil pencarian boleh; tautan hanya terbuka bila domainnya terdaftar.
 - Unduhan dan tautan ke app lain dimatikan. PDF tidak tampil di browser ini: unduh sebelum sesi dan izinkan pembaca PDF **(usul)**.
 - Login akun Google di browser dalam app tidak didukung Google; situs yang butuh login itu tidak didukung.
+- **Batas yang terukur di emulator** (`docs/superpowers/notes/2026-12-uji-bagian3.md`):
+  - Iframe di situs yang diizinkan yang dialihkan server ke host lain memuat halaman tujuan itu. WebView tidak memberi tahu app tentang pengalihan di dalam iframe, jadi ini tidak diblokir.
+  - Formulir POST yang dijawab pengalihan 307/308 ke host lain: permintaannya sampai ke host itu dan halamannya sempat dimuat, lalu browser langsung kembali ke halaman sebelumnya.
+  - Alamat di situs yang diizinkan diblokir bila query-nya memuat `|`, `{`, `}` atau `%` telanjang, atau path-nya memuat `%` telanjang.
+  - Bila Google meminta verifikasi "unusual traffic" (`/sorry/`), pencarian diblokir; beranda Google tetap terbuka.
 
 **YouTube (pemutar resmi saja)**
 
