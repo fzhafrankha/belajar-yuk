@@ -17,6 +17,7 @@ import app.belajaryuk.core.SessionStep
 import app.belajaryuk.core.endOutcome
 import app.belajaryuk.core.intentionMatches
 import app.belajaryuk.core.manualSession
+import app.belajaryuk.core.nextStart
 import app.belajaryuk.core.nextWake
 import app.belajaryuk.core.reconcile
 import app.belajaryuk.core.scheduleToWarn
@@ -33,8 +34,20 @@ internal data class SyncPlan(
     val session: ActiveSession?,
     val started: Boolean,
     val wake: Instant?,
-    val warn: Schedule?,
+    val warn: Warning?,
 )
+
+/** The coming start of [schedule] to warn about; [key] names that one occurrence. */
+internal data class Warning(val schedule: Schedule, val start: Instant) {
+    val key: String get() = "${schedule.state.time.id}@${start.toEpochMilli()}"
+}
+
+/** An occurrence is posted once: posting again after a dismissal would alert again. */
+internal fun shouldPost(warn: Warning?, lastKey: String?): Boolean = warn != null && warn.key != lastKey
+
+/** Whole minutes left until [start], rounded up, so a late alarm or a late save is not misstated. */
+internal fun minutesUntil(now: Instant, start: Instant): Int =
+    ((Duration.between(now, start).toMillis() + 59_999) / 60_000).toInt()
 
 /**
  * The decisions of one [SessionController.sync], without Android. [serviceAlive] means the lock
@@ -66,7 +79,9 @@ internal fun planSync(
         else -> null
     }
     val states = list.map { it.state }
-    val warn = scheduleToWarn(states, now.wall, zone)?.let { w -> list.first { it.state.time.id == w.time.id } }
+    val warn = scheduleToWarn(states, now.wall, zone)?.let { w ->
+        Warning(list.first { it.state.time.id == w.time.id }, checkNotNull(nextStart(w.time, now.wall, zone)))
+    }
     // After End, so the finished window is already handled (nextWake assumes that).
     return SyncPlan(ended, session, step is SessionStep.Start, nextWake(session?.running, states, now, zone), warn)
 }
@@ -126,12 +141,54 @@ class SessionController(private val context: Context) {
         alarms.scheduleWake(plan.wake)
         // A schedule that just started is not warned about any more, so this also cancels its warning.
         val warn = plan.warn
-        if (warn != null) Notifications.showWarning(context, warn.subject) else Notifications.cancelWarning(context)
+        if (warn == null) {
+            Notifications.cancelWarning(context)
+        } else if (shouldPost(warn, store.warned)) {
+            Notifications.showWarning(context, warn.schedule.subject, minutesUntil(Instant.now(), warn.start))
+            store.warned = warn.key
+        }
     }
 
-    /** False without the required permissions, during a session, or for an empty intention or bad length. */
+    /**
+     * The ids of every schedule that may not be changed right now: warned about, due or running. Screens
+     * only draw from this. While there is one, [startNow] refuses: schedules are not looked at during a
+     * session, so a manual one would replace the lock.
+     */
+    fun frozenSchedules(): List<String> {
+        val running = runningId()
+        val now = Instant.now()
+        val zone = ZoneId.systemDefault()
+        return store.schedules.filter { frozenSchedule(listOf(it), running, now, zone) != null }.map { it.state.time.id }
+    }
+
+    // Each change reads the stored list and the clock now, not when the screen was drawn.
+    fun saveSchedule(draft: Schedule): ScheduleChange =
+        applied(saved(store.schedules, draft, runningId(), Instant.now(), ZoneId.systemDefault(), permitted()))
+
+    fun setScheduleEnabled(id: String, on: Boolean): ScheduleChange =
+        applied(toggled(store.schedules, id, on, runningId(), Instant.now(), ZoneId.systemDefault(), permitted()))
+
+    fun deleteSchedule(id: String): ScheduleChange =
+        applied(deleted(store.schedules, id, runningId(), Instant.now(), ZoneId.systemDefault()))
+
+    private fun runningId() = store.session?.running?.scheduleId
+
+    private fun permitted() = permissionStatus(context).requiredGranted
+
+    private fun applied(change: ScheduleChange): ScheduleChange {
+        if (change is ScheduleChange.Applied) {
+            store.schedules = change.schedules
+            sync()
+        }
+        return change
+    }
+
+    /**
+     * False without the required permissions, during a session, while [frozenSchedules] is not empty, or
+     * for an empty intention or bad length.
+     */
     fun startNow(subject: String, intention: String, minutes: Int, allowedApps: Set<String>): Boolean {
-        if (!permissionStatus(context).requiredGranted || store.session != null || !isStartable(intention, minutes)) {
+        if (!permitted() || store.session != null || frozenSchedules().isNotEmpty() || !isStartable(intention, minutes)) {
             return false
         }
         val running = manualSession(minutes, readClock(context))

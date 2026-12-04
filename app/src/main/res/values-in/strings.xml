@@ -81,9 +81,45 @@
     <string name="start_now_intention_hint">Satu kalimat tentang yang akan kamu pelajari. Untuk berhenti lebih awal, kamu mengetiknya lagi.</string>
     <string name="start_now_minutes">Menit</string>
     <string name="start_now_minutes_range">Dari %1$d sampai %2$d</string>
-    <string name="start_now_allowed">Hanya app yang selalu diizinkan yang tetap bisa dibuka, seperti telepon, SMS, kontak, dan app pesanmu.</string>
     <string name="start_now_failed">Sesi tidak dimulai. Izinkan dulu semua izin wajib.</string>
     <string name="start_now_open_setup">Buka penyiapan izin</string>
     <string name="start_now_start">Mulai</string>
     <string name="start_now_cancel">Batal</string>
+
+    <string name="dialog_ok">OK</string>
+    <string name="home_new_schedule">+ Jadwal baru</string>
+    <string name="home_permissions_missing">Izin wajib belum lengkap, jadi sesi terjadwal bisa tidak mengunci.</string>
+    <string name="start_now_copy">Salin daftar dari jadwal:</string>
+    <string name="start_now_schedule_soon">Ada sesi terjadwal yang segera mulai atau seharusnya berjalan, jadi Mulai sekarang tidak bisa dipakai.</string>
+
+    <string name="schedule_new">Jadwal baru</string>
+    <string name="schedule_edit">Ubah jadwal</string>
+    <string name="schedule_days">Hari</string>
+    <string name="schedule_start">Jam mulai</string>
+    <string name="schedule_every_day">Setiap hari</string>
+    <plurals name="schedule_minutes">
+        <item quantity="other">%1$d menit</item>
+    </plurals>
+    <string name="schedule_save">Simpan</string>
+    <string name="schedule_delete">Hapus jadwal</string>
+    <string name="schedule_delete_confirm">Hapus jadwal ini?</string>
+    <string name="schedule_switch">Jadwal aktif: %1$s, %2$s</string>
+    <string name="schedule_locked_row">Terkunci: segera mulai atau sedang berjalan</string>
+    <string name="schedule_frozen">Jadwal ini tidak bisa diubah, dinonaktifkan, atau dihapus sejak 5 menit sebelum mulai sampai selesai.</string>
+    <string name="schedule_invalid">Pilih minimal satu hari dan durasi dari %1$d sampai %2$d menit.</string>
+    <string name="schedule_no_intention">Isi niat belajarmu.</string>
+    <string name="schedule_conflict">Bertumpuk dengan %1$s (%2$s).</string>
+    <string name="schedule_no_permissions">Lengkapi izin wajib sebelum mengaktifkan jadwal.</string>
+    <string name="schedule_saved_off">Tersimpan, tetapi nonaktif: izin wajib belum lengkap. Berikan izinnya, lalu aktifkan jadwal ini.</string>
+
+    <string name="apps_title">App yang diizinkan</string>
+    <string name="apps_choose">Pilih app</string>
+    <string name="apps_done">Selesai</string>
+    <string name="apps_loading">Memuat daftar app…</string>
+    <string name="apps_always">Telepon, SMS, Kontak, dan app pesanmu selalu diizinkan. Notifikasi disenyapkan selama sesi.</string>
+    <plurals name="apps_allowed_count">
+        <item quantity="other">%1$d app tambahan diizinkan</item>
+    </plurals>
+    <string name="apps_warning_browser">Browser membuka situs apa saja selama sesi.</string>
+    <string name="apps_warning_youtube">YouTube membuka video apa saja selama sesi.</string>
 </resources>

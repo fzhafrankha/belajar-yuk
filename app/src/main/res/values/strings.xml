@@ -84,9 +84,47 @@
     <string name="start_now_intention_hint">One sentence about what you will study. To stop early, you type it again.</string>
     <string name="start_now_minutes">Minutes</string>
     <string name="start_now_minutes_range">From %1$d to %2$d</string>
-    <string name="start_now_allowed">Only the always-allowed apps stay open, such as phone, SMS, contacts and your messaging app.</string>
     <string name="start_now_failed">The session did not start. Allow every required permission first.</string>
     <string name="start_now_open_setup">Open permission setup</string>
     <string name="start_now_start">Start</string>
     <string name="start_now_cancel">Cancel</string>
+
+    <string name="dialog_ok">OK</string>
+    <string name="home_new_schedule">+ New schedule</string>
+    <string name="home_permissions_missing">Required permissions are missing, so scheduled sessions may not lock.</string>
+    <string name="start_now_copy">Copy the list of a schedule:</string>
+    <string name="start_now_schedule_soon">A scheduled session is about to start or should be running, so Start now is not available.</string>
+
+    <string name="schedule_new">New schedule</string>
+    <string name="schedule_edit">Edit schedule</string>
+    <string name="schedule_days">Days</string>
+    <string name="schedule_start">Start time</string>
+    <string name="schedule_every_day">Every day</string>
+    <plurals name="schedule_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <string name="schedule_save">Save</string>
+    <string name="schedule_delete">Delete schedule</string>
+    <string name="schedule_delete_confirm">Delete this schedule?</string>
+    <string name="schedule_switch">Schedule on: %1$s, %2$s</string>
+    <string name="schedule_locked_row">Locked: starting soon or running</string>
+    <string name="schedule_frozen">This schedule cannot be changed, switched off or deleted from 5 minutes before it starts until it ends.</string>
+    <string name="schedule_invalid">Choose at least one day and a duration from %1$d to %2$d minutes.</string>
+    <string name="schedule_no_intention">Write your study intention.</string>
+    <string name="schedule_conflict">Overlaps with %1$s (%2$s).</string>
+    <string name="schedule_no_permissions">Allow every required permission before switching a schedule on.</string>
+    <string name="schedule_saved_off">Saved, but switched off: required permissions are missing. Allow them, then switch the schedule on.</string>
+
+    <string name="apps_title">Allowed apps</string>
+    <string name="apps_choose">Choose apps</string>
+    <string name="apps_done">Done</string>
+    <string name="apps_loading">Loading apps…</string>
+    <string name="apps_always">Phone, SMS, contacts and your messaging app are always allowed. Notifications are silenced during a session.</string>
+    <plurals name="apps_allowed_count">
+        <item quantity="one">%1$d extra app allowed</item>
+        <item quantity="other">%1$d extra apps allowed</item>
+    </plurals>
+    <string name="apps_warning_browser">A browser opens any website during the session.</string>
+    <string name="apps_warning_youtube">YouTube opens any video during the session.</string>
 </resources>

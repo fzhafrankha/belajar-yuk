@@ -26,7 +26,13 @@ object CoreConfig {
     const val LOCK_START_LIMIT_POLLS = 20
     const val DEFAULT_NOW_MINUTES = 25
     const val MIN_EXIT_WAIT_SECONDS = 30
-    const val SETUP_REFRESH_MS = 1_000L
+
+    // How often a visible screen rereads permissions and which schedules are locked.
+    const val SCREEN_REFRESH_MS = 1_000L
+
+    // What a new schedule starts with in the editor.
+    const val DEFAULT_SCHEDULE_START_MINUTE = 19 * 60 + 30
+    const val DEFAULT_SCHEDULE_MINUTES = 60
 
     // Proposals, not yet confirmed by the spec.
     const val INTERRUPTED_AFTER_SECONDS = 120

@@ -73,7 +73,7 @@ fun SetupScreen(
         val refresh = scope.launch {
             while (true) {
                 status = permissionStatus(context)
-                delay(CoreConfig.SETUP_REFRESH_MS)
+                delay(CoreConfig.SCREEN_REFRESH_MS)
             }
         }
         onPauseOrDispose { refresh.cancel() }

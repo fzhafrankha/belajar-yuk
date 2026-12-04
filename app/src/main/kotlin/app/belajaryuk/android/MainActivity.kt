@@ -34,6 +34,7 @@ import app.belajaryuk.android.ui.DarkColors
 import app.belajaryuk.android.ui.DoneScreen
 import app.belajaryuk.android.ui.HomeScreen
 import app.belajaryuk.android.ui.LightColors
+import app.belajaryuk.android.ui.ScheduleScreen
 import app.belajaryuk.android.ui.SetupScreen
 import app.belajaryuk.android.ui.StartNowScreen
 import app.belajaryuk.android.ui.WelcomeScreen
@@ -127,22 +128,33 @@ class MainActivity : ComponentActivity() {
                                 },
                             )
                             Screen.StartNow -> StartNowScreen(
-                                // The allow list stays empty until the picker exists.
-                                onStart = { subject, intention, minutes ->
-                                    SessionController(this@MainActivity).startNow(subject, intention, minutes, emptySet()).also {
-                                        if (it) {
-                                            screen = Screen.Home
-                                            openLock()
-                                        }
+                                onStart = { subject, intention, minutes, allowedApps ->
+                                    val controller = SessionController(this@MainActivity)
+                                    if (controller.startNow(subject, intention, minutes, allowedApps)) {
+                                        screen = Screen.Home
+                                        openLock()
+                                        null
+                                    } else if (controller.frozenSchedules().isNotEmpty()) {
+                                        R.string.start_now_schedule_soon
+                                    } else {
+                                        R.string.start_now_failed
                                     }
                                 },
                                 onSetup = { screen = Screen.Setup },
                                 onBack = { screen = Screen.Home },
                             )
                             is Screen.Done -> DoneScreen(current.entry, onHome = { screen = Screen.Home })
+                            is Screen.Edit -> ScheduleScreen(
+                                current.scheduleId,
+                                onDone = { screen = Screen.Home },
+                                onSetup = { screen = Screen.Setup },
+                            )
                             // Screens that do not exist yet show Home, so no tap leads to a dead end.
                             else -> HomeScreen(
+                                onNew = { screen = Screen.Edit(null) },
+                                onEdit = { screen = Screen.Edit(it) },
                                 onStartNow = { screen = Screen.StartNow },
+                                onSetup = { screen = Screen.Setup },
                                 onSettings = { screen = Screen.Settings },
                             )
                         }

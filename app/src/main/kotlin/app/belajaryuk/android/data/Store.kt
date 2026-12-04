@@ -32,6 +32,11 @@ class Store(context: Context) {
         get() = Codec.decodeHistory(prefs.getString(PENDING_DONE, null)).firstOrNull()
         set(value) = commit(PENDING_DONE, value?.let { Codec.encodeHistory(listOf(it)) })
 
+    /** The schedule occurrence whose 5-minute warning was already posted. */
+    var warned: String?
+        get() = prefs.getString(WARNED, null)
+        set(value) = commit(WARNED, value)
+
     val history: List<HistoryEntry>
         get() = Codec.decodeHistory(prefs.getString(HISTORY, null))
 
@@ -52,5 +57,6 @@ class Store(context: Context) {
         const val ZEN_SNAPSHOT = "zenSnapshot"
         const val HISTORY = "history"
         const val PENDING_DONE = "pendingDone"
+        const val WARNED = "warned"
     }
 }

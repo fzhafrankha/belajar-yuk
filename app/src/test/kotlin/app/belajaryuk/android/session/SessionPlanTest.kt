@@ -123,8 +123,27 @@ class SessionPlanTest {
 
     @Test fun warnsAboutTheScheduleInTheWarningTime() {
         val plan = planSync(null, listOf(schedule("a", "19:30")), clock("2026-12-07T19:26", 0), jkt, false)
-        assertEquals("Subject a", plan.warn?.subject)
+        assertEquals("Subject a", plan.warn?.schedule?.subject)
         assertNull(planSync(null, listOf(schedule("a", "19:30")), clock("2026-12-07T19:20", 0), jkt, false).warn)
+    }
+
+    @Test fun oneOccurrenceIsWarnedOnce() {
+        fun warn(now: String) = planSync(null, listOf(schedule("a", "19:30")), clock(now, 0), jkt, false).warn
+        val first = assertNotNull(warn("2026-12-07T19:25"))
+        assertEquals(at("2026-12-07T19:30"), first.start)
+        assertTrue(shouldPost(first, null))
+        // Dismissed or not, a later sync for the same start posts nothing.
+        assertFalse(shouldPost(warn("2026-12-07T19:28"), first.key))
+        assertTrue(shouldPost(warn("2026-12-14T19:26"), first.key))
+        assertFalse(shouldPost(null, first.key))
+    }
+
+    @Test fun warningMinutesRoundUp() {
+        val start = at("2026-12-07T19:30")
+        assertEquals(5, minutesUntil(at("2026-12-07T19:25"), start))
+        assertEquals(5, minutesUntil(at("2026-12-07T19:25").plusSeconds(2), start))
+        assertEquals(2, minutesUntil(at("2026-12-07T19:28"), start))
+        assertEquals(1, minutesUntil(at("2026-12-07T19:29").plusSeconds(59), start))
     }
 
     @Test fun stoppedSessionIsRecordedAsStoppedAtNow() {

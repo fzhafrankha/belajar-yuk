@@ -30,6 +30,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -59,8 +60,10 @@ import app.belajaryuk.android.ui.formatTime
 import app.belajaryuk.android.ui.localized
 import app.belajaryuk.core.Window
 import app.belajaryuk.core.remaining
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.Duration
 import java.time.Instant
 import java.util.Locale
@@ -194,9 +197,11 @@ private fun LockScreen(onGone: () -> Unit, open: (Intent) -> Unit, onEmergency: 
     val endsAt = stringResource(R.string.session_until, context.formatTime(Instant.now() + left))
     val time = formatRemaining(left)
     val timeLeft = stringResource(R.string.lock_time_left)
-    val (always, sessionApps) = remember(s.allowedApps) {
-        lockScreenApps(context, s.allowedApps, store.settings.messenger)
+    // Off the main thread: it makes many PackageManager calls.
+    val apps by produceState(emptyList<AppEntry>() to emptyList<AppEntry>(), s.allowedApps) {
+        value = withContext(Dispatchers.IO) { lockScreenApps(context, s.allowedApps, store.settings.messenger) }
     }
+    val (always, sessionApps) = apps
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),

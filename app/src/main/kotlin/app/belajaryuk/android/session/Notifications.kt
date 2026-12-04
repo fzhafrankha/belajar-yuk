@@ -13,7 +13,6 @@ import app.belajaryuk.android.data.Store
 import app.belajaryuk.android.system.readClock
 import app.belajaryuk.android.ui.formatTime
 import app.belajaryuk.android.ui.localized
-import app.belajaryuk.core.CoreConfig
 import app.belajaryuk.core.remaining
 import java.time.Instant
 
@@ -41,10 +40,9 @@ object Notifications {
         return builder.build()
     }
 
-    /** Same id and only-alert-once, so repeated syncs do not ring it again while it is shown. */
-    fun showWarning(context: Context, subject: String) {
+    /** Posted once per occurrence by the caller; same id, so a later warning replaces this one. */
+    fun showWarning(context: Context, subject: String, minutes: Int) {
         val c = setUp(context)
-        val minutes = CoreConfig.WARNING_MINUTES
         val notification = Notification.Builder(c, WARNING_CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(c.resources.getQuantityString(R.plurals.warning_title, minutes, subjectOf(c, subject), minutes))

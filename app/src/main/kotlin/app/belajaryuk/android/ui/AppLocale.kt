@@ -3,6 +3,7 @@ package app.belajaryuk.android.ui
 import android.content.Context
 import android.content.res.Configuration
 import java.time.Instant
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -17,6 +18,9 @@ fun Context.localized(language: String?): Context {
 }
 
 /** [at] as a short time of day in this context's language and the phone's zone. */
-fun Context.formatTime(at: Instant): String = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+fun Context.formatTime(at: Instant): String = formatTime(at.atZone(ZoneId.systemDefault()).toLocalTime())
+
+/** [time] as a short time of day in this context's language. */
+fun Context.formatTime(time: LocalTime): String = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
     .withLocale(resources.configuration.locales[0])
-    .format(at.atZone(ZoneId.systemDefault()))
+    .format(time)
