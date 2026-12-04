@@ -11,6 +11,7 @@ import app.belajaryuk.core.Window
 import app.belajaryuk.core.isStorable
 import app.belajaryuk.core.isValid
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 import java.time.DayOfWeek
 import java.time.Duration
@@ -19,8 +20,9 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
 /**
- * JSON for [Store]. Decoding never throws. Android's org.json differs from the test copy: only
- * put/get/opt/has/isNull/length are safe, and a null value is written by leaving its key out.
+ * JSON for [Store]. Decoding never throws, and a null value is written by leaving its key out.
+ * Android's org.json coerces types differently from the test copy, so scalars are read with get/opt
+ * and type-checked, never with getString, getInt, optBoolean and the like.
  */
 object Codec {
     private val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
@@ -44,11 +46,11 @@ object Codec {
     fun decodeSchedules(json: String?): List<Schedule> = list(json) { o ->
         val days = o.getJSONArray("days")
         val time = ScheduleTime(
-            id = o.getString("id"),
-            days = (0 until days.length()).map { DayOfWeek.of(days.getInt(it)) }.toSet(),
-            start = LocalTime.parse(o.getString("start"), timeFormat),
-            durationMinutes = o.getInt("duration"),
-            enabled = o.getBoolean("enabled"),
+            id = string(o, "id"),
+            days = (0 until days.length()).map { DayOfWeek.of(typed<Number>(days.get(it)).toInt()) }.toSet(),
+            start = LocalTime.parse(string(o, "start"), timeFormat),
+            durationMinutes = number(o, "duration").toInt(),
+            enabled = typed(o.get("enabled")),
         )
         Schedule(
             ScheduleState(
@@ -56,8 +58,8 @@ object Codec {
                 notBefore = instant(o, "notBefore"),
                 handled = if (o.has("handled")) window(o.getJSONObject("handled")) else null,
             ),
-            subject = o.getString("subject"),
-            intention = o.getString("intention"),
+            subject = string(o, "subject"),
+            intention = string(o, "intention"),
             allowedApps = stringSet(o.getJSONArray("allowedApps")),
         ).takeIf { isValid(time) }
     }
@@ -81,19 +83,19 @@ object Codec {
     /** Null if broken or not [isStorable]. */
     fun decodeSession(json: String?): ActiveSession? = runCatching {
         val o = JSONObject(json.orEmpty())
-        val startedAt = ClockReading(instant(o, "startedWall"), o.getLong("startedElapsed"), o.getInt("bootCount"))
+        val startedAt = ClockReading(instant(o, "startedWall"), number(o, "startedElapsed").toLong(), number(o, "bootCount").toInt())
         val running = RunningSession(
-            scheduleId = stringOrNull(o, "scheduleId"),
+            scheduleId = o.opt("scheduleId") as? String,
             window = window(o),
-            timing = SessionTiming(startedAt, Duration.ofMillis(o.getLong("length"))),
+            timing = SessionTiming(startedAt, Duration.ofMillis(number(o, "length").toLong())),
         )
         ActiveSession(
             running,
-            subject = o.getString("subject"),
-            intention = o.getString("intention"),
+            subject = string(o, "subject"),
+            intention = string(o, "intention"),
             allowedApps = stringSet(o.getJSONArray("allowedApps")),
-            lastSeenRemaining = Duration.ofMillis(o.getLong("lastSeenRemaining")),
-            permissionLost = o.optBoolean("permissionLost", false),
+            lastSeenRemaining = Duration.ofMillis(number(o, "lastSeenRemaining").toLong()),
+            permissionLost = o.opt("permissionLost") as? Boolean ?: false,
         ).takeIf { isStorable(running) }
     }.getOrNull()
 
@@ -110,13 +112,13 @@ object Codec {
         val o = runCatching { JSONObject(json.orEmpty()) }.getOrNull() ?: return AppSettings()
         val defaults = AppSettings()
         return AppSettings(
-            language = stringOrNull(o, "language"),
-            theme = ThemeChoice.entries.firstOrNull { it.name == o.optString("theme") } ?: defaults.theme,
+            language = o.opt("language") as? String,
+            theme = ThemeChoice.entries.firstOrNull { it.name == o.opt("theme") } ?: defaults.theme,
             // Bounded so that bad data can never make early exit instant.
-            exitWaitSeconds = o.optInt("exitWaitSeconds", defaults.exitWaitSeconds)
+            exitWaitSeconds = ((o.opt("exitWaitSeconds") as? Number)?.toInt() ?: defaults.exitWaitSeconds)
                 .coerceIn(CoreConfig.MIN_EXIT_WAIT_SECONDS, CoreConfig.MAX_EXIT_WAIT_SECONDS),
-            messenger = stringOrNull(o, "messenger"),
-            welcomed = o.optBoolean("welcomed", defaults.welcomed),
+            messenger = o.opt("messenger") as? String,
+            welcomed = o.opt("welcomed") as? Boolean ?: defaults.welcomed,
         )
     }
 
@@ -128,7 +130,7 @@ object Codec {
 
     fun decodeHistory(json: String?): List<HistoryEntry> = list(json) { o ->
         val window = window(o)
-        HistoryEntry(o.getString("subject"), window.start, window.end, Outcome.valueOf(o.getString("outcome")))
+        HistoryEntry(string(o, "subject"), window.start, window.end, Outcome.valueOf(string(o, "outcome")))
     }
 
     private fun <T> array(items: List<T>, encode: (T) -> JSONObject): JSONArray =
@@ -144,13 +146,16 @@ object Codec {
 
     private fun window(o: JSONObject) = Window(instant(o, "start"), instant(o, "end"))
 
-    private fun instant(o: JSONObject, key: String): Instant = Instant.ofEpochMilli(o.getLong(key))
+    private fun instant(o: JSONObject, key: String): Instant = Instant.ofEpochMilli(number(o, key).toLong())
 
     private fun strings(values: Set<String>): JSONArray = JSONArray().also { array -> values.forEach { array.put(it) } }
 
-    private fun stringSet(array: JSONArray): Set<String> = (0 until array.length()).map { array.getString(it) }.toSet()
+    private fun stringSet(array: JSONArray): Set<String> = (0 until array.length()).map { typed<String>(array.get(it)) }.toSet()
 
-    // Not optString: Android's returns "null" for a JSON null.
-    private fun stringOrNull(o: JSONObject, key: String): String? =
-        if (o.has(key) && !o.isNull(key)) o.getString(key) else null
+    private inline fun <reified T> typed(value: Any?): T =
+        value as? T ?: throw JSONException("Expected ${T::class.simpleName}")
+
+    private fun string(o: JSONObject, key: String): String = typed(o.get(key))
+
+    private fun number(o: JSONObject, key: String): Number = typed(o.get(key))
 }

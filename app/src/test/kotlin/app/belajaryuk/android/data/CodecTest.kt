@@ -8,6 +8,8 @@ import app.belajaryuk.core.ScheduleState
 import app.belajaryuk.core.ScheduleTime
 import app.belajaryuk.core.SessionTiming
 import app.belajaryuk.core.Window
+import org.json.JSONArray
+import org.json.JSONObject
 import java.time.DayOfWeek
 import java.time.Duration
 import java.time.Instant
@@ -104,6 +106,66 @@ class CodecTest {
         )
 
         assertEquals(listOf(good), Codec.decodeSchedules(Codec.encodeSchedules(invalid + good)))
+    }
+
+    // Android's getString, getInt and the like coerce differently from the test jar, so no type is coerced.
+    @Test
+    fun wrongTypedSettingsUseDefaults() {
+        assertEquals(
+            AppSettings(welcomed = true),
+            Codec.decodeSettings("{\"language\":5,\"messenger\":true,\"theme\":5,\"welcomed\":true}"),
+        )
+        assertEquals(AppSettings(), Codec.decodeSettings("{\"exitWaitSeconds\":\"300\",\"welcomed\":\"true\"}"))
+    }
+
+    @Test
+    fun wrongTypedScheduleIsSkipped() {
+        val good = schedule("a", handled = window)
+        val encoded = Codec.encodeSchedules(listOf(good))
+        val wrong = mapOf(
+            "id" to 5,
+            "days" to JSONArray().put("1"),
+            "start" to 705,
+            "duration" to "45",
+            "enabled" to "true",
+            "notBefore" to "1",
+            "handled" to JSONObject().put("start", "1").put("end", 2),
+            "subject" to JSONObject.NULL,
+            "intention" to false,
+            "allowedApps" to JSONArray().put(5),
+        )
+
+        for ((key, value) in wrong) {
+            val bad = JSONArray(encoded).getJSONObject(0).put(key, value)
+            val json = JSONArray().put(bad).put(JSONArray(encoded).getJSONObject(0)).toString()
+
+            assertEquals(listOf(good), Codec.decodeSchedules(json), key)
+        }
+    }
+
+    @Test
+    fun wrongTypedSessionIsRejected() {
+        val encoded = Codec.encodeSession(session("a"))
+        fun decoded(key: String, value: Any) = Codec.decodeSession(JSONObject(encoded).put(key, value).toString())
+
+        val required = listOf("start", "end", "startedWall", "startedElapsed", "bootCount", "length", "lastSeenRemaining")
+        for (key in required) assertNull(decoded(key, JSONObject(encoded).get(key).toString()), key)
+        assertNull(decoded("subject", 5))
+        assertNull(decoded("intention", JSONObject.NULL))
+        assertNull(decoded("allowedApps", JSONArray().put(1)))
+        assertEquals(session("a").copy(permissionLost = false), decoded("permissionLost", "true"))
+        assertNull(decoded("scheduleId", 5)?.running?.scheduleId)
+    }
+
+    @Test
+    fun wrongTypedHistoryEntryIsSkipped() {
+        val encoded = Codec.encodeHistory(listOf(HistoryEntry("IPS", window.start, window.end, Outcome.STOPPED)))
+
+        for ((key, value) in mapOf("subject" to 5, "start" to "1", "end" to "2", "outcome" to 1)) {
+            val bad = JSONArray(encoded).getJSONObject(0).put(key, value)
+
+            assertEquals(emptyList(), Codec.decodeHistory(JSONArray().put(bad).toString()), key)
+        }
     }
 
     @Test
