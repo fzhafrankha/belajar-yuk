@@ -6,7 +6,7 @@ Dijalankan 4 Desember 2026 untuk Task 13 rencana bagian 2, pada commit `2386fc9`
 
 - Langkah 1, 3, dan 4 **LULUS** di Android 15. Tidak ada GAGAL yang menghalangi Bagian 3.
 - `GUARD_SECONDS` tetap 45. Tombol Stop: kunci kembali dalam 19,9, 45,6, dan 25,9 dtk (batas 60).
-- **Risiko baru (GAGAL dalam simulasi):** penjaga 45 dtk memakai kuota alarm "allow while idle" Android 12+ (72 per jam saat Doze), yang juga dipakai alarm akhir sesi. Penjaga sendiri sudah 80 per jam. Setelah kuota habis, alarm akhir sesi ditunda. Lihat rincian langkah 5.
+- **Risiko baru (GAGAL dalam simulasi):** penjaga 45 dtk memakai kuota alarm "allow while idle" Android 12+ (72 per jam saat Doze), yang juga dipakai alarm akhir sesi. Penjaga sendiri sudah 80 per jam. Setelah kuota habis, alarm akhir sesi ditunda. Lihat rincian langkah 5. (Diperbaiki, lihat "Perbaikan akhir".)
 - Juga GAGAL: app yang disematkan (app pinning) tetap bisa dipakai selama sesi; sesi tercatat terputus.
 - Perlu keputusan: tanpa izin alarm exact, penjaga menjadi tidak exact dan bisa terlambat sampai sekitar 79 dtk, dan hilangnya izin itu di tengah sesi tidak diawasi `LockService` (dari pembacaan kode).
 - Restart dengan jam yang tetap salah sesudah boot tidak bisa dibuat di emulator Android 15; di Android 8 jam menjadi 1970.
@@ -304,9 +304,9 @@ Gelombang perbaikan setelah review akhir, commit `ee983b4`..`e4f389f`. Semua ang
   WAKE   policyWhenElapsed: requester=+12s32ms app_standby=-3m47s753ms device_idle=-3m45s783ms
   GUARD  policyWhenElapsed: requester=-3m2s756ms app_standby=-3m47s755ms device_idle=+11m14s216ms
   ```
-  "Allow while idle history" kosong untuk app ini selama Doze. Setelah akhir sesi ada satu entri (`-9s49ms`, alarm akhir). Riwayat: akhir `1796387602408`, sama dengan waktu alarm WAKE. Penjaga yang ditunda Doze adalah biaya yang diterima, bukan kegagalan. Kuota dipulihkan (`allow_while_idle_quota=72`), Doze `unforce`, `battery reset`.
+  "Allow while idle history" kosong untuk app ini selama Doze. Dump pada 19:33:31 berisi satu entri (`-9s49ms`), jadi alarm berbunyi sekitar 19:33:22, waktu akhir sesi. Entri itu bukan penjaga: penjaga memakai `flags=0x1` (tanpa allow-while-idle). Penjaga yang ditunda Doze adalah biaya yang diterima, bukan kegagalan. Kuota dipulihkan (`allow_while_idle_quota=72`), Doze `unforce`, `battery reset`.
 - Jadwal saat Home di depan: mulai 19:36:00; `START u0 {cmp=.../.lock.LockActivity}` pada `...7760.411`, `MainActivity` dijeda `...7760.422`.
-- Izin alarm exact dicabut dengan `appops set ... SCHEDULE_EXACT_ALARM deny`: `Killing ... schedule_exact_alarm revoked`, lalu `Start proc ... for top-activity`; layar kunci kembali 0,63 dtk kemudian. Notifikasi "The lock lost a permission" berisi teks baru. Selama dicabut: GUARD `flags=0x0` (jendela `+33s750ms`), WAKE `flags=0x20` (jendela `+2m53s`). Riwayat: `{"start":1796387938978,"end":1796388178978,"subject":"","outcome":"INTERRUPTED"}`. Izin diberikan lagi (`SCHEDULE_EXACT_ALARM: allow`).
+- Izin alarm exact dicabut dengan `appops set ... SCHEDULE_EXACT_ALARM deny`: `Killing ... schedule_exact_alarm revoked`, lalu `Start proc ... for top-activity`; layar kunci kembali 0,63 dtk kemudian. Notifikasi "The lock lost a permission" berisi teks baru. Selama dicabut: GUARD `flags=0x0` (jendela `+33s750ms`), WAKE `flags=0x20` (jendela `+2m53s`). Riwayat: `{"start":1796387938978,"end":1796388178978,"subject":"","outcome":"INTERRUPTED"}`. Proses lama dimatikan 1 ms setelah izin hilang (`...7947.482` ke `.483`), sedangkan `PermissionWatch` butuh 10 bacaan (sekitar 5 dtk), jadi sesi yang dijalankan ulang yang mencatatnya. Izin diberikan lagi (`SCHEDULE_EXACT_ALARM: allow`).
 - Yang membangkitkan sesi setelah pencabutan adalah aktivitas teratas, bukan penjaga: alarm exact ikut terhapus. Tanpa izin itu, alarm akhir tidak exact dan bisa terlambat sampai jendelanya (di sini sekitar 3 menit); sesi ini tetap berakhir 19:42:59 karena layar menyala.
 - App Google: `cmd package query-activities -a android.intent.action.WEB_SEARCH` hanya memberi `com.google.android.googlequicksearchbox`. Drive dan Gmail masih bisa dipilih.
 - Android 8: sesi 1 menit 19:44:04 sampai 19:45:04, `COMPLETED`.
