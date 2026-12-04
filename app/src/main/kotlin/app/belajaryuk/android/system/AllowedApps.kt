@@ -18,6 +18,8 @@ import java.text.Collator
 // Every intent queried here needs a matching <queries> entry in the manifest.
 private const val EMERGENCY_DIAL = "com.android.phone.EmergencyDialer.DIAL"
 private const val IN_CALL_SERVICE = "android.telecom.InCallService"
+// Listed in the SDK's activity_actions.txt, but TelephonyManager does not expose the constant publicly.
+private const val EMERGENCY_ASSISTANCE = "android.telephony.action.EMERGENCY_ASSISTANCE"
 private const val YOUTUBE_PACKAGE = "com.google.android.youtube"
 
 data class AppEntry(val packageName: String, val label: String, val isBrowser: Boolean, val isYouTube: Boolean)
@@ -35,7 +37,12 @@ fun lockContext(context: Context, sessionAllowed: Set<String>, messenger: String
 
     // System apps only, so an installed app cannot register itself into the always-allowed set.
     val system = systemOnly(
-        listOf(Intent(EMERGENCY_DIAL), Intent(Intent.ACTION_DIAL), Intent(AlarmClock.ACTION_SHOW_ALARMS))
+        listOf(
+            Intent(EMERGENCY_DIAL),
+            Intent(EMERGENCY_ASSISTANCE),
+            Intent(Intent.ACTION_DIAL),
+            Intent(AlarmClock.ACTION_SHOW_ALARMS),
+        )
             .flatMap { pm.activities(it) }
             .map { it.activityInfo.applicationInfo } +
             pm.services(Intent(IN_CALL_SERVICE)).map { it.serviceInfo.applicationInfo },
@@ -70,18 +77,37 @@ fun pickableApps(context: Context, messenger: String?): List<AppEntry> {
     }
 }
 
-/** Settings and the installer/uninstaller, whoever they are on this phone. */
-private fun hardBlocked(context: Context): Set<String> = listOf(
-    Intent(Settings.ACTION_SETTINGS),
-    Intent(Intent.ACTION_DELETE, Uri.fromParts("package", context.packageName, null)),
-).flatMap { context.packageManager.activities(it) }.map { it.activityInfo.packageName }.toSet()
-
-private fun messengerPackages(pm: PackageManager, ownPackage: String, hardBlocked: Set<String>): Set<String> {
-    val launchable = pm.activities(launcherIntent()).map { it.activityInfo.packageName }.toSet()
-    val takesText = pm.activities(Intent(Intent.ACTION_SEND).setType("text/plain"))
-        .map { it.activityInfo.packageName }.toSet()
-    return (launchable intersect takesText) - browsers(pm) - hardBlocked - WHATSAPP_PACKAGES - ownPackage
+/** Settings, the installer/uninstaller and the phone's own app stores, whoever they are on this phone. */
+private fun hardBlocked(context: Context): Set<String> {
+    val pm = context.packageManager
+    val owners = listOf(
+        Intent(Settings.ACTION_SETTINGS),
+        Intent(Intent.ACTION_DELETE, Uri.fromParts("package", context.packageName, null)),
+    ).flatMap { pm.activities(it) }.map { it.activityInfo.packageName }
+    val store = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${context.packageName}"))
+    // System stores only: an installed app that opens market links stays an ordinary, pickable app.
+    return owners.toSet() + systemOnly(pm.activities(store).map { it.activityInfo.applicationInfo })
 }
+
+private fun messengerPackages(pm: PackageManager, ownPackage: String, hardBlocked: Set<String>): Set<String> =
+    eligibleMessengers(
+        launchable = pm.activities(launcherIntent()).map { it.activityInfo.packageName }.toSet(),
+        takesText = pm.activities(Intent(Intent.ACTION_SEND).setType("text/plain"))
+            .map { it.activityInfo.packageName }.toSet(),
+        browsers = browsers(pm),
+        hardBlocked = hardBlocked,
+        ownPackage = ownPackage,
+    )
+
+/** A browser or YouTube as the messenger would keep the web or video open in every session. */
+internal fun eligibleMessengers(
+    launchable: Set<String>,
+    takesText: Set<String>,
+    browsers: Set<String>,
+    hardBlocked: Set<String>,
+    ownPackage: String,
+): Set<String> =
+    (launchable intersect takesText) - browsers - hardBlocked - WHATSAPP_PACKAGES - YOUTUBE_PACKAGE - ownPackage
 
 /** Apps that open any web address. MATCH_ALL, or Android may answer with the default browser only. */
 private fun browsers(pm: PackageManager): Set<String> = listOf("https://example.com", "http://example.com")

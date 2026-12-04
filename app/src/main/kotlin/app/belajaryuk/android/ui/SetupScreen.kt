@@ -216,13 +216,19 @@ private fun MessengerOption(label: String, isSelected: Boolean, enabled: Boolean
     }
 }
 
-/** Some phones lack a page; the app's own info page is the closest thing left. */
+/** Some phones lack a page or guard it; the app's own info page is the closest thing left. */
 private fun Context.openSettings(page: Intent) {
     try {
         startActivity(page)
     } catch (e: ActivityNotFoundException) {
-        startActivity(
-            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)),
-        )
+        openAppInfo()
+    } catch (e: SecurityException) {
+        openAppInfo()
     }
+}
+
+private fun Context.openAppInfo() {
+    val own = Uri.fromParts("package", packageName, null)
+    // Nothing is left to try if this page fails too, and a button that does nothing beats a crash.
+    runCatching { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, own)) }
 }
