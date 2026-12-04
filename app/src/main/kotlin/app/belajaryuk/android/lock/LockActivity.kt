@@ -43,8 +43,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.belajaryuk.android.MainActivity
 import app.belajaryuk.android.R
@@ -84,6 +82,9 @@ internal fun formatRemaining(left: Duration): String {
 
 /** The running session, always dark. Once no session is stored it closes; if in front, the app takes over. */
 class LockActivity : ComponentActivity() {
+    // The window the exit screen is open for: a session that follows has its own intention.
+    private var exitingFor by mutableStateOf<Window?>(null)
+
     override fun attachBaseContext(newBase: Context) =
         super.attachBaseContext(newBase.localized(Store(newBase).settings.language))
 
@@ -95,7 +96,13 @@ class LockActivity : ComponentActivity() {
         setContent {
             BelajarTheme(dark = true) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    LockScreen(onGone = ::finish, open = { open(it) }, onEmergency = ::dial)
+                    LockScreen(
+                        exitingFor,
+                        onExiting = { exitingFor = it },
+                        onGone = ::finish,
+                        open = { open(it) },
+                        onEmergency = ::dial,
+                    )
                 }
             }
         }
@@ -110,6 +117,18 @@ class LockActivity : ComponentActivity() {
     override fun onPause() {
         front = null
         super.onPause()
+    }
+
+    // Leaving starts the early-exit wait again. After Home the lock is back before it ever stops, so the
+    // hint is what sees Home. Not on every pause: the lock service bringing the lock back pauses it too.
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        exitingFor = null
+    }
+
+    override fun onStop() {
+        exitingFor = null
+        super.onStop()
     }
 
     /** In a task of its own, so the app picks up where it was and not on this screen. */
@@ -161,16 +180,18 @@ class LockActivity : ComponentActivity() {
 }
 
 @Composable
-private fun LockScreen(onGone: () -> Unit, open: (Intent) -> Unit, onEmergency: () -> Unit) {
+private fun LockScreen(
+    exitingFor: Window?,
+    onExiting: (Window?) -> Unit,
+    onGone: () -> Unit,
+    open: (Intent) -> Unit,
+    onEmergency: () -> Unit,
+) {
     val context = LocalContext.current
     val store = remember { Store(context) }
     var session by remember { mutableStateOf<ActiveSession?>(null) }
     var left by remember { mutableStateOf(Duration.ZERO) }
     val scope = rememberCoroutineScope()
-    // The window the exit screen is open for: a session that follows has its own intention.
-    var exitingFor by remember { mutableStateOf<Window?>(null) }
-    // Leaving starts the wait again.
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { exitingFor = null }
     // The open browser and its start address, kept when leaving so Home and back finds the page again.
     var browsing by remember { mutableStateOf<Pair<Window, String>?>(null) }
     var playing by remember { mutableStateOf<Pair<Window, YouTubeDecision>?>(null) }
@@ -194,7 +215,7 @@ private fun LockScreen(onGone: () -> Unit, open: (Intent) -> Unit, onEmergency: 
             intention = s.intention,
             waitSeconds = remember { store.settings.exitWaitSeconds },
             remaining = left,
-            onStay = { exitingFor = null },
+            onStay = { onExiting(null) },
             onStop = {
                 // The next session may have started since this screen was drawn.
                 if (store.session?.running?.window == s.running.window) SessionController(context).stopEarly()
@@ -251,7 +272,7 @@ private fun LockScreen(onGone: () -> Unit, open: (Intent) -> Unit, onEmergency: 
         Button(onClick = onEmergency) {
             Text(stringResource(R.string.lock_emergency_call))
         }
-        TextButton(onClick = { exitingFor = s.running.window }) {
+        TextButton(onClick = { onExiting(s.running.window) }) {
             Text(stringResource(R.string.lock_stop_early), style = MaterialTheme.typography.bodySmall)
         }
     }

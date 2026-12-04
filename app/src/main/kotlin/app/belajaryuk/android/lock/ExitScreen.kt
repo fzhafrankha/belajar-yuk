@@ -47,8 +47,8 @@ internal fun canStop(waitLeft: Duration, intention: String, typed: String): Bool
 
 /**
  * Stopping early: wait, then retype the intention. The wait starts when this screen is first shown;
- * the caller drops the screen when the activity stops. The intention is a plain Text, so it cannot
- * be selected or copied.
+ * the caller drops the screen when the user leaves or the activity stops. The intention is a plain
+ * Text, so it cannot be selected or copied.
  */
 @Composable
 fun ExitScreen(
