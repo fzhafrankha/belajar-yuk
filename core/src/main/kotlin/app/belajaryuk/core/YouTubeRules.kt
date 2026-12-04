@@ -42,6 +42,8 @@ private val PLAYLIST_ID = Regex("[A-Za-z0-9_-]+")
 private val CHANNEL_SUBPAGES = setOf("videos", "playlists", "streams")
 // Anchored: a "://" further in, as in a redirect's query, is not the link's own scheme.
 private val LEADING_SCHEME = Regex("^[A-Za-z][A-Za-z0-9+.-]*://")
+// A channel's uploads lists (UU, UUSH, ...) are the channel itself, which cannot be registered.
+private const val UPLOADS_PLAYLIST_PREFIX = "UU"
 
 /** Null means "not recognised as YouTube", never "allowed". */
 fun parseYouTube(url: String): YouTubeTarget? {
@@ -71,7 +73,9 @@ fun parseYouTube(url: String): YouTubeTarget? {
     return when {
         host == "youtu.be" -> video(path.singleOrNull())
         // Before the /embed/<id> form: "videoseries" is the playlist player, not a video.
-        path == listOf("playlist") || path == listOf("embed", "videoseries") ->
+        // With another listType, "list" names a user or a search, not a playlist.
+        path == listOf("playlist") ||
+            path == listOf("embed", "videoseries") && param("listType").let { it == null || it == "playlist" } ->
             playlistId?.let { YouTubeTarget.Playlist(it) } ?: YouTubeTarget.Other
         path == listOf("watch") -> video(param("v"))
         path.size == 2 && (path[0] == "embed" || path[0] == "live") -> video(path[1])
@@ -101,7 +105,9 @@ fun registerYouTube(input: String, label: String = ""): YouTubeRegistration {
         YouTubeRegistration.Item(YouTubeItem(id, isPlaylist, label.trim()))
     return when (val target = parseYouTube(unwrapGoogleRedirect(url))) {
         is YouTubeTarget.Video -> item(target.id, isPlaylist = false)
-        is YouTubeTarget.Playlist -> item(target.id, isPlaylist = true)
+        is YouTubeTarget.Playlist ->
+            if (target.id.startsWith(UPLOADS_PLAYLIST_PREFIX)) YouTubeRegistration.Channel
+            else item(target.id, isPlaylist = true)
         is YouTubeTarget.Channel -> YouTubeRegistration.Channel
         YouTubeTarget.Other, null -> YouTubeRegistration.Invalid
     }

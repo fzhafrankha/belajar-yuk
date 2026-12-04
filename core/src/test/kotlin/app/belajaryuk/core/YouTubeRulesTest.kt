@@ -89,4 +89,21 @@ class YouTubeRulesTest {
         for (bad in listOf("https://youtube.com/shorts/$v", "https://example.com/watch?v=$v", "halo", ""))
             assertEquals(YouTubeRegistration.Invalid, registerYouTube(bad), bad)
     }
+    @Test fun videoseriesOfAnotherListTypeIsNotAPlaylist() {
+        listOf("listType=user_uploads&list=tedtalksdirector", "listType=search&list=cats").forEach {
+            val url = "https://www.youtube.com/embed/videoseries?$it"
+            assertEquals(YouTubeTarget.Other, parseYouTube(url), url)
+            assertEquals(YouTubeRegistration.Invalid, registerYouTube(url), url)
+        }
+        assertEquals(YouTubeTarget.Playlist("PL1"),
+                     parseYouTube("https://www.youtube.com/embed/videoseries?listType=playlist&list=PL1"))
+    }
+    @Test fun registrationTreatsUploadsListsAsChannels() {
+        listOf("https://www.youtube.com/playlist?list=UUAuUUnT6oDeKwE6v1NGQxug",
+               "https://www.youtube.com/embed/videoseries?list=UUabc",
+               "https://www.youtube.com/playlist?list=UUSHAuUUnT6oDeKwE6v1NGQxug")
+            .forEach { assertEquals(YouTubeRegistration.Channel, registerYouTube(it), it) }
+        assertEquals(YouTubeRegistration.Item(YouTubeItem(v, false)),
+                     registerYouTube("https://www.youtube.com/watch?v=$v&list=UUabc"))
+    }
 }
