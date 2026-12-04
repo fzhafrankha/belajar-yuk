@@ -66,10 +66,19 @@ internal class PermissionWatch(private val needed: Int) {
  */
 internal class CoverWatchdog(private val limit: Int) {
     private var count = 0
+    private var session: Any? = null
 
     /** Stays true, with no overlay, until the lock screen is really in front. */
     var tripped = false
         private set
+
+    /** A trip belongs to one session: the next one gets its own chance to open the lock. */
+    fun session(key: Any) {
+        if (key == session) return
+        session = key
+        count = 0
+        tripped = false
+    }
 
     /** A poll that wants the lock in front; true while the overlay may cover. */
     fun blocked(countable: Boolean): Boolean {

@@ -94,7 +94,8 @@
             android:exported="false"
             android:launchMode="singleTask"
             android:taskAffinity="app.belajaryuk.android.lock"
-            android:theme="@style/Theme.BelajarYuk.Lock" />
+            android:theme="@style/Theme.BelajarYuk.Lock"
+            android:windowSoftInputMode="adjustResize" />
 
         <service
             android:name=".lock.LockService"

@@ -4,8 +4,9 @@ import android.content.Context
 import app.belajaryuk.core.CoreConfig
 
 /**
- * Keeps no copy in memory: activity, service and receivers each make their own Store. The session
- * and the Do-Not-Disturb snapshot use commit(), so they are on disk if the process dies next.
+ * Keeps no copy in memory: activity, service and receivers each make their own Store. The session,
+ * the Do-Not-Disturb snapshot and the pending done screen use commit(), so they are on disk if the
+ * process dies next.
  */
 class Store(context: Context) {
     private val prefs = context.getSharedPreferences("belajaryuk", Context.MODE_PRIVATE)
@@ -26,6 +27,11 @@ class Store(context: Context) {
         get() = prefs.getString(ZEN_SNAPSHOT, null)
         set(value) = commit(ZEN_SNAPSHOT, value)
 
+    /** A completed session whose done screen has not been shown yet. */
+    var pendingDone: HistoryEntry?
+        get() = Codec.decodeHistory(prefs.getString(PENDING_DONE, null)).firstOrNull()
+        set(value) = commit(PENDING_DONE, value?.let { Codec.encodeHistory(listOf(it)) })
+
     val history: List<HistoryEntry>
         get() = Codec.decodeHistory(prefs.getString(HISTORY, null))
 
@@ -45,5 +51,6 @@ class Store(context: Context) {
         const val SETTINGS = "settings"
         const val ZEN_SNAPSHOT = "zenSnapshot"
         const val HISTORY = "history"
+        const val PENDING_DONE = "pendingDone"
     }
 }

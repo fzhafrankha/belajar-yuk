@@ -55,6 +55,18 @@
     <string name="lock_session_apps">Bisa dibuka di sesi ini</string>
     <string name="lock_emergency_call">Panggilan darurat</string>
     <string name="lock_stop_early">Berhenti lebih awal</string>
+    <string name="exit_title">Tunggu dulu</string>
+    <string name="exit_time_left">Sisa belajarmu: %1$s</string>
+    <string name="exit_wait">Setelah hitungan ini selesai, kamu bisa mengetik niat belajarmu. Meninggalkan layar ini mengulang hitungan.</string>
+    <string name="exit_wait_left">Sisa hitungan</string>
+    <string name="exit_stay">Lanjut belajar</string>
+    <string name="exit_retype">Untuk berhenti, ketik lagi niat belajarmu:</string>
+    <string name="exit_stop">Berhenti</string>
+    <string name="done_title">Sesi selesai</string>
+    <plurals name="done_minutes">
+        <item quantity="other">%1$d menit belajar</item>
+    </plurals>
+    <string name="done_home">Ke beranda</string>
     <string name="permission_lost_title">Kunci kehilangan izin</string>
     <string name="permission_lost_text">Akses penggunaan, tampil di atas app lain, atau akses Jangan Ganggu dimatikan, atau layar kunci tidak bisa terbuka, jadi sesi ini dicatat terputus. Di sebagian HP, app ini juga harus diizinkan menampilkan jendela pop-up saat berjalan di latar belakang. Bila akses Jangan Ganggu dicabut, Jangan Ganggu bisa tetap menyala sampai aksesnya diberikan lagi.</string>
     <string name="channel_session">Sesi berjalan</string>

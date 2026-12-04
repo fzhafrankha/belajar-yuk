@@ -147,6 +147,27 @@ class LockWatchTest {
         assertTrue(w.blocked(countable = false))
     }
 
+    @Test fun aNewSessionStartsTheWatchdogAgain() {
+        val w = CoverWatchdog(2)
+        w.session("a")
+        repeat(2) { w.blocked(countable = true) }
+        assertTrue(w.tripped)
+        w.session("b")
+        assertFalse(w.tripped)
+        assertTrue(w.blocked(countable = true))
+        assertFalse(w.tripped)
+    }
+
+    @Test fun theSameSessionKeepsTheWatchdog() {
+        val w = CoverWatchdog(2)
+        w.session("a")
+        w.blocked(countable = true)
+        w.session("a")
+        assertFalse(w.blocked(countable = true))
+        w.session("a")
+        assertTrue(w.tripped)
+    }
+
     @Test fun watchdogWaitsLongerThanAndroid8sStartDelay() {
         assertTrue(CoreConfig.LOCK_START_LIMIT_POLLS * CoreConfig.LOCK_POLL_MS >= 8_000)
     }

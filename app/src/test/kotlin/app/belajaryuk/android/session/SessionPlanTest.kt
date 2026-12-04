@@ -146,4 +146,11 @@ class SessionPlanTest {
         assertFalse(isStartable("  ", 25))
         assertFalse(isStartable(".", 25))
     }
+
+    @Test fun onlyACompletedSessionLeavesADoneScreen() {
+        val entry = HistoryEntry("Nahwu", at("2026-12-07T19:30"), at("2026-12-07T20:30"), Outcome.COMPLETED)
+        assertEquals(entry, doneEntry(entry))
+        assertNull(doneEntry(entry.copy(outcome = Outcome.STOPPED)))
+        assertNull(doneEntry(entry.copy(outcome = Outcome.INTERRUPTED)))
+    }
 }

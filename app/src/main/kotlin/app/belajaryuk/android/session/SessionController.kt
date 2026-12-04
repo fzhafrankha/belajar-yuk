@@ -86,6 +86,9 @@ internal fun ending(s: ActiveSession, outcome: Outcome, schedules: List<Schedule
     return Ended(entry, marked)
 }
 
+/** Only a completed session gets a done screen. */
+internal fun doneEntry(e: HistoryEntry): HistoryEntry? = e.takeIf { it.outcome == Outcome.COMPLETED }
+
 /** A lost permission stays on record however the session ends. */
 internal fun stopOutcome(s: ActiveSession): Outcome = if (s.permissionLost) Outcome.INTERRUPTED else Outcome.STOPPED
 
@@ -149,6 +152,8 @@ class SessionController(private val context: Context) {
     private fun record(e: Ended) {
         store.addHistory(e.entry)
         if (e.schedules != store.schedules) store.schedules = e.schedules
+        // Also clears an unseen one: the latest session to end decides.
+        store.pendingDone = doneEntry(e.entry)
         store.session = null
     }
 

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
@@ -21,6 +22,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import app.belajaryuk.android.data.HistoryEntry
 import app.belajaryuk.android.data.Store
 import app.belajaryuk.android.data.ThemeChoice
@@ -28,6 +31,7 @@ import app.belajaryuk.android.lock.LockActivity
 import app.belajaryuk.android.session.SessionController
 import app.belajaryuk.android.ui.BelajarTheme
 import app.belajaryuk.android.ui.DarkColors
+import app.belajaryuk.android.ui.DoneScreen
 import app.belajaryuk.android.ui.HomeScreen
 import app.belajaryuk.android.ui.LightColors
 import app.belajaryuk.android.ui.SetupScreen
@@ -62,6 +66,9 @@ fun screenFromSaved(saved: String): Screen = when {
 private val ScreenSaver = Saver<Screen, String>(save = { it.toSaved() }, restore = ::screenFromSaved)
 
 class MainActivity : ComponentActivity() {
+    /** A completed session waiting to be shown. */
+    private var finished by mutableStateOf<HistoryEntry?>(null)
+
     override fun attachBaseContext(newBase: Context) =
         super.attachBaseContext(newBase.localized(Store(newBase).settings.language))
 
@@ -90,7 +97,17 @@ class MainActivity : ComponentActivity() {
                         var screen by rememberSaveable(stateSaver = ScreenSaver) {
                             mutableStateOf(if (store.settings.welcomed) Screen.Home else Screen.Welcome)
                         }
-                        when (screen) {
+                        LaunchedEffect(finished) {
+                            finished?.let {
+                                screen = Screen.Done(it)
+                                finished = null
+                            }
+                        }
+                        // The done screen is shown once: leaving it counts as seen.
+                        LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+                            if (screen is Screen.Done) screen = Screen.Home
+                        }
+                        when (val current = screen) {
                             Screen.Welcome -> WelcomeScreen(
                                 onLanguage = {
                                     store.settings = store.settings.copy(language = it)
@@ -122,6 +139,7 @@ class MainActivity : ComponentActivity() {
                                 onSetup = { screen = Screen.Setup },
                                 onBack = { screen = Screen.Home },
                             )
+                            is Screen.Done -> DoneScreen(current.entry, onHome = { screen = Screen.Home })
                             // Screens that do not exist yet show Home, so no tap leads to a dead end.
                             else -> HomeScreen(
                                 onStartNow = { screen = Screen.StartNow },
@@ -134,11 +152,22 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Opening the app during a session shows the lock; sync() first restores one after a force-stop. */
+    /**
+     * Opening the app during a session shows the lock; sync() first restores one after a force-stop.
+     * Without a session, a completed one not shown yet gets its done screen.
+     */
     override fun onResume() {
         super.onResume()
         SessionController(this).sync()
-        if (Store(this).session != null) openLock()
+        val store = Store(this)
+        if (store.session != null) {
+            openLock()
+        } else {
+            store.pendingDone?.let {
+                store.pendingDone = null
+                finished = it
+            }
+        }
     }
 
     private fun openLock() = startActivity(Intent(this, LockActivity::class.java))

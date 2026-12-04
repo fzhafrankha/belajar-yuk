@@ -130,6 +130,7 @@ class LockService : Service() {
         handler.postDelayed(poll, CoreConfig.LOCK_POLL_MS)
         val store = Store(this)
         val session = store.session ?: return uncover()
+        watchdog.session(session.running.window)
         val p = permissionStatus(this)
         permissions.read(p.usage, p.overlay, p.dnd)
         if (permissions.anyLost && !session.permissionLost) markLost(store)

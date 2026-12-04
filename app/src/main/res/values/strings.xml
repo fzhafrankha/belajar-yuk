@@ -56,6 +56,19 @@
     <string name="lock_session_apps">Open in this session</string>
     <string name="lock_emergency_call">Emergency call</string>
     <string name="lock_stop_early">Stop early</string>
+    <string name="exit_title">Hold on</string>
+    <string name="exit_time_left">Study time left: %1$s</string>
+    <string name="exit_wait">When this wait ends, you can type your study intention. Leaving this screen starts the wait again.</string>
+    <string name="exit_wait_left">Wait left</string>
+    <string name="exit_stay">Keep studying</string>
+    <string name="exit_retype">To stop, type your study intention again:</string>
+    <string name="exit_stop">Stop</string>
+    <string name="done_title">Session finished</string>
+    <plurals name="done_minutes">
+        <item quantity="one">%1$d minute of study</item>
+        <item quantity="other">%1$d minutes of study</item>
+    </plurals>
+    <string name="done_home">Back to home</string>
     <string name="permission_lost_title">The lock lost a permission</string>
     <string name="permission_lost_text">Usage access, display over other apps or Do Not Disturb access was turned off, or the lock screen could not open, so this session is recorded as interrupted. On some phones the app must also be allowed to show pop-up windows while running in the background. If Do Not Disturb access was removed, Do Not Disturb may stay on until you allow it again.</string>
     <string name="channel_session">Running session</string>

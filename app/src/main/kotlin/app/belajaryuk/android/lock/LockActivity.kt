@@ -1,5 +1,6 @@
 package app.belajaryuk.android.lock
 
+import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -41,7 +42,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import app.belajaryuk.android.MainActivity
 import app.belajaryuk.android.R
 import app.belajaryuk.android.data.ActiveSession
 import app.belajaryuk.android.data.Store
@@ -53,6 +57,7 @@ import app.belajaryuk.android.ui.BelajarTheme
 import app.belajaryuk.android.ui.DarkAmber
 import app.belajaryuk.android.ui.formatTime
 import app.belajaryuk.android.ui.localized
+import app.belajaryuk.core.Window
 import app.belajaryuk.core.remaining
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -67,7 +72,7 @@ internal fun formatRemaining(left: Duration): String {
     return if (h > 0) String.format(Locale.ROOT, "%d:%02d:%02d", h, m, s) else String.format(Locale.ROOT, "%d:%02d", m, s)
 }
 
-/** The running session, always dark. Closes itself once no session is stored. */
+/** The running session, always dark. Once no session is stored it closes; if in front, the app takes over. */
 class LockActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) =
         super.attachBaseContext(newBase.localized(Store(newBase).settings.language))
@@ -75,7 +80,7 @@ class LockActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
-        // Back stays here: the lock is left only when the session ends (early exit comes later).
+        // Back stays here: the lock is left only when the session ends or is stopped early.
         onBackPressedDispatcher.addCallback(this) {}
         setContent {
             BelajarTheme(dark = true) {
@@ -88,7 +93,13 @@ class LockActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        front = this
         LockService.lockInFront()
+    }
+
+    override fun onPause() {
+        front = null
+        super.onPause()
     }
 
     /** In a task of its own, so the app picks up where it was and not on this screen. */
@@ -110,11 +121,24 @@ class LockActivity : ComponentActivity() {
     }
 
     companion object {
+        // Set only between onResume and onPause.
+        @SuppressLint("StaticFieldLeak")
+        private var front: LockActivity? = null
+
         /**
          * Removes the lock screen's task once no session runs, also when another app is in front
          * or the process died since, so it neither stays behind nor flashes when the app is opened.
+         * With the lock in front, the app takes its place.
          */
         fun close(context: Context) {
+            // Started from the lock while it still shows, so Android does not count it as a background start.
+            front?.run {
+                startActivity(
+                    Intent(this, MainActivity::class.java).addFlags(
+                        Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP,
+                    ),
+                )
+            }
             for (task in context.getSystemService(ActivityManager::class.java).appTasks) {
                 try {
                     if (task.taskInfo?.baseActivity?.className == LockActivity::class.java.name) task.finishAndRemoveTask()
@@ -133,6 +157,10 @@ private fun LockScreen(onGone: () -> Unit, open: (Intent) -> Unit, onEmergency: 
     var session by remember { mutableStateOf<ActiveSession?>(null) }
     var left by remember { mutableStateOf(Duration.ZERO) }
     val scope = rememberCoroutineScope()
+    // The window the exit screen is open for: a session that follows has its own intention.
+    var exitingFor by remember { mutableStateOf<Window?>(null) }
+    // Leaving starts the wait again.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { exitingFor = null }
     // Reread every second while shown: the service, an alarm or the clock may have changed the session.
     LifecycleResumeEffect(Unit) {
         val ticker = scope.launch {
@@ -148,6 +176,20 @@ private fun LockScreen(onGone: () -> Unit, open: (Intent) -> Unit, onEmergency: 
         onPauseOrDispose { ticker.cancel() }
     }
     val s = session ?: return
+    if (exitingFor == s.running.window) {
+        ExitScreen(
+            intention = s.intention,
+            waitSeconds = remember { store.settings.exitWaitSeconds },
+            remaining = left,
+            onStay = { exitingFor = null },
+            onStop = {
+                // The next session may have started since this screen was drawn.
+                if (store.session?.running?.window == s.running.window) SessionController(context).stopEarly()
+            },
+            onEmergency = onEmergency,
+        )
+        return
+    }
     val subject = s.subject.ifBlank { stringResource(R.string.session_untitled) }
     val endsAt = stringResource(R.string.session_until, context.formatTime(Instant.now() + left))
     val time = formatRemaining(left)
@@ -174,8 +216,7 @@ private fun LockScreen(onGone: () -> Unit, open: (Intent) -> Unit, onEmergency: 
         Button(onClick = onEmergency) {
             Text(stringResource(R.string.lock_emergency_call))
         }
-        // Early exit comes with its own screen later.
-        TextButton(onClick = {}) {
+        TextButton(onClick = { exitingFor = s.running.window }) {
             Text(stringResource(R.string.lock_stop_early), style = MaterialTheme.typography.bodySmall)
         }
     }
