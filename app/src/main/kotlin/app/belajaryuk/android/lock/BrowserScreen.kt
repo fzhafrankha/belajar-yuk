@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -62,10 +63,13 @@ fun BrowserScreen(
     val play by rememberUpdatedState(onPlay)
     val close by rememberUpdatedState(onClose)
     val gate = remember { WebGate(web, { play(it) }, { blocked = it }, onGone = { close() }) }
+    val dark = MaterialTheme.colorScheme.background.toArgb()
     val webView = remember {
         // Process-wide: set again whenever a browser opens, so it always holds this session's lists.
         ServiceWorkerController.getInstance().setServiceWorkerClient(gate.serviceWorkerClient)
         WebView(context).apply {
+            // Dark until the first page shows; the gate makes it white then.
+            setBackgroundColor(dark)
             applyStudySettings()
             webViewClient = gate
             if (startUrl.isNotEmpty()) gate.open(this, startUrl)

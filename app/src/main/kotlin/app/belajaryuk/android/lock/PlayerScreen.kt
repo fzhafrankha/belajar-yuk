@@ -96,6 +96,8 @@ fun PlayerScreen(play: YouTubeDecision, remaining: Duration, onClose: () -> Unit
         if (!supported) return@remember null
         WebView(context).apply {
             layoutParams = ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT)
+            // The player page is black too, so nothing flashes white before it shows.
+            setBackgroundColor(Color.BLACK)
             applyPlayerSettings()
             webViewClient = PlayerClient { close() }
             webChromeClient = chrome

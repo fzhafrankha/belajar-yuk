@@ -2,6 +2,7 @@ package app.belajaryuk.android.lock
 
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.net.Uri
 import android.webkit.CookieManager
 import android.webkit.RenderProcessGoneDetail
@@ -16,7 +17,8 @@ import app.belajaryuk.core.PageDecision
 import app.belajaryuk.core.WebAllow
 import app.belajaryuk.core.YouTubeDecision
 import app.belajaryuk.core.decidePage
-import app.belajaryuk.core.isAllowedEmbed
+import app.belajaryuk.core.decideRedirect
+import app.belajaryuk.core.isFrameAllowed
 import app.belajaryuk.core.unwrapGoogleRedirect
 import java.io.ByteArrayInputStream
 
@@ -24,8 +26,8 @@ private const val BLANK = "about:blank"
 
 /**
  * The study browser's gate. Every top-level page must be exactly an address [decidePage] loads; frames
- * only load such addresses or a registered YouTube embed. The person at the keyboard is the one trying
- * to get out, so anything unknown is blocked.
+ * only load what [isFrameAllowed] lets through. The person at the keyboard is the one trying to get out,
+ * so anything unknown is blocked.
  */
 class WebGate(
     private val web: WebAllow,
@@ -34,11 +36,11 @@ class WebGate(
     // A crashed renderer would otherwise take the whole app, and the lock with it.
     private val onGone: () -> Unit = {},
 ) : WebViewClient() {
-    private val youTube = web.youTubeAllow()
-
     /** Sends [url] through the gate as a top-level page: load, play, or a message. */
-    fun open(view: WebView, url: String) {
-        when (val decision = decidePage(url, web)) {
+    fun open(view: WebView, url: String) = act(view, url, decidePage(url, web))
+
+    private fun act(view: WebView, url: String, decision: PageDecision) {
+        when (decision) {
             is PageDecision.Load -> view.loadUrl(decision.url)
             is PageDecision.Play -> onPlay(decision.play)
             PageDecision.Block -> onBlocked(hostOf(url))
@@ -48,9 +50,9 @@ class WebGate(
     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
         val url = request.url.toString()
         // Frames are only let through or stopped: loadUrl here would replace the whole page.
-        if (!request.isForMainFrame) return !frameAllowed(url)
+        if (!request.isForMainFrame) return !isFrameAllowed(url, web)
         if (loadsAsIs(url)) return false
-        open(view, url)
+        act(view, url, if (request.isRedirect) decideRedirect(url, web) else decidePage(url, web))
         return true
     }
 
@@ -68,6 +70,12 @@ class WebGate(
 
     override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) = backstop(view, url)
 
+    // The browser starts dark so it does not flash white; a page that sets no background of its own
+    // still needs the usual white behind it.
+    override fun onPageCommitVisible(view: WebView, url: String) {
+        if (url != BLANK) view.setBackgroundColor(Color.WHITE)
+    }
+
     override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
         onGone()
         return true
@@ -84,15 +92,13 @@ class WebGate(
         val url = request.url.toString()
         val allowed = when {
             request.isForMainFrame -> loadsAsIs(url)
-            isDocument(request) -> frameAllowed(url)
+            isDocument(request) -> isFrameAllowed(url, web)
             else -> true
         }
         return if (allowed) null else blockedResponse()
     }
 
     private fun loadsAsIs(url: String) = decidePage(url, web) == PageDecision.Load(url)
-
-    private fun frameAllowed(url: String) = loadsAsIs(url) || isAllowedEmbed(url, youTube)
 
     // shortcut: iframe dikenali dari header Accept; a frame request without one is treated as a page.
     private fun isDocument(request: WebResourceRequest): Boolean {

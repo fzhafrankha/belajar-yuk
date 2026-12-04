@@ -26,6 +26,33 @@ class WebRulesTest {
             decidePage("https://www.google.com/search?q=a", web.copy(google = true)))
         assertEquals(PageDecision.Block, decidePage("https://accounts.google.com/", web.copy(google = true)))
     }
+    @Test fun aRedirectIsNotUpgradedToHttpsAgain() {
+        // A server sending https back to http would otherwise be reloaded forever.
+        assertEquals(PageDecision.Block, decideRedirect("http://example.org/a", web))
+        assertEquals(PageDecision.Block, decideRedirect("HTTP://example.org/a", web))
+        // Typed or linked, the same address is still upgraded.
+        assertEquals(PageDecision.Load("https://example.org/a"), decidePage("http://example.org/a", web))
+        // Any other redirect is decided as a page.
+        assertEquals(PageDecision.Load("https://example.org/a"), decideRedirect("https://example.org/a", web))
+        assertEquals(PageDecision.Load("https://example.org/a"),
+            decideRedirect("https://www.google.com/url?q=https://example.org/a", web))
+        assertEquals(PageDecision.Play(YouTubeDecision.PlayVideo(v)), decideRedirect("https://youtu.be/$v", web))
+        assertEquals(PageDecision.Block, decideRedirect("https://bad.example/", web))
+    }
+    @Test fun framesNeverHoldGoogleSearchOrConsentPages() {
+        val google = web.copy(google = true)
+        for (page in listOf("https://www.google.com/search?q=a", "https://www.google.com/", "https://google.com/",
+                            "https://consent.google.com/m?continue=https://www.google.com/")) {
+            assertFalse(isFrameAllowed(page, google), page)
+            // As the page itself they still load.
+            assertEquals(PageDecision.Load(page), decidePage(page, google), page)
+        }
+        assertTrue(isFrameAllowed("https://a.example.org/x", google))
+        assertTrue(isFrameAllowed("https://www.youtube.com/embed/$v", google))
+        assertFalse(isFrameAllowed("https://www.youtube.com/embed/aaaaaaaaaaa", google))
+        assertFalse(isFrameAllowed("http://example.org/", google))
+        assertFalse(isFrameAllowed("https://www.google.com/url?q=https://example.org/a", google))
+    }
     @Test fun youTubeNeverLoadsAsAPage() {
         assertEquals(PageDecision.Play(YouTubeDecision.PlayVideo(v)), decidePage(" https://youtu.be/$v ", web))
         for (bad in listOf("https://youtu.be/aaaaaaaaaaa", "https://youtube.com/shorts/$v",

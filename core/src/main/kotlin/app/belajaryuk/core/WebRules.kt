@@ -80,6 +80,23 @@ fun decidePage(url: String, web: WebAllow): PageDecision {
     return if (allowed) PageDecision.Load(secure) else PageDecision.Block
 }
 
+/**
+ * [decidePage] for an address a server redirected the main frame to. An http address is not upgraded
+ * here: a server that sends https back to http would have the page reloaded forever.
+ */
+fun decideRedirect(url: String, web: WebAllow): PageDecision {
+    val decision = decidePage(url, web)
+    val upgradeOnly = decision is PageDecision.Load && decision.url != url && decision.url == url.asHttps()
+    return if (upgradeOnly) PageDecision.Block else decision
+}
+
+/**
+ * What a frame may load: an address [decidePage] loads as it is, or a registered embed. Google search and
+ * consent pages never load in a frame, where they could redirect onward without the gate seeing it.
+ */
+fun isFrameAllowed(url: String, web: WebAllow): Boolean =
+    decidePage(url, web.copy(google = false)) == PageDecision.Load(url) || isAllowedEmbed(url, web.youTubeAllow())
+
 private val EMBED_HOSTS = setOf("youtube.com", "www.youtube.com", "youtube-nocookie.com", "www.youtube-nocookie.com")
 // Parameters that make an embed play something other than the one item in its path.
 private val LIST_KEYS = setOf("list", "listtype", "playlist")
