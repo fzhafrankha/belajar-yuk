@@ -32,4 +32,7 @@ dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.material3)
     implementation(libs.activity.compose)
+    testImplementation(libs.kotlin.test.junit)
+    // Unit tests only: Android ships its own org.json.
+    testImplementation(libs.org.json)
 }
