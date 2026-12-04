@@ -94,7 +94,7 @@ Dijalankan 4 Desember 2026 malam (WIB) pada cabang `tahap1-bagian2`, APK debug v
 1796393686.283 START ... LockActivity (BAL karena SYSTEM_ALERT_WINDOW)
 1796393686.809 forePkg app.belajaryuk.android
 ```
-Dugaan (tidak dibuktikan): MIUI mengizinkan karena app memegang izin overlay dan menampilkan jendela overlay. Batas R34 (sekitar 10 dtk) tidak tercapai.
+Dugaan (tidak dibuktikan): MIUI mengizinkan karena app memegang izin overlay dan menampilkan jendela overlay. Batas sekitar 10 dtk (sesudahnya penutup dilepas, sesi ditandai terputus, dan peringatan muncul) tidak tercapai.
 
 ### 6c: alarm terjadwal terlambat
 

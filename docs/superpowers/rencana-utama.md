@@ -57,7 +57,6 @@ Tidak ada temuan kritis menurut review akhir, tetapi hal berikut belum beres. Da
 
 - Alarm jadwal pernah terlambat di HP asli: mulai +17,3 detik (satu pengukuran, dengan charger). Belum diperbaiki.
 - Dugaan, belum diuji: bila WhatsApp, telepon, atau SMS dikunci App Lock Xiaomi, membukanya saat sesi bisa dilempar ke layar kunci.
-- Beberapa kode keputusan (R31, R34, R40, R43, R44) di dokumen tidak punya penjelasan lagi; dirapikan di awal bagian 3.
 - [ ] Coba telepon biasa dan WhatsApp masuk saat sesi (perlu HP kedua).
 - [ ] Restart HP di tengah sesi.
 - [ ] Jadwal mulai saat layar mati, dan sesi panjang tanpa charger.
