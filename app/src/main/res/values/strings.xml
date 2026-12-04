@@ -1,4 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Belajar Yuk!</string>
+
+    <!-- The language these strings are in: "en" here, "in" in values-in. -->
+    <string name="language_code">en</string>
+    <string name="language_indonesian">Bahasa Indonesia</string>
+    <string name="language_english">English</string>
+
+    <string name="welcome_intro">Locks your phone during study time, so you can focus on what you meant to learn.</string>
+    <string name="welcome_start">Start</string>
+
+    <string name="home_title">Study schedules</string>
+    <string name="home_empty">No schedules yet.</string>
+    <string name="home_start_now">Start now</string>
+    <string name="home_settings">Settings</string>
 </resources>

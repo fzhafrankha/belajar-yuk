@@ -1,4 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Belajar Yuk!</string>
+
+    <string name="language_code">in</string>
+    <string name="language_indonesian">Bahasa Indonesia</string>
+    <string name="language_english">English</string>
+
+    <string name="welcome_intro">Mengunci HP selama jam belajar, supaya kamu fokus pada yang memang ingin kamu pelajari.</string>
+    <string name="welcome_start">Mulai</string>
+
+    <string name="home_title">Jadwal belajar</string>
+    <string name="home_empty">Belum ada jadwal.</string>
+    <string name="home_start_now">Mulai sekarang</string>
+    <string name="home_settings">Pengaturan</string>
 </resources>

@@ -21,6 +21,17 @@ android {
     buildFeatures {
         compose = true
     }
+
+    lint {
+        error += "MissingTranslation"
+    }
+
+    // The language is chosen inside the app, so an app bundle must ship both languages to every phone.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
 }
 
 kotlin {
