@@ -9,6 +9,7 @@ import app.belajaryuk.core.ScheduleTime
 import app.belajaryuk.core.SessionTiming
 import app.belajaryuk.core.Window
 import app.belajaryuk.core.isStorable
+import app.belajaryuk.core.isValid
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.DayOfWeek
@@ -39,7 +40,7 @@ object Codec {
             .put("allowedApps", strings(s.allowedApps))
     }.toString()
 
-    /** A broken entry is skipped. */
+    /** A broken entry, or one failing [isValid], is skipped. */
     fun decodeSchedules(json: String?): List<Schedule> = list(json) { o ->
         val days = o.getJSONArray("days")
         val time = ScheduleTime(
@@ -58,7 +59,7 @@ object Codec {
             subject = o.getString("subject"),
             intention = o.getString("intention"),
             allowedApps = stringSet(o.getJSONArray("allowedApps")),
-        )
+        ).takeIf { isValid(time) }
     }
 
     fun encodeSession(s: ActiveSession): String {

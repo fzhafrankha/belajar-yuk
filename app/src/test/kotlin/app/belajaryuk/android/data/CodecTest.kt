@@ -93,6 +93,20 @@ class CodecTest {
     }
 
     @Test
+    fun invalidScheduleIsSkipped() {
+        val good = schedule("a")
+        fun with(change: (ScheduleTime) -> ScheduleTime) =
+            good.copy(state = good.state.copy(time = change(good.state.time)))
+        val invalid = listOf(
+            with { it.copy(days = emptySet()) },
+            with { it.copy(durationMinutes = CoreConfig.MIN_DURATION_MINUTES - 1) },
+            with { it.copy(durationMinutes = CoreConfig.MAX_DURATION_MINUTES + 1) },
+        )
+
+        assertEquals(listOf(good), Codec.decodeSchedules(Codec.encodeSchedules(invalid + good)))
+    }
+
+    @Test
     fun missingSettingsFieldsUseDefaults() {
         assertEquals(AppSettings(language = "in"), Codec.decodeSettings("{\"language\":\"in\"}"))
     }
