@@ -107,6 +107,21 @@ class WebRulesTest {
         assertEquals(PageDecision.Load("https://scholar.google.com/"),
             decidePage("https://scholar.google.com/", WebAllow(sites = setOf("scholar.google.com"))))
     }
+    @Test fun hostInsideAGoogleDomainNeedsAnEntryInsideIt() {
+        val broad = WebAllow(sites = setOf("co.id"))
+        for (host in listOf("images.google.co.id", "news.google.co.id", "scholar.google.co.id",
+                            "a.m.google.co.id", "www.google.co.id", "google.co.id", "IMAGES.Google.CO.ID."))
+            assertEquals(PageDecision.Block, decidePage("https://$host/search?q=a", broad), host)
+        // An entry inside another Google domain does not count.
+        assertFalse(hostAllowed("https://images.google.co.id/", setOf("co.id", "scholar.google.com")))
+        for ((host, entry) in listOf("scholar.google.com" to "scholar.google.com",
+                                     "a.scholar.google.com" to "scholar.google.com",
+                                     "images.google.co.id" to "images.google.co.id",
+                                     "notgoogle.co.id" to "co.id",
+                                     "google.contoh.co.id" to "co.id"))
+            assertEquals(PageDecision.Load("https://$host/"),
+                decidePage("https://$host/", WebAllow(sites = setOf(entry))), host)
+    }
     @Test fun typedAddressRefusesUserInfo() {
         for (bad in listOf("mailto:a@b.cd", "mailto:a@b.c", "sip:a@b.c", "xmpp:a@b.c", "skype:a@b.c",
                            "a@example.org", "https://a:b@example.org/", "@example.org"))

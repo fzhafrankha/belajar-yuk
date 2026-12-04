@@ -30,6 +30,11 @@ internal fun isYouTubeHost(host: String): Boolean = youtubeDomains.any { host.is
 
 internal fun isGoogleHost(host: String): Boolean = googleCountryHost.matches(host) || host in googleAliasHosts
 
+/** The Google domain [host] is or sits under, such as google.co.id for images.google.co.id. */
+private fun googleDomainOf(host: String): String? =
+    generateSequence(host) { it.substringAfter('.', "").ifEmpty { null } }
+        .firstOrNull { googleCountryHost.matches(it) }
+
 /** Typed or pasted text as an address: https is added when it names no scheme of its own. */
 internal fun withScheme(input: String): String {
     val text = input.trim()
@@ -65,7 +70,9 @@ fun hostAllowed(url: String, domains: Set<String>): Boolean {
     if (isYouTubeHost(host)) return false
     // Google search comes only through the Google switch, even under a broad entry such as co.id.
     if (isGoogleHost(host.replace(leadingWww, ""))) return false
-    return domains.any { host.isWithin(it) }
+    // Nor may a broad entry reach inside a Google domain: images.google.co.id searches too.
+    val google = googleDomainOf(host)
+    return domains.any { host.isWithin(it) && (google == null || it.endsWith(".$google")) }
 }
 
 fun unwrapGoogleRedirect(url: String): String {
