@@ -35,6 +35,7 @@
     <string name="permission_notifications_reason">Peringatan 5 menit dan peringatan izin hilang hanya bisa sampai lewat notifikasi.</string>
     <string name="permission_battery">Tanpa pembatasan baterai</string>
     <string name="permission_battery_reason">Memperkecil kemungkinan penghemat baterai menghentikan sesi terjadwal.</string>
+    <string name="permission_battery_reason_xiaomi">Memperkecil kemungkinan penghemat baterai menghentikan sesi terjadwal. Di halaman yang terbuka, ketuk menu daya (di HP berbahasa Inggris: \"Power\"), lalu pilih tanpa pembatasan (\"No restrictions\").</string>
     <string name="autostart_title">Mulai otomatis (autostart)</string>
     <string name="autostart_xiaomi">Xiaomi, Redmi, POCO: di halaman info app ini, nyalakan Mulai otomatis, izinkan \"Tampilkan jendela pop-up saat berjalan di latar belakang\", dan atur penghemat baterai ke tanpa pembatasan.</string>
     <string name="autostart_oppo">OPPO, realme, OnePlus: di halaman info app ini, buka penggunaan baterai lalu izinkan mulai otomatis dan aktivitas latar belakang.</string>

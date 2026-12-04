@@ -43,7 +43,10 @@ fun permissionStatus(context: Context): PermissionStatus {
     )
 }
 
-/** Where this maker usually hides autostart, as text: none of it is tested on a phone. */
+/** Xiaomi, Redmi and POCO: the battery list has no "No restrictions" choice there, App info has it. */
+fun isXiaomi(manufacturer: String): Boolean = autostartHint(manufacturer) == R.string.autostart_xiaomi
+
+/** Where this maker usually hides autostart, as text: only the Xiaomi text comes from a real phone. */
 @StringRes
 fun autostartHint(manufacturer: String): Int = when (manufacturer.lowercase(Locale.ROOT)) {
     "xiaomi", "redmi", "poco" -> R.string.autostart_xiaomi

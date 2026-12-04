@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.belajaryuk.android.R
 import app.belajaryuk.android.system.autostartHint
+import app.belajaryuk.android.system.isXiaomi
 import app.belajaryuk.android.system.messengerCandidates
 import app.belajaryuk.android.system.permissionStatus
 import app.belajaryuk.core.CoreConfig
@@ -117,8 +118,15 @@ fun SetupScreen(
         }
 
         SectionTitle(R.string.setup_recommended)
-        PermissionCard(R.string.permission_battery, R.string.permission_battery_reason, status.batteryUnrestricted) {
-            context.openSettings(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+        val xiaomi = isXiaomi(Build.MANUFACTURER)
+        val batteryReason =
+            if (xiaomi) R.string.permission_battery_reason_xiaomi else R.string.permission_battery_reason
+        PermissionCard(R.string.permission_battery, batteryReason, status.batteryUnrestricted) {
+            if (xiaomi) {
+                context.openAppInfo()
+            } else {
+                context.openSettings(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            }
         }
         InfoCard {
             Text(stringResource(R.string.autostart_title), style = MaterialTheme.typography.titleMedium)
