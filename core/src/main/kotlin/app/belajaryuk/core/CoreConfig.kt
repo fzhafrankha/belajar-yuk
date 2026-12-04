@@ -26,6 +26,7 @@ object CoreConfig {
     const val LOCK_START_LIMIT_POLLS = 20
     const val DEFAULT_NOW_MINUTES = 25
     const val MIN_EXIT_WAIT_SECONDS = 30
+    const val EXIT_WAIT_STEP_SECONDS = 30
 
     // How often a visible screen rereads permissions and which schedules are locked.
     const val SCREEN_REFRESH_MS = 1_000L

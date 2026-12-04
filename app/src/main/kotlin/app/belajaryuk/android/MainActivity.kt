@@ -22,6 +22,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
+import androidx.core.graphics.drawable.toDrawable
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import app.belajaryuk.android.data.HistoryEntry
@@ -35,6 +36,7 @@ import app.belajaryuk.android.ui.DoneScreen
 import app.belajaryuk.android.ui.HomeScreen
 import app.belajaryuk.android.ui.LightColors
 import app.belajaryuk.android.ui.ScheduleScreen
+import app.belajaryuk.android.ui.SettingsScreen
 import app.belajaryuk.android.ui.SetupScreen
 import app.belajaryuk.android.ui.StartNowScreen
 import app.belajaryuk.android.ui.WelcomeScreen
@@ -90,6 +92,8 @@ class MainActivity : ComponentActivity() {
                 DarkColors.background.toArgb(),
             ) { dark },
         )
+        // The window's own colour follows the phone's theme, and after recreate() it shows behind the system bars.
+        window.setBackgroundDrawable((if (dark) DarkColors else LightColors).background.toArgb().toDrawable())
         setContent {
             BelajarTheme(dark) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -97,6 +101,13 @@ class MainActivity : ComponentActivity() {
                     Box(Modifier.safeDrawingPadding()) {
                         var screen by rememberSaveable(stateSaver = ScreenSaver) {
                             mutableStateOf(if (store.settings.welcomed) Screen.Home else Screen.Welcome)
+                        }
+                        // Setup opened from Settings leads back there.
+                        var setupFromSettings by rememberSaveable { mutableStateOf(false) }
+                        // Setup can also be left without its buttons, when a done screen takes over.
+                        LaunchedEffect(screen) { if (screen != Screen.Setup) setupFromSettings = false }
+                        fun leaveSetup(otherwise: Screen) {
+                            screen = if (setupFromSettings) Screen.Settings else otherwise
                         }
                         LaunchedEffect(finished) {
                             finished?.let {
@@ -124,12 +135,13 @@ class MainActivity : ComponentActivity() {
                                     if (!SessionController(this@MainActivity).lockSettled()) {
                                         store.settings = store.settings.copy(messenger = it)
                                     }
+                                    store.settings.messenger
                                 },
-                                onBack = { screen = if (store.settings.welcomed) Screen.Home else Screen.Welcome },
+                                onBack = { leaveSetup(if (store.settings.welcomed) Screen.Home else Screen.Welcome) },
                                 // Set here, not on Welcome, so leaving halfway shows the setup again.
                                 onDone = {
                                     store.settings = store.settings.copy(welcomed = true)
-                                    screen = Screen.Home
+                                    leaveSetup(Screen.Home)
                                 },
                             )
                             Screen.StartNow -> StartNowScreen(
@@ -154,8 +166,15 @@ class MainActivity : ComponentActivity() {
                                 onDone = { screen = Screen.Home },
                                 onSetup = { screen = Screen.Setup },
                             )
-                            // Screens that do not exist yet show Home, so no tap leads to a dead end.
-                            else -> HomeScreen(
+                            Screen.Settings -> SettingsScreen(
+                                onRecreate = { recreate() },
+                                onSetup = {
+                                    setupFromSettings = true
+                                    screen = Screen.Setup
+                                },
+                                onBack = { screen = Screen.Home },
+                            )
+                            Screen.Home -> HomeScreen(
                                 onNew = { screen = Screen.Edit(null) },
                                 onEdit = { screen = Screen.Edit(it) },
                                 onStartNow = { screen = Screen.StartNow },

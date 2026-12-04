@@ -74,20 +74,32 @@ fun lockScreenApps(context: Context, sessionAllowed: Set<String>, messenger: Str
         context.getSystemService(TelecomManager::class.java)?.defaultDialerPackage,
         Telephony.Sms.getDefaultSmsPackage(context),
     ) + contacts + listOfNotNull(messenger) + WHATSAPP_PACKAGES
-    // Only what the lock really lets through, and only apps that can be opened.
-    fun entries(packages: List<String>, allowed: Set<String>) = packages.distinct()
-        .filter { it in allowed && pm.getLaunchIntentForPackage(it) != null }
-        .mapNotNull { pkg ->
-            try {
-                AppEntry(pkg, pm.getApplicationInfo(pkg, 0).loadLabel(pm).toString(), isBrowser = false, isYouTube = false)
-            } catch (_: PackageManager.NameNotFoundException) {
-                null
-            }
-        }
+    // Only what the lock really lets through.
     val session = (lock.sessionAllowed - lock.alwaysAllowed).filterNot { shouldBlock(it, lock) }
-    return entries(always, lock.alwaysAllowed) to
-        entries(session, session.toSet()).sortedWith(compareBy(Collator.getInstance()) { it.label })
+    return openable(pm, always.distinct().filter { it in lock.alwaysAllowed }) to openable(pm, session).sortedByLabel()
 }
+
+/**
+ * Every app that can be opened and is never blocked, for Settings. More than the lock screen's own row:
+ * system clock and emergency apps are in it too.
+ */
+fun alwaysAllowedApps(context: Context, messenger: String?): List<AppEntry> {
+    val lock = lockContext(context, emptySet(), messenger)
+    return openable(context.packageManager, lock.alwaysAllowed - lock.ownPackage).sortedByLabel()
+}
+
+/** Only apps that can be opened. */
+private fun openable(pm: PackageManager, packages: Collection<String>): List<AppEntry> = packages
+    .filter { pm.getLaunchIntentForPackage(it) != null }
+    .mapNotNull { pkg ->
+        try {
+            AppEntry(pkg, pm.getApplicationInfo(pkg, 0).loadLabel(pm).toString(), isBrowser = false, isYouTube = false)
+        } catch (_: PackageManager.NameNotFoundException) {
+            null
+        }
+    }
+
+private fun List<AppEntry>.sortedByLabel() = sortedWith(compareBy(Collator.getInstance()) { it.label })
 
 /** Apps that can take WhatsApp's place. WhatsApp itself is the null choice, which keeps both its apps. */
 fun messengerCandidates(context: Context): List<AppEntry> {
@@ -160,7 +172,7 @@ private fun launcherApps(pm: PackageManager, keep: (String) -> Boolean): List<Ap
                 isYouTube = it.packageName == YOUTUBE_PACKAGE,
             )
         }
-        .sortedWith(compareBy(Collator.getInstance()) { it.label })
+        .sortedByLabel()
 }
 
 private fun systemOnly(apps: List<ApplicationInfo>): Set<String> =

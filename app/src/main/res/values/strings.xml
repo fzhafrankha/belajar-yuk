@@ -130,4 +130,15 @@
     </plurals>
     <string name="apps_warning_browser">A browser opens any website during the session.</string>
     <string name="apps_warning_youtube">YouTube opens any video during the session.</string>
+
+    <string name="settings_locked">This cannot be changed while a session is running</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">Follow the phone</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_exit_wait">Wait before stopping early</string>
+    <string name="settings_exit_wait_intro">Minutes and seconds you wait before you can stop a session early.</string>
+    <string name="settings_always">Always allowed</string>
+    <string name="settings_always_intro">These stay open in every session. System parts for calls, emergencies and alarms are not blocked either.</string>
 </resources>

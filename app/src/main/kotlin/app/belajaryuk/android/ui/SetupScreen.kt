@@ -43,7 +43,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.belajaryuk.android.R
-import app.belajaryuk.android.system.AppEntry
 import app.belajaryuk.android.system.autostartHint
 import app.belajaryuk.android.system.messengerCandidates
 import app.belajaryuk.android.system.permissionStatus
@@ -53,23 +52,24 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** [messengerLocked] is true from a warning to the end of a session, when the messaging app must not change. */
+/**
+ * [messengerLocked] is true from a warning to the end of a session, when the messaging app must not change.
+ * [onMessenger] returns what is stored afterwards.
+ */
 @Composable
 fun SetupScreen(
     messenger: String?,
     messengerLocked: Boolean,
-    onMessenger: (String?) -> Unit,
+    onMessenger: (String?) -> String?,
     onBack: () -> Unit,
     onDone: () -> Unit,
 ) {
     val context = LocalContext.current
     var status by remember { mutableStateOf(permissionStatus(context)) }
-    var resumes by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
     // Permissions are granted on system pages. Reading once on return is not enough: on Android 8 the
     // overlay permission still reads as off while the system page is closing.
     LifecycleResumeEffect(Unit) {
-        resumes++
         val refresh = scope.launch {
             while (true) {
                 status = permissionStatus(context)
@@ -77,9 +77,6 @@ fun SetupScreen(
             }
         }
         onPauseOrDispose { refresh.cancel() }
-    }
-    val messengers by produceState<List<AppEntry>?>(null, resumes) {
-        value = withContext(Dispatchers.IO) { messengerCandidates(context) }
     }
     var chosen by remember { mutableStateOf(messenger) }
     BackHandler(onBack = onBack)
@@ -129,28 +126,7 @@ fun SetupScreen(
             Muted(R.string.autostart_untested)
         }
 
-        SectionTitle(R.string.messenger_title)
-        Muted(if (messengerLocked) R.string.messenger_locked else R.string.messenger_intro)
-        messengers?.let { apps ->
-            // The same fallback as the lock: a choice that no longer qualifies means WhatsApp.
-            val selected = chosen?.takeIf { pkg -> apps.any { it.packageName == pkg } }
-            val choose = { pkg: String? ->
-                chosen = pkg
-                onMessenger(pkg)
-            }
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.selectableGroup()) {
-                    MessengerOption(stringResource(R.string.messenger_whatsapp), selected == null, !messengerLocked) {
-                        choose(null)
-                    }
-                    apps.forEach { app ->
-                        MessengerOption(app.label, selected == app.packageName, !messengerLocked) {
-                            choose(app.packageName)
-                        }
-                    }
-                }
-            }
-        }
+        MessengerChoice(chosen, messengerLocked) { chosen = onMessenger(it) }
 
         if (!status.requiredGranted) Muted(R.string.setup_incomplete)
         Button(onDone, Modifier.fillMaxWidth()) { Text(stringResource(R.string.setup_continue)) }
@@ -158,7 +134,7 @@ fun SetupScreen(
 }
 
 @Composable
-private fun SectionTitle(title: Int) {
+internal fun SectionTitle(title: Int) {
     Text(
         stringResource(title),
         Modifier.padding(top = 16.dp).semantics { heading() },
@@ -167,12 +143,49 @@ private fun SectionTitle(title: Int) {
 }
 
 @Composable
-private fun Muted(text: Int) {
+internal fun Muted(text: Int) {
     Text(
         stringResource(text),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.bodyMedium,
     )
+}
+
+/** [load] off the main thread, again on each resume and when [key] changes; null until the first result. */
+@Composable
+internal fun <T> rememberLoaded(key: Any?, load: () -> T): T? {
+    var resumes by remember { mutableIntStateOf(0) }
+    LifecycleResumeEffect(Unit) {
+        resumes++
+        onPauseOrDispose {}
+    }
+    val value by produceState<T?>(null, resumes, key) { value = withContext(Dispatchers.IO) { load() } }
+    return value
+}
+
+/** WhatsApp or one other messaging app. [chosen] must be what is stored. */
+@Composable
+internal fun MessengerChoice(chosen: String?, locked: Boolean, onChoose: (String?) -> Unit) {
+    SectionTitle(R.string.messenger_title)
+    Muted(if (locked) R.string.messenger_locked else R.string.messenger_intro)
+    val context = LocalContext.current
+    val apps = rememberLoaded(Unit) { messengerCandidates(context) } ?: return
+    // The same fallback as the lock: a choice that no longer qualifies means WhatsApp.
+    val selected = chosen?.takeIf { pkg -> apps.any { it.packageName == pkg } }
+    RadioCard {
+        RadioOption(stringResource(R.string.messenger_whatsapp), selected == null, !locked) { onChoose(null) }
+        apps.forEach { app ->
+            RadioOption(app.label, selected == app.packageName, !locked) { onChoose(app.packageName) }
+        }
+    }
+}
+
+/** One group of [RadioOption]s. */
+@Composable
+internal fun RadioCard(options: @Composable () -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.selectableGroup()) { options() }
+    }
 }
 
 @Composable
@@ -201,7 +214,7 @@ private fun PermissionCard(name: Int, reason: Int, granted: Boolean, onAllow: ()
 }
 
 @Composable
-private fun MessengerOption(label: String, isSelected: Boolean, enabled: Boolean, onClick: () -> Unit) {
+internal fun RadioOption(label: String, isSelected: Boolean, enabled: Boolean, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()

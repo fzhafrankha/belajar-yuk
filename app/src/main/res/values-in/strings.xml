@@ -124,4 +124,15 @@
     </plurals>
     <string name="apps_warning_browser">Browser membuka situs apa saja selama sesi.</string>
     <string name="apps_warning_youtube">YouTube membuka video apa saja selama sesi.</string>
+
+    <string name="settings_locked">Tidak bisa diubah saat sesi berjalan</string>
+    <string name="settings_language">Bahasa</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_system">Ikut sistem</string>
+    <string name="theme_light">Terang</string>
+    <string name="theme_dark">Gelap</string>
+    <string name="settings_exit_wait">Lama tunggu berhenti</string>
+    <string name="settings_exit_wait_intro">Menit dan detik yang kamu tunggu sebelum bisa berhenti lebih awal.</string>
+    <string name="settings_always">Selalu diizinkan</string>
+    <string name="settings_always_intro">App ini tetap bisa dibuka di setiap sesi. Bagian sistem untuk panggilan, darurat, dan alarm juga tidak diblokir.</string>
 </resources>
