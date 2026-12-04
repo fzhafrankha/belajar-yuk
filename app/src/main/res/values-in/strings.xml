@@ -68,7 +68,7 @@
     </plurals>
     <string name="done_home">Ke beranda</string>
     <string name="permission_lost_title">Kunci kehilangan izin</string>
-    <string name="permission_lost_text">Akses penggunaan, tampil di atas app lain, atau akses Jangan Ganggu dimatikan, atau layar kunci tidak bisa terbuka, jadi sesi ini dicatat terputus. Di sebagian HP, app ini juga harus diizinkan menampilkan jendela pop-up saat berjalan di latar belakang. Bila akses Jangan Ganggu dicabut, Jangan Ganggu bisa tetap menyala sampai aksesnya diberikan lagi.</string>
+    <string name="permission_lost_text">Akses penggunaan, tampil di atas app lain, akses Jangan Ganggu, atau Alarm dan pengingat dimatikan, atau layar kunci tidak bisa terbuka, jadi sesi ini dicatat terputus. Di sebagian HP, app ini juga harus diizinkan menampilkan jendela pop-up saat berjalan di latar belakang. Bila akses Jangan Ganggu dicabut, Jangan Ganggu bisa tetap menyala sampai aksesnya diberikan lagi.</string>
     <string name="channel_session">Sesi berjalan</string>
     <string name="channel_warning">Peringatan sesi</string>
     <plurals name="warning_title">

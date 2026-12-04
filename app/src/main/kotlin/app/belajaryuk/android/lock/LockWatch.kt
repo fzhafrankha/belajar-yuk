@@ -43,20 +43,23 @@ internal class ForegroundTracker {
 /**
  * A permission counts as lost only after [needed] off readings in a row, and comes back with one on
  * reading. Locking needs usage access (to see the app) and the overlay (to cover it and open the lock).
+ * Do Not Disturb and exact alarms are not needed to lock, but losing them is recorded.
  */
 internal class PermissionWatch(private val needed: Int) {
     private var usageOff = 0
     private var overlayOff = 0
     private var dndOff = 0
+    private var exactAlarmOff = 0
 
-    fun read(usage: Boolean, overlay: Boolean, dnd: Boolean) {
+    fun read(usage: Boolean, overlay: Boolean, dnd: Boolean, exactAlarm: Boolean) {
         usageOff = if (usage) 0 else usageOff + 1
         overlayOff = if (overlay) 0 else overlayOff + 1
         dndOff = if (dnd) 0 else dndOff + 1
+        exactAlarmOff = if (exactAlarm) 0 else exactAlarmOff + 1
     }
 
     val canLock: Boolean get() = usageOff < needed && overlayOff < needed
-    val anyLost: Boolean get() = !canLock || dndOff >= needed
+    val anyLost: Boolean get() = !canLock || dndOff >= needed || exactAlarmOff >= needed
 }
 
 /**

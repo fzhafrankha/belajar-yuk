@@ -67,41 +67,50 @@ class LockWatchTest {
 
     @Test fun oneOffReadingIsNotALostPermission() {
         val w = PermissionWatch(3)
-        w.read(usage = true, overlay = false, dnd = true)
+        w.read(usage = true, overlay = false, dnd = true, exactAlarm = true)
         assertTrue(w.canLock)
         assertFalse(w.anyLost)
     }
 
     @Test fun offReadingsInARowLoseThePermission() {
         val w = PermissionWatch(3)
-        repeat(2) { w.read(usage = true, overlay = false, dnd = true) }
+        repeat(2) { w.read(usage = true, overlay = false, dnd = true, exactAlarm = true) }
         assertTrue(w.canLock)
-        w.read(usage = true, overlay = false, dnd = true)
+        w.read(usage = true, overlay = false, dnd = true, exactAlarm = true)
         assertFalse(w.canLock)
         assertTrue(w.anyLost)
     }
 
     @Test fun anOnReadingStartsTheCountAgain() {
         val w = PermissionWatch(3)
-        repeat(2) { w.read(usage = false, overlay = true, dnd = true) }
-        w.read(usage = true, overlay = true, dnd = true)
-        repeat(2) { w.read(usage = false, overlay = true, dnd = true) }
+        repeat(2) { w.read(usage = false, overlay = true, dnd = true, exactAlarm = true) }
+        w.read(usage = true, overlay = true, dnd = true, exactAlarm = true)
+        repeat(2) { w.read(usage = false, overlay = true, dnd = true, exactAlarm = true) }
         assertTrue(w.canLock)
         assertFalse(w.anyLost)
     }
 
     @Test fun lostDoNotDisturbStillLocks() {
         val w = PermissionWatch(2)
-        repeat(2) { w.read(usage = true, overlay = true, dnd = false) }
+        repeat(2) { w.read(usage = true, overlay = true, dnd = false, exactAlarm = true) }
+        assertTrue(w.canLock)
+        assertTrue(w.anyLost)
+    }
+
+    @Test fun lostExactAlarmsStillLockButAreRecorded() {
+        val w = PermissionWatch(2)
+        w.read(usage = true, overlay = true, dnd = true, exactAlarm = false)
+        assertFalse(w.anyLost)
+        w.read(usage = true, overlay = true, dnd = true, exactAlarm = false)
         assertTrue(w.canLock)
         assertTrue(w.anyLost)
     }
 
     @Test fun lockingResumesWhenThePermissionComesBack() {
         val w = PermissionWatch(2)
-        repeat(2) { w.read(usage = false, overlay = true, dnd = true) }
+        repeat(2) { w.read(usage = false, overlay = true, dnd = true, exactAlarm = true) }
         assertFalse(w.canLock)
-        w.read(usage = true, overlay = true, dnd = true)
+        w.read(usage = true, overlay = true, dnd = true, exactAlarm = true)
         assertTrue(w.canLock)
     }
 

@@ -132,7 +132,7 @@ class LockService : Service() {
         val session = store.session ?: return uncover()
         watchdog.session(session.running.window)
         val p = permissionStatus(this)
-        permissions.read(p.usage, p.overlay, p.dnd)
+        permissions.read(p.usage, p.overlay, p.dnd, p.exactAlarm)
         if (permissions.anyLost && !session.permissionLost) markLost(store)
         if (!permissions.canLock) {
             // Without usage access the last known app goes stale; without the overlay nothing can be covered.
