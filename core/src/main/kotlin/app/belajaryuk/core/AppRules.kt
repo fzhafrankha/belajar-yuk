@@ -2,6 +2,13 @@ package app.belajaryuk.core
 
 val WHATSAPP_PACKAGES: Set<String> = setOf("com.whatsapp", "com.whatsapp.w4b")
 
+/**
+ * Xiaomi's Security app holds App info with Force stop, Uninstall and Clear data, so it is blocked like
+ * Settings. No standard intent names it.
+ * shortcut: only Xiaomi's manager was observed, add another vendor's only once it is seen on a device.
+ */
+val SECURITY_MANAGER_PACKAGES: Set<String> = setOf("com.miui.securitycenter")
+
 /** A null [messenger] keeps WhatsApp; [system] is filled in by the Android layer. */
 fun alwaysAllowed(
     dialer: String?,

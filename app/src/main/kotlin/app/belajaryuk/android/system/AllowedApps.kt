@@ -11,6 +11,7 @@ import android.provider.Settings
 import android.provider.Telephony
 import android.telecom.TelecomManager
 import app.belajaryuk.core.AllowContext
+import app.belajaryuk.core.SECURITY_MANAGER_PACKAGES
 import app.belajaryuk.core.WHATSAPP_PACKAGES
 import app.belajaryuk.core.allowContext
 import app.belajaryuk.core.shouldBlock
@@ -115,7 +116,7 @@ fun pickableApps(context: Context, messenger: String?): List<AppEntry> {
     }
 }
 
-/** Settings, the installer/uninstaller and the phone's own app stores, whoever they are on this phone. */
+/** Settings, the installer/uninstaller and app stores of this phone, and the known security managers. */
 private fun hardBlocked(context: Context): Set<String> {
     val pm = context.packageManager
     val owners = listOf(
@@ -124,7 +125,8 @@ private fun hardBlocked(context: Context): Set<String> {
     ).flatMap { pm.activities(it) }.map { it.activityInfo.packageName }
     val store = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${context.packageName}"))
     // System stores only: an installed app that opens market links stays an ordinary, pickable app.
-    return owners.toSet() + systemOnly(pm.activities(store).map { it.activityInfo.applicationInfo })
+    return owners.toSet() + systemOnly(pm.activities(store).map { it.activityInfo.applicationInfo }) +
+        SECURITY_MANAGER_PACKAGES
 }
 
 private fun messengerPackages(pm: PackageManager, ownPackage: String, hardBlocked: Set<String>): Set<String> =
