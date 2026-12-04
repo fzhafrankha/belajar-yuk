@@ -175,7 +175,7 @@ Syarat Play di atas dari pengetahuan saya dan harus dicek ulang sebelum rilis.
 9. Khusus pemasangan lewat ADB atau file APK (uji coba): Android bisa membatasi izin tertentu ("pengaturan terbatas") dan Play Protect bisa memperingatkan.
 
 Hasil uji emulator 2026-12-04 (bukan HP asli; rinciannya di `docs/superpowers/notes/2026-12-uji-emulator.md`):
-- Risiko 3: Stop pulih dalam sekitar 52 detik; setelah force-stop kunci tidak kembali (batasnya ditulis di §4.2).
+- Risiko 3: dengan penjaga 60 detik yang lama, Stop pulih di emulator dalam sekitar 52 detik. Penjaga sekarang 45 detik; di emulator Android 15 Stop pulih dalam 19,9, 45,6, dan 25,9 detik, lalu 10,9 dan 39,3 detik setelah jenis alarm penjaga diubah. Di HP asli pemulihan ini belum diukur. Setelah force-stop kunci tidak kembali (batasnya ditulis di §4.2).
 - Risiko 5: lulus di Android 15, gagal di Android 8 dengan WebView 58 (diputuskan: versi WebView minimum, §4.3).
 - Risiko 6: gagal; channel diganti playlist (§4.3).
 - Risiko 1 dan penghemat baterai pabrikan (risiko 2) belum diuji.
