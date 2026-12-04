@@ -16,11 +16,24 @@ import app.belajaryuk.android.data.Store
 import app.belajaryuk.android.ui.localized
 import org.json.JSONObject
 
+private val KEYS = listOf("filter", "categories", "calls", "messages", "effects", "conversations")
+
+/**
+ * The snapshot's values in [KEYS] order, or null if unreadable. A filter outside the four that
+ * setInterruptionFilter accepts (0 is "unknown") becomes INTERRUPTION_FILTER_ALL.
+ */
+internal fun decodeZenSnapshot(saved: String): List<Int>? =
+    runCatching { JSONObject(saved).let { o -> KEYS.map { o.get(it) as Int } } }.getOrNull()?.let { v ->
+        val valid = NotificationManager.INTERRUPTION_FILTER_ALL..NotificationManager.INTERRUPTION_FILTER_ALARMS
+        if (v[0] in valid) v else listOf(NotificationManager.INTERRUPTION_FILTER_ALL) + v.drop(1)
+    }
+
 /**
  * Do Not Disturb for a session: calls from anyone, repeat callers, alarms and media get through.
  * Android 15+ uses a rule owned by this app; older versions change the global state and restore it.
  * The snapshot is written on every version before anything changes: it is the sign that [end] is due.
- * A revoked permission never throws out of here, and a failed restore keeps the snapshot for a retry.
+ * Nothing throws out of here (a revoked permission, a rejected value), and a failed restore keeps the
+ * snapshot for a retry.
  * Results are not read back: on Android 8 the change lands a moment later.
  */
 object Zen {
@@ -32,7 +45,7 @@ object Zen {
             if (!manager.isNotificationPolicyAccessGranted) return
             if (store.zenSnapshot == null) store.zenSnapshot = snapshot(manager)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) startRule(context, manager) else startGlobal(manager)
-        } catch (_: SecurityException) {
+        } catch (_: RuntimeException) {
         }
     }
 
@@ -43,11 +56,9 @@ object Zen {
             if (!manager.isNotificationPolicyAccessGranted) return
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) endRule(manager) else restoreGlobal(manager, saved)
             store.zenSnapshot = null
-        } catch (_: SecurityException) {
+        } catch (_: RuntimeException) {
         }
     }
-
-    private val KEYS = listOf("filter", "categories", "calls", "messages", "effects", "conversations")
 
     private fun snapshot(manager: NotificationManager): String {
         val p = manager.notificationPolicy
@@ -59,7 +70,7 @@ object Zen {
     }
 
     private fun restoreGlobal(manager: NotificationManager, saved: String) {
-        val v = runCatching { JSONObject(saved).let { o -> KEYS.map { o.get(it) as Int } } }.getOrNull()
+        val v = decodeZenSnapshot(saved)
         if (v == null) {
             // Unreadable snapshot: turning Do Not Disturb off beats leaving the phone silent with no end.
             manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)

@@ -134,7 +134,8 @@ class SessionController(private val context: Context) {
 
     fun stopEarly() {
         val s = store.session ?: return
-        Zen.end(context, store)
+        // No Zen.end here: sync() ends it when nothing follows and keeps the snapshot when a due
+        // schedule starts next, and the snapshot outlives a crash before record().
         record(ending(s, Outcome.STOPPED, store.schedules, readClock(context).wall))
         sync()
     }
@@ -148,8 +149,9 @@ class SessionController(private val context: Context) {
 
     private fun run(session: ActiveSession, fresh: Boolean) {
         store.session = session
+        // Armed first, so a recovery alarm exists even if something below fails.
+        alarms.scheduleGuard()
         Zen.start(context, store)
         LockService.start(context, fresh)
-        alarms.scheduleGuard()
     }
 }
