@@ -150,3 +150,51 @@ Sama dengan Task 6 (AVD dan versi WebView). APK debug dari pohon kerja sebelum c
 | 31 | Alamat video terdaftar diketik di browser: petunjuk yang sama, tanpa pemutar, tidak crash | **LULUS** |
 | 32 | Berhenti lebih awal: Jangan Ganggu mati | **LULUS** |
 | 33 | Sesi di Android 8 berjalan sampai waktunya habis | **TIDAK DIUJI** |
+
+## Task 8: verifikasi akhir
+
+Dijalankan 5 Desember 2026 di cabang `tahap1-bagian3`, kode pada `1631f03`. **Semua hasil berasal dari emulator tanpa layar** (`BelajarYuk_API_35` Android 15 dan `BelajarYuk_API_26` Android 8, satu per satu). Tidak ada kode yang diubah.
+
+### Tes dan build
+
+| Uji | Hasil |
+|---|---|
+| `:core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --rerun-tasks` | **LULUS**: 199 tes unit (101 `core`, 98 `app`), 0 gagal, 0 dilewati; lint 0 error, 18 peringatan |
+| `:app:connectedDebugAndroidTest`, Android 15 | **LULUS**: 3 tes |
+| `:app:connectedDebugAndroidTest`, Android 8 | **LULUS**: 3 tes |
+
+### Uji jalan
+
+| # | Uji | Hasil |
+|---|---|---|
+| 1 | Android 15: pasang build `main` (`47c0def`), buat jadwal lewat layar app, pasang build cabang di atasnya (`adb install -r`) | **LULUS**: data tersimpan sama persis sebelum dan sesudah pemasangan, alarm jadwal masih terpasang pada waktu yang sama, jadwal tampil di beranda dan editor, tombol baru "Sites and YouTube (0)" |
+| 2 | Android 15, editor: tambah `wikipedia.org`, `co.id`, satu video, satu playlist; simpan; app dihentikan paksa (tanpa sesi) dan dibuka lagi | **LULUS**: empat entri dan namanya tetap ada |
+| 3 | Editor: `co.id` | **LULUS**: peringatan entri luas tampil |
+| 4 | Editor: `google.com` | **LULUS**: ditolak dengan pesan untuk memakai sakelar Google |
+| 5 | Editor: tautan channel (`youtube.com/@...`) | **LULUS**: ditolak dengan pesan untuk mendaftarkan playlist channel itu |
+| 6 | Editor: putar ke lanskap dan kembali, dengan alamat situs, tautan video, dan nama yang belum ditambahkan; juga di editor jadwal sesudah mengisi daftar | **LULUS**: teks dan daftar tidak hilang |
+| 7 | Android 8: sesi 1 menit lewat "Start now" berjalan sampai habis | **LULUS**: layar "Session finished", tercatat selesai, service berhenti; `zen_mode` 0 sebelum, 1 selama, 0 sesudah |
+| 8 | Android 15: layar berhenti lebih awal, tekan Home, kunci kembali. Apakah tunggunya mulai lagi? | **GAGAL**: tidak mulai lagi (rincian di bawah) |
+| 9 | Android 15: pembanding, layar dimatikan lalu dinyalakan saat menunggu | **LULUS**: kembali ke layar kunci; dibuka lagi, tunggunya mulai dari awal |
+| 10 | Android 15: tunggu habis, ketik ulang niat, "Stop" | **LULUS**: tercatat dihentikan, `zen_mode` kembali 0 |
+
+**Rincian baris 8.** Spec §4.4 (usul) dan teks di layar mengatakan meninggalkan layar mengulang hitungan. Yang terjadi: tunggu 2 menit terbaca 1:36 sebelum Home dan 1:29 sekitar 7 detik kemudian, di layar yang sama. Log aktivitas menunjukkan launcher tampil sekitar setengah detik, lalu kunci kembali; `LockActivity` hanya `onPause` dan `onResume`, tanpa `onStop`, sedangkan hitungan diulang hanya pada `onStop`. Karena kunci langsung kembali, tidak ada waktu tunggu yang bisa dipakai di app lain lewat jalan ini. Di Android 8 (kunci kembali lebih lambat sesudah Home) dan di HP asli: **TIDAK DIUJI**. Berasal dari bagian 2; kode tidak diubah.
+
+**Tidak diuji di sini:** editor dalam bahasa Indonesia dan di Android 8; sakelar Google di editor.
+
+## Daftar uji yang butuh HP asli
+
+Semua di bawah ini **belum diuji**.
+
+- [ ] Video dan playlist terputar, dan suaranya benar-benar terdengar saat Jangan Ganggu menyala.
+- [ ] Home, layar mati, dan telepon masuk saat video jalan: video terjeda dan tidak ada suara tertinggal.
+- [ ] Layar penuh di potret dan lanskap, putar layar, dan layar terbagi.
+- [ ] Judul, logo, tombol bagikan, video terkait, dan layar akhir di pemutar, dengan app YouTube terpasang: kunci mengambil alih lagi.
+- [ ] WebView HP asli, termasuk versi di antara 58 dan 124 bila ada perangkatnya.
+- [ ] Pencarian Google di jaringan seluler: halaman `/sorry/`, halaman persetujuan, klik hasil sungguhan, konten sematan di hasil.
+- [ ] Menyorot teks di browser: apakah menu teks bisa membuka app lain (temuan review, belum dicoba).
+- [ ] Home di layar berhenti lebih awal: apakah hitungannya mulai lagi.
+- [ ] Browser belajar: Back, Home, putar layar, dan unduhan.
+- [ ] WebView bukan buatan Google, yang penomoran versinya mungkin lain: apakah pemutar dinyalakan atau dimatikan dengan benar.
+- [ ] Bingkai di dalam sematan YouTube: apakah ada yang ikut terblokir dan merusak pemutar.
+- [ ] Daftar HP asli dari bagian 2 di `rencana-utama.md`.

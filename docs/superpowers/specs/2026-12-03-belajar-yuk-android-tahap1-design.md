@@ -111,8 +111,18 @@ Dasarnya: `docs/superpowers/notes/2026-12-youtube-ketentuan.md`. YouTube melaran
 - Tautan keluar dari pemutar (judul, logo) diteruskan ke sistem, lalu kunci memperlakukannya seperti app lain. Apakah YouTube menerima ini tidak disebut di sumber yang dibaca.
 - Video yang pemiliknya melarang sematan tidak bisa diputar.
 - Aplikasi YouTube diblokir selama sesi, kecuali pengguna sengaja mengizinkannya (diberi peringatan).
-- **WebView minimum:** pemutar YouTube hanya dibuka bila Android System WebView memenuhi versi minimum; syarat ketukan tidak dimatikan. Di emulator Android 8 dengan WebView bawaan 58 pemutar tidak mau memulai (tanpa error 152/153, jadi bukan karena Referer); WebView 124 di Android 15 jalan. Angka minimumnya ditetapkan lewat uji dan disimpan di konfigurasi.
+- **WebView minimum:** pemutar YouTube hanya dibuka bila Android System WebView memenuhi versi minimum; syarat ketukan tidak dimatikan. Di emulator Android 8 dengan WebView bawaan 58 pemutar tidak mau memulai (tanpa error 152/153, jadi bukan karena Referer); WebView 124 di Android 15 jalan. Angka minimumnya ditetapkan lewat uji dan disimpan di konfigurasi: sekarang versi utama **124** (`CoreConfig.MIN_WEBVIEW_MAJOR`) **(usul)**. Hanya 58 (gagal) dan 124 (jalan) yang diukur; versi di antaranya belum diuji, jadi angka ini mungkin terlalu tinggi.
 - Bila versinya kurang, hanya bagian YouTube yang dinonaktifkan, dengan petunjuk memperbarui WebView di luar sesi **(usul)**. HP yang tidak bisa memperbaruinya tidak mendapat YouTube.
+
+**Yang berbeda dari rencana atau baru diketahui saat bagian 3 dibangun** (2026-12-05; belum kamu setujui):
+
+- Halaman selalu dimuat lewat `https`: alamat `http` dinaikkan ke `https`. Situs yang tidak punya `https` tidak bisa dibuka.
+- Entri luas seperti `co.id` diberi peringatan, tidak punya tombol di layar kunci (alamatnya diketik), dan tidak membuka domain Google **(usul)**.
+- Halaman pencarian Google per negara (`google.co.id/search`) tetap diblokir; tombol Google membuka `google.com` **(usul)**.
+- Dari pembacaan kode, belum diuji: dengan Google dinyalakan, apa pun yang Google tampilkan di `google.com/search` ikut terbuka, dan semua halaman `consent.google.com` lolos. Subdomain Google yang didaftarkan sendiri sebagai situs (misalnya `m.google.co.id`) terbuka tanpa sakelar Google.
+- Di dalam bingkai, satu-satunya pengecualian YouTube adalah sematan video atau playlist yang terdaftar.
+- Daftar unggahan (`UU…`) ditolak seperti channel. Playlist campuran otomatis (`RD…`) masih bisa didaftarkan, padahal isinya bisa terus bertambah (dari pembacaan kode, belum diuji) **(usul)**.
+- Home saat video jalan menjeda video dan pemutar tetap terbuka; mematikan layar menutup pemutar (diuji di emulator Android 15).
 
 ### 4.4 Berhenti lebih awal
 Tunggu 2 menit (bisa diatur di Pengaturan, di luar sesi), lalu ketik ulang niat belajar. Perbandingan mengabaikan huruf besar-kecil dan spasi berlebih, serta memaafkan beda bentuk apostrof, satu titik di akhir, dan harakat Arab (diputuskan 2026-12-04). "Lanjut belajar" tetap tombol utama. Meninggalkan layar mengulang hitungan **(usul)**.
