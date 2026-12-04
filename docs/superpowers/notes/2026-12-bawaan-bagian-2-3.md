@@ -50,19 +50,18 @@ Temuan review bagian 2 yang belum dikerjakan. Tidak ada yang kritis menurut revi
 - `startForeground` yang ditolak tidak memunculkan peringatan: sesi berjalan tanpa kunci, lalu tercatat terputus.
 - Peringatan izin hilang tidak pernah dibatalkan sesudah izin kembali.
 - Menit belajar kurang hitung sesudah restart di tengah sesi (awal riwayat = waktu restart). Entri `INTERRUPTED` jangan dihitung sebagai waktu belajar di tahap 2.
-- Drive, Gmail, dan app sosial yang menerima kiriman teks masih bisa dipilih sebagai app pesan. App Google masih bisa masuk daftar izin sesi tanpa peringatan browser.
+- App Google masih bisa masuk daftar izin sesi tanpa peringatan browser.
 - Pemeriksaan layar 2 Hz tetap berjalan saat layar mati (boros baterai).
 - Kolom ketik ulang niat menerima tempel. Layar selesai hilang saat rotasi atau bila sesi berikutnya langsung menyusul.
 
 ### Tampilan, aksesibilitas, tes, dokumen
 
 - Di Pengaturan, kalimat "sesi berjalan atau segera mulai" tampil dua kali saat jadwal diperingatkan; komentar "Said once" jadi salah.
-- `MessengerChoiceTest` tidak menjangkau `messengerPackages`: tes tetap lolos tanpa perbaikan app Google.
-- Spec §4.2 masih menyebut 52 detik dengan penjaga 60 detik; belum memuat angka 45 detik dan batas baru.
+- `MessengerChoiceTest` tidak menjangkau `messengerPackages`.
 - `2026-12-uji-bagian2.md` masih memuat pernyataan usang (Step 5 mengukur penjaga lama; alarm presisi dan kuota disebut belum diputuskan). Betulkan sebelum Bagian 3.
 - Aksesibilitas: pesan terkunci tidak diumumkan, label sakelar dan slider, pilihan bahasa di editor.
 - Celah tes: sambungan sinkronisasi (catat sebelum hapus), `lockSettled`, `frozenSchedules`, tripwire watchdog di polling, penanda layar selesai.
-- Daftar lengkap catatan kecil per tugas ada di ledger lokal (tidak ikut git); yang di atas adalah ringkasannya.
+- Daftar lengkap catatan kecil per tugas ada di bagian terakhir berkas ini; yang di atas adalah ringkasannya.
 
 ### Belum diuji di perangkat
 
@@ -79,4 +78,19 @@ Sumber: `2026-12-uji-hp-asli.md`.
 - Belum diperbaiki: Security yang sudah tersimpan di daftar izin lama tetap dihitung di "extra apps" dan tidak bisa dicentang lepas. Kuncinya tetap memblokir.
 - Dugaan, belum diuji: layar sandi App Lock Xiaomi adalah activity milik `com.miui.securitycenter`. Bila WhatsApp, telepon, atau SMS dilindungi App Lock, membukanya saat sesi kemungkinan dilempar ke layar kunci, bertentangan dengan aturan bahwa app itu tidak pernah dikunci. Sejak Security diblokir keras, pengguna juga tidak bisa mengizinkannya.
 - Dugaan, belum diuji: di build Xiaomi lain, bila `com.miui.securitycenter` pemilik dialer atau layar panggilan, blokir keras mengeluarkannya dari daftar selalu diizinkan.
-- Belum diuji di HP: Security tetap diblokir saat sesi pada build baru; app pesan dikenal yang terpasang muncul sebagai pilihan; teks bahasa Indonesia yang baru.
+- Belum diuji di HP: daftar izin lama yang sudah memuat Security tetap terblokir; app pesan dikenal yang terpasang muncul sebagai pilihan; teks bahasa Indonesia yang baru.
+
+## Catatan kecil per tugas, bagian 2 (salinan ledger)
+
+Disalin dalam bahasa aslinya saat dicatat. Sebagian sudah dikerjakan sesudahnya (misalnya peringatan yang sudah ditutup, awal riwayat sesudah restart, daftar app pesan), jadi cek kode dulu.
+
+- Task 5: Store lint warnings ApplySharedPref/UseKtx not suppressed; commit() result ignored; skipped entries not logged; no test for one bad history entry among good ones. Non-string scheduleId reads as null; a test for it does not prove the session survives; fractional numbers truncate.
+- Task 6: Screen.toSaved uses else (a new data-class screen would silently restore as Home); lint warning DataExtractionRules wants fullBackupContent; language options lack radio semantics and the check glyph is spoken; Theme lacks inverse*/errorContainer, background hex duplicated; outlined buttons look disabled, pill corners vs 10px; no BackHandler; windowSoftInputMode not adjustResize; API 26 not re-run after the screen recreation fix.
+- Task 7: default WHATSAPP_PACKAGES not filtered by hardBlocked (better: subtract hardBlocked once in allowContext); stored messenger never cleared on fallback (can silently return); hardcoded "5" in permission_notifications_reason vs CoreConfig.WARNING_MINUTES; two UseKtx lint warnings; 1 s main-thread permission poll never stops; usage access treats MODE_DEFAULT as denied; EN "WhatsApp stays open" wording; Collator uses device language.
+- Task 8: history start after mid-session reboot is the reboot time (manual sessions could use window.start); End writes are three edits (duplicate history possible); dismissed 5-minute warning re-posted on every guard sync; FGS notification up to 10 s late (FOREGROUND_SERVICE_IMMEDIATE); StartNow failure text blames permissions even when a session already runs; stale LockActivity; sync() ordering (record-before-clear, alive) untested; UseKtx at Zen.kt:27; stopEarly, wider Zen catch and guard-first order untested; Zen swallows RuntimeException with no log.
+- Task 9: permission warning never cancelled when permissions come back; equal usage timestamps dropped; polling continues with screen off (6 binder calls + JSON at 2 Hz); PACKAGE_CHANGED rebuilds lockContext often; loose cache key type; no run on API 36, none with a call during the post-Home overlay; watchdog trip posts no warning if permissionLost already true; poll wiring of the watchdog untested; thin margin on API 26 (10 s limit vs 5-7 s lock arrival, repeated Home may trip it); screen pinning set up in advance can switch the lock off after 10 s (recorded INTERRUPTED).
+- Task 10: retype field accepts paste; done screen becomes Home on rotation; back-to-back done marker: latest ended session decides; glue untested (done marker write/consume, Zen.end placement, ON_STOP reset); an unseen done screen is lost if a following session is stopped; studiedMinutes undercounts after reboot; doneGreen detects dark by background comparison and is lowerCamel.
+- Task 11: Store.warned holds one key; time picker reopens by itself after the freeze ends; Warning.start computed twice; 12/24h button vs picker; broken schedule entry dropped on next save; Setup radio shows an unsaved messenger during warning; switching on <5 min before start freezes at once; literal ⚠ ✓ · in Kotlin; switch label for TalkBack; red body-size error text; 1 s main-thread polling; refusal text and dialog lost on rotation; wrong message when two refusals apply; lockSettled/frozenSchedules untested; R43 and R40-during-session not run on device.
+- Task 12: locked message not announced; always-allowed list blank while loading; slider a11y wording; off-grid stored wait; Setup messengerLocked not polled; Welcome radios change; toDrawable relies on transitive core-ktx; shared helpers live in screen files. Untested on device: setupFromSettings clearing, Setup from Home/StartNow then Back.
+- Review akhir: remaining() mengunci terlalu lama bila jam mundur sesudah restart; app yang dibatasi latar belakang tidak terdeteksi; startForeground yang ditolak tanpa peringatan. `messenger_locked` tampil dua kali. Catatan uji emulator memuat pernyataan usang (lihat di atas).
+- Uji HP: Security tersimpan masih dihitung di "extra apps" dan tidak bisa dicentang lepas.

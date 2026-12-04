@@ -140,15 +140,17 @@ Selama app ada di daftar baterai, pencabutan lewat `appops` tidak mengubah apa p
 
 ## Cek ulang setelah perbaikan
 
-Dipasang ulang di atas pemasangan lama (`adb install -r`). Percobaan pertama ditolak (`INSTALL_FAILED_VERIFICATION_FAILURE`; proses pemeriksa Google dimatikan `MiuiMemoryService`), percobaan kedua berhasil tanpa mengubah pengaturan keamanan. Izin app tetap ada. Tidak ada sesi yang dijalankan.
+Dipasang ulang di atas pemasangan lama (`adb install -r`). Percobaan pertama ditolak (`INSTALL_FAILED_VERIFICATION_FAILURE`; proses pemeriksa Google dimatikan `MiuiMemoryService`), percobaan kedua berhasil tanpa mengubah pengaturan keamanan. Izin app tetap ada. Pengecekan di tabel dilakukan tanpa menjalankan sesi.
 
 | Baris lama | Pemeriksaan | Hasil |
 |---|---|---|
-| 3i | "Security" di pemilih "Choose apps" | **LULUS**. Daftar digulir sampai habis; tidak ada entri "Security". Bahwa Security tetap diblokir saat sesi belum dijalankan ulang |
+| 3i | "Security" di pemilih "Choose apps" | **LULUS**. Daftar digulir sampai habis; tidak ada entri "Security". Blokir saat sesi: lihat di bawah tabel |
 | 1f | Tombol "No battery restrictions" di Redmi | **LULUS**. Membuka App info app ini (`ApplicationsDetailsActivity`) yang memuat baris "Power". Untuk memunculkan tombol, pengecualian baterai dicabut sebentar lewat `cmd deviceidle whitelist`, lalu dikembalikan |
 | 1h, 1i | Petunjuk Xiaomi | **LULUS** untuk bahasa Inggris: teks baru tampil di layar Setup. Teks bahasa Indonesia tidak dilihat di HP |
 | 3h | Daftar app pesan | **LULUS** sebagian. Hanya pilihan WhatsApp yang tampil; tidak ada app dari daftar dikenal yang terpasang, jadi kemunculan app pesan lain belum diuji |
 
 Baris 6c (alarm terlambat) tidak diperbaiki.
+
+Sesudah itu dijalankan satu sesi 2 menit pada build yang sama, dengan daftar izin kosong. Layar kunci muncul; app Security, App info app ini, dan Pengaturan HP dilempar kembali (dilihat 3 dtk sesudah dibuka). Dialer dan SMS tetap di depan. WhatsApp dan WhatsApp Business terbuka lewat tombol di layar kunci. Sesi selesai `COMPLETED`, Jangan Ganggu kembali mati, tidak ada alarm atau service tersisa. Daftar izin lama yang sudah memuat Security tidak diuji.
 
 Log dan tangkapan layar mentah hanya ada di komputer pengembang dan tidak ikut repositori.
