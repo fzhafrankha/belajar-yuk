@@ -1,5 +1,7 @@
 package app.belajaryuk.core
 
+import java.net.URI
+
 /** What a session lets the browser and the player open. */
 data class WebAllow(
     val sites: Set<String> = emptySet(),
@@ -59,7 +61,8 @@ fun registerDomain(input: String): DomainRegistration {
 fun typedAddress(input: String): String? {
     val url = toAsciiAddress(input)?.asHttps() ?: return null
     if (!url.startsWith("https://", ignoreCase = true)) return null
-    return url.takeIf { typedHost(it)?.contains('.') == true }
+    // User info means something else was typed, such as mailto:a@b.cd, which would read as a web login.
+    return url.takeIf { typedHost(it)?.contains('.') == true && URI(it).rawUserInfo == null }
 }
 
 /** The gate for every navigation: YouTube only ever plays, everything else loads over https or not at all. */

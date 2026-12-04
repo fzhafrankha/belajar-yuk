@@ -94,6 +94,26 @@ class WebRulesTest {
             assertNull(typedAddress(other), other)
         }
     }
+    @Test fun broadSiteNeverOpensGoogleSearch() {
+        val broad = WebAllow(sites = setOf("co.id", "com.au"))
+        for (search in listOf("https://www.google.co.id/search?q=a", "https://www.google.com.au/",
+                              "https://google.co.id./", "https://www.www.google.com.au/")) {
+            assertEquals(PageDecision.Block, decidePage(search, broad), search)
+            assertEquals(PageDecision.Block, decidePage(search, broad.copy(google = true)), search)
+        }
+        assertEquals(PageDecision.Load("https://www.google.com/search?q=a"),
+            decidePage("https://www.google.com/search?q=a", broad.copy(google = true)))
+        assertEquals(PageDecision.Load("https://toko.co.id/"), decidePage("https://toko.co.id/", broad))
+        assertEquals(PageDecision.Load("https://scholar.google.com/"),
+            decidePage("https://scholar.google.com/", WebAllow(sites = setOf("scholar.google.com"))))
+    }
+    @Test fun typedAddressRefusesUserInfo() {
+        for (bad in listOf("mailto:a@b.cd", "mailto:a@b.c", "sip:a@b.c", "xmpp:a@b.c", "skype:a@b.c",
+                           "a@example.org", "https://a:b@example.org/", "@example.org"))
+            assertNull(typedAddress(bad), bad)
+        assertEquals("https://example.org:8080", typedAddress("example.org:8080"))
+        assertEquals("https://example.org/a@b?c=d@e", typedAddress("example.org/a@b?c=d@e"))
+    }
     @Test fun typedAddressKeepsSchemesApart() {
         assertEquals("https://example.org/?u=https://bad.example", typedAddress("example.org/?u=https://bad.example"))
         for (bad in listOf("intent://example.org", "file:///a.b", "javascript:alert(1)", "dua kata.com"))

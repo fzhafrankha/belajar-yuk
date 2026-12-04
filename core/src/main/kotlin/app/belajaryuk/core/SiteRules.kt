@@ -63,6 +63,8 @@ fun hostAllowed(url: String, domains: Set<String>): Boolean {
     val host = uri.cleanHost ?: return false
     // YouTube goes through YouTubeRules only, whatever the stored list says.
     if (isYouTubeHost(host)) return false
+    // Google search comes only through the Google switch, even under a broad entry such as co.id.
+    if (isGoogleHost(host.replace(leadingWww, ""))) return false
     return domains.any { host.isWithin(it) }
 }
 
