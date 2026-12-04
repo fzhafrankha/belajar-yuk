@@ -47,4 +47,25 @@
     <string name="messenger_intro">WhatsApp tetap bisa dibuka selama sesi. Kamu boleh menggantinya dengan satu app pesan lain.</string>
     <string name="messenger_locked">Tidak bisa diubah saat sesi berjalan.</string>
     <string name="messenger_whatsapp">WhatsApp dan WhatsApp Business (bawaan)</string>
+
+    <string name="session_untitled">Belajar</string>
+    <string name="session_until">Sampai %1$s</string>
+    <string name="lock_time_left">Sisa waktu</string>
+    <string name="channel_session">Sesi berjalan</string>
+    <string name="channel_warning">Peringatan sesi</string>
+    <plurals name="warning_title">
+        <item quantity="other">Sesi %1$s mulai dalam %2$d menit</item>
+    </plurals>
+    <string name="warning_text">Simpan pekerjaanmu. HP terkunci saat sesi mulai.</string>
+
+    <string name="start_now_subject">Pelajaran</string>
+    <string name="start_now_intention">Niat belajar</string>
+    <string name="start_now_intention_hint">Satu kalimat tentang yang akan kamu pelajari. Untuk berhenti lebih awal, kamu mengetiknya lagi.</string>
+    <string name="start_now_minutes">Menit</string>
+    <string name="start_now_minutes_range">Dari %1$d sampai %2$d</string>
+    <string name="start_now_allowed">Hanya app yang selalu diizinkan yang tetap bisa dibuka, seperti telepon, SMS, kontak, dan app pesanmu.</string>
+    <string name="start_now_failed">Sesi tidak dimulai. Izinkan dulu semua izin wajib.</string>
+    <string name="start_now_open_setup">Buka penyiapan izin</string>
+    <string name="start_now_start">Mulai</string>
+    <string name="start_now_cancel">Batal</string>
 </resources>

@@ -1,6 +1,7 @@
 package app.belajaryuk.android
 
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
@@ -23,11 +24,14 @@ import androidx.compose.ui.graphics.toArgb
 import app.belajaryuk.android.data.HistoryEntry
 import app.belajaryuk.android.data.Store
 import app.belajaryuk.android.data.ThemeChoice
+import app.belajaryuk.android.lock.LockActivity
+import app.belajaryuk.android.session.SessionController
 import app.belajaryuk.android.ui.BelajarTheme
 import app.belajaryuk.android.ui.DarkColors
 import app.belajaryuk.android.ui.HomeScreen
 import app.belajaryuk.android.ui.LightColors
 import app.belajaryuk.android.ui.SetupScreen
+import app.belajaryuk.android.ui.StartNowScreen
 import app.belajaryuk.android.ui.WelcomeScreen
 import app.belajaryuk.android.ui.localized
 
@@ -105,6 +109,19 @@ class MainActivity : ComponentActivity() {
                                     screen = Screen.Home
                                 },
                             )
+                            Screen.StartNow -> StartNowScreen(
+                                // The allow list stays empty until the picker exists.
+                                onStart = { subject, intention, minutes ->
+                                    SessionController(this@MainActivity).startNow(subject, intention, minutes, emptySet()).also {
+                                        if (it) {
+                                            screen = Screen.Home
+                                            openLock()
+                                        }
+                                    }
+                                },
+                                onSetup = { screen = Screen.Setup },
+                                onBack = { screen = Screen.Home },
+                            )
                             // Screens that do not exist yet show Home, so no tap leads to a dead end.
                             else -> HomeScreen(
                                 onStartNow = { screen = Screen.StartNow },
@@ -116,4 +133,13 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    /** Opening the app during a session shows the lock; sync() first restores one after a force-stop. */
+    override fun onResume() {
+        super.onResume()
+        SessionController(this).sync()
+        if (Store(this).session != null) openLock()
+    }
+
+    private fun openLock() = startActivity(Intent(this, LockActivity::class.java))
 }

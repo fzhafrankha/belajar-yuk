@@ -26,6 +26,9 @@ private val DarkMuted = Color(0xFFA2A6C4)
 private val DarkText = Color(0xFFEDEDF7)
 private val DarkRed = Color(0xFFF2766F)
 
+/** Timer colour on the always-dark lock screen; never a button. */
+val DarkAmber = Color(0xFFF5B14C)
+
 // Every surface role is set, or Material's default lavender shows through in cards, dialogs and menus.
 val LightColors = lightColorScheme(
     primary = LightIndigo,

@@ -4,5 +4,10 @@
     <style name="Theme.BelajarYuk" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/window_background</item>
     </style>
+    <!-- The lock screen is always dark, whatever the app or phone theme. -->
+    <style name="Theme.BelajarYuk.Lock" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/lock_background</item>
+    </style>
     <color name="window_background">#F6F5F1</color>
+    <color name="lock_background">#0D0F1F</color>
 </resources>

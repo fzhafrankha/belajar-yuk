@@ -1,0 +1,121 @@
+package app.belajaryuk.android.lock
+
+import android.content.Context
+import android.graphics.Color
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.addCallback
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import app.belajaryuk.android.R
+import app.belajaryuk.android.data.ActiveSession
+import app.belajaryuk.android.data.Store
+import app.belajaryuk.android.session.SessionController
+import app.belajaryuk.android.system.readClock
+import app.belajaryuk.android.ui.BelajarTheme
+import app.belajaryuk.android.ui.DarkAmber
+import app.belajaryuk.android.ui.formatTime
+import app.belajaryuk.android.ui.localized
+import app.belajaryuk.core.remaining
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.time.Duration
+import java.time.Instant
+import java.util.Locale
+
+/** "42:17", or "1:02:03" from an hour; part seconds round up, so 0:00 shows only at the end. */
+internal fun formatRemaining(left: Duration): String {
+    val total = (left.toMillis() + 999) / 1000
+    val (h, m, s) = Triple(total / 3600, total % 3600 / 60, total % 60)
+    return if (h > 0) String.format(Locale.ROOT, "%d:%02d:%02d", h, m, s) else String.format(Locale.ROOT, "%d:%02d", m, s)
+}
+
+/** The running session, always dark. Closes itself once no session is stored. */
+class LockActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) =
+        super.attachBaseContext(newBase.localized(Store(newBase).settings.language))
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
+        // Back stays here: the lock is left only when the session ends (early exit comes later).
+        onBackPressedDispatcher.addCallback(this) {}
+        setContent {
+            BelajarTheme(dark = true) {
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    LockScreen(onGone = ::finish)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LockScreen(onGone: () -> Unit) {
+    val context = LocalContext.current
+    val store = remember { Store(context) }
+    var session by remember { mutableStateOf<ActiveSession?>(null) }
+    var left by remember { mutableStateOf(Duration.ZERO) }
+    val scope = rememberCoroutineScope()
+    // Reread every second while shown: the service, an alarm or the clock may have changed the session.
+    LifecycleResumeEffect(Unit) {
+        val ticker = scope.launch {
+            while (true) {
+                val s = store.session ?: return@launch onGone()
+                left = remaining(s.running.timing, readClock(context))
+                session = s
+                // The service ends it too; this covers a service that could not start.
+                if (left.isZero) SessionController(context).sync()
+                delay(1000)
+            }
+        }
+        onPauseOrDispose { ticker.cancel() }
+    }
+    val s = session ?: return
+    val subject = s.subject.ifBlank { stringResource(R.string.session_untitled) }
+    val endsAt = stringResource(R.string.session_until, context.formatTime(Instant.now() + left))
+    val time = formatRemaining(left)
+    val timeLeft = stringResource(R.string.lock_time_left)
+    Column(
+        Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(subject, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+        Text(
+            time,
+            Modifier.semantics { contentDescription = "$timeLeft $time" },
+            color = DarkAmber,
+            fontSize = 64.sp,
+            style = MaterialTheme.typography.displayLarge.copy(fontFeatureSettings = "tnum"),
+        )
+        Text(endsAt, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}

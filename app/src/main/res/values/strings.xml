@@ -48,4 +48,26 @@
     <string name="messenger_intro">WhatsApp stays open during sessions. You can swap it for one other messaging app.</string>
     <string name="messenger_locked">This cannot be changed while a session is running.</string>
     <string name="messenger_whatsapp">WhatsApp and WhatsApp Business (default)</string>
+
+    <string name="session_untitled">Study</string>
+    <string name="session_until">Until %1$s</string>
+    <string name="lock_time_left">Time left</string>
+    <string name="channel_session">Running session</string>
+    <string name="channel_warning">Session warnings</string>
+    <plurals name="warning_title">
+        <item quantity="one">%1$s session starts in %2$d minute</item>
+        <item quantity="other">%1$s session starts in %2$d minutes</item>
+    </plurals>
+    <string name="warning_text">Save your work. The phone locks when it starts.</string>
+
+    <string name="start_now_subject">Subject</string>
+    <string name="start_now_intention">Study intention</string>
+    <string name="start_now_intention_hint">One sentence about what you will study. To stop early, you type it again.</string>
+    <string name="start_now_minutes">Minutes</string>
+    <string name="start_now_minutes_range">From %1$d to %2$d</string>
+    <string name="start_now_allowed">Only the always-allowed apps stay open, such as phone, SMS, contacts and your messaging app.</string>
+    <string name="start_now_failed">The session did not start. Allow every required permission first.</string>
+    <string name="start_now_open_setup">Open permission setup</string>
+    <string name="start_now_start">Start</string>
+    <string name="start_now_cancel">Cancel</string>
 </resources>
