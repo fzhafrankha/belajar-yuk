@@ -45,7 +45,7 @@
     <string name="autostart_untested">Belum diuji di HP asli; nama menunya bisa berbeda.</string>
     <string name="messenger_title">App pesan</string>
     <string name="messenger_intro">WhatsApp tetap bisa dibuka selama sesi. Kamu boleh menggantinya dengan satu app pesan lain.</string>
-    <string name="messenger_locked">Tidak bisa diubah saat sesi berjalan.</string>
+    <string name="messenger_locked">Tidak bisa diubah saat sesi berjalan atau segera mulai.</string>
     <string name="messenger_whatsapp">WhatsApp dan WhatsApp Business (bawaan)</string>
 
     <string name="session_untitled">Belajar</string>
@@ -105,7 +105,9 @@
     <string name="schedule_delete_confirm">Hapus jadwal ini?</string>
     <string name="schedule_switch">Jadwal aktif: %1$s, %2$s</string>
     <string name="schedule_locked_row">Terkunci: segera mulai atau sedang berjalan</string>
-    <string name="schedule_frozen">Jadwal ini tidak bisa diubah, dinonaktifkan, atau dihapus sejak 5 menit sebelum mulai sampai selesai.</string>
+    <plurals name="schedule_frozen">
+        <item quantity="other">Jadwal ini tidak bisa diubah, dinonaktifkan, atau dihapus sejak %1$d menit sebelum mulai sampai selesai.</item>
+    </plurals>
     <string name="schedule_invalid">Pilih minimal satu hari dan durasi dari %1$d sampai %2$d menit.</string>
     <string name="schedule_no_intention">Isi niat belajarmu.</string>
     <string name="schedule_conflict">Bertumpuk dengan %1$s (%2$s).</string>

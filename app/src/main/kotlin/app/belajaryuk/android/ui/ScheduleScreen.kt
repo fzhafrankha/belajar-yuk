@@ -100,11 +100,15 @@ internal fun scheduleSummary(time: ScheduleTime): String {
     return "$days · ${context.formatTime(time.start)} · $minutes"
 }
 
+@Composable
+private fun frozenText(): String =
+    pluralStringResource(R.plurals.schedule_frozen, CoreConfig.WARNING_MINUTES, CoreConfig.WARNING_MINUTES)
+
 /** Why a change was refused, or null for [ScheduleChange.Applied]. */
 @Composable
 internal fun refusalText(change: ScheduleChange): String? = when (change) {
     is ScheduleChange.Applied -> null
-    ScheduleChange.Frozen -> stringResource(R.string.schedule_frozen)
+    ScheduleChange.Frozen -> frozenText()
     ScheduleChange.Invalid -> stringResource(
         R.string.schedule_invalid, CoreConfig.MIN_DURATION_MINUTES, CoreConfig.MAX_DURATION_MINUTES,
     )
@@ -176,7 +180,7 @@ fun ScheduleScreen(scheduleId: String?, onDone: () -> Unit, onSetup: () -> Unit)
             Modifier.semantics { heading() },
             style = MaterialTheme.typography.headlineMedium,
         )
-        if (frozen) Text(stringResource(R.string.schedule_frozen))
+        if (frozen) Text(frozenText())
         OutlinedTextField(
             subject,
             { subject = it },

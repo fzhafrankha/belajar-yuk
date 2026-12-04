@@ -161,6 +161,9 @@ class SessionController(private val context: Context) {
         return store.schedules.filter { frozenSchedule(listOf(it), running, now, zone) != null }.map { it.state.time.id }
     }
 
+    /** True from a warning to the end of a session: what the lock lets through must not change then. */
+    fun lockSettled(): Boolean = store.session != null || frozenSchedules().isNotEmpty()
+
     // Each change reads the stored list and the clock now, not when the screen was drawn.
     fun saveSchedule(draft: Schedule): ScheduleChange =
         applied(saved(store.schedules, draft, runningId(), Instant.now(), ZoneId.systemDefault(), permitted()))

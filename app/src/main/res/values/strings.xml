@@ -46,7 +46,7 @@
     <string name="autostart_untested">Not tested on real phones; menu names may differ.</string>
     <string name="messenger_title">Messaging app</string>
     <string name="messenger_intro">WhatsApp stays open during sessions. You can swap it for one other messaging app.</string>
-    <string name="messenger_locked">This cannot be changed while a session is running.</string>
+    <string name="messenger_locked">This cannot be changed while a session is running or about to start.</string>
     <string name="messenger_whatsapp">WhatsApp and WhatsApp Business (default)</string>
 
     <string name="session_untitled">Study</string>
@@ -109,7 +109,10 @@
     <string name="schedule_delete_confirm">Delete this schedule?</string>
     <string name="schedule_switch">Schedule on: %1$s, %2$s</string>
     <string name="schedule_locked_row">Locked: starting soon or running</string>
-    <string name="schedule_frozen">This schedule cannot be changed, switched off or deleted from 5 minutes before it starts until it ends.</string>
+    <plurals name="schedule_frozen">
+        <item quantity="one">This schedule cannot be changed, switched off or deleted from %1$d minute before it starts until it ends.</item>
+        <item quantity="other">This schedule cannot be changed, switched off or deleted from %1$d minutes before it starts until it ends.</item>
+    </plurals>
     <string name="schedule_invalid">Choose at least one day and a duration from %1$d to %2$d minutes.</string>
     <string name="schedule_no_intention">Write your study intention.</string>
     <string name="schedule_conflict">Overlaps with %1$s (%2$s).</string>

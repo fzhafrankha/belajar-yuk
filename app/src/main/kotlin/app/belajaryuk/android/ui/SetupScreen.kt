@@ -53,7 +53,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** [messengerLocked] is true during a session, when the messaging app must not change. */
+/** [messengerLocked] is true from a warning to the end of a session, when the messaging app must not change. */
 @Composable
 fun SetupScreen(
     messenger: String?,

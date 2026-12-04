@@ -118,8 +118,13 @@ class MainActivity : ComponentActivity() {
                             )
                             Screen.Setup -> SetupScreen(
                                 messenger = store.settings.messenger,
-                                messengerLocked = store.session != null,
-                                onMessenger = { store.settings = store.settings.copy(messenger = it) },
+                                messengerLocked = SessionController(this@MainActivity).lockSettled(),
+                                // Checked again at the tap: a warning may have begun since the screen was drawn.
+                                onMessenger = {
+                                    if (!SessionController(this@MainActivity).lockSettled()) {
+                                        store.settings = store.settings.copy(messenger = it)
+                                    }
+                                },
                                 onBack = { screen = if (store.settings.welcomed) Screen.Home else Screen.Welcome },
                                 // Set here, not on Welcome, so leaving halfway shows the setup again.
                                 onDone = {
