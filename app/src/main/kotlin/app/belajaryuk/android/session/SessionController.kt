@@ -88,11 +88,14 @@ internal fun planSync(
 
 /**
  * History starts when the session started counting; after a reboot that is the reboot. It ends now,
- * or at the window end when the end is seen late.
+ * or at the window end when the end is seen late. Both stay inside the window, and the end is never
+ * before the start: a clock that read 1970 after a reboot must not reach the history.
  */
 internal fun ending(s: ActiveSession, outcome: Outcome, schedules: List<Schedule>, now: Instant): Ended {
     val r = s.running
-    val entry = HistoryEntry(s.subject, r.timing.startedAt.wall, minOf(now, r.window.end), outcome)
+    val start = r.timing.startedAt.wall.coerceIn(r.window.start, r.window.end)
+    val end = minOf(now, r.window.end).coerceAtLeast(start)
+    val entry = HistoryEntry(s.subject, start, end, outcome)
     val marked = if (r.scheduleId == null) {
         schedules
     } else {

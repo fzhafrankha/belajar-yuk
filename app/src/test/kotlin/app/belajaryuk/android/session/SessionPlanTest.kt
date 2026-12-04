@@ -152,6 +152,22 @@ class SessionPlanTest {
         assertEquals(evening, e.schedules.single().state.handled)
     }
 
+    /** After a reboot the clock may read 1970 for a while: history stays inside the session's window. */
+    private fun startedIn1970(): ActiveSession = started().let {
+        val timing = it.running.timing.copy(startedAt = ClockReading(Instant.ofEpochMilli(6097), 0, 2))
+        it.copy(running = it.running.copy(timing = timing))
+    }
+
+    @Test fun historyStartIsKeptInsideTheWindowAfterAWrongClock() {
+        val e = ending(startedIn1970(), Outcome.STOPPED, listOf(schedule("a", "19:30")), at("2026-12-07T19:45"))
+        assertEquals(HistoryEntry("Subject a", at("2026-12-07T19:30"), at("2026-12-07T19:45"), Outcome.STOPPED), e.entry)
+    }
+
+    @Test fun historyNeverEndsBeforeItStartsWhileTheClockIsStillWrong() {
+        val e = ending(startedIn1970(), Outcome.STOPPED, listOf(schedule("a", "19:30")), Instant.ofEpochMilli(9000))
+        assertEquals(HistoryEntry("Subject a", at("2026-12-07T19:30"), at("2026-12-07T19:30"), Outcome.STOPPED), e.entry)
+    }
+
     @Test fun stoppingAfterALostPermissionIsInterrupted() {
         assertEquals(Outcome.STOPPED, stopOutcome(started()))
         assertEquals(Outcome.INTERRUPTED, stopOutcome(started(permissionLost = true)))
