@@ -138,4 +138,17 @@ Selama app ada di daftar baterai, pencabutan lewat `appops` tidak mengubah apa p
 - Mengirim SMS dan pesan sungguhan saat sesi.
 - SOS lewat tombol daya (jangan dipicu tanpa persiapan).
 
+## Cek ulang setelah perbaikan
+
+Dipasang ulang di atas pemasangan lama (`adb install -r`). Percobaan pertama ditolak (`INSTALL_FAILED_VERIFICATION_FAILURE`; proses pemeriksa Google dimatikan `MiuiMemoryService`), percobaan kedua berhasil tanpa mengubah pengaturan keamanan. Izin app tetap ada. Tidak ada sesi yang dijalankan.
+
+| Baris lama | Pemeriksaan | Hasil |
+|---|---|---|
+| 3i | "Security" di pemilih "Choose apps" | **LULUS**. Daftar digulir sampai habis; tidak ada entri "Security". Bahwa Security tetap diblokir saat sesi belum dijalankan ulang |
+| 1f | Tombol "No battery restrictions" di Redmi | **LULUS**. Membuka App info app ini (`ApplicationsDetailsActivity`) yang memuat baris "Power". Untuk memunculkan tombol, pengecualian baterai dicabut sebentar lewat `cmd deviceidle whitelist`, lalu dikembalikan |
+| 1h, 1i | Petunjuk Xiaomi | **LULUS** untuk bahasa Inggris: teks baru tampil di layar Setup. Teks bahasa Indonesia tidak dilihat di HP |
+| 3h | Daftar app pesan | **LULUS** sebagian. Hanya pilihan WhatsApp yang tampil; tidak ada app dari daftar dikenal yang terpasang, jadi kemunculan app pesan lain belum diuji |
+
+Baris 6c (alarm terlambat) tidak diperbaiki.
+
 Log dan tangkapan layar mentah hanya ada di komputer pengembang dan tidak ikut repositori.
