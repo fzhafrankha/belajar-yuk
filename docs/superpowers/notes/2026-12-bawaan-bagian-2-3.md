@@ -36,3 +36,37 @@ Temuan review bagian 1 yang belum dikerjakan karena kodenya belum punya pemakai.
 - `/embed/videoseries?list=...` sekarang diblokir. Bila perlu, urai sebagai playlist.
 - Halaman pencarian Google per negara (misalnya `google.co.id`) tidak tercakup sakelar Google.
 - Tes `:core` di ART (2026-12-03): emulator API 35, 53/53 lolos; emulator API 26 (`minSdk`), 51/53. Dua tes Nuuk gagal di API 26 karena `tzdata2017b` belum mengenal `America/Nuuk`. Ubah tes menjadi `androidTest` agar bisa diulang.
+
+## Bawaan dari bagian 2 (ditunda 2026-12-04)
+
+Temuan review bagian 2 yang belum dikerjakan. Tidak ada yang kritis menurut review akhir.
+
+### Perilaku
+
+- `Store.warned` hanya menyimpan satu kunci: jadwal kedua yang diperingatkan bisa membuat peringatan yang sudah ditutup berbunyi lagi.
+- Pemilih jam di editor jadwal terbuka sendiri sesudah masa beku selesai.
+- `remaining()` mengunci terlalu lama bila HP restart dengan jam mundur (bisa melewati akhir jendela).
+- App yang diatur "Restricted" di pengaturan baterai tidak terdeteksi; jadwal bisa tidak pernah mulai. Periksa `ActivityManager.isBackgroundRestricted()` (API 28+).
+- `startForeground` yang ditolak tidak memunculkan peringatan: sesi berjalan tanpa kunci, lalu tercatat terputus.
+- Peringatan izin hilang tidak pernah dibatalkan sesudah izin kembali.
+- Menit belajar kurang hitung sesudah restart di tengah sesi (awal riwayat = waktu restart). Entri `INTERRUPTED` jangan dihitung sebagai waktu belajar di tahap 2.
+- Drive, Gmail, dan app sosial yang menerima kiriman teks masih bisa dipilih sebagai app pesan. App Google masih bisa masuk daftar izin sesi tanpa peringatan browser.
+- Pemeriksaan layar 2 Hz tetap berjalan saat layar mati (boros baterai).
+- Kolom ketik ulang niat menerima tempel. Layar selesai hilang saat rotasi atau bila sesi berikutnya langsung menyusul.
+
+### Tampilan, aksesibilitas, tes, dokumen
+
+- Di Pengaturan, kalimat "sesi berjalan atau segera mulai" tampil dua kali saat jadwal diperingatkan; komentar "Said once" jadi salah.
+- `MessengerChoiceTest` tidak menjangkau `messengerPackages`: tes tetap lolos tanpa perbaikan app Google.
+- Spec §4.2 masih menyebut 52 detik dengan penjaga 60 detik; belum memuat angka 45 detik dan batas baru.
+- `2026-12-uji-bagian2.md` masih memuat pernyataan usang (Step 5 mengukur penjaga lama; alarm presisi dan kuota disebut belum diputuskan). Betulkan sebelum Bagian 3.
+- Aksesibilitas: pesan terkunci tidak diumumkan, label sakelar dan slider, pilihan bahasa di editor.
+- Celah tes: sambungan sinkronisasi (catat sebelum hapus), `lockSettled`, `frozenSchedules`, tripwire watchdog di polling, penanda layar selesai.
+- Daftar lengkap catatan kecil per tugas ada di ledger lokal (tidak ikut git); yang di atas adalah ringkasannya.
+
+### Belum diuji di perangkat
+
+- Teks R44 di Pengaturan; kembali ke WhatsApp bila app pesan tersimpan tidak lagi boleh; perbaikan riwayat 1970.
+- Android 8 untuk perbaikan penjaga, izin, pemilih app pesan, dan layar kunci saat app di depan.
+- Pemulihan sesudah alarm presisi dicabut saat tidak ada activity app di task; penjaga di bawah batas app standby.
+- Sesi Doze 60 menit yang sungguhan.
