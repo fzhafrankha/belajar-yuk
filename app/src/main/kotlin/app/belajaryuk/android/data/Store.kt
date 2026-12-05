@@ -23,6 +23,10 @@ class Store(context: Context) {
         get() = Codec.decodeSettings(prefs.getString(SETTINGS, null))
         set(value) = prefs.edit().putString(SETTINGS, Codec.encodeSettings(value)).apply()
 
+    var quizAnswers: QuizAnswers?
+        get() = Codec.decodeQuizAnswers(prefs.getString(QUIZ_ANSWERS, null))
+        set(value) = prefs.edit().putString(QUIZ_ANSWERS, value?.let(Codec::encodeQuizAnswers)).apply()
+
     var zenSnapshot: String?
         get() = prefs.getString(ZEN_SNAPSHOT, null)
         set(value) = commit(ZEN_SNAPSHOT, value)
@@ -58,5 +62,6 @@ class Store(context: Context) {
         const val HISTORY = "history"
         const val PENDING_DONE = "pendingDone"
         const val WARNED = "warned"
+        const val QUIZ_ANSWERS = "quizAnswers"
     }
 }

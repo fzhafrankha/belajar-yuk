@@ -1,5 +1,6 @@
 package app.belajaryuk.android.data
 
+import app.belajaryuk.core.BreakPlan
 import app.belajaryuk.core.CoreConfig
 import app.belajaryuk.core.Outcome
 import app.belajaryuk.core.RunningSession
@@ -16,6 +17,8 @@ data class Schedule(
     val intention: String,
     val allowedApps: Set<String>,
     val web: WebAllow = WebAllow(),
+    val technique: String? = null,
+    val breakPlan: BreakPlan? = null,
 )
 
 data class ActiveSession(
@@ -26,6 +29,7 @@ data class ActiveSession(
     val lastSeenRemaining: Duration,
     val permissionLost: Boolean = false,
     val web: WebAllow = WebAllow(),
+    val breakPlan: BreakPlan? = null,
 )
 
 data class AppSettings(
@@ -35,5 +39,8 @@ data class AppSettings(
     val messenger: String? = null,
     val welcomed: Boolean = false,
 )
+
+/** Question id to chosen option id, from the quiz data of [version]. */
+data class QuizAnswers(val version: Int, val completedAt: Instant, val answers: Map<String, String>)
 
 data class HistoryEntry(val subject: String, val start: Instant, val end: Instant, val outcome: Outcome)

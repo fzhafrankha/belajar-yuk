@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import app.belajaryuk.android.R
 import app.belajaryuk.android.data.Codec
 import app.belajaryuk.android.data.Store
+import app.belajaryuk.core.BreakPlan
 import app.belajaryuk.core.CoreConfig
 import app.belajaryuk.core.WebAllow
 import app.belajaryuk.core.intentionMatches
@@ -47,7 +48,14 @@ import app.belajaryuk.core.intentionMatches
  */
 @Composable
 fun StartNowScreen(
-    onStart: (subject: String, intention: String, minutes: Int, allowedApps: Set<String>, web: WebAllow) -> Int?,
+    onStart: (
+        subject: String,
+        intention: String,
+        minutes: Int,
+        allowedApps: Set<String>,
+        web: WebAllow,
+        breakPlan: BreakPlan?,
+    ) -> Int?,
     onSetup: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -140,7 +148,7 @@ fun StartNowScreen(
         }
         Spacer(Modifier.height(4.dp))
         Button(
-            { failure = onStart(subject, intention, checkNotNull(minutes), apps.toSet(), web) },
+            { failure = onStart(subject, intention, checkNotNull(minutes), apps.toSet(), web, null) },
             Modifier.fillMaxWidth(),
             enabled = intentionOk && minutes != null,
         ) { Text(stringResource(R.string.start_now_start)) }
