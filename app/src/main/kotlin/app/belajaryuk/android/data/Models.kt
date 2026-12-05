@@ -1,8 +1,11 @@
 package app.belajaryuk.android.data
 
+import app.belajaryuk.core.AudioPick
 import app.belajaryuk.core.BreakPlan
 import app.belajaryuk.core.CoreConfig
+import app.belajaryuk.core.NoiseColor
 import app.belajaryuk.core.Outcome
+import app.belajaryuk.core.RepeatMode
 import app.belajaryuk.core.RunningSession
 import app.belajaryuk.core.ScheduleState
 import app.belajaryuk.core.WebAllow
@@ -38,6 +41,17 @@ data class AppSettings(
     val exitWaitSeconds: Int = CoreConfig.DEFAULT_EXIT_WAIT_SECONDS,
     val messenger: String? = null,
     val welcomed: Boolean = false,
+)
+
+/** Sound choices only. What is playing is never stored, so a restarted app is silent. */
+data class SoundSettings(
+    val fileVolume: Int = CoreConfig.DEFAULT_FILE_VOLUME,
+    val ambienceVolume: Int = CoreConfig.DEFAULT_AMBIENCE_VOLUME,
+    val noiseVolume: Int = CoreConfig.DEFAULT_NOISE_VOLUME,
+    val ambience: String? = null, // id in ambience.json; null = first item
+    val noise: NoiseColor = NoiseColor.BROWN,
+    val repeat: RepeatMode = RepeatMode.ALL,
+    val picks: List<AudioPick> = emptyList(),
 )
 
 /** Question id to chosen option id, from the quiz data of [version]. */
