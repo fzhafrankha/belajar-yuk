@@ -216,7 +216,7 @@ Dijalankan 5 Desember 2026 di cabang `tahap1-bagian3`, kode pada `dcb4c90`. **Se
 | R2 | Editor: Done di papan ketik pada kolom situs kosong | **LULUS**: tidak ada pesan error |
 | R3 | Layar berhenti lebih awal, tunggu 1:42, Home | **LULUS**: kunci kembali dalam 4 dtk ke layar kunci biasa; dibuka lagi, tunggu mulai dari 1:58. Log: jeda `LockActivity` dengan `userLeaving=true`; layanan kunci membuka kunci lagi lewat `onNewIntent` tanpa jeda `userLeaving` |
 | R4 | Layar berhenti lebih awal, panel notifikasi ditarik lalu ditutup | **LULUS**: tunggu tidak diulang (1:58 menjadi 1:43 dalam 15 dtk) |
-| R5 | Layar berhenti lebih awal, "Panggilan darurat" | Dialer terbuka (`userLeaving=true`, lalu `onStop`); sesudah Home kunci kembali ke layar kunci biasa, jadi tunggu mulai lagi. Sama dengan perilaku sebelum perbaikan (`onStop`) |
+| R5 | Layar berhenti lebih awal, "Panggilan darurat" | **LULUS**: dialer terbuka (`userLeaving=true`, lalu `onStop`); sesudah Home kunci kembali ke layar kunci biasa, jadi tunggu mulai lagi. Sama dengan perilaku sebelum perbaikan (`onStop`) |
 | R6 | Layar berhenti lebih awal, tema gelap dinyalakan lalu dimatikan (`cmd uimode night`) | **LULUS**: layar dan hitungan tetap (1:51, 1:46, 1:41), activity tidak dibuat ulang |
 | R7 | Editor: alamat situs dan tautan video diketik tanpa "Tambah", lalu "Selesai" | **LULUS**: tombol menjadi "Sites and YouTube (2)" |
 | R8 | Editor: `google.com` diketik tanpa "Tambah", lalu "Selesai" | **LULUS**: editor tetap terbuka dengan pesan untuk memakai sakelar Google |
