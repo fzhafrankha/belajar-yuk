@@ -12,6 +12,7 @@ import app.belajaryuk.core.NoiseGenerator
 import java.time.Duration
 
 private const val FLOAT_BYTES = 4
+private const val NOISE_STOP_TRIES = 5
 private const val WAKE_LOCK_TAG = "belajaryuk:noise"
 
 /** Mono float samples for [bufferMs], never below the platform's [minBufferBytes]. */
@@ -79,8 +80,19 @@ class NoisePlayer(context: Context, private val onFailure: () -> Unit) {
         fun halt() {
             stopped = true
             interrupt { it.pause() }
-            // A pause landing just as write() starts waiting can be missed; a later stop interrupts it again.
-            main.postDelayed({ interrupt { it.stop() } }, CoreConfig.NOISE_CHUNK_MS.toLong())
+            stopLater(NOISE_STOP_TRIES)
+        }
+
+        // A pause landing just as write() starts waiting, or before a starved thread gets there, can be missed;
+        // a later stop interrupts it again. Capped: nothing clears this Handler.
+        private fun stopLater(tries: Int) {
+            main.postDelayed(
+                {
+                    interrupt { it.stop() }
+                    if (tries > 1 && isAlive) stopLater(tries - 1)
+                },
+                CoreConfig.NOISE_CHUNK_MS.toLong(),
+            )
         }
 
         private fun interrupt(call: (AudioTrack) -> Unit) {
@@ -98,7 +110,8 @@ class NoisePlayer(context: Context, private val onFailure: () -> Unit) {
                 } finally {
                     track?.release()
                 }
-            } catch (_: Exception) {
+            } catch (_: Throwable) {
+                // Errors too: one uncaught on this thread would kill the lock's process.
                 if (!stopped) main.post { failed(this@Run) }
             }
         }

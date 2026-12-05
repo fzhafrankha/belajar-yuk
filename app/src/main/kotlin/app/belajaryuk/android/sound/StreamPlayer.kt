@@ -9,6 +9,9 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import app.belajaryuk.core.RepeatMode
 
+/** The closest other volume in 0..1; above 1 would be clamped back to the same value. */
+internal fun neighbourGain(gain: Float): Float = if (gain < 1f) Math.nextUp(gain) else Math.nextDown(gain)
+
 /**
  * One ExoPlayer for files or an ambience stream. Audio focus and unplugged headphones are left to
  * SoundFocus, so ExoPlayer handles neither. Call everything on the main thread.
@@ -89,6 +92,8 @@ class StreamPlayer(
     }
 
     fun setGain(gain: Float) {
+        // Android 8 was seen at full volume after a call, and media3 ignores an unchanged value: change it first.
+        player.volume = neighbourGain(gain)
         player.volume = gain
     }
 

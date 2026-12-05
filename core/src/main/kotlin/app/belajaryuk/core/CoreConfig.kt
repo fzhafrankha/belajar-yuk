@@ -58,6 +58,7 @@ object CoreConfig {
     const val NOISE_CHUNK_MS = 100 // samples generated per write
     const val NOISE_BUFFER_MS = 400 // AudioTrack buffer, at least the platform minimum
     const val SOUND_WAKE_LOCK_MARGIN_MS = 60_000L
+    const val SOUND_REGAIN_DELAY_MS = 500L // volumes set again this long after focus returns
 
     // Oldest WebView major version the YouTube player page is shown on.
     // shortcut: hanya 58 (gagal) dan 124 (jalan) yang diukur; turunkan bila versi di antaranya terbukti jalan

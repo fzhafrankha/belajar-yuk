@@ -7,6 +7,7 @@ import androidx.media3.common.C
 import app.belajaryuk.android.data.SoundSettings
 import app.belajaryuk.android.data.Store
 import app.belajaryuk.android.system.readClock
+import app.belajaryuk.core.CoreConfig
 import app.belajaryuk.core.FocusChange
 import app.belajaryuk.core.NoiseColor
 import app.belajaryuk.core.RepeatMode
@@ -43,7 +44,13 @@ fun silentView(context: Context): SoundView =
  */
 class Sound(private val context: Context, val window: Window) {
     private val main = Handler(Looper.getMainLooper())
-    private val focus = SoundFocus(context, main) { change -> guarded(null) { changeBoard(board.on(change)) } }
+    private val focus = SoundFocus(context, main) { change ->
+        guarded(null) {
+            changeBoard(board.on(change))
+            // Android 8 can still put the players back to full volume after this GAIN: set theirs again later.
+            if (change == FocusChange.GAIN) main.postDelayed(::applyGains, CoreConfig.SOUND_REGAIN_DELAY_MS)
+        }
+    }
     private val loader = Executors.newSingleThreadExecutor()
     private val ambience = loadAmbience(context)
     private var settings = Store(context).sound
@@ -133,6 +140,11 @@ class Sound(private val context: Context, val window: Window) {
         }
     }
 
+    private fun applyGains() = guarded(null) {
+        files?.setGain(volumeGain(settings.fileVolume))
+        stream?.setGain(volumeGain(settings.ambienceVolume))
+    }
+
     fun chooseAmbience(id: String) = guarded(SoundSource.AMBIENCE) {
         if (ambience.none { it.id == id }) return@guarded
         choose { it.copy(ambience = id) }
@@ -214,12 +226,12 @@ class Sound(private val context: Context, val window: Window) {
 
     private fun load() {
         val picks = settings.picks
-        // submit, not execute: even an Error stays in the Future instead of killing the lock's process.
+        // Throwable, so loaded() always runs and loadingFiles cannot stay true, even after an Error.
         loader.submit(
             Runnable {
                 val list = try {
                     playlist(context, picks)
-                } catch (_: Exception) {
+                } catch (_: Throwable) {
                     emptyList()
                 }
                 main.post { guarded(SoundSource.FILES) { loaded(list) } }
