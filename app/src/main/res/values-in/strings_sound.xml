@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sound_panel_open">Suara</string>
+    <string name="sound_panel_not_ready">Suara belum siap. Coba lagi sebentar.</string>
+    <string name="sound_panel_files">File sendiri</string>
+    <string name="sound_panel_ambience">Ambience</string>
+    <string name="sound_panel_noise">Noise</string>
+    <string name="sound_panel_track">Diputar: %1$s</string>
+    <string name="sound_panel_loading">Memuat file…</string>
+    <string name="sound_panel_play">Putar</string>
+    <string name="sound_panel_pause">Jeda</string>
+    <string name="sound_panel_play_named">Putar %1$s</string>
+    <string name="sound_panel_pause_named">Jeda %1$s</string>
+    <string name="sound_panel_next">Berikutnya</string>
+    <string name="sound_panel_repeat_off">Ulang: mati</string>
+    <string name="sound_panel_repeat_all">Ulang: semua</string>
+    <string name="sound_panel_repeat_one">Ulang: satu</string>
+    <string name="sound_panel_internet">Memakai internet.</string>
+    <string name="sound_panel_no_ambience">Ambience belum tersedia.</string>
+    <string name="sound_panel_volume">Volume %1$s</string>
+    <string name="sound_trouble_no_files">Belum ada file. Pilih di app, menu Suara belajar, di luar sesi.</string>
+    <string name="sound_trouble_files_unreadable">File yang dipilih tidak bisa dibuka. Pilih lagi di luar sesi.</string>
+    <string name="sound_trouble_ambience">Ambience tidak bisa dimuat. Periksa internet, lalu coba lagi.</string>
+    <string name="sound_trouble_noise">Noise tidak bisa diputar.</string>
+    <string name="sound_trouble_focus">Suara lain sedang diputar, misalnya panggilan. Coba lagi nanti.</string>
+</resources>

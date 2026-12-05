@@ -201,6 +201,7 @@ private fun LockScreen(
     // The open browser and its start address, kept when leaving so Home and back finds the page again.
     var browsing by remember { mutableStateOf<Pair<Window, String>?>(null) }
     var playing by remember { mutableStateOf<Pair<Window, YouTubeDecision>?>(null) }
+    var sounding by remember { mutableStateOf<Window?>(null) }
     // Reread every second while shown: the service, an alarm or the clock may have changed the session.
     LifecycleResumeEffect(Unit) {
         val ticker = scope.launch {
@@ -218,6 +219,11 @@ private fun LockScreen(
         onPauseOrDispose { ticker.cancel() }
     }
     val s = session ?: return
+    // The video wins: a WebView cannot be relied on to ask for audio focus, and sound is not resumed after.
+    val startVideo = { item: YouTubeDecision ->
+        LockService.pauseSound()
+        playing = s.running.window to item
+    }
     if (exitingFor == s.running.window) {
         ExitScreen(
             intention = s.intention,
@@ -244,10 +250,14 @@ private fun LockScreen(
             // The player takes the browser's place, and its button leads back to the lock.
             onPlay = {
                 browsing = null
-                playing = s.running.window to it
+                startVideo(it)
             },
             onClose = { browsing = null },
         )
+        return
+    }
+    if (sounding == s.running.window) {
+        SoundPanel(onClose = { sounding = null })
         return
     }
     val subject = s.subject.ifBlank { stringResource(R.string.session_untitled) }
@@ -277,7 +287,10 @@ private fun LockScreen(
         AppRow(stringResource(R.string.lock_always_open), always, open)
         AppRow(stringResource(R.string.lock_session_apps), sessionApps, open)
         WebRow(s.web) { browsing = s.running.window to it }
-        YouTubeRow(s.web.youtube) { playing = s.running.window to it }
+        YouTubeRow(s.web.youtube, startVideo)
+        FilledTonalButton(onClick = { sounding = s.running.window }) {
+            Text(stringResource(R.string.sound_panel_open))
+        }
         Button(onClick = onEmergency) {
             Text(stringResource(R.string.lock_emergency_call))
         }
