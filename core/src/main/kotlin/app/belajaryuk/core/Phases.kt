@@ -4,8 +4,9 @@ import java.time.Duration
 
 data class BreakPlan(val studyMinutes: Int, val breakMinutes: Int) {
     init {
-        require(studyMinutes >= 1) { "studyMinutes must be >= 1, was $studyMinutes" }
-        require(breakMinutes >= 1) { "breakMinutes must be >= 1, was $breakMinutes" }
+        val bounds = CoreConfig.MIN_PHASE_MINUTES..CoreConfig.MAX_PHASE_MINUTES
+        require(studyMinutes in bounds) { "studyMinutes must be in $bounds, was $studyMinutes" }
+        require(breakMinutes in bounds) { "breakMinutes must be in $bounds, was $breakMinutes" }
     }
 }
 
@@ -28,4 +29,10 @@ fun phaseAt(total: Duration, plan: BreakPlan?, elapsed: Duration): Phase? {
     } else {
         Phase(PhaseKind.BREAK, minOf(cycle - position, left))
     }
+}
+
+/** Elapsed counts from the window start, so a late start joins the schedule's rhythm and a reboot keeps it. */
+fun sessionPhase(s: RunningSession, plan: BreakPlan?, now: ClockReading): Phase? {
+    val length = Duration.between(s.window.start, s.window.end)
+    return phaseAt(length, plan, length - remaining(s.timing, now))
 }

@@ -39,6 +39,11 @@ object CoreConfig {
     const val INTERRUPTED_AFTER_SECONDS = 120
     const val MAX_EXIT_WAIT_SECONDS = 600
     const val HISTORY_LIMIT = 200
+    const val MIN_PHASE_MINUTES = 1
+    const val MAX_PHASE_MINUTES = 120
+    const val PHASE_TONE_VOLUME = 80 // 0..100 of the media volume
+
+    const val PHASE_TONE_MS = 400
 
     // Oldest WebView major version the YouTube player page is shown on.
     // shortcut: hanya 58 (gagal) dan 124 (jalan) yang diukur; turunkan bila versi di antaranya terbukti jalan
