@@ -25,6 +25,10 @@ import app.belajaryuk.android.data.ActiveSession
 import app.belajaryuk.android.data.Store
 import app.belajaryuk.android.session.Notifications
 import app.belajaryuk.android.session.SessionController
+import app.belajaryuk.android.sound.Sound
+import app.belajaryuk.android.sound.SoundView
+import app.belajaryuk.android.sound.keepSound
+import app.belajaryuk.android.sound.silentView
 import app.belajaryuk.android.system.lockContext
 import app.belajaryuk.android.system.permissionStatus
 import app.belajaryuk.android.system.readClock
@@ -51,6 +55,9 @@ class LockService : Service() {
     private val permissions = PermissionWatch(CoreConfig.PERMISSION_OFF_READINGS)
     private val watchdog = CoverWatchdog(CoreConfig.LOCK_START_LIMIT_POLLS)
     private var overlay: View? = null
+
+    // Made only by a tap on a sound control, never by a start: no autoplay after a restart.
+    private var sound: Sound? = null
 
     // Built once per session and again when apps change: it makes many PackageManager calls.
     private var lockFor: Pair<Any, AllowContext>? = null
@@ -96,6 +103,8 @@ class LockService : Service() {
         // Not alive before this sync, so a sticky restart after the process died is judged by the
         // stored lastSeenRemaining, not counted as completed.
         SessionController(this).sync()
+        // Here too: stop() does nothing while another start is pending, so onDestroy may never come.
+        checkSound()
         alive = true
         handler.removeCallbacks(beat)
         heartbeat()
@@ -107,6 +116,8 @@ class LockService : Service() {
     }
 
     override fun onDestroy() {
+        sound?.release()
+        sound = null
         handler.removeCallbacks(beat)
         handler.removeCallbacks(poll)
         handler.removeCallbacks(phaseTick)
@@ -120,6 +131,7 @@ class LockService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     private fun heartbeat() {
+        checkSound()
         val store = Store(this)
         var session = store.session ?: return
         var left = remaining(session.running.timing, readClock(this))
@@ -145,6 +157,14 @@ class LockService : Service() {
         if (phaseWatch.changed(session.running.window, phase?.kind)) playTone()
         // toMillis() rounds down; one more ms lands the next run past the boundary.
         if (session.breakPlan != null && phase != null) handler.postDelayed(phaseTick, phase.remaining.toMillis() + 1)
+    }
+
+    /** Releases the sound when the session it belongs to is no longer the running one. */
+    private fun checkSound() {
+        if (!keepSound(sound?.window, Store(this).session?.running?.window)) {
+            sound?.release()
+            sound = null
+        }
     }
 
     /** On the media volume, which the session's Do Not Disturb lets through. */
@@ -273,6 +293,33 @@ class LockService : Service() {
         /** Looks at the phase now; nothing without the service. */
         fun checkPhase() {
             instance?.phaseTick()
+        }
+
+        /** For commands, on the main thread: made for the running session on first use; null without service or session. */
+        fun sound(): Sound? {
+            val service = instance ?: return null
+            service.checkSound()
+            val session = Store(service).session ?: return null
+            service.sound?.let { return it }
+            return try {
+                Sound(service, session.running.window).also { service.sound = it }
+            } catch (_: RuntimeException) {
+                // Sound trouble never reaches the lock: the panel says sound is not ready.
+                null
+            }
+        }
+
+        /** For the panel, on the main thread: what plays now, or the stored choices; never makes a [Sound]. */
+        fun soundView(): SoundView? {
+            val service = instance ?: return null
+            service.checkSound()
+            if (Store(service).session == null) return null
+            return service.sound?.view() ?: silentView(service)
+        }
+
+        /** Pauses everything, not resumed later; never makes a [Sound]. */
+        fun pauseSound() {
+            instance?.sound?.pauseAll()
         }
 
         /** True once the service has run its first sync in this process. */
