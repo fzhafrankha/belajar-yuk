@@ -197,7 +197,13 @@ class Sound(private val context: Context, val window: Window) {
             if (!loadingFiles) load()
             return false
         }
-        val player = files ?: StreamPlayer(context, C.WAKE_MODE_LOCAL, ::filesError) { failuresInRow = 0 }.also {
+        val player = files ?: StreamPlayer(
+            context,
+            C.WAKE_MODE_LOCAL,
+            onError = ::filesError,
+            onPlaying = { failuresInRow = 0 },
+            onEnded = ::filesEnded,
+        ).also {
             files = it
             it.setItems(list.map(Track::uri), settings.repeat)
         }
@@ -242,11 +248,23 @@ class Sound(private val context: Context, val window: Window) {
         }
     }
 
+    /**
+     * The list ran out with repeat off: FILES leaves the board, waiting-for-focus included, so a focus
+     * gain or another source's tap never replays it. Only a tap on Play starts it again, from item 1.
+     */
+    private fun filesEnded() = guarded(SoundSource.FILES) {
+        if (SoundSource.FILES in started) changeBoard(board.pause(SoundSource.FILES))
+    }
+
     private fun startAmbience(): Boolean {
         val item = ambience.firstOrNull { it.id == settings.ambience } ?: ambience.firstOrNull() ?: return false
-        val player = stream ?: StreamPlayer(context, C.WAKE_MODE_NETWORK, {
-            guarded(SoundSource.AMBIENCE) { fail(SoundSource.AMBIENCE, SoundTrouble.AMBIENCE_FAILED) }
-        }) {}.also { stream = it }
+        // No onEnded: with RepeatMode.ONE the recording never ends.
+        val player = stream ?: StreamPlayer(
+            context,
+            C.WAKE_MODE_NETWORK,
+            onError = { guarded(SoundSource.AMBIENCE) { fail(SoundSource.AMBIENCE, SoundTrouble.AMBIENCE_FAILED) } },
+            onPlaying = {},
+        ).also { stream = it }
         if (streamUrl != item.url) {
             // ONE: the recording loops, whatever the files' repeat mode.
             player.setItems(listOf(item.url), RepeatMode.ONE)

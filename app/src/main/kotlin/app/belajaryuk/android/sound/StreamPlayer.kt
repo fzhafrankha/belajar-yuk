@@ -13,7 +13,14 @@ import app.belajaryuk.core.RepeatMode
  * One ExoPlayer for files or an ambience stream. Audio focus and unplugged headphones are left to
  * SoundFocus, so ExoPlayer handles neither. Call everything on the main thread.
  */
-class StreamPlayer(context: Context, wakeMode: Int, private val onError: () -> Unit, private val onPlaying: () -> Unit) {
+class StreamPlayer(
+    context: Context,
+    wakeMode: Int,
+    private val onError: () -> Unit,
+    private val onPlaying: () -> Unit,
+    // Reached only with repeat off, after the last item.
+    private val onEnded: () -> Unit = {},
+) {
     private val player = ExoPlayer.Builder(context)
         .setAudioAttributes(
             AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(),
@@ -30,6 +37,10 @@ class StreamPlayer(context: Context, wakeMode: Int, private val onError: () -> U
 
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
                     if (isPlaying) guarded(onPlaying)
+                }
+
+                override fun onPlaybackStateChanged(playbackState: Int) {
+                    if (playbackState == Player.STATE_ENDED) guarded(onEnded)
                 }
             },
         )
