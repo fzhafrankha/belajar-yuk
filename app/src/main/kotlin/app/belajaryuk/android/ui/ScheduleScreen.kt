@@ -47,6 +47,8 @@ import app.belajaryuk.android.R
 import app.belajaryuk.android.data.Codec
 import app.belajaryuk.android.data.Schedule
 import app.belajaryuk.android.data.Store
+import app.belajaryuk.android.quiz.loadQuiz
+import app.belajaryuk.android.quiz.suggestionFor
 import app.belajaryuk.android.session.ScheduleChange
 import app.belajaryuk.android.session.SessionController
 import app.belajaryuk.core.CoreConfig
@@ -143,6 +145,14 @@ fun ScheduleScreen(scheduleId: String?, onDone: () -> Unit, onSetup: () -> Unit)
     var picking by rememberSaveable { mutableStateOf(false) }
     var webText by rememberSaveable { mutableStateOf(Codec.encodeWeb(old?.web ?: WebAllow())) }
     var editingWeb by rememberSaveable { mutableStateOf(false) }
+    val quiz = remember { loadQuiz(context) }
+    // Only a new schedule starts from the quiz suggestion: an existing one keeps its choice, even none.
+    var technique by rememberSaveable {
+        mutableStateOf(if (old != null) old.technique else suggestionFor(quiz, Store(context).quizAnswers)?.main?.id)
+    }
+    val plan = old?.breakPlan ?: quiz.technique(technique)?.breakPlan
+    var studyText by rememberSaveable { mutableStateOf(plan?.studyMinutes?.toString().orEmpty()) }
+    var restText by rememberSaveable { mutableStateOf(plan?.breakMinutes?.toString().orEmpty()) }
     var pickingTime by rememberSaveable { mutableStateOf(false) }
     var confirmingDelete by rememberSaveable { mutableStateOf(false) }
     var savedOff by rememberSaveable { mutableStateOf(false) }
@@ -150,6 +160,8 @@ fun ScheduleScreen(scheduleId: String?, onDone: () -> Unit, onSetup: () -> Unit)
     val frozen by rememberPolled { id in SessionController(context).frozenSchedules() }
     val start = LocalTime.ofSecondOfDay(startMinute * 60L)
     val web = remember(webText) { Codec.decodeWeb(webText) }
+    val breakPlan = breakPlanFrom(quiz.technique(technique), studyText, restText)
+    val planOk = quiz.technique(technique)?.breakPlan == null || breakPlan != null
 
     if (picking) {
         AppPicker(apps, { apps = ArrayList(it) }, onDone = { picking = false })
@@ -230,6 +242,13 @@ fun ScheduleScreen(scheduleId: String?, onDone: () -> Unit, onSetup: () -> Unit)
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
         )
+        TechniqueField(
+            technique, studyText, restText,
+            enabled = !frozen,
+            onTechnique = { technique = it },
+            onStudy = { studyText = it },
+            onRest = { restText = it },
+        )
         OutlinedTextField(
             intention,
             { intention = it },
@@ -256,7 +275,7 @@ fun ScheduleScreen(scheduleId: String?, onDone: () -> Unit, onSetup: () -> Unit)
                 val time = ScheduleTime(id, days.map(DayOfWeek::of).toSet(), start, minutes ?: 0)
                 val draft = Schedule(
                     ScheduleState(time, Instant.EPOCH, null),
-                    subject.trim(), intention.trim(), apps.toSet(), web,
+                    subject.trim(), intention.trim(), apps.toSet(), web, technique, breakPlan,
                 )
                 when (val change = SessionController(context).saveSchedule(draft)) {
                     is ScheduleChange.Applied -> if (change.switchedOff) savedOff = true else onDone()
@@ -264,7 +283,7 @@ fun ScheduleScreen(scheduleId: String?, onDone: () -> Unit, onSetup: () -> Unit)
                 }
             },
             Modifier.fillMaxWidth(),
-            enabled = !frozen,
+            enabled = !frozen && planOk,
         ) { Text(stringResource(R.string.schedule_save)) }
         OutlinedButton(onDone, Modifier.fillMaxWidth()) { Text(stringResource(R.string.start_now_cancel)) }
         if (old != null) {

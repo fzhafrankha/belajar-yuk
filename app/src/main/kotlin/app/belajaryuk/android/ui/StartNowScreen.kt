@@ -37,14 +37,16 @@ import androidx.compose.ui.unit.dp
 import app.belajaryuk.android.R
 import app.belajaryuk.android.data.Codec
 import app.belajaryuk.android.data.Store
+import app.belajaryuk.android.quiz.loadQuiz
+import app.belajaryuk.android.quiz.suggestionFor
 import app.belajaryuk.core.BreakPlan
 import app.belajaryuk.core.CoreConfig
 import app.belajaryuk.core.WebAllow
 import app.belajaryuk.core.intentionMatches
 
 /**
- * [onStart] returns null once the session started, else the string saying why not. The allow lists are
- * copied from a schedule or built here.
+ * [onStart] returns null once the session started, else the string saying why not. The allow lists and
+ * the technique are copied from a schedule or chosen here.
  */
 @Composable
 fun StartNowScreen(
@@ -69,6 +71,16 @@ fun StartNowScreen(
     var subject by rememberSaveable { mutableStateOf("") }
     var intention by rememberSaveable { mutableStateOf("") }
     var minutesText by rememberSaveable { mutableStateOf(CoreConfig.DEFAULT_NOW_MINUTES.toString()) }
+    val quiz = remember { loadQuiz(context) }
+    var technique by rememberSaveable { mutableStateOf(suggestionFor(quiz, Store(context).quizAnswers)?.main?.id) }
+    var studyText by rememberSaveable {
+        mutableStateOf(quiz.technique(technique)?.breakPlan?.studyMinutes?.toString().orEmpty())
+    }
+    var restText by rememberSaveable {
+        mutableStateOf(quiz.technique(technique)?.breakPlan?.breakMinutes?.toString().orEmpty())
+    }
+    val breakPlan = breakPlanFrom(quiz.technique(technique), studyText, restText)
+    val planOk = quiz.technique(technique)?.breakPlan == null || breakPlan != null
     var failure by rememberSaveable { mutableStateOf<Int?>(null) }
     val intentionOk = intentionMatches(intention, intention)
     val minutes = minutesText.toIntOrNull()?.takeIf { it in CoreConfig.MIN_DURATION_MINUTES..CoreConfig.MAX_DURATION_MINUTES }
@@ -119,16 +131,28 @@ fun StartNowScreen(
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
         )
+        TechniqueField(
+            technique, studyText, restText,
+            enabled = true,
+            onTechnique = { technique = it },
+            onStudy = { studyText = it },
+            onRest = { restText = it },
+        )
         Text(pluralStringResource(R.plurals.apps_allowed_count, apps.size, apps.size), style = MaterialTheme.typography.titleMedium)
         if (schedules.isNotEmpty()) {
             Text(stringResource(R.string.start_now_copy), color = MaterialTheme.colorScheme.onSurfaceVariant)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (s in schedules) {
                     FilterChip(
-                        selected = apps.toSet() == s.allowedApps && web == s.web,
+                        selected = apps.toSet() == s.allowedApps && web == s.web &&
+                            technique == s.technique && breakPlan == s.breakPlan,
                         onClick = {
                             apps = ArrayList(s.allowedApps)
                             webText = Codec.encodeWeb(s.web)
+                            technique = s.technique
+                            val plan = s.breakPlan ?: quiz.technique(s.technique)?.breakPlan
+                            studyText = plan?.studyMinutes?.toString().orEmpty()
+                            restText = plan?.breakMinutes?.toString().orEmpty()
                         },
                         label = { Text(s.subject.ifBlank { stringResource(R.string.session_untitled) }) },
                     )
@@ -148,9 +172,9 @@ fun StartNowScreen(
         }
         Spacer(Modifier.height(4.dp))
         Button(
-            { failure = onStart(subject, intention, checkNotNull(minutes), apps.toSet(), web, null) },
+            { failure = onStart(subject, intention, checkNotNull(minutes), apps.toSet(), web, breakPlan) },
             Modifier.fillMaxWidth(),
-            enabled = intentionOk && minutes != null,
+            enabled = intentionOk && minutes != null && planOk,
         ) { Text(stringResource(R.string.start_now_start)) }
         OutlinedButton(onBack, Modifier.fillMaxWidth()) { Text(stringResource(R.string.start_now_cancel)) }
     }

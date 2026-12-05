@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="technique_title">Teknik belajar</string>
+    <string name="technique_none">Tanpa teknik</string>
+    <string name="technique_study_minutes">Menit belajar</string>
+    <string name="technique_break_minutes">Menit istirahat</string>
+    <string name="technique_break_note">Istirahat terhitung di dalam lama sesi. Kunci tetap menyala saat istirahat.</string>
+</resources>
