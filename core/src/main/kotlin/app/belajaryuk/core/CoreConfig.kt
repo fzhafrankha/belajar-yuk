@@ -47,6 +47,18 @@ object CoreConfig {
     // The tone starts late: releasing at exactly its length may clip its end.
     const val PHASE_TONE_RELEASE_MARGIN_MS = 200
 
+    // Study sound. Proposals, not yet confirmed by the spec; volumes are 0..100.
+    const val DEFAULT_FILE_VOLUME = 70
+    const val DEFAULT_AMBIENCE_VOLUME = 50
+    const val DEFAULT_NOISE_VOLUME = 40
+    const val MAX_AUDIO_PICKS = 20
+    const val MAX_FOLDER_TRACKS = 500
+
+    const val NOISE_SAMPLE_RATE = 44_100
+    const val NOISE_CHUNK_MS = 100 // samples generated per write
+    const val NOISE_BUFFER_MS = 400 // AudioTrack buffer, at least the platform minimum
+    const val SOUND_WAKE_LOCK_MARGIN_MS = 60_000L
+
     // Oldest WebView major version the YouTube player page is shown on.
     // shortcut: hanya 58 (gagal) dan 124 (jalan) yang diukur; turunkan bila versi di antaranya terbukti jalan
     const val MIN_WEBVIEW_MAJOR = 124
