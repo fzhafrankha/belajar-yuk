@@ -49,7 +49,7 @@ Tiga dari enam bagian sudah selesai dan digabung; rencana rinci ditulis per bagi
 | 5. Suara | File sendiri, ambience online, noise; tetap jalan saat layar mati | Belum mulai | |
 | 6. Rilis Google Play | Akun developer, uji tertutup, kebijakan privasi, formulir keamanan data | Ditunda | Diputuskan 2026-12-04: belum diunggah ke Google Play. Syaratnya dicek ulang sebelum rilis |
 
-Rincian perilaku tiap fitur ada di [spec tahap 1](specs/2026-12-03-belajar-yuk-android-tahap1-design.md). Tes terakhir di `main` pada 2026-12-04: 168 tes lulus, dijalankan lokal, tanpa CI. Di cabang `tahap1-bagian3` pada 2026-12-05, sesudah perbaikan review akhir: 202 tes unit dan 4 tes perangkat (di emulator Android 15 dan Android 8) lulus, lint 0 error.
+Rincian perilaku tiap fitur ada di [spec tahap 1](specs/2026-12-03-belajar-yuk-android-tahap1-design.md). Tes terakhir pada 2026-12-05, kode yang sama dengan `main` sesudah PR #3: 202 tes unit dan 4 tes perangkat (di emulator Android 15 dan Android 8) lulus, lint 0 error, dijalankan lokal, tanpa CI.
 
 ## Yang masih terbuka dari bagian 3
 
