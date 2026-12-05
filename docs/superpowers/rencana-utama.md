@@ -44,7 +44,7 @@ Dua dari enam bagian sudah digabung dan bagian ketiga menunggu penggabungan; ren
 | --- | --- | --- | --- |
 | 1. Fondasi | Kerangka proyek, uji coba kecil, logika inti beserta tesnya | Selesai | [Rencana](plans/2026-12-03-belajar-yuk-tahap1-bagian1-fondasi.md), PR #1 |
 | 2. Mesin sesi dan kunci | Jadwal, izin, Jangan Ganggu, restart, berhenti lebih awal, layar, dua bahasa | Selesai | [Rencana](plans/2026-12-04-belajar-yuk-tahap1-bagian2-kunci.md), [PR #2](https://github.com/fzhafrankha/belajar-yuk/pull/2) |
-| 3. Browser belajar dan YouTube | Situs yang diizinkan, Google bila dipilih, video dan playlist di pemutar resmi, versi WebView minimum | Diverifikasi di emulator, belum digabung | [Rencana](plans/2026-12-04-belajar-yuk-tahap1-bagian3-browser.md), [hasil uji](notes/2026-12-uji-bagian3.md), [catatan bawaan](notes/2026-12-bawaan-bagian-2-3.md) |
+| 3. Browser belajar dan YouTube | Situs yang diizinkan, Google bila dipilih, video dan playlist di pemutar resmi, versi WebView minimum | Diverifikasi di emulator, belum digabung | [Rencana](plans/2026-12-04-belajar-yuk-tahap1-bagian3-browser.md), [hasil uji](notes/2026-12-uji-bagian3.md), [catatan bawaan](notes/2026-12-bawaan-bagian-2-3.md), [belum dikerjakan](notes/2026-12-bawaan-bagian-3-4.md) |
 | 4. Kuis dan jeda istirahat | 12 pertanyaan, rekomendasi teknik, fase belajar dan istirahat di layar | Belum mulai | Isi kuis diperiksa pemilik proyek dulu (masih usul) |
 | 5. Suara | File sendiri, ambience online, noise; tetap jalan saat layar mati | Belum mulai | |
 | 6. Rilis Google Play | Akun developer, uji tertutup, kebijakan privasi, formulir keamanan data | Ditunda | Diputuskan 2026-12-04: belum diunggah ke Google Play. Syaratnya dicek ulang sebelum rilis |
