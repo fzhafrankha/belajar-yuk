@@ -4,7 +4,7 @@ Per 2026-12-05. Status bagian di berkas ini diperbarui manual.
 
 ## Posisi sekarang
 
-Tahap 1 bagian 1 dan 2 sudah selesai dan digabung ke `main`; bagian 3 (browser belajar dan YouTube) selesai dikerjakan di cabang `tahap1-bagian3`, belum digabung.
+Tahap 1 bagian 1 sampai 3 sudah selesai dan digabung ke `main`; bagian 4 (kuis dan jeda istirahat) sedang direncanakan.
 
 Belajar Yuk! adalah app yang mengunci HP selama sesi belajar, pada jadwal dan durasi yang ditentukan pengguna. App ini juga membantu memilih teknik belajar dan menyediakan suara untuk konsentrasi. Sasarannya pengguna umum di seluruh dunia, dalam bahasa Indonesia dan Inggris.
 
@@ -38,13 +38,13 @@ iPhone tidak termasuk rencana.
 
 ## Enam bagian tahap 1
 
-Dua dari enam bagian sudah digabung dan bagian ketiga menunggu penggabungan; rencana rinci ditulis per bagian, sebelum bagian itu dikerjakan.
+Tiga dari enam bagian sudah selesai dan digabung; rencana rinci ditulis per bagian, sebelum bagian itu dikerjakan.
 
 | Bagian | Isi | Status | Catatan |
 | --- | --- | --- | --- |
 | 1. Fondasi | Kerangka proyek, uji coba kecil, logika inti beserta tesnya | Selesai | [Rencana](plans/2026-12-03-belajar-yuk-tahap1-bagian1-fondasi.md), PR #1 |
 | 2. Mesin sesi dan kunci | Jadwal, izin, Jangan Ganggu, restart, berhenti lebih awal, layar, dua bahasa | Selesai | [Rencana](plans/2026-12-04-belajar-yuk-tahap1-bagian2-kunci.md), [PR #2](https://github.com/fzhafrankha/belajar-yuk/pull/2) |
-| 3. Browser belajar dan YouTube | Situs yang diizinkan, Google bila dipilih, video dan playlist di pemutar resmi, versi WebView minimum | Diverifikasi di emulator, belum digabung | [Rencana](plans/2026-12-04-belajar-yuk-tahap1-bagian3-browser.md), [hasil uji](notes/2026-12-uji-bagian3.md), [catatan bawaan](notes/2026-12-bawaan-bagian-2-3.md), [belum dikerjakan](notes/2026-12-bawaan-bagian-3-4.md) |
+| 3. Browser belajar dan YouTube | Situs yang diizinkan, Google bila dipilih, video dan playlist di pemutar resmi, versi WebView minimum | Selesai (diuji di emulator, belum di HP asli) | [Rencana](plans/2026-12-04-belajar-yuk-tahap1-bagian3-browser.md), [hasil uji](notes/2026-12-uji-bagian3.md), [catatan bawaan](notes/2026-12-bawaan-bagian-2-3.md), [belum dikerjakan](notes/2026-12-bawaan-bagian-3-4.md), [PR #3](https://github.com/fzhafrankha/belajar-yuk/pull/3) |
 | 4. Kuis dan jeda istirahat | 12 pertanyaan, rekomendasi teknik, fase belajar dan istirahat di layar | Belum mulai | Isi kuis diperiksa pemilik proyek dulu (masih usul) |
 | 5. Suara | File sendiri, ambience online, noise; tetap jalan saat layar mati | Belum mulai | |
 | 6. Rilis Google Play | Akun developer, uji tertutup, kebijakan privasi, formulir keamanan data | Ditunda | Diputuskan 2026-12-04: belum diunggah ke Google Play. Syaratnya dicek ulang sebelum rilis |
