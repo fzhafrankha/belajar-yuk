@@ -6,6 +6,7 @@ import java.time.ZoneId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 
 class PhasesTest {
@@ -46,10 +47,13 @@ class PhasesTest {
         assertEquals(Phase(PhaseKind.STUDY, m(15)), sessionPhase(session(now, m(50)), pomodoro, now))
     }
     @Test fun rebootKeepsThePhase() {
-        // After a reboot at 20:00, reconcile re-anchors the timing to the new reading.
-        val running = session(ClockReading(at("20:00"), 5_000, 2), m(30))
-        assertEquals(Phase(PhaseKind.STUDY, m(25)), sessionPhase(running, pomodoro, ClockReading(at("20:00"), 5_000, 2)))
-        assertEquals(Phase(PhaseKind.BREAK, m(5)), sessionPhase(running, pomodoro, ClockReading(at("20:25"), 1_505_000, 2)))
+        val started = session(ClockReading(at("19:30"), 0, 1), m(60))
+        val afterBoot = ClockReading(at("19:50"), 5_000, 2)
+        val step = reconcile(started, emptyList(), afterBoot, ZoneId.of("Asia/Jakarta"))
+        val running = assertIs<SessionStep.Keep>(step).session
+        assertEquals(Phase(PhaseKind.STUDY, m(5)), sessionPhase(running, pomodoro, afterBoot))
+        val later = ClockReading(at("19:56"), 5_000 + m(6).toMillis(), 2)
+        assertEquals(Phase(PhaseKind.BREAK, m(4)), sessionPhase(running, pomodoro, later))
     }
     @Test fun noPlanIsOneStudyPhaseAndEndIsNull() {
         val running = session(ClockReading(at("19:30"), 0, 1), m(60))
