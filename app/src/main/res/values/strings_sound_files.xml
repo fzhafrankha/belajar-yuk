@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sound_files_title">Study sound</string>
+    <string name="sound_files_intro">Choose audio files or a folder here. During a session, play them from the lock screen.</string>
+    <string name="sound_pick_files">Choose files</string>
+    <string name="sound_pick_folder">Choose a folder</string>
+    <string name="sound_pick_locked">Files can be chosen again after the session.</string>
+    <string name="sound_pick_full">Up to %1$d items. Remove one first.</string>
+    <string name="sound_pick_refused">%1$d could not be added.</string>
+    <string name="sound_pick_unreadable">Cannot be opened any more</string>
+    <string name="sound_files_empty">No files chosen.</string>
+    <string name="sound_folder_named">Folder: %1$s</string>
+</resources>

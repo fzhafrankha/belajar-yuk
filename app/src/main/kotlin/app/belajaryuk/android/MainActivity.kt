@@ -41,6 +41,7 @@ import app.belajaryuk.android.ui.QuizScreen
 import app.belajaryuk.android.ui.ScheduleScreen
 import app.belajaryuk.android.ui.SettingsScreen
 import app.belajaryuk.android.ui.SetupScreen
+import app.belajaryuk.android.ui.SoundScreen
 import app.belajaryuk.android.ui.StartNowScreen
 import app.belajaryuk.android.ui.WelcomeScreen
 import app.belajaryuk.android.ui.localized
@@ -54,6 +55,7 @@ sealed interface Screen {
     data class Edit(val scheduleId: String?) : Screen
     data object Settings : Screen
     data object Quiz : Screen
+    data object Sound : Screen
     data class Done(val entry: HistoryEntry) : Screen
 }
 
@@ -67,7 +69,7 @@ fun Screen.toSaved(): String = when (this) {
 fun screenFromSaved(saved: String): Screen = when {
     saved == "Edit" -> Screen.Edit(null)
     saved.startsWith("Edit:") -> Screen.Edit(saved.removePrefix("Edit:"))
-    else -> listOf(Screen.Welcome, Screen.Setup, Screen.StartNow, Screen.Settings, Screen.Quiz)
+    else -> listOf(Screen.Welcome, Screen.Setup, Screen.StartNow, Screen.Settings, Screen.Quiz, Screen.Sound)
         .firstOrNull { it.toString() == saved } ?: Screen.Home
 }
 
@@ -190,6 +192,7 @@ class MainActivity : ComponentActivity() {
                                 onBack = { screen = Screen.Home },
                             )
                             Screen.Quiz -> QuizScreen(onDone = { screen = Screen.Home })
+                            Screen.Sound -> SoundScreen(onBack = { screen = Screen.Home })
                             Screen.Home -> HomeScreen(
                                 onNew = { screen = Screen.Edit(null) },
                                 onEdit = { screen = Screen.Edit(it) },
@@ -197,6 +200,7 @@ class MainActivity : ComponentActivity() {
                                 onSetup = { screen = Screen.Setup },
                                 onSettings = { screen = Screen.Settings },
                                 onQuiz = { screen = Screen.Quiz },
+                                onSound = { screen = Screen.Sound },
                             )
                         }
                     }
