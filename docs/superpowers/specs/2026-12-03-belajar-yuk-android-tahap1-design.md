@@ -202,7 +202,7 @@ Temuan:
 - Pemutar YouTube di kunci tidak bisa diandalkan meminta fokus audio, jadi membuka pemutar menjeda semua suara dan tidak melanjutkannya.
 - Ambience tanpa cache diunduh ulang tiap putaran (diukur: sekitar 10 MB tiap putaran WAV 54 detik, kira-kira 11 MB per menit).
 - Saat offline, bagian ambience tidak dinonaktifkan: sesudah Putar, panel menulis bahwa ambience tidak bisa dimuat, dan Putar bisa diketuk lagi.
-- Di Android 8, sesudah panggilan masuk volume file dan ambience kembali ke penuh, tidak mengikuti slider (gagal uji pada `bbc7e43`).
+- Di Android 8, sesudah panggilan masuk volume file dan ambience kembali ke penuh, tidak mengikuti slider (gagal uji pada `bbc7e43`). Diperbaiki: volume ditulis ulang, sekali lagi 500 ms sesudah fokus audio kembali; lulus di emulator untuk file pada `05cb6d9`, ambience tidak diuji ulang. Sisa dari bagian 5: [catatan bawaan](../notes/2026-12-bawaan-bagian-5.md).
 - Ambience Ogg belum pernah berhasil diputar: item uji Ogg dijawab server 416 lalu 429.
 
 Keputusan pembangun, semuanya **(usul)** dan bisa kamu batalkan:

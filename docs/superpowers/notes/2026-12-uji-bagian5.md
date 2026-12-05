@@ -2,14 +2,16 @@
 
 Dijalankan 5 Desember 2026 di cabang `tahap1-bagian5` (belum digabung saat diuji), kode pada `bbc7e43`. **Semua hasil berasal dari emulator tanpa layar** (`BelajarYuk_API_35` Android 15 dan `BelajarYuk_API_26` Android 8, satu per satu). **Tidak ada uji di HP asli: pemilik memilih melewatinya untuk sekarang.** Kode produk dan tes tidak diubah. Review akhir cabang berjalan bersamaan dengan uji ini; bila ada perbaikan sesudahnya, hasil di sini berlaku untuk `bbc7e43`.
 
+**Uji ulang sesudah perbaikan** (5 Desember 2026, kode `05cb6d9`): hanya baris 1 (tes, build, lint), baris 39 (Android 8, dan langkah yang sama di Android 15), dan bagian slider dari baris 16 (Android 15) yang dijalankan lagi. **Semua baris lain masih berlaku untuk `bbc7e43`**, termasuk tes perangkat (baris 3 dan 4). Perbaikannya mengubah pemutar suara (`StreamPlayer`, `NoisePlayer`, `Sound`) dan satu angka di `CoreConfig`. Rincian di [baris 39](#gagal-baris-39); yang masih terbuka di [catatan bawaan](2026-12-bawaan-bagian-5.md).
+
 ## Kesimpulan
 
 - Pilih file, putar file, ambience WAV, noise, gabungan ketiganya, jeda saat panggilan dan pemutar YouTube, pelepasan di akhir sesi, restart, dan pembaruan di atas data lama berjalan seperti di rencana pada kasus yang diuji.
-- Satu **GAGAL**: di Android 8, sesudah panggilan masuk, volume file dan ambience kembali ke penuh, bukan ke nilai slider ([baris 39](#gagal-baris-39)).
+- Satu **GAGAL** pada `bbc7e43`: di Android 8, sesudah panggilan masuk, volume file dan ambience kembali ke penuh, bukan ke nilai slider. Sudah diperbaiki dan **LULUS** diuji ulang untuk file pada `05cb6d9`; ambience tidak diuji ulang ([baris 39](#gagal-baris-39)).
 - **Apakah ada suara yang terdengar tidak diketahui.** Yang diperiksa hanya trek audio, volumenya, fokus, dan wake lock.
 - **Ambience Ogg belum pernah berhasil diputar.** Satu-satunya item Ogg yang dicoba dijawab 416 lalu 429 oleh server (di bawah).
 
-Jumlah baris: 37 LULUS, 1 GAGAL, 9 TIDAK DIUJI.
+Jumlah baris: 38 LULUS, 0 GAGAL, 9 TIDAK DIUJI. Sebelum perbaikan baris 39 (`bbc7e43`): 37 LULUS, 1 GAGAL, 9 TIDAK DIUJI.
 
 ## Yang tidak bisa ditunjukkan emulator
 
@@ -38,7 +40,7 @@ Tiga nada uji WAV 20 detik (440, 550, 660 Hz) dibuat sendiri dan hanya disalin k
 
 | # | Uji | Hasil |
 |---|---|---|
-| 1 | `:core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --rerun-tasks` | **LULUS**: 278 tes unit (134 `core`, 144 `app`), 0 gagal, 0 dilewati; lint 0 error, 30 peringatan |
+| 1 | `:core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --rerun-tasks` | **LULUS**: 278 tes unit (134 `core`, 144 `app`), 0 gagal, 0 dilewati; lint 0 error, 30 peringatan. Pada `05cb6d9` (tanpa `--rerun-tasks`): 279 tes (134 `core`, 145 `app`), 0 gagal; lint 0 error, 30 peringatan |
 | 2 | Izin gabungan APK (`aapt2 dump permissions`) | **LULUS**: tepat 13 baris di bawah |
 | 3 | `:app:connectedDebugAndroidTest`, Android 15 | **LULUS**: 4 tes |
 | 4 | `:app:connectedDebugAndroidTest`, Android 8 | **LULUS**: 4 tes |
@@ -107,10 +109,12 @@ uses-permission: android.permission.ACCESS_NETWORK_STATE
 | 36 | Jangan Ganggu prioritas (global) menyala, trek tetap jalan | **LULUS** |
 | 37 | Sesi 7 menit Pomodoro 2/1: empat bunyi fase saat suara belajar jalan | **LULUS** |
 | 38 | Panggilan emulator: file dan ambience jeda saat berdering, semua lanjut sesudahnya | **LULUS** |
-| 39 | Volume sesudah panggilan sama dengan slider | **GAGAL** |
+| 39 | Volume sesudah panggilan sama dengan slider | **LULUS** pada `05cb6d9` untuk file (**GAGAL** pada `bbc7e43`) |
 | 40 | Akhir sesi: tidak ada trek app, wake lock, atau fokus; Jangan Ganggu mati | **LULUS** |
 
 ### GAGAL, baris 39
+
+Temuan asli pada `bbc7e43`. Hasil sesudah perbaikan ada di bawahnya.
 
 Langkah (Android 8, `BelajarYuk_API_26`):
 
@@ -122,6 +126,29 @@ Langkah (Android 8, `BelajarYuk_API_26`):
 Yang terjadi: trek file dan ambience menjadi **0 dB (penuh)**, sedangkan nilai tersimpan dan slider tidak berubah. Jeda lalu Putar tidak memulihkannya. Menggeser slider memulihkan (file -13 dB), dan panggilan berikutnya mengulang masalah yang sama. Noise tidak terpengaruh (tetap -16 dB). Di Android 15 volume file tetap sesudah panggilan; ambience tidak diuji dengan panggilan di Android 15.
 
 Dugaan, belum dibuktikan: Android 8 membisukan pemain selama berdering lalu memulihkannya ke volume 1,0 (saat berdering `dumpsys audio` mendaftar pemain app sebagai dibisukan), dan app tidak menulis ulang volumenya.
+
+#### Perbaikan dan uji ulang (`05cb6d9`)
+
+Dari bytecode Media3 1.11.1: `ExoPlayerImpl.setVolume` dan `DefaultAudioSink.setVolume` langsung kembali bila nilainya tidak berubah, jadi menulis ulang volume yang sama tidak pernah sampai ke trek audio. Perbaikannya dua:
+
+- app menulis nilai tetangga dulu, baru nilai sebenarnya;
+- volume file dan ambience ditulis lagi 500 ms sesudah fokus audio kembali (`SOUND_REGAIN_DELAY_MS`).
+
+Langkah di atas diulang di Android 8 dengan file saja, volume trek dibaca 8 detik sesudah panggilan ditutup:
+
+| Kode | Hasil |
+|---|---|
+| Sebelum perbaikan | -6,2 dB menjadi 0 dB; Jeda lalu Putar tetap 0 dB |
+| Hanya nilai tetangga (percobaan, tidak di-commit) | dua panggilan pertama 0 dB, yang ketiga -6,2 dB; dari keadaan 0 dB, Jeda lalu Putar memulihkan ke -6,2 dB |
+| Dengan tulis ulang 500 ms | enam panggilan berturut-turut tetap -6,2 dB |
+| Dengan noise ikut diputar | file -6,2 dB, noise -16 dB sesudah panggilan |
+| Slider file digeser, lalu panggilan | -22 dB sebelum dan sesudah |
+
+Android 15 (`05cb6d9`): satu panggilan, -6,2 dB sebelum dan sesudah; slider file digeser menjadi -22 dB pada trek, dan tetap -22 dB sesudah panggilan berikutnya.
+
+APK uji ulang Android 8 dibangun dari isi kode yang kemudian di-commit sebagai `05cb6d9`.
+
+Batas: ambience tidak diuji ulang (memakai pemutar dan cara tulis volume yang sama; dibaca dari kode). Hasil percobaan tanpa tulis ulang cocok dengan pemulihan oleh sistem yang datang sesudah app melanjutkan pemutaran, tetapi itu tetap dugaan. Jeda 500 ms dipilih, bukan diukur; di HP asli pemulihan bisa datang lebih lambat. Bila datang sesudah pemutaran dilanjutkan, suara bisa penuh sampai tulis ulang itu.
 
 ## TIDAK DIUJI karena butuh HP asli
 
@@ -144,6 +171,8 @@ Dugaan, belum dibuktikan: Android 8 membisukan pemain selama berdering lalu memu
 ## Keadaan emulator sesudah uji
 
 App dicopot dan folder uji dihapus di kedua AVD, mode pesawat dan Jangan Ganggu mati, kedua emulator dimatikan. Selama uji di Android 15, lama tunggu berhenti di app diset 30 detik (hilang bersama data app).
+
+Sesudah uji ulang pada `05cb6d9`, app dicopot dan file uji dihapus lagi di kedua AVD, dan kedua emulator dimatikan.
 
 ## Pemeriksaan HP asli yang masih terbuka
 
