@@ -1,5 +1,6 @@
 package app.belajaryuk.android.data
 
+import app.belajaryuk.core.BreakPlan
 import app.belajaryuk.core.ClockReading
 import app.belajaryuk.core.CoreConfig
 import app.belajaryuk.core.Outcome
@@ -181,6 +182,79 @@ class CodecTest {
         assertEquals(WebAllow(), decoded.web)
         val session = """{"start":0,"end":60000,"startedWall":0,"startedElapsed":0,"bootCount":1,"length":60000,"subject":"s","intention":"i","allowedApps":[],"lastSeenRemaining":60000,"permissionLost":false}"""
         assertEquals(WebAllow(), checkNotNull(Codec.decodeSession(session)).web)
+    }
+
+    @Test
+    fun part3DataStillDecodes() {
+        val web = """"sites":["a.org"],"google":true,"youtube":[]"""
+        val schedules = """[{"id":"a","days":[1],"start":"19:30","duration":60,"enabled":true,"notBefore":0,"subject":"s","intention":"i","allowedApps":["x"],$web}]"""
+        val schedule = Codec.decodeSchedules(schedules).single()
+        val session = checkNotNull(
+            Codec.decodeSession(
+                """{"start":0,"end":60000,"startedWall":0,"startedElapsed":0,"bootCount":1,"length":60000,"subject":"s","intention":"i","allowedApps":[],"lastSeenRemaining":60000,"permissionLost":false,$web}""",
+            ),
+        )
+
+        assertNull(schedule.technique)
+        assertNull(schedule.breakPlan)
+        assertNull(session.breakPlan)
+        assertEquals(WebAllow(setOf("a.org"), true, emptyList()), schedule.web)
+        assertEquals(schedule.web, session.web)
+    }
+
+    @Test
+    fun techniqueAndBreakPlanRoundTrip() {
+        val schedules = listOf(schedule("a").copy(technique = "pomodoro", breakPlan = BreakPlan(25, 5)))
+        val session = session("a").copy(breakPlan = BreakPlan(50, 10))
+
+        assertEquals(schedules, Codec.decodeSchedules(Codec.encodeSchedules(schedules)))
+        assertEquals(session, Codec.decodeSession(Codec.encodeSession(session)))
+    }
+
+    // As raw JSON text, so "x" stays a string and "25" is not coerced.
+    private val badBreakPlans = listOf("""{"study":0,"break":5}""", "\"x\"", """{"study":"25","break":5}""", """{"study":25}""")
+
+    private fun withRaw(encoded: String, field: String) = encoded.removeSuffix("}") + ",$field}"
+
+    @Test
+    fun brokenBreakPlanKeepsTheSchedule() {
+        val good = schedule("a")
+        val encoded = Codec.encodeSchedules(listOf(good)).removeSurrounding("[", "]")
+        fun decoded(field: String) = Codec.decodeSchedules("[${withRaw(encoded, field)}]")
+
+        for (bad in badBreakPlans) assertEquals(listOf(good), decoded("\"breakPlan\":$bad"), bad)
+        assertEquals(listOf(good), decoded("\"technique\":5"))
+        assertEquals(listOf(good), decoded("\"technique\":\"\""))
+    }
+
+    // A throwing BreakPlan must never cost the session: that would drop the lock.
+    @Test
+    fun brokenBreakPlanKeepsTheSession() {
+        val good = session("a")
+        val encoded = Codec.encodeSession(good)
+
+        for (bad in badBreakPlans) {
+            assertEquals(good, Codec.decodeSession(withRaw(encoded, "\"breakPlan\":$bad")), bad)
+        }
+    }
+
+    @Test
+    fun quizAnswersRoundTrip() {
+        val answers = QuizAnswers(2, now, mapOf("goal" to "a", "exam" to "c"))
+
+        assertEquals(answers, Codec.decodeQuizAnswers(Codec.encodeQuizAnswers(answers)))
+    }
+
+    @Test
+    fun brokenQuizAnswers() {
+        assertNull(Codec.decodeQuizAnswers("x"))
+        assertNull(Codec.decodeQuizAnswers(null))
+        assertNull(Codec.decodeQuizAnswers("""{"completedAt":1,"answers":{}}"""))
+        assertNull(Codec.decodeQuizAnswers("""{"version":1,"completedAt":"1","answers":{}}"""))
+        assertEquals(
+            mapOf("goal" to "a"),
+            Codec.decodeQuizAnswers("""{"version":1,"completedAt":1,"answers":{"goal":"a","exam":3}}""")?.answers,
+        )
     }
 
     @Test

@@ -1,6 +1,7 @@
 package app.belajaryuk.android.session
 
 import app.belajaryuk.android.data.Schedule
+import app.belajaryuk.core.BreakPlan
 import app.belajaryuk.core.ScheduleState
 import app.belajaryuk.core.ScheduleTime
 import app.belajaryuk.core.Window
@@ -83,6 +84,15 @@ class ScheduleChangesTest {
         assertEquals(ScheduleChange.Frozen, save(list, schedule(), warned, permissions = false))
         assertEquals(ScheduleChange.Frozen, save(list, schedule(intention = " "), warned))
         assertEquals(ScheduleChange.Frozen, toggled(list, "a", false, null, warned, jkt, false))
+    }
+
+    @Test fun techniqueAndBreakPlanAreFrozenToo() {
+        val list = listOf(schedule())
+        val draft = schedule().copy(technique = "pomodoro", breakPlan = BreakPlan(25, 5))
+        assertEquals(ScheduleChange.Frozen, save(list, draft, warned))
+        val s = applied(save(list, draft, before)).schedules.single()
+        assertEquals("pomodoro", s.technique)
+        assertEquals(BreakPlan(25, 5), s.breakPlan)
     }
 
     @Test fun theRunningScheduleIsFrozenEvenOutsideItsWindow() {

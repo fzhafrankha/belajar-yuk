@@ -3,6 +3,7 @@ package app.belajaryuk.android.session
 import app.belajaryuk.android.data.ActiveSession
 import app.belajaryuk.android.data.HistoryEntry
 import app.belajaryuk.android.data.Schedule
+import app.belajaryuk.core.BreakPlan
 import app.belajaryuk.core.ClockReading
 import app.belajaryuk.core.CoreConfig
 import app.belajaryuk.core.Outcome
@@ -62,6 +63,12 @@ class SessionPlanTest {
         val web = WebAllow(sites = setOf("example.org"))
         val plan = planSync(null, listOf(schedule("a", "19:30").copy(web = web)), clock("2026-12-07T19:30", 0), jkt, false)
         assertEquals(web, assertNotNull(plan.session).web)
+    }
+
+    @Test fun scheduledSessionCarriesItsBreakPlan() {
+        val due = schedule("a", "19:30").copy(breakPlan = BreakPlan(25, 5))
+        val plan = planSync(null, listOf(due), clock("2026-12-07T19:30", 0), jkt, false)
+        assertEquals(BreakPlan(25, 5), assertNotNull(plan.session).breakPlan)
     }
 
     @Test fun keepStoresTheReanchoredTimingAndKeepsTheRest() {
