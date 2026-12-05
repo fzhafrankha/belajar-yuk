@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "min_answered": 6,
+  "tie_order": ["active_recall", "spaced_repetition", "practice_questions", "interleaving", "feynman", "pomodoro"],
+  "techniques": [
+    {
+      "id": "active_recall",
+      "minutes": 30,
+      "name": {"id": "Active recall (mengingat aktif)", "en": "Active recall"},
+      "why": {"id": "Mencoba mengingat tanpa melihat catatan melatih kamu mengambil informasi dari ingatan. Itu juga menunjukkan bagian mana yang belum melekat. Banyak penelitian mendukung latihan seperti ini.", "en": "Trying to remember without looking at your notes practises pulling information out of memory. It also shows which parts haven't stuck yet. This kind of practice is well supported by research."},
+      "steps": [
+        {"id": "Pelajari satu bagian kecil, lalu tutup buku atau catatan.", "en": "Study one small section, then close the book or notes."},
+        {"id": "Tulis atau ucapkan semua yang kamu ingat, atau jawab pertanyaan buatanmu sendiri.", "en": "Write or say everything you remember, or answer questions you made yourself."},
+        {"id": "Buka lagi, cocokkan, lalu ulangi bagian yang terlewat.", "en": "Open it again, check, and go back over what you missed."}
+      ]
+    },
+    {
+      "id": "spaced_repetition",
+      "minutes": 25,
+      "name": {"id": "Spaced repetition (pengulangan berjarak)", "en": "Spaced repetition"},
+      "why": {"id": "Mengulang materi pada hari yang berbeda umumnya membantu ingatan bertahan lebih lama daripada menumpuk semuanya dalam satu kali belajar.", "en": "Coming back to material on different days generally helps you remember it longer than fitting it all into one sitting."},
+      "steps": [
+        {"id": "Pilih sedikit materi dan buat kartu atau daftar pertanyaan.", "en": "Pick a small amount of material and make cards or a list of questions."},
+        {"id": "Ulangi besok, lalu beberapa hari kemudian, lalu sekitar seminggu kemudian. Sesuaikan jika ujianmu lebih dekat.", "en": "Review it tomorrow, then a few days later, then about a week later. Adjust if your exam is sooner."},
+        {"id": "Yang masih sulit diulang lebih sering; yang sudah mudah diberi jarak lebih panjang.", "en": "Review the hard items more often and leave longer gaps for the easy ones."}
+      ]
+    },
+    {
+      "id": "pomodoro",
+      "minutes": 60,
+      "break_plan": {"study": 25, "break": 5},
+      "name": {"id": "Teknik Pomodoro", "en": "Pomodoro Technique"},
+      "why": {"id": "Membagi waktu menjadi potongan pendek dengan istirahat terjadwal dirancang agar kamu cukup fokus pada satu potongan tugas dalam satu waktu. Ini cara mengatur waktu; isi belajarnya tetap kamu yang pilih. Bukti penelitiannya masih terbatas dan hasilnya beragam.", "en": "Splitting time into short blocks with planned breaks is designed so you only need to focus on one piece of a task at a time. It is a way to manage time; you still choose how to study. Research on it is limited and mixed."},
+      "steps": [
+        {"id": "Tentukan satu tugas kecil yang jelas.", "en": "Choose one small, clear task."},
+        {"id": "Belajar {s} menit hanya untuk tugas itu.", "en": "Work on only that task for {s} minutes."},
+        {"id": "Istirahat {b} menit, misalnya berdiri atau minum, lalu mulai putaran berikutnya.", "en": "Take a {b}-minute break, such as standing up or having a drink, then start the next round."}
+      ]
+    },
+    {
+      "id": "feynman",
+      "minutes": 40,
+      "name": {"id": "Teknik Feynman", "en": "Feynman Technique"},
+      "why": {"id": "Menjelaskan dengan bahasa sederhana membantu kamu menemukan bagian yang belum benar-benar dipahami. Ini berkaitan dengan kebiasaan menjelaskan kepada diri sendiri, yang didukung sejumlah penelitian.", "en": "Explaining something in simple words helps you find the parts you don't fully understand yet. It is related to explaining things to yourself, which has some research support."},
+      "steps": [
+        {"id": "Pilih satu konsep dan jelaskan seolah kepada orang yang baru pertama kali mendengarnya.", "en": "Pick one concept and explain it as if to someone hearing it for the first time."},
+        {"id": "Tandai bagian saat kamu tersendat atau hanya mengulang istilah.", "en": "Mark the places where you get stuck or only repeat the jargon."},
+        {"id": "Pelajari lagi bagian itu, lalu jelaskan ulang dengan lebih sederhana dan beri contoh.", "en": "Study those parts again, then explain more simply and add an example."}
+      ]
+    },
+    {
+      "id": "practice_questions",
+      "minutes": 45,
+      "name": {"id": "Latihan soal", "en": "Practice questions"},
+      "why": {"id": "Mengerjakan soal melatih kamu memakai apa yang dipelajari, bukan hanya mengenalinya. Latihan tes termasuk cara belajar yang buktinya kuat, terutama bila jawabannya kamu periksa.", "en": "Working through questions practises using what you learned, not just recognising it. Practice testing has strong research support, especially when you check your answers."},
+      "steps": [
+        {"id": "Kerjakan beberapa soal tanpa melihat kunci atau contoh.", "en": "Try a few questions without looking at the answers or examples."},
+        {"id": "Periksa jawaban dan cari tahu penyebab yang salah.", "en": "Check your answers and work out why any were wrong."},
+        {"id": "Beberapa hari kemudian, coba lagi soal yang tadi sulit.", "en": "A few days later, retry the ones that were hard."}
+      ]
+    },
+    {
+      "id": "interleaving",
+      "minutes": 50,
+      "name": {"id": "Selang-seling materi (interleaving)", "en": "Interleaving"},
+      "why": {"id": "Mencampur jenis soal atau topik yang berkaitan melatih kamu memilih cara yang tepat, bukan hanya mengulang cara yang sama. Terasa lebih sulit itu wajar. Buktinya menjanjikan, terutama pada soal hitungan, tetapi belum sekuat latihan tes.", "en": "Mixing related question types or topics practises choosing the right method instead of repeating the same one. It is normal for this to feel harder. The evidence is promising, especially for maths-style problems, but not as strong as for practice testing."},
+      "steps": [
+        {"id": "Pilih dua atau tiga jenis soal atau topik berkaitan yang dasarnya sudah kamu kenal.", "en": "Choose two or three related question types or topics whose basics you already know."},
+        {"id": "Kerjakan bergantian, misalnya A, B, C, lalu A lagi dengan urutan yang diubah-ubah.", "en": "Alternate between them, for example A, B, C, then A again, changing the order."},
+        {"id": "Sebelum menjawab, sebutkan dulu cara mana yang cocok dan mengapa.", "en": "Before answering, say which method fits and why."}
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "goal",
+      "text": {"id": "Saat ini, apa tujuan utamamu belajar?", "en": "Right now, what is your main goal for studying?"},
+      "options": [
+        {"id": "a", "text": {"id": "Mengingat fakta, istilah, atau hafalan", "en": "Remembering facts, terms, or things to memorise"}, "points": {"active_recall": 3, "spaced_repetition": 2}},
+        {"id": "b", "text": {"id": "Memahami konsep sampai benar-benar mengerti", "en": "Really understanding the ideas"}, "points": {"active_recall": 1, "feynman": 3}},
+        {"id": "c", "text": {"id": "Bersiap untuk ujian atau tes", "en": "Getting ready for an exam or test"}, "points": {"active_recall": 1, "spaced_repetition": 1, "practice_questions": 3}},
+        {"id": "d", "text": {"id": "Membangun kebiasaan belajar yang teratur", "en": "Building a regular study habit"}, "points": {"spaced_repetition": 1, "pomodoro": 3}}
+      ]
+    },
+    {
+      "id": "material",
+      "text": {"id": "Materi apa yang paling sering kamu pelajari?", "en": "What kind of material do you study most?"},
+      "options": [
+        {"id": "a", "text": {"id": "Kosakata, definisi, nama, atau tanggal", "en": "Vocabulary, definitions, names, or dates"}, "points": {"active_recall": 2, "spaced_repetition": 3}},
+        {"id": "b", "text": {"id": "Konsep, teori, atau sebab-akibat", "en": "Concepts, theories, or causes and effects"}, "points": {"active_recall": 1, "feynman": 3}},
+        {"id": "c", "text": {"id": "Hitungan, langkah-langkah, atau pemrograman", "en": "Calculations, step-by-step methods, or programming"}, "points": {"practice_questions": 3, "interleaving": 2}},
+        {"id": "d", "text": {"id": "Campuran beberapa jenis", "en": "A mix of several kinds"}, "points": {"active_recall": 1, "spaced_repetition": 1, "interleaving": 2}}
+      ]
+    },
+    {
+      "id": "focus",
+      "text": {"id": "Biasanya, berapa lama kamu bisa fokus sebelum perlu berhenti?", "en": "Usually, how long can you focus before you need to stop?"},
+      "options": [
+        {"id": "a", "text": {"id": "Kurang dari 15 menit", "en": "Less than 15 minutes"}, "points": {"active_recall": 1, "pomodoro": 3}},
+        {"id": "b", "text": {"id": "Sekitar 15–30 menit", "en": "About 15–30 minutes"}, "points": {"active_recall": 1, "pomodoro": 2}},
+        {"id": "c", "text": {"id": "Lebih dari 30 menit", "en": "More than 30 minutes"}, "points": {"feynman": 1, "practice_questions": 1, "interleaving": 2}},
+        {"id": "d", "text": {"id": "Berubah-ubah, atau belum tahu", "en": "It varies, or I'm not sure"}, "points": {"spaced_repetition": 1, "pomodoro": 2}}
+      ]
+    },
+    {
+      "id": "forgetting",
+      "text": {"id": "Setelah belajar sesuatu, apa yang biasanya terjadi?", "en": "After you learn something, what usually happens?"},
+      "options": [
+        {"id": "a", "text": {"id": "Banyak yang hilang dalam satu-dua hari", "en": "A lot of it fades within a day or two"}, "points": {"active_recall": 1, "spaced_repetition": 3}},
+        {"id": "b", "text": {"id": "Masih ingat sebentar, lalu pudar setelah beberapa minggu", "en": "I remember it for a while, then it fades after a few weeks"}, "points": {"active_recall": 1, "spaced_repetition": 2, "interleaving": 1}},
+        {"id": "c", "text": {"id": "Masih ingat, tetapi sulit memakainya", "en": "I remember it, but find it hard to use"}, "points": {"feynman": 1, "practice_questions": 2, "interleaving": 2}},
+        {"id": "d", "text": {"id": "Biasanya cukup lama ingat", "en": "I usually remember it for a long time"}, "points": {"feynman": 1, "practice_questions": 1, "interleaving": 1}}
+      ]
+    },
+    {
+      "id": "exam",
+      "text": {"id": "Kapan ujian atau tenggat penting berikutnya?", "en": "When is your next important exam or deadline?"},
+      "options": [
+        {"id": "a", "text": {"id": "Dalam seminggu", "en": "Within a week"}, "points": {"active_recall": 1, "practice_questions": 3}},
+        {"id": "b", "text": {"id": "1–4 minggu lagi", "en": "In 1–4 weeks"}, "points": {"spaced_repetition": 1, "practice_questions": 1, "interleaving": 2}},
+        {"id": "c", "text": {"id": "Lebih dari sebulan lagi", "en": "More than a month away"}, "points": {"spaced_repetition": 3, "interleaving": 1}},
+        {"id": "d", "text": {"id": "Tidak ada ujian dalam waktu dekat", "en": "No exam coming up"}, "points": {"spaced_repetition": 1, "pomodoro": 2, "feynman": 2}}
+      ]
+    },
+    {
+      "id": "subjects",
+      "text": {"id": "Berapa banyak mata pelajaran atau topik yang sedang kamu pelajari?", "en": "How many subjects or topics are you studying at the moment?"},
+      "options": [
+        {"id": "a", "text": {"id": "Satu", "en": "One"}, "points": {"active_recall": 1, "feynman": 1, "practice_questions": 1}},
+        {"id": "b", "text": {"id": "Dua atau tiga", "en": "Two or three"}, "points": {"spaced_repetition": 1, "interleaving": 2}},
+        {"id": "c", "text": {"id": "Empat atau lebih", "en": "Four or more"}, "points": {"spaced_repetition": 1, "interleaving": 3}},
+        {"id": "d", "text": {"id": "Satu keterampilan yang kupelajari sendiri", "en": "One skill I'm learning on my own"}, "points": {"feynman": 1, "practice_questions": 2}}
+      ]
+    },
+    {
+      "id": "checking",
+      "text": {"id": "Bagaimana biasanya kamu tahu bahwa kamu sudah paham?", "en": "How do you usually check that you've understood?"},
+      "options": [
+        {"id": "a", "text": {"id": "Membaca ulang sampai terasa akrab", "en": "I reread until it feels familiar"}, "points": {"active_recall": 2, "feynman": 1}},
+        {"id": "b", "text": {"id": "Menutup catatan lalu mencoba mengingat", "en": "I close my notes and try to remember"}, "points": {"active_recall": 2, "spaced_repetition": 1}},
+        {"id": "c", "text": {"id": "Mengerjakan soal", "en": "I work through questions"}, "points": {"practice_questions": 2, "interleaving": 2}},
+        {"id": "d", "text": {"id": "Menjelaskannya kepada orang lain atau diri sendiri", "en": "I explain it to someone else or to myself"}, "points": {"feynman": 2}}
+      ]
+    },
+    {
+      "id": "distraction",
+      "text": {"id": "Apa yang paling sering mengganggu saat kamu belajar?", "en": "What most often interrupts your studying?"},
+      "options": [
+        {"id": "a", "text": {"id": "HP, notifikasi, atau hiburan", "en": "My phone, notifications, or entertainment"}, "points": {"pomodoro": 3}},
+        {"id": "b", "text": {"id": "Bosan atau pikiran melayang", "en": "Boredom or a wandering mind"}, "points": {"pomodoro": 3, "interleaving": 1}},
+        {"id": "c", "text": {"id": "Suasana sekitar", "en": "Things going on around me"}, "points": {"active_recall": 1, "pomodoro": 1}},
+        {"id": "d", "text": {"id": "Jarang terganggu", "en": "I'm rarely interrupted"}, "points": {"feynman": 1, "practice_questions": 1, "interleaving": 1}}
+      ]
+    },
+    {
+      "id": "time",
+      "text": {"id": "Berapa waktu yang biasanya bisa kamu pakai untuk belajar sendiri dalam sehari?", "en": "How much time can you usually spend studying on your own in a day?"},
+      "options": [
+        {"id": "a", "text": {"id": "Kurang dari 30 menit", "en": "Less than 30 minutes"}, "points": {"active_recall": 2, "spaced_repetition": 2}},
+        {"id": "b", "text": {"id": "30–60 menit", "en": "30–60 minutes"}, "points": {"spaced_repetition": 1, "pomodoro": 2, "practice_questions": 1}},
+        {"id": "c", "text": {"id": "Lebih dari 1 jam", "en": "More than 1 hour"}, "points": {"pomodoro": 1, "feynman": 1, "practice_questions": 1, "interleaving": 2}},
+        {"id": "d", "text": {"id": "Tidak tentu", "en": "It's different every day"}, "points": {"active_recall": 1, "spaced_repetition": 2}}
+      ]
+    },
+    {
+      "id": "starting",
+      "text": {"id": "Saat tiba waktunya belajar, mana yang paling mirip denganmu?", "en": "When it's time to study, which sounds most like you?"},
+      "options": [
+        {"id": "a", "text": {"id": "Sering sulit untuk mulai", "en": "Getting started is often hard"}, "points": {"pomodoro": 3}},
+        {"id": "b", "text": {"id": "Kadang tertunda kalau tugasnya terasa besar", "en": "I sometimes put it off when the task feels big"}, "points": {"active_recall": 1, "pomodoro": 3}},
+        {"id": "c", "text": {"id": "Sering baru mulai menjelang tenggat", "en": "I often start close to the deadline"}, "points": {"spaced_repetition": 1, "pomodoro": 2, "practice_questions": 1}},
+        {"id": "d", "text": {"id": "Biasanya mulai sesuai rencana", "en": "I usually start as planned"}, "points": {"spaced_repetition": 1, "feynman": 1, "interleaving": 1}}
+      ]
+    },
+    {
+      "id": "explaining",
+      "text": {"id": "Kalau diminta menjelaskan materi yang baru-baru ini kamu pelajari dengan kata-katamu sendiri, bagaimana?", "en": "If you had to explain something you studied recently in your own words, how would it go?"},
+      "options": [
+        {"id": "a", "text": {"id": "Masih sulit menemukan kata-katanya", "en": "I'd struggle to find the words"}, "points": {"feynman": 3}},
+        {"id": "b", "text": {"id": "Bisa sebagian, tetapi ada bagian yang bolong", "en": "I could explain parts, with some gaps"}, "points": {"active_recall": 1, "feynman": 2}},
+        {"id": "c", "text": {"id": "Cukup lancar", "en": "Fairly smoothly"}, "points": {"practice_questions": 2, "interleaving": 1}},
+        {"id": "d", "text": {"id": "Belum pernah mencoba", "en": "I've never tried"}, "points": {"active_recall": 1, "feynman": 2}}
+      ]
+    },
+    {
+      "id": "hard_questions",
+      "text": {"id": "Soal seperti apa yang paling sering terasa sulit?", "en": "Which kind of question feels hardest most often?"},
+      "options": [
+        {"id": "a", "text": {"id": "Menyebutkan istilah atau fakta dari ingatan", "en": "Recalling terms or facts from memory"}, "points": {"active_recall": 3, "spaced_repetition": 1}},
+        {"id": "b", "text": {"id": "Menjelaskan “mengapa” atau “bagaimana”", "en": "Explaining “why” or “how”"}, "points": {"feynman": 3}},
+        {"id": "c", "text": {"id": "Menerapkan rumus atau cara pada soal baru", "en": "Applying a formula or method to a new problem"}, "points": {"practice_questions": 3, "interleaving": 1}},
+        {"id": "d", "text": {"id": "Memilih cara yang tepat saat jenis soalnya campur", "en": "Picking the right method when question types are mixed"}, "points": {"practice_questions": 1, "interleaving": 3}}
+      ]
+    }
+  ]
+}

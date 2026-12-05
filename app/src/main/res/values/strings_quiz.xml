@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Which text of assets/quiz.json to show: "en" here, "id" in values-in. -->
+    <string name="quiz_content_language">en</string>
+</resources>
