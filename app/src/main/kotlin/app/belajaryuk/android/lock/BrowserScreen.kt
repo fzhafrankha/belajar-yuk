@@ -28,6 +28,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
@@ -130,6 +131,7 @@ fun BrowserScreen(
                 color = MaterialTheme.colorScheme.error,
             )
         }
-        AndroidView({ webView }, Modifier.fillMaxWidth().weight(1f), onRelease = { it.destroy() })
+        // Clipped: a WebView with nothing loaded yet fills its whole canvas, which covered the toolbar.
+        AndroidView({ webView }, Modifier.fillMaxWidth().weight(1f).clipToBounds(), onRelease = { it.destroy() })
     }
 }

@@ -40,6 +40,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -141,7 +142,8 @@ fun PlayerScreen(play: YouTubeDecision, remaining: Duration, onClose: () -> Unit
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
             // Full width at 16:9, shorter where the screen is, as in landscape, but never under the minimum.
             val height = (maxWidth * 9 / 16).coerceAtMost(maxHeight).coerceAtLeast(MIN_PLAYER_SIZE)
-            AndroidView({ webView }, Modifier.fillMaxWidth().height(height), onRelease = { it.destroy() })
+            // Clipped: a WebView with nothing loaded yet fills its whole canvas.
+            AndroidView({ webView }, Modifier.fillMaxWidth().height(height).clipToBounds(), onRelease = { it.destroy() })
         }
     }
 }
