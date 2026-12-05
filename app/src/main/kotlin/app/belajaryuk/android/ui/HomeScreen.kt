@@ -50,6 +50,7 @@ fun HomeScreen(
     onSetup: () -> Unit,
     onSettings: () -> Unit,
     onQuiz: () -> Unit,
+    onSound: () -> Unit,
 ) {
     val context = LocalContext.current
     fun read() = HomeState(
@@ -92,6 +93,7 @@ fun HomeScreen(
         Button(onStartNow, Modifier.fillMaxWidth()) { Text(stringResource(R.string.home_start_now)) }
         FilledTonalButton(onNew, Modifier.fillMaxWidth()) { Text(stringResource(R.string.home_new_schedule)) }
         OutlinedButton(onQuiz, Modifier.fillMaxWidth()) { Text(stringResource(R.string.quiz_title)) }
+        OutlinedButton(onSound, Modifier.fillMaxWidth()) { Text(stringResource(R.string.sound_files_title)) }
         OutlinedButton(onSettings, Modifier.fillMaxWidth()) { Text(stringResource(R.string.home_settings)) }
     }
 

@@ -3,6 +3,7 @@ agp = "9.3.3"
 kotlin = "2.4.21"
 composeBom = "2026.12.00"
 activityCompose = "1.13.0"
+media3 = "1.11.1"
 orgJson = "20260814"
 androidxTestRunner = "1.7.0"
 androidxTestExtJunit = "1.3.0"
@@ -11,6 +12,7 @@ androidxTestExtJunit = "1.3.0"
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 compose-material3 = { module = "androidx.compose.material3:material3" }
 activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
+media3-exoplayer = { module = "androidx.media3:media3-exoplayer", version.ref = "media3" }
 kotlin-test-junit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
 org-json = { module = "org.json:json", version.ref = "orgJson" }
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidxTestRunner" }

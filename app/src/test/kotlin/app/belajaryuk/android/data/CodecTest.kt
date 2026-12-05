@@ -1,9 +1,12 @@
 package app.belajaryuk.android.data
 
+import app.belajaryuk.core.AudioPick
 import app.belajaryuk.core.BreakPlan
 import app.belajaryuk.core.ClockReading
 import app.belajaryuk.core.CoreConfig
+import app.belajaryuk.core.NoiseColor
 import app.belajaryuk.core.Outcome
+import app.belajaryuk.core.RepeatMode
 import app.belajaryuk.core.RunningSession
 import app.belajaryuk.core.ScheduleState
 import app.belajaryuk.core.ScheduleTime
@@ -302,5 +305,79 @@ class CodecTest {
         assertEquals(CoreConfig.MIN_EXIT_WAIT_SECONDS, decoded(0))
         assertEquals(CoreConfig.MIN_EXIT_WAIT_SECONDS, decoded(-5))
         assertEquals(CoreConfig.MAX_EXIT_WAIT_SECONDS, decoded(99_999))
+    }
+
+    private val sound = SoundSettings(
+        fileVolume = 10,
+        ambienceVolume = 0,
+        noiseVolume = 100,
+        ambience = "rain",
+        noise = NoiseColor.PINK,
+        repeat = RepeatMode.ONE,
+        picks = listOf(AudioPick("content://audio/1", folder = false), AudioPick("content://tree/2", folder = true)),
+    )
+
+    @Test
+    fun soundRoundTrip() {
+        assertEquals(sound, Codec.decodeSound(Codec.encodeSound(sound)))
+        assertEquals(SoundSettings(), Codec.decodeSound(Codec.encodeSound(SoundSettings())))
+    }
+
+    @Test
+    fun brokenSoundFieldsTakeDefaults() {
+        assertEquals(
+            SoundSettings(ambienceVolume = 100, noiseVolume = 0),
+            Codec.decodeSound(
+                """{"fileVolume":"x","ambienceVolume":150,"noiseVolume":-5,"ambience":5,"noise":"PURPLE","repeat":3,"picks":"x"}""",
+            ),
+        )
+        assertEquals(
+            listOf(AudioPick("a", folder = false)),
+            Codec.decodeSound(
+                """{"picks":[{"folder":true},{"uri":"a","folder":false},{"uri":"a","folder":true},5,{"uri":"b","folder":"true"},{"uri":7,"folder":true}]}""",
+            ).picks,
+        )
+        val many = (1..25).map { AudioPick("u$it", folder = false) }
+        assertEquals(
+            many.take(CoreConfig.MAX_AUDIO_PICKS),
+            Codec.decodeSound(Codec.encodeSound(SoundSettings(picks = many))).picks,
+        )
+        assertEquals(SoundSettings(), Codec.decodeSound(null))
+        assertEquals(SoundSettings(), Codec.decodeSound("x"))
+    }
+
+    // What is playing is never stored, so a restarted app is silent.
+    @Test
+    fun storedSoundNeverPlays() {
+        val keys = setOf("fileVolume", "ambienceVolume", "noiseVolume", "ambience", "noise", "repeat", "picks")
+        fun keysOf(s: SoundSettings) = JSONObject(Codec.encodeSound(s)).keys().asSequence().toSet()
+
+        assertEquals(keys, keysOf(sound))
+        assertEquals(keys - "ambience", keysOf(SoundSettings()))
+        val playing = JSONObject(Codec.encodeSound(sound)).put("playing", JSONArray().put("NOISE")).toString()
+        assertEquals(sound, Codec.decodeSound(playing))
+    }
+
+    @Test
+    fun part4DataStillDecodes() {
+        val plan = """"breakPlan":{"study":25,"break":5}"""
+        val schedule = Codec.decodeSchedules(
+            """[{"id":"a","days":[1],"start":"19:30","duration":60,"enabled":true,"notBefore":0,"subject":"s","intention":"i","allowedApps":["x"],"sites":["a.org"],"google":true,"youtube":[],"technique":"pomodoro",$plan}]""",
+        ).single()
+        val session = checkNotNull(
+            Codec.decodeSession(
+                """{"start":0,"end":60000,"startedWall":0,"startedElapsed":0,"bootCount":1,"length":60000,"subject":"s","intention":"i","allowedApps":[],"lastSeenRemaining":60000,"permissionLost":false,"sites":[],"google":false,"youtube":[],$plan}""",
+            ),
+        )
+
+        assertEquals("pomodoro", schedule.technique)
+        assertEquals(BreakPlan(25, 5), schedule.breakPlan)
+        assertEquals(WebAllow(setOf("a.org"), true, emptyList()), schedule.web)
+        assertEquals(BreakPlan(25, 5), session.breakPlan)
+        assertEquals(Duration.ofMinutes(1), session.lastSeenRemaining)
+        assertEquals(
+            AppSettings("in", ThemeChoice.LIGHT, 120, "x", welcomed = true),
+            Codec.decodeSettings("""{"language":"in","theme":"LIGHT","exitWaitSeconds":120,"messenger":"x","welcomed":true}"""),
+        )
     }
 }

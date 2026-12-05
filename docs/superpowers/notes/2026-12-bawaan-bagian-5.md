@@ -1,0 +1,71 @@
+# Bawaan dari bagian 5
+
+Yang ditinggalkan bagian 5 (suara belajar), per 2026-12-05. Butir bertanda "(kode)" hanya dibaca dari kode dan belum diuji. Hasil uji emulator dan daftar uji HP asli ada di [hasil uji bagian 5](2026-12-uji-bagian5.md). Keputusan **(usul)** ada di [spec tahap 1](../specs/2026-12-03-belajar-yuk-android-tahap1-design.md) §4.6.
+
+## Dua syarat sebelum `ambience.json` diisi
+
+1. **Putar alamat rilis tiap file di emulator**, atau ubah ke format yang sudah terbukti bisa diputar. Ogg belum pernah berhasil diputar: item uji dari host uji dijawab HTTP 416, lalu 429, dan sebabnya belum diketahui. Ketiga rekaman yang direncanakan berformat Ogg. Yang sudah terbukti diputar lewat HTTP hanya WAV.
+2. **Ambience diunduh lagi tiap putaran**: sekitar 11 MB per menit untuk WAV uji. Putuskan apakah itu bisa diterima, atau tambahkan cache dulu.
+
+## Rekaman ambience
+
+- Daftar yang dikirim masih kosong. Tiga rekaman CC0 1.0 sudah disiapkan di luar git, **belum diunggah dan belum didengar siapa pun**. File `rain.ogg`, `forest.ogg`, `cafe.ogg` dan `SOURCES.md` ada di `.superpowers/ambience-b5/`; menghapus folder `.superpowers/` menghilangkannya. Pemilik harus mendengarnya sebelum diunggah ke GitHub Releases.
+- Sumbernya: hujan dari [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Light_Rain_Distant_Thunder_July_5th_2016.wav), hutan dari [freesound 385280](https://freesound.org/people/bajko/sounds/385280/), kafe dari [freesound 370973](https://freesound.org/people/waweee/sounds/370973/). Lisensi hujan (CC0 1.0) diperiksa di Commons dan freesound; hutan dan kafe tercatat CC0 1.0 di Openverse. Yang diunduh untuk hutan dan kafe adalah pratinjau MP3, lalu diubah ke Ogg.
+
+## Belum terbukti di HP asli
+
+- Tidak ada satu pun yang diuji di HP asli: suara terdengar, layar mati, Doze, batas baterai pabrikan, panggilan, earphone, dan Bluetooth.
+- Bunyi pergantian fase dari bagian 4 juga belum.
+- Volume sesudah panggilan di Android 8 hanya diuji di emulator, untuk file. Jeda tulis ulang 500 ms dipilih, bukan diukur, dan ambience tidak diuji ulang.
+- Sisa risiko di Android 8, disimpulkan dan tidak diukur: suara bisa penuh sampai sekitar 500 ms sesudah tiap panggilan. Bila pemulihan sistem datang lebih lambat dari itu, suara tetap penuh sampai slider digeser atau Jeda lalu Putar diketuk.
+
+## Tidak diperbaiki, perlu diketahui pemilik
+
+- Halaman situs yang diizinkan bisa berbunyi menimpa suara belajar. (kode)
+- `LinkageError` saat membuat pemutar akan menjatuhkan proses kunci; yang ditangkap di batas `Sound` dan `LockService` hanya `RuntimeException`. (kode)
+- `ExoPlayer.release()` bisa menahan main thread sebentar, sampai sekitar 1 detik. (kode)
+- Android 17 dan review Google Play untuk audio di service `specialUse` belum diperiksa.
+
+## Pemutar dan pemilik suara
+
+- `heartbeat` tidak memanggil `checkSound` lagi sesudah `sync` di dalamnya, jadi sesi berikutnya bisa sebentar mewarisi suara. (kode)
+- Tanpa sesi tersimpan, noise bisa tampil sedang diputar padahal tidak ada yang berbunyi. (kode)
+- `cycleRepeat` memakai nilai ulang di memori, bukan membaca penyimpanan dulu. (kode)
+- `NoisePlayer.play()` sesudah `release()` akan memegang wake lock tanpa pemilik. `Sound` tidak memanggilnya sesudah dilepas; penjagaan di `NoisePlayer` sendiri tidak ada. (kode)
+- Tiap jeda noise bisa memunculkan `IllegalStateException` yang ditangkap di main thread, dan nama `Run.interrupt` mirip `Thread.interrupt`. (kode)
+- Penghentian noise tertunda diulang paling banyak 5 kali selama thread hidup. Kasus thread yang terlambat dijadwalkan tidak bisa dipaksa dalam uji. (kode)
+
+## Panel suara di layar kunci
+
+- "Diputar: nama file" tetap tampil saat dijeda atau sesudah file tidak bisa dibuka.
+- Keterangan masalah satu sumber tetap tampil sesudah sumber lain dimulai; keterangan ambience gagal hilang baru sesudah ambience diputar lagi.
+- Bila pembuatan `Sound` gagal, panel tampil biasa tetapi tombolnya diam, tanpa pesan. (kode)
+- Menggeser slider memanggil pemilik suara di tiap gerakan. (kode)
+- Panel lama punya jendela sekitar 1 detik untuk membuat `Sound` milik sesi berikutnya. (kode)
+- `SectionTitle` di panel menduplikasi yang sudah dipakai bersama. (kode)
+- File yang sedang diputar tetap berbunyi dari sisa yang sudah dibaca walau berkasnya dihapus.
+
+## Layar "Suara belajar" (pilih file)
+
+- "Remove" tetap aktif saat tombol pemilih nonaktif. Belum diputuskan apakah itu yang diinginkan.
+- Nama bisa berupa id dokumen mentah, dan label "Remove" bisa sama persis. (kode)
+- Hasil pemilih yang dibuang, atau HP tanpa pemilih sistem, tidak diberi pesan. (kode)
+- Pengambilan ulang izin baca yang gagal tidak memberi tahu apa pun. (kode)
+- Folder dibaca isinya setiap layar dibuka lagi, hanya untuk memeriksa masih bisa dibaca. (kode)
+- Baris file dan folder memakai ulang komponen dari editor situs; bila keduanya mulai berbeda, komponennya perlu dipisah. (kode)
+
+## Data ambience dan manifest
+
+- Parser berhenti di salah tipe pertama, jadi tidak melaporkan semua masalah. (kode)
+- JSON yang bersarang sangat dalam hanya tertangkap oleh `ambienceOrEmpty`. (kode)
+- Alamat dengan bagian pengguna (`user@host`) atau port aneh diterima. (kode)
+- Pembacaan aset yang gagal di-cache selama proses hidup. (kode)
+- `ManifestTest` hanya memeriksa daftar yang dilarang, bukan daftar izin yang diharapkan.
+
+## Celah tes
+
+- Tidak ada tes `LOSS` langsung dari keadaan sedang diputar.
+- Tidak ada tes nilai bawaan volume ambience dan noise.
+- Urutan "buang duplikat sebelum memotong" daftar pilihan tidak dikunci tes.
+- Volume tersimpan berupa angka `Long` yang sangat besar terpotong sebelum dibatasi ke 0-100. (kode)
+- `add()` di layar pilih file belum punya tes.

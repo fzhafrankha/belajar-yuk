@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sound_panel_open">Sound</string>
+    <string name="sound_panel_not_ready">Sound is not ready yet. Try again in a moment.</string>
+    <string name="sound_panel_files">Your files</string>
+    <string name="sound_panel_ambience">Ambience</string>
+    <string name="sound_panel_noise">Noise</string>
+    <string name="sound_panel_track">Playing: %1$s</string>
+    <string name="sound_panel_loading">Loading files…</string>
+    <string name="sound_panel_play">Play</string>
+    <string name="sound_panel_pause">Pause</string>
+    <string name="sound_panel_play_named">Play %1$s</string>
+    <string name="sound_panel_pause_named">Pause %1$s</string>
+    <string name="sound_panel_next">Next</string>
+    <string name="sound_panel_repeat_off">Repeat: off</string>
+    <string name="sound_panel_repeat_all">Repeat: all</string>
+    <string name="sound_panel_repeat_one">Repeat: one</string>
+    <string name="sound_panel_internet">Uses the internet.</string>
+    <string name="sound_panel_no_ambience">Ambience is not available yet.</string>
+    <string name="sound_panel_brown" translatable="false">Brown</string>
+    <string name="sound_panel_pink" translatable="false">Pink</string>
+    <string name="sound_panel_white" translatable="false">White</string>
+    <string name="sound_panel_volume">Volume %1$s</string>
+    <string name="sound_panel_percent" translatable="false">%1$d%%</string>
+    <string name="sound_trouble_no_files">No files yet. Choose them in the app under Study sound, outside a session.</string>
+    <string name="sound_trouble_files_unreadable">The chosen files cannot be opened. Choose them again outside a session.</string>
+    <string name="sound_trouble_ambience">Ambience could not load. Check the internet, then try again.</string>
+    <string name="sound_trouble_noise">Noise could not start.</string>
+    <string name="sound_trouble_focus">Another sound is playing, for example a call. Try again later.</string>
+</resources>
