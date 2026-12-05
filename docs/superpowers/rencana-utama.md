@@ -49,7 +49,7 @@ Lima dari enam bagian sudah selesai dan digabung; rencana rinci ditulis per bagi
 | 5. Suara | File sendiri, ambience online, noise; tetap jalan saat layar mati | Selesai (diuji di emulator, belum di HP asli) | Ambience: tiga rekaman dari rilis `ambience-v1`. [Rencana](plans/2026-12-05-belajar-yuk-tahap1-bagian5-suara.md), [hasil uji](notes/2026-12-uji-bagian5.md), [catatan bawaan](notes/2026-12-bawaan-bagian-5.md), [PR #5](https://github.com/fzhafrankha/belajar-yuk/pull/5), [PR #6](https://github.com/fzhafrankha/belajar-yuk/pull/6) |
 | 6. Rilis Google Play | Akun developer, uji tertutup, kebijakan privasi, formulir keamanan data | Ditunda | Diputuskan 2026-12-04: belum diunggah ke Google Play. Syaratnya dicek ulang sebelum rilis |
 
-Rincian perilaku tiap fitur ada di [spec tahap 1](specs/2026-12-03-belajar-yuk-android-tahap1-design.md). Tes terakhir pada 2026-12-05, dijalankan lokal, tanpa CI. Kode yang sama dengan `main` sesudah PR #5: 279 tes unit lulus, lint 0 error. Tes perangkat (4, di emulator Android 15 dan Android 8) terakhir lulus pada `bbc7e43` ([hasil uji bagian 5](notes/2026-12-uji-bagian5.md) baris 3 dan 4), sebelum perbaikan `05cb6d9`, dan tidak diulang sesudahnya.
+Rincian perilaku tiap fitur ada di [spec tahap 1](specs/2026-12-03-belajar-yuk-android-tahap1-design.md). Tes terakhir pada 2026-12-05, dijalankan lokal, tanpa CI. Kode yang sama dengan `main` sesudah PR #5: 279 tes unit lulus, lint 0 error. Tes perangkat (4, di emulator Android 15 dan Android 8) terakhir lulus pada `bbc7e43` ([hasil uji bagian 5](notes/2026-12-uji-bagian5.md) baris 3 dan 4), sebelum perbaikan `05cb6d9`, dan tidak diulang sesudahnya. Pada 2026-12-06, sesudah cache ambience (`351ffaf`): 280 tes unit lulus, lint 0 error; tes perangkat tidak diulang.
 
 Semua pemeriksaan yang butuh HP asli, dari semua bagian, ada di satu tempat: [daftar gabungan uji HP asli](uji-hp-asli.md).
 
@@ -59,7 +59,7 @@ Diverifikasi di emulator saja pada `bbc7e43`, dengan uji ulang sebagian pada `05
 
 - Volume penuh sesudah panggilan di Android 8 sudah diperbaiki dan diuji ulang di emulator untuk file; ambience dan HP asli belum.
 - Tiga rekaman ambience ada di rilis `ambience-v1` dan terputar di emulator Android 15 dan 8. Pemilik menyetujui unggahnya; belum didengar di HP lewat app.
-- Ambience diunduh ulang tiap putaran (rekaman hujan: sekitar 1,1 sampai 1,3 MB per menit sesudah muatan awal). Perlu cache atau tidak belum diputuskan.
+- Ambience sekarang diunduh sekali lalu diputar dari cache (pilihan pemilik, 2026-12-06), [diuji di emulator saja](notes/2026-12-uji-bagian5.md#uji-cache-ambience-6-desember-2026). Unduhan pertama 1,1 sampai 2,1 kali ukuran berkas; sebabnya belum diperiksa.
 
 Pemeriksaan HP asli (bukan syarat merge): [daftar gabungan uji HP asli](uji-hp-asli.md), bagian 5 dan ambience.
 

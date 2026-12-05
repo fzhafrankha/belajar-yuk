@@ -5,13 +5,23 @@ Yang ditinggalkan bagian 5 (suara belajar), per 2026-12-05. Butir bertanda "(kod
 ## Dua syarat sebelum `ambience.json` diisi
 
 1. **Putar alamat rilis tiap file di emulator: sudah** (5 Desember 2026, [rincian](2026-12-uji-bagian5.md#uji-tiga-rekaman-ogg-dari-rilis-ambience-v1-5-desember-2026)). Ketiga file Ogg dari rilis `ambience-v1` jalan di emulator Android 15 dan Android 8. Batas putaran dilewati oleh `rain` (keduanya) dan `forest` (Android 15 saja); putaran `cafe` belum diuji. "Jalan" artinya trek audio terus memakai frame, bukan bahwa suaranya terdengar. Item Ogg uji yang dulu dijawab HTTP 416 lalu 429 tetap belum diketahui sebabnya.
-2. **Ambience diunduh lagi selama diputar**: untuk `rain` di Android 15 kira-kira 1,1 sampai 1,3 MB per menit sesudah muatan awal sekitar 4,3 MB, dihitung dari 1,4 sampai 1,6 juta byte tiap putaran 73 detik (WAV uji dulu sekitar 11 MB per menit). Apakah itu bisa diterima, atau perlu cache dulu, keputusan pemilik; belum tercatat.
+2. **Ambience diunduh lagi selama diputar**: untuk `rain` di Android 15 kira-kira 1,1 sampai 1,3 MB per menit sesudah muatan awal sekitar 4,3 MB, dihitung dari 1,4 sampai 1,6 juta byte tiap putaran 73 detik (WAV uji dulu sekitar 11 MB per menit). Pemilik memilih cache: sudah dibuat dan diuji di emulator (6 Desember 2026, [hasil](2026-12-uji-bagian5.md#uji-cache-ambience-6-desember-2026)). Sesudah berkas lengkap tersimpan, putaran dan sesi berikutnya tidak menambah byte yang berarti.
 
 ## Rekaman ambience
 
 - Tiga rekaman CC0 1.0 (`rain.ogg`, `forest.ogg`, `cafe.ogg`) ada di rilis GitHub `ambience-v1`, dan `ambience.json` diisi dengan alamatnya. Salinan lokal dan `SOURCES.md` ada di `.superpowers/ambience-b5/` (di luar git); menghapus folder `.superpowers/` menghilangkannya.
 - Pemilik menyetujui unggah pada 5 Desember 2026 sesudah diminta mendengarnya dulu; uji emulator tidak mendengarkan apa pun. Isi, keras pelan, dan bunyi di sambungan putaran perlu didengar di HP asli.
 - Sumbernya: hujan dari [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Light_Rain_Distant_Thunder_July_5th_2016.wav), hutan dari [freesound 385280](https://freesound.org/people/bajko/sounds/385280/), kafe dari [freesound 370973](https://freesound.org/people/waweee/sounds/370973/). Lisensi hujan (CC0 1.0) diperiksa di Commons dan freesound; hutan dan kafe tercatat CC0 1.0 di Openverse. Yang diunduh untuk hutan dan kafe adalah pratinjau MP3, lalu diubah ke Ogg.
+
+## Cache ambience, yang masih terbuka
+
+- Unduhan pertama 1,1 sampai 2,1 kali ukuran berkas di emulator; sebabnya tidak diperiksa.
+- Satu underrun sekitar seperempat detik pada pemutaran pertama `cafe` di Android 15; tidak terulang, sebabnya tidak diperiksa.
+- Belum diuji: rekaman terunduh sebagian lalu internet putus, cache penuh (batas 20 MB), dan sistem menghapus cache.
+- Salinan dibuang pada galat apa pun selain jaringan putus atau habis waktu, jadi jawaban galat server di tengah unduhan juga membuang bagian yang sudah tersimpan. (kode)
+- Salinan rusak yang tidak menimbulkan galat pemutar tetap dipakai. (kode)
+- Indeks cache ada di folder database app, bukan di `cacheDir`; yang dihapus oleh "hapus cache" hanya rekamannya. (kode)
+- Cache yang tidak bisa dibuka tidak diberi tahu ke pengguna; ambience di-stream seperti sebelumnya, dan dicoba dibuka lagi saat pemutar ambience berikutnya dibuat. (kode)
 
 ## Belum terbukti di HP asli
 

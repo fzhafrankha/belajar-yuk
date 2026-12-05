@@ -1,6 +1,6 @@
 # Daftar gabungan uji HP asli
 
-Satu-satunya daftar pemeriksaan yang hanya bisa dijawab HP asli, dari awal proyek sampai sekarang, supaya bisa dijalankan sekaligus dalam satu kali duduk. Per 2026-12-05.
+Satu-satunya daftar pemeriksaan yang hanya bisa dijawab HP asli, dari awal proyek sampai sekarang, supaya bisa dijalankan sekaligus dalam satu kali duduk. Per 2026-12-06.
 
 **Aturan tetap.** Setiap kali sebuah pekerjaan butuh pemeriksaan yang hanya bisa dijawab HP asli, pemeriksaannya ditambahkan di sini. Tugas verifikasi di setiap rencana berikutnya juga begitu. Pemeriksaan di sini **tidak menghalangi merge**. Semuanya dijalankan bersama di akhir, saat pemilik memintanya.
 
@@ -20,7 +20,7 @@ Satu-satunya uji HP asli sejauh ini ada di [catatan uji HP asli](notes/2026-12-u
 - HP uji dengan PIN atau kunci layar aktif.
 - HP kedua yang bisa menelepon, mengirim SMS, dan menelepon lewat WhatsApp (suara dan video).
 - Earphone kabel, dan satu perangkat audio Bluetooth.
-- Wi-Fi dan data seluler dengan sisa kuota (ambience memakai data terus-menerus).
+- Wi-Fi dan data seluler dengan sisa kuota (ambience memakai data saat pertama diunduh).
 - Baterai cukup untuk diuji tanpa charger, dan charger untuk pembanding.
 - Komputer dengan `adb` dan kabel, untuk memasang APK dan untuk baris yang menyebut `adb`.
 - Beberapa file audio sendiri (misalnya MP3 dan M4A) dalam satu folder.
@@ -159,16 +159,17 @@ Pakai Pomodoro dengan fase pendek (misalnya 2 dan 1 menit) untuk memeriksa bunyi
 
 ## Ambience lewat internet
 
-Rekaman ada di rilis `ambience-v1` dan `ambience.json` berisi daftarnya. Di emulator ketiganya [terputar](notes/2026-12-uji-bagian5.md#uji-tiga-rekaman-ogg-dari-rilis-ambience-v1-5-desember-2026), tetapi belum didengar di HP lewat app.
+Rekaman ada di rilis `ambience-v1` dan `ambience.json` berisi daftarnya. Di emulator ketiganya [terputar](notes/2026-12-uji-bagian5.md#uji-tiga-rekaman-ogg-dari-rilis-ambience-v1-5-desember-2026), tetapi belum didengar di HP lewat app. Rekaman yang sudah diputar satu putaran penuh tersimpan di cache app dan tidak diunduh lagi ([uji di emulator](notes/2026-12-uji-bagian5.md#uji-cache-ambience-6-desember-2026)); baris yang menguji unduhan perlu rekaman yang belum pernah diputar, atau cache app dihapus dulu (di luar sesi).
 
 | ID | Yang dicek | Langkah singkat | Hasil yang diharapkan | Status | Sumber |
 | --- | --- | --- | --- | --- | --- |
 | A-01 | Hujan, hutan, dan kafe terputar | Putar tiap item lewat Wi-Fi, dengarkan lebih dari satu putaran | Terdengar, volume wajar, sambungan putaran tidak mengganggu, terulang tanpa gagal | belum | [catatan bawaan](notes/2026-12-bawaan-bagian-5.md), [uji bagian 5](notes/2026-12-uji-bagian5.md) baris 14 |
-| A-02 | Ambience lewat data seluler | Matikan Wi-Fi, putar. Pindah dari Wi-Fi ke data di tengah putar | Jalan; catat lama memuat dan putus-putusnya | belum | [spec §4.6](specs/2026-12-03-belajar-yuk-android-tahap1-design.md) |
-| A-03 | Pemakaian data | Catat pemakaian data app sebelum sesi, putar satu item 10 menit di data seluler, catat sesudahnya | Catat MB per menit. Ambience diunduh ulang tiap putaran (rekaman hujan di emulator: sekitar 1,1 sampai 1,3 MB per menit sesudah muatan awal sekitar 4,3 MB); pemilik memutuskan apakah bisa diterima atau perlu cache | belum | [uji bagian 5](notes/2026-12-uji-bagian5.md), [catatan bawaan](notes/2026-12-bawaan-bagian-5.md) |
-| A-04 | Internet putus | Mode pesawat lalu Putar; nyalakan internet, Putar lagi. Juga putuskan internet di tengah putaran | Ada keterangan, tidak crash, kunci jalan, bisa diputar lagi sesudah internet kembali | belum | [spec §4.6](specs/2026-12-03-belajar-yuk-android-tahap1-design.md), [uji bagian 5](notes/2026-12-uji-bagian5.md) |
-| A-05 | Layar mati 10 menit dengan ambience | Tanpa charger, sekali di Wi-Fi dan sekali di data seluler | Tidak terputus, termasuk saat putaran baru mengunduh | belum | [uji bagian 5](notes/2026-12-uji-bagian5.md) baris 19 dan 42 |
+| A-02 | Ambience lewat data seluler | Matikan Wi-Fi, putar. Pindah dari Wi-Fi ke data di tengah putar. Pakai rekaman yang belum tersimpan | Jalan; catat lama memuat dan putus-putusnya | belum | [spec §4.6](specs/2026-12-03-belajar-yuk-android-tahap1-design.md) |
+| A-03 | Pemakaian data | Dengan rekaman yang belum tersimpan: catat pemakaian data app, putar di data seluler 10 menit, catat. Lalu akhiri sesi, mulai sesi baru, putar rekaman yang sama 5 menit, catat lagi | Unduhan pertama sekitar seukuran berkas atau lebih (di emulator 1,1 sampai 2,1 kali; berkas 1,0 sampai 2,5 MB), sesudahnya sekitar 0, termasuk di sesi baru | belum | [uji cache](notes/2026-12-uji-bagian5.md#uji-cache-ambience-6-desember-2026) |
+| A-04 | Internet putus | Mode pesawat, Putar rekaman yang sudah pernah diputar satu putaran penuh, lalu yang belum pernah. Nyalakan internet, Putar lagi. Juga putuskan internet di tengah putaran pertama satu rekaman | Yang sudah tersimpan terputar tanpa internet. Yang belum: ada keterangan, tidak crash, kunci jalan, bisa diputar sesudah internet kembali | belum | [spec §4.6](specs/2026-12-03-belajar-yuk-android-tahap1-design.md), [uji cache](notes/2026-12-uji-bagian5.md#uji-cache-ambience-6-desember-2026) |
+| A-05 | Layar mati 10 menit dengan ambience | Tanpa charger, sekali di Wi-Fi dan sekali di data seluler, masing-masing dengan rekaman yang belum tersimpan | Tidak terputus, termasuk saat unduhan pertama dan di sambungan putaran | belum | [uji bagian 5](notes/2026-12-uji-bagian5.md) baris 19 dan 42 |
 | A-06 | Ambience lewat earphone kabel dan Bluetooth | Putar tiap item lewat keduanya, termasuk lewati sambungan putaran | Terdengar, tidak pecah, tidak ada klik atau jeda yang mengganggu | belum | [uji bagian 5](notes/2026-12-uji-bagian5.md) |
+| A-07 | Cache dihapus oleh HP | Sesudah satu rekaman tersimpan, di luar sesi jalankan pembersih bawaan pabrikan atau "Hapus cache" untuk app. Lalu di sesi, putar rekaman itu dengan internet. Besoknya, tanpa menjalankan pembersih, putar dengan internet mati | Sesudah dibersihkan: diunduh lagi dan terputar, tidak crash. Besoknya: catat apakah salinan masih ada | belum | [uji cache](notes/2026-12-uji-bagian5.md#uji-cache-ambience-6-desember-2026) |
 
 ## Cara menambah baris
 
