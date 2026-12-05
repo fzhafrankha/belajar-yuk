@@ -167,7 +167,8 @@ private fun Controls(
     act: Act,
     extra: @Composable () -> Unit = {},
 ) {
-    val playing = source in view.board.playing
+    // Waiting for focus (a call) counts: it comes back on its own, so Pause must be there to cancel that.
+    val playing = source in view.board.playing || source in view.board.resumeOnGain
     val described = stringResource(if (playing) R.string.sound_panel_pause_named else R.string.sound_panel_play_named, title)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(
