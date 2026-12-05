@@ -17,6 +17,7 @@ Yang ditinggalkan bagian 5 (suara belajar), per 2026-12-05. Butir bertanda "(kod
 - Tidak ada satu pun yang diuji di HP asli: suara terdengar, layar mati, Doze, batas baterai pabrikan, panggilan, earphone, dan Bluetooth.
 - Bunyi pergantian fase dari bagian 4 juga belum.
 - Volume sesudah panggilan di Android 8 hanya diuji di emulator, untuk file. Jeda tulis ulang 500 ms dipilih, bukan diukur, dan ambience tidak diuji ulang.
+- Sisa risiko di Android 8, disimpulkan dan tidak diukur: suara bisa penuh sampai sekitar 500 ms sesudah tiap panggilan. Bila pemulihan sistem datang lebih lambat dari itu, suara tetap penuh sampai slider digeser atau Jeda lalu Putar diketuk.
 
 ## Tidak diperbaiki, perlu diketahui pemilik
 

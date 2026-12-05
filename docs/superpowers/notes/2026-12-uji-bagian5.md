@@ -139,7 +139,7 @@ Langkah di atas diulang di Android 8 dengan file saja, volume trek dibaca 8 deti
 | Kode | Hasil |
 |---|---|
 | Sebelum perbaikan | -6,2 dB menjadi 0 dB; Jeda lalu Putar tetap 0 dB |
-| Hanya nilai tetangga (percobaan, tidak di-commit) | dua panggilan pertama 0 dB, yang ketiga -6,2 dB; dari keadaan 0 dB, Jeda lalu Putar memulihkan ke -6,2 dB |
+| Hanya nilai tetangga (percobaan, tidak di-commit) | 3 dari 4 panggilan 0 dB (yang ketiga -6,2 dB); dari keadaan 0 dB, Jeda lalu Putar memulihkan ke -6,2 dB |
 | Dengan tulis ulang 500 ms | enam panggilan berturut-turut tetap -6,2 dB |
 | Dengan noise ikut diputar | file -6,2 dB, noise -16 dB sesudah panggilan |
 | Slider file digeser, lalu panggilan | -22 dB sebelum dan sesudah |
@@ -148,7 +148,10 @@ Android 15 (`05cb6d9`): satu panggilan, -6,2 dB sebelum dan sesudah; slider file
 
 APK uji ulang Android 8 dibangun dari isi kode yang kemudian di-commit sebagai `05cb6d9`.
 
-Batas: ambience tidak diuji ulang (memakai pemutar dan cara tulis volume yang sama; dibaca dari kode). Hasil percobaan tanpa tulis ulang cocok dengan pemulihan oleh sistem yang datang sesudah app melanjutkan pemutaran, tetapi itu tetap dugaan. Jeda 500 ms dipilih, bukan diukur; di HP asli pemulihan bisa datang lebih lambat. Bila datang sesudah pemutaran dilanjutkan, suara bisa penuh sampai tulis ulang itu.
+Batas: ambience tidak diuji ulang (memakai pemutar dan cara tulis volume yang sama; dibaca dari kode). Hasil percobaan tanpa tulis ulang cocok dengan pemulihan oleh sistem yang datang sesudah app melanjutkan pemutaran, tetapi itu tetap dugaan. Jeda 500 ms dipilih, bukan diukur. Dua sisa risiko di Android 8, keduanya disimpulkan, tidak diukur:
+
+- Walau perbaikan bekerja, suara bisa penuh sampai sekitar 500 ms sesudah tiap panggilan. Bacaan pada detik ke-8 tidak bisa menunjukkan ini.
+- Bila pemulihan sistem datang lebih dari 500 ms kemudian (mungkin di HP asli), suara tetap penuh sampai slider digeser atau Jeda lalu Putar diketuk.
 
 ## TIDAK DIUJI karena butuh HP asli
 
