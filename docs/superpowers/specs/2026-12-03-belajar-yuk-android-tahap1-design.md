@@ -136,6 +136,12 @@ Hasil: satu teknik utama dan satu pendukung dari active recall, spaced repetitio
 
 Kuis ini panduan, bukan alat ukur yang tervalidasi, dan app mengatakannya. Isi kuis (pertanyaan, bobot, teks hasil) saya tulis, lalu kamu periksa **(usul)**.
 
+**Untuk apa kuis ini** (ditegaskan 2026-12-05): jawabannya menjadi bahan analisis AI, yang lalu menyarankan teknik belajar untuk pengguna. AI baru ada di tahap 3. Di tahap 1 saran dihitung di HP dengan bobot di file data, tanpa internet, dan app tidak menyebutnya sebagai analisis AI.
+
+**Jawaban disimpan:** tiap kuis yang selesai disimpan di HP sebagai versi kuis, tanggal, dan pilihan untuk tiap pertanyaan yang dijawab (id pertanyaan dan id pilihan, bukan teksnya), supaya tahap 3 bisa menganalisisnya walau teks kuis sudah berubah. Yang disimpan hanya pengisian terakhir **(usul)**. Tidak ada yang dikirim keluar HP di tahap 1. Pengiriman ke AI di tahap 3 butuh persetujuan pengguna lebih dulu, dirancang di tahap itu.
+
+**Pendekatan yang dipertimbangkan:** (A) saran sementara dari bobot dan jawaban disimpan untuk tahap 3; (B) AI sejak bagian 4, yang berarti server tahap 3 harus dibuat lebih dulu, ada biaya per pemakaian, kuis butuh internet, dan jawaban (mungkin dari anak di bawah umur) keluar dari HP. Kunci AI tidak bisa ditaruh di app karena repo dan APK-nya publik. Dipilih A pada 2026-12-05.
+
 **Jeda istirahat:** bila teknik pada jadwal punya jeda (misalnya Pomodoro), sesi terbagi menjadi fase belajar dan fase istirahat. Kunci tetap menyala selama istirahat. Panjang fase ada di file data teknik dan bisa diubah per jadwal sebelum sesi **(usul)**. Istirahat terhitung di dalam durasi sesi **(usul)**. Bunyi singkat menandai pergantian fase **(usul)**.
 
 ### 4.6 Suara
