@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_phase_study">Belajar</string>
+    <string name="lock_phase_break">Istirahat. Kunci tetap menyala.</string>
+    <string name="lock_phase_left">%1$s lagi di fase ini</string>
+</resources>

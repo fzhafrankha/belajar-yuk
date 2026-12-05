@@ -38,7 +38,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -58,12 +60,15 @@ import app.belajaryuk.android.ui.formatTime
 import app.belajaryuk.android.ui.localized
 import app.belajaryuk.android.ui.webViewVersion
 import app.belajaryuk.core.GOOGLE_HOME_URL
+import app.belajaryuk.core.Phase
+import app.belajaryuk.core.PhaseKind
 import app.belajaryuk.core.WebAllow
 import app.belajaryuk.core.Window
 import app.belajaryuk.core.YouTubeDecision
 import app.belajaryuk.core.YouTubeItem
 import app.belajaryuk.core.isBroadDomain
 import app.belajaryuk.core.remaining
+import app.belajaryuk.core.sessionPhase
 import app.belajaryuk.core.webViewSupportsPlayer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -191,6 +196,7 @@ private fun LockScreen(
     val store = remember { Store(context) }
     var session by remember { mutableStateOf<ActiveSession?>(null) }
     var left by remember { mutableStateOf(Duration.ZERO) }
+    var phase by remember { mutableStateOf<Phase?>(null) }
     val scope = rememberCoroutineScope()
     // The open browser and its start address, kept when leaving so Home and back finds the page again.
     var browsing by remember { mutableStateOf<Pair<Window, String>?>(null) }
@@ -200,7 +206,9 @@ private fun LockScreen(
         val ticker = scope.launch {
             while (true) {
                 val s = store.session ?: return@launch onGone()
-                left = remaining(s.running.timing, readClock(context))
+                val now = readClock(context)
+                left = remaining(s.running.timing, now)
+                phase = sessionPhase(s.running, s.breakPlan, now)
                 session = s
                 // The service ends it too; this covers a service that could not start.
                 if (left.isZero) SessionController(context).sync()
@@ -265,6 +273,7 @@ private fun LockScreen(
             style = MaterialTheme.typography.displayLarge.copy(fontFeatureSettings = "tnum"),
         )
         Text(endsAt, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (s.breakPlan != null) phase?.let { PhaseStatus(it) }
         AppRow(stringResource(R.string.lock_always_open), always, open)
         AppRow(stringResource(R.string.lock_session_apps), sessionApps, open)
         WebRow(s.web) { browsing = s.running.window to it }
@@ -275,6 +284,24 @@ private fun LockScreen(
         TextButton(onClick = { onExiting(s.running.window) }) {
             Text(stringResource(R.string.lock_stop_early), style = MaterialTheme.typography.bodySmall)
         }
+    }
+}
+
+/** Only the label is a live region: the countdown would be read out every second. */
+@Composable
+private fun PhaseStatus(phase: Phase) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            stringResource(if (phase.kind == PhaseKind.STUDY) R.string.lock_phase_study else R.string.lock_phase_break),
+            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            stringResource(R.string.lock_phase_left, formatRemaining(phase.remaining)),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 

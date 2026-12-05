@@ -11,6 +11,8 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.graphics.PixelFormat
+import android.media.AudioManager
+import android.media.ToneGenerator
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -29,6 +31,7 @@ import app.belajaryuk.android.system.readClock
 import app.belajaryuk.core.AllowContext
 import app.belajaryuk.core.CoreConfig
 import app.belajaryuk.core.remaining
+import app.belajaryuk.core.sessionPhase
 import app.belajaryuk.core.shouldBlock
 
 /**
@@ -40,6 +43,8 @@ class LockService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private val beat = Runnable { heartbeat() }
     private val poll = Runnable { poll() }
+    private val phaseTick = Runnable { phaseTick() }
+    private val phaseWatch = PhaseWatch()
     private var lastStartId = 0
 
     private val tracker = ForegroundTracker()
@@ -96,12 +101,15 @@ class LockService : Service() {
         heartbeat()
         handler.removeCallbacks(poll)
         poll()
+        // Last, so nothing about phases comes before the lock.
+        phaseTick()
         return START_STICKY
     }
 
     override fun onDestroy() {
         handler.removeCallbacks(beat)
         handler.removeCallbacks(poll)
+        handler.removeCallbacks(phaseTick)
         uncover()
         unregisterReceiver(packages)
         instance = null
@@ -123,6 +131,32 @@ class LockService : Service() {
         store.session = session.copy(lastSeenRemaining = left)
         // Wakes exactly at the end; while the phone sleeps the beat pauses, and the wake alarm ends it.
         handler.postDelayed(beat, minOf(CoreConfig.HEARTBEAT_SECONDS * 1000L, left.toMillis()))
+    }
+
+    /**
+     * Sounds a change of phase and runs again just after the current one ends. On its own timer, not [poll]'s.
+     * The timer stops while the CPU sleeps, so the guard alarm also runs this through [checkPhase].
+     */
+    private fun phaseTick() {
+        // Also run outside the timer: only one next run may be pending.
+        handler.removeCallbacks(phaseTick)
+        val session = Store(this).session ?: return
+        val phase = sessionPhase(session.running, session.breakPlan, readClock(this))
+        if (phaseWatch.changed(session.running.window, phase?.kind)) playTone()
+        // toMillis() rounds down; one more ms lands the next run past the boundary.
+        if (session.breakPlan != null && phase != null) handler.postDelayed(phaseTick, phase.remaining.toMillis() + 1)
+    }
+
+    /** On the media volume, which the session's Do Not Disturb lets through. */
+    private fun playTone() {
+        try {
+            val tone = ToneGenerator(AudioManager.STREAM_MUSIC, CoreConfig.PHASE_TONE_VOLUME)
+            // Posted before the start, so a start that throws still releases.
+            handler.postDelayed({ tone.release() }, CoreConfig.PHASE_TONE_MS.toLong())
+            tone.startTone(ToneGenerator.TONE_PROP_BEEP2, CoreConfig.PHASE_TONE_MS)
+        } catch (_: RuntimeException) {
+            // No audio resource right now: the change goes unheard, the lock is not touched.
+        }
     }
 
     /** Every LOCK_POLL_MS, so a start of the lock screen that Android refused is tried again. */
@@ -234,6 +268,11 @@ class LockService : Service() {
                 it.watchdog.lockInFront()
                 it.uncover()
             }
+        }
+
+        /** Looks at the phase now; nothing without the service. */
+        fun checkPhase() {
+            instance?.phaseTick()
         }
 
         /** True once the service has run its first sync in this process. */

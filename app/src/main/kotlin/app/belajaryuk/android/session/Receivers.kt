@@ -3,10 +3,15 @@ package app.belajaryuk.android.session
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import app.belajaryuk.android.lock.LockService
 
 /** The app's own wake and guard alarms. */
 class SessionReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) = SessionController(context).sync()
+    override fun onReceive(context: Context, intent: Intent) {
+        SessionController(context).sync()
+        // The guard alarm wakes the CPU, which the service's phase timer cannot.
+        LockService.checkPhase()
+    }
 }
 
 /** Boot, app update, clock and zone changes, and the exact-alarm permission coming back. */

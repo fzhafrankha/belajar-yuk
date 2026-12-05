@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_phase_study">Study</string>
+    <string name="lock_phase_break">Break. The lock stays on.</string>
+    <string name="lock_phase_left">%1$s left in this phase</string>
+</resources>
