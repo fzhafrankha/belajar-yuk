@@ -4,7 +4,7 @@ Per 2026-12-05. Status bagian di berkas ini diperbarui manual.
 
 ## Posisi sekarang
 
-Tahap 1 bagian 1 sampai 4 sudah selesai dan digabung ke `main`. Isi kuisnya masih draf yang menunggu bacaan pemilik. Bagian 5 (suara) sudah dibangun di cabang `tahap1-bagian5` dan diverifikasi di emulator saja.
+Tahap 1 bagian 1 sampai 5 sudah selesai dan digabung ke `main`. Isi kuisnya masih draf yang menunggu bacaan pemilik. Bagian 5 (suara) diverifikasi di emulator saja.
 
 Belajar Yuk! adalah app yang mengunci HP selama sesi belajar, pada jadwal dan durasi yang ditentukan pengguna. App ini juga membantu memilih teknik belajar dan menyediakan suara untuk konsentrasi. Sasarannya pengguna umum di seluruh dunia, dalam bahasa Indonesia dan Inggris.
 
