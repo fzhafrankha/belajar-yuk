@@ -49,6 +49,7 @@ class AmbienceDataTest {
             file(item().put("url", "https:///x")),
             JSONObject(file(item())).put("version", "1").toString(),
             file(item().also { it.getJSONObject("name").put("en", 5) }),
+            file(item().also { it.getJSONObject("name").put("id", 5) }),
         )
 
         for (json in broken) assertFailsWith<IllegalArgumentException>(json) { parseAmbience(json) }
