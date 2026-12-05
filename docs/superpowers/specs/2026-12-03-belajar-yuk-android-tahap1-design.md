@@ -192,18 +192,19 @@ Suara tetap jalan saat layar mati.
 Keputusan pemilik:
 
 - Izin `WAKE_LOCK` ditambahkan, hanya untuk memutar suara, dan hanya dipegang selama sesuatu diputar. Bunyi pergantian fase tidak pernah memegang wake lock.
-- Ambience: rekaman CC0 (hujan, hutan, kafe), diunggah ke GitHub Releases repo publik ini, lisensi tiap rekaman diperiksa. Rekaman belum diunggah, jadi daftar yang dikirim (`ambience.json`) masih kosong dan panel menulis "Ambience belum tersedia."
+- Ambience: rekaman CC0 (hujan, hutan, kafe), diunggah ke GitHub Releases repo publik ini, lisensi tiap rekaman diperiksa. Tiga rekaman diunggah ke rilis `ambience-v1`, dan `ambience.json` berisi alamatnya. Bila daftarnya kosong, panel menulis "Ambience belum tersedia."
 - Uji di HP asli dilewati untuk sekarang dan bukan syarat merge.
+- (2026-12-06) Tiap rekaman ambience diunduh sekali, lalu diputar dari cache, termasuk di putaran dan sesi belajar berikutnya. File pengguna sendiri tidak disalin.
 
 Temuan:
 
 - Jangan Ganggu app sudah meloloskan suara media, jadi aturannya tidak diubah. Di Android 15+, Jangan Ganggu milik pengguna yang lebih ketat (senyap total) tetap membisukan suara belajar (dibaca dari kode dan dokumentasi, belum diuji).
 - Manifest gabungan: Media3 membawa `ACCESS_NETWORK_STATE` (izin normal, tanpa dialog; kode app tidak memakainya) dan `WAKE_LOCK`. Daftar izin gabungan ada di hasil uji.
 - Pemutar YouTube di kunci tidak bisa diandalkan meminta fokus audio, jadi membuka pemutar menjeda semua suara dan tidak melanjutkannya.
-- Ambience tanpa cache diunduh ulang tiap putaran (diukur: sekitar 10 MB tiap putaran WAV 54 detik, kira-kira 11 MB per menit).
-- Saat offline, bagian ambience tidak dinonaktifkan: sesudah Putar, panel menulis bahwa ambience tidak bisa dimuat, dan Putar bisa diketuk lagi.
+- Ambience tanpa cache diunduh ulang tiap putaran (diukur: sekitar 10 MB tiap putaran WAV 54 detik, kira-kira 11 MB per menit). Sudah diganti cache pada 2026-12-06: di emulator, sesudah berkas lengkap tersimpan, putaran dan sesi berikutnya tidak menambah byte yang berarti.
+- Saat offline, bagian ambience tidak dinonaktifkan: sesudah Putar, panel menulis bahwa ambience tidak bisa dimuat, dan Putar bisa diketuk lagi. Sejak 2026-12-06 rekaman yang sudah terunduh lengkap tetap terputar saat offline.
 - Di Android 8, sesudah panggilan masuk volume file dan ambience kembali ke penuh, tidak mengikuti slider (gagal uji pada `bbc7e43`). Diperbaiki: volume ditulis ulang, sekali lagi 500 ms sesudah fokus audio kembali; lulus di emulator untuk file pada `05cb6d9`, ambience tidak diuji ulang. Sisa dari bagian 5: [catatan bawaan](../notes/2026-12-bawaan-bagian-5.md).
-- Ambience Ogg belum pernah berhasil diputar: item uji Ogg dijawab server 416 lalu 429.
+- Tiga rekaman Ogg dari rilis `ambience-v1` terputar di emulator Android 15 dan 8. Item uji Ogg lain pernah dijawab server 416 lalu 429; sebabnya belum diketahui.
 
 Keputusan pembangun, semuanya **(usul)** dan bisa kamu batalkan:
 
@@ -217,7 +218,7 @@ Keputusan pembangun, semuanya **(usul)** dan bisa kamu batalkan:
 8. Noise bawaan brown; ambience bawaan item pertama. **(usul)**
 9. Tiap item ambience memuat `license` (harus `CC0-1.0`) dan `source` (`https`); alamat harus `https`, host tidak dibatasi. **(usul)**
 10. Daftar ambience kosong atau rusak tampil sebagai "Ambience belum tersedia.", tanpa tombol. **(usul)**
-11. Ambience di-stream tiap kali, tanpa cache; gagal memuat menjeda sumber itu dengan keterangan; panel menulis "Memakai internet." **(usul)**
+11. Ambience disimpan di cache app, paling banyak 20 MB, yang paling lama tidak dipakai dibuang dulu; salinan dihapus sesudah galat pemutar selain jaringan putus atau habis waktu; bila cache tidak bisa dibuka, di-stream seperti biasa. Gagal memuat menjeda sumber itu dengan keterangan; panel menulis "Memakai internet." **(usul)**
 12. `ACCESS_NETWORK_STATE` dari manifest Media3 dibiarkan. **(usul)**
 13. Pengecilan suara sesaat (ducking) diserahkan ke sistem. **(usul)**
 14. Fokus audio ditolak (misalnya saat panggilan): tidak ada yang diputar, dengan keterangan. **(usul)**
@@ -232,11 +233,11 @@ Keputusan pembangun, semuanya **(usul)** dan bisa kamu batalkan:
 
 - Apakah suara terdengar, juga dengan layar mati lama, Doze, penghemat baterai pabrikan, earphone dicabut, dan panggilan sungguhan, belum diketahui.
 - Android 17 dan review Google Play untuk audio di service `specialUse` tanpa jenis `mediaPlayback` belum diperiksa.
-- Ambience memakai kuota di tiap putaran dan berhenti bila internet hilang.
+- Ambience memakai kuota saat pertama diunduh (dan lagi bila salinannya terhapus); rekaman yang belum terunduh lengkap bisa berhenti bila internet hilang. HP boleh menghapus cache saat ruang menipis.
 - Browser belajar tidak menjeda suara app bila halaman tidak meminta fokus; dua suara bisa bertumpuk (belum diuji).
 - Noise memegang wake lock selama diputar, jadi baterai lebih boros.
 - Kuota izin URI sistem dibagi dengan semua pilihan; app membatasi 20.
-- Tidak ada pratinjau di luar sesi, kontrol di notifikasi, cache ambience, fade, atau folder rekursif.
+- Tidak ada pratinjau di luar sesi, kontrol di notifikasi, fade, atau folder rekursif.
 
 ### 4.7 Bahasa dan layar
 - Indonesia dan Inggris, dipilih saat pertama buka dan bisa diganti. Bila bahasa HP bukan Indonesia, bawaannya Inggris **(usul)**.

@@ -257,6 +257,8 @@ Izin overlay dicabut di luar sesi agar kartu izin muncul. Home, "Open permission
 
 ## Yang masih butuh HP asli
 
+> Daftar yang masih berlaku untuk dijalankan: [daftar gabungan uji HP asli](../uji-hp-asli.md). Isi di bawah dibiarkan sebagai riwayat.
+
 - Panggilan WhatsApp saat sesi.
 - Penghemat baterai pabrikan.
 - Layar panggilan bawaan pabrikan.

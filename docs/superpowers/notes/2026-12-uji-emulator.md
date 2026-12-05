@@ -115,6 +115,8 @@ Disetujui 4 Desember 2026: butir 1 (pilihan pertama), 2, 3, dan 5 sudah ditulis 
 
 ## Yang masih butuh HP asli
 
+> Daftar yang masih berlaku untuk dijalankan: [daftar gabungan uji HP asli](../uji-hp-asli.md). Isi di bawah dibiarkan sebagai riwayat.
+
 Panggilan WhatsApp (risiko 1), penghemat baterai pabrikan (risiko 2), penolakan izin karena "pengaturan terbatas" atau Play Protect (risiko 9), Android 9 sampai 14, restart HP, dan suara.
 
 Log dan tangkapan layar mentah hanya ada di komputer pengembang dan tidak ikut repositori.

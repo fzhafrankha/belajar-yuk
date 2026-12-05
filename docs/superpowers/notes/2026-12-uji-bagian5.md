@@ -9,7 +9,7 @@ Dijalankan 5 Desember 2026 di cabang `tahap1-bagian5` (belum digabung saat diuji
 - Pilih file, putar file, ambience WAV, noise, gabungan ketiganya, jeda saat panggilan dan pemutar YouTube, pelepasan di akhir sesi, restart, dan pembaruan di atas data lama berjalan seperti di rencana pada kasus yang diuji.
 - Satu **GAGAL** pada `bbc7e43`: di Android 8, sesudah panggilan masuk, volume file dan ambience kembali ke penuh, bukan ke nilai slider. Sudah diperbaiki dan **LULUS** diuji ulang untuk file pada `05cb6d9`; ambience tidak diuji ulang ([baris 39](#gagal-baris-39)).
 - **Apakah ada suara yang terdengar tidak diketahui.** Yang diperiksa hanya trek audio, volumenya, fokus, dan wake lock.
-- **Ambience Ogg belum pernah berhasil diputar.** Satu-satunya item Ogg yang dicoba dijawab 416 lalu 429 oleh server (di bawah).
+- **Ambience Ogg belum pernah berhasil diputar.** Satu-satunya item Ogg yang dicoba dijawab 416 lalu 429 oleh server (di bawah). Sudah berubah untuk tiga rekaman rilis: lihat [uji tiga rekaman Ogg](#uji-tiga-rekaman-ogg-dari-rilis-ambience-v1-5-desember-2026).
 
 Jumlah baris: 38 LULUS, 0 GAGAL, 9 TIDAK DIUJI. Baris 39 diuji ulang untuk file saja, tidak untuk ambience. Sebelum perbaikan baris 39 (`bbc7e43`): 37 LULUS, 1 GAGAL, 9 TIDAK DIUJI.
 
@@ -179,6 +179,8 @@ Sesudah uji ulang pada `05cb6d9`, app dicopot dan file uji dihapus lagi di kedua
 
 ## Pemeriksaan HP asli yang masih terbuka
 
+> Daftar yang masih berlaku untuk dijalankan: [daftar gabungan uji HP asli](../uji-hp-asli.md). Isi di bawah dibiarkan sebagai riwayat.
+
 Belum dikerjakan; **bukan syarat merge** (pilihan pemilik).
 
 - [ ] File, ambience, dan tiap warna noise terdengar; keras pelan tiga warna terasa setara; slider mengubah volume; gabungan tidak pecah.
@@ -191,3 +193,86 @@ Belum dikerjakan; **bukan syarat merge** (pilihan pemilik).
 - [ ] Restart HP di tengah sesi (dengan PIN): tidak ada suara sampai Putar diketuk.
 - [ ] TalkBack: label slider, tombol, dan pilihan terbaca.
 - [ ] Bagian 4 yang masih terbuka: bunyi fase terdengar dan ujungnya tidak terpotong; bila tidak terdengar, putuskan pindah ke `STREAM_ALARM`.
+
+## Uji tiga rekaman Ogg dari rilis `ambience-v1` (5 Desember 2026)
+
+Emulator tanpa layar saja (`BelajarYuk_API_35` dan `BelajarYuk_API_26`, satu per satu), kode `dc13969` ditambah `ambience.json` berisi tiga alamat rilis GitHub (belum di-commit saat diuji). **Tidak ada yang mendengarkan dan tidak ada uji HP asli.** Bagian ini menggantikan keterangan di atas bahwa ambience Ogg belum pernah diputar, hanya untuk tiga berkas ini. Sebab 416 pada item Ogg yang dulu tetap belum diketahui.
+
+Tes dan build (`--rerun-tasks`): 279 tes unit (134 `core`, 145 `app`), 0 gagal, 0 dilewati; lint 0 error, 30 peringatan; `assembleDebug` berhasil.
+
+Berkas rilis: `rain.ogg` 1.037.103 byte, `forest.ogg` 1.870.292 byte, `cafe.ogg` 2.548.981 byte. Dari komputer uji, beberapa permintaan ke GitHub diputus (connection reset) sebelum ada status HTTP; sesudah diulang, ketiganya menjawab 200.
+
+"Jalan" berarti trek audio milik app aktif dan penghitung frame (`Server` di `dumpsys media.audio_flinger`) terus naik pada tiap bacaan (jeda bacaan 5 sampai 10 detik), tanpa underrun di trek. Jeda yang sangat pendek di sambungan putaran tidak bisa dilihat dengan cara ini.
+
+| Item | Android 15 | Android 8 |
+|---|---|---|
+| `rain` (73 detik) | **LULUS**: sekitar 235 detik, melewati tiga batas putaran | **LULUS**: sekitar 126 detik audio, melewati satu batas putaran |
+| `forest` (132 detik) | **LULUS**: 180 detik, melewati satu batas putaran | **LULUS**: sekitar 28 detik; batas putaran tidak diuji |
+| `cafe` (180 detik, mono) | **LULUS**: sekitar 27 detik; batas putaran tidak diuji | **LULUS**: sekitar 28 detik; batas putaran tidak diuji |
+| Jeda lalu Putar (`rain`) | **LULUS**: penghitung diam sekitar 100 detik, lalu naik lagi di trek yang sama | **LULUS**: sama, jeda sekitar 20 detik |
+
+Selama uji tidak ada galat yang menghentikan pemutaran: tidak ada baris galat pemutar di logcat dan panel tidak menampilkan keterangan gagal. Unduhan yang gagal lalu berhasil sesudah diulang tidak akan terlihat dengan cara ini.
+
+Di Android 8 frame terpakai sekitar 44.100 per detik pada trek ambience 48 kHz. Trek noise 44,1 kHz di AVD yang sama juga lebih lambat sekitar 8% dari nominalnya, jadi ini tidak khusus ambience. Sebabnya tidak diperiksa.
+
+**Byte diterima app** (`dumpsys netstats`, uid app, Android 15):
+
+| Keadaan | Byte |
+|---|---|
+| `rain` jalan, kira-kira 4 menit pertama (termasuk muatan awal) | 7.272.891 |
+| dari jumlah itu, pada sekitar 30 detik pertama | 4.326.463 |
+| tambahan sesudahnya, per lonjakan (jarak antar lonjakan kira-kira satu putaran) | sekitar 1,4 sampai 1,6 juta |
+| sekitar 12 detik pertama sesudah Jeda | 1.491.162 |
+| 90 detik berikutnya, masih dijeda | 104 |
+
+Jadi `rain` diunduh lagi selama diputar, kira-kira 1,1 sampai 1,3 MB per menit sesudah muatan awal (dihitung dari 1,4 sampai 1,6 juta byte tiap putaran 73 detik), dan saat dijeda berhenti sesudah unduhan yang tersisa. Angkanya lebih besar daripada ukuran berkas; rinciannya tidak diperiksa. Untuk `forest`, 185 detik pertama (termasuk muatan awal) 6.579.072 byte.
+
+**Sesudah uji:** app dicopot di kedua AVD dan kedua emulator dimatikan. `zen_mode` bernilai 1 di kedua AVD sebelum uji ini (sisa uji sebelumnya); sebelum dimatikan sudah dimatikan dan dibaca 0.
+
+## Uji cache ambience (6 Desember 2026)
+
+Pilihan pemilik: tiap rekaman ambience diunduh sekali, lalu diputar dari cache (kode `351ffaf`). Emulator tanpa layar saja (`BelajarYuk_API_35` dan `BelajarYuk_API_26`, satu per satu). **Tidak ada yang mendengarkan dan tidak ada uji HP asli.** Bagian ini menggantikan keterangan di atas bahwa `rain` diunduh lagi selama diputar.
+
+Tes dan build (`--rerun-tasks`): 280 tes unit (134 `core`, 146 `app`), 0 gagal, 0 dilewati; lint 0 error, 30 peringatan; `assembleDebug` berhasil. Tes perangkat tidak dijalankan.
+
+Byte diterima uid app: Android 15 dari peta statistik uid di `dumpsys netstats detail`, Android 8 dari jumlah `rb` di bagian `UID stats`. Isi cache dibaca lewat `run-as`.
+
+**Android 15** (pasang bersih):
+
+| Langkah | Byte diterima | Hasil |
+|---|---|---|
+| `rain` pertama kali (berkas 1.037.103 byte) | 2.161.608, 2,1 kali ukuran berkas, hampir semuanya dalam sekitar 35 detik pertama | Cache berisi tepat 1.037.103 byte |
+| Diteruskan sampai sekitar 267 detik (lebih dari tiga putaran) | tambahan 0 | **LULUS** |
+| Sesi dihentikan, sesi baru, `rain` 90 detik (proses sama) | 0 | **LULUS** |
+| App di-force-stop, mode pesawat, `rain` 90 detik di proses baru | 0 | **LULUS**: trek terus memakai frame |
+| `cafe` pertama kali (2.548.981 byte, 180 detik), sampai lewat satu putaran | 2.893.714 (1,1 kali); sesudah berkas lengkap tambahan 0 | **LULUS**: cache bertambah tepat 2.548.981 byte |
+| Cache dihapus, `cafe` diulang sampai lewat satu putaran | 2.881.635 | **LULUS** |
+| Cache dihapus, `rain` diulang | 1.595.114 (1,5 kali) | Dicatat |
+
+Byte unduhan pertama lebih besar daripada ukuran berkas, padahal yang tersimpan tepat seukuran berkas. Rinciannya tidak diperiksa.
+
+Pada pemutaran `cafe` yang pertama, trek mencatat 11.904 frame underrun (sekitar seperempat detik) sekali, pada saat yang tidak terpantau. Angkanya tidak bertambah di batas putaran berikutnya, dan pengulangan dari cache kosong tidak mencatat underrun. Sebabnya tidak diperiksa.
+
+**Android 8:**
+
+| Langkah | Byte diterima | Hasil |
+|---|---|---|
+| `rain` pertama kali | 1.772.789 (1,7 kali) | Cache berisi tepat 1.037.103 byte |
+| Diteruskan melewati satu batas putaran | tambahan 111 | **LULUS** |
+| `forest` pertama kali (1.870.292 byte, 132 detik), sekitar 188 detik audio | 2.573.725 (1,4 kali); sesudah berkas lengkap tambahan 0 | **LULUS**: cache bertambah tepat 1.870.292 byte, tanpa underrun |
+
+Percobaan pertama di Android 8 tidak memutar apa pun dan tidak mengunduh apa pun: `dumpsys media.audio_flinger` menulis "AudioFlinger may be deadlocked", dan thread pemutar tertahan di `AudioSystem.newAudioSessionId`. Sesudah emulator di-restart, langkah di atas jalan. Sebabnya tidak diperiksa.
+
+**Kegagalan yang dibuat sengaja** (Android 15):
+
+| Keadaan | Hasil |
+|---|---|
+| Isi cache `rain` ditimpa nol seukuran aslinya, lalu Putar | **LULUS**: galat `UnrecognizedInputFormatException`, panel menulis ambience tidak bisa dimuat, salinan `rain` terhapus (`cafe` tetap), proses app sama |
+| Putar lagi sesudahnya | **LULUS**: diunduh lagi (1.342.512 byte) dan jalan |
+| Folder cache diganti berkas biasa sehingga cache tidak bisa dibuka | **LULUS**: ambience jalan secara stream, tanpa crash |
+
+Selain galat yang sengaja dibuat, tidak ada baris galat pemutar di logcat pada pemeriksaan yang dilakukan.
+
+**Tidak diuji:** rekaman yang baru terunduh sebagian lalu internet putus (hanya keputusan simpan atau hapusnya yang ada tes unit); pembuangan isi lama saat cache penuh (ketiga rekaman berjumlah sekitar 5,5 MB dari batas 20 MB); sistem menghapus cache saat ruang menipis; `forest` di Android 15 dan `cafe` di Android 8.
+
+**Sesudah uji:** app dan datanya dicopot di kedua AVD, mode pesawat mati, `zen_mode` 0 sebelum dan sesudah uji, kedua emulator dimatikan. Di Android 8, `zen_mode` masih 1 sesudah app dicopot saat sesi berjalan, lalu dimatikan lewat panel cepat.

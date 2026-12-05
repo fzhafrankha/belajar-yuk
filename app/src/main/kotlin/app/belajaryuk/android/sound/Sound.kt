@@ -276,6 +276,7 @@ class Sound(private val context: Context, val window: Window) {
             C.WAKE_MODE_NETWORK,
             onError = { guarded(SoundSource.AMBIENCE) { fail(SoundSource.AMBIENCE, SoundTrouble.AMBIENCE_FAILED) } },
             onPlaying = {},
+            cache = ambienceCache(context),
         ).also { stream = it }
         if (streamUrl != item.url) {
             // ONE: the recording loops, whatever the files' repeat mode.
