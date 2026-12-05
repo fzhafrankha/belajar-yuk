@@ -51,6 +51,7 @@ object CoreConfig {
     const val DEFAULT_FILE_VOLUME = 70
     const val DEFAULT_AMBIENCE_VOLUME = 50
     const val DEFAULT_NOISE_VOLUME = 40
+    const val AMBIENCE_CACHE_BYTES = 20L * 1024 * 1024 // downloaded recordings kept on the phone
     const val MAX_AUDIO_PICKS = 20
     const val MAX_FOLDER_TRACKS = 500
 

@@ -1,12 +1,18 @@
 package app.belajaryuk.android.sound
 
 import android.content.Context
+import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.cache.Cache
+import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import app.belajaryuk.core.RepeatMode
 
 /** The closest other volume in 0..1; above 1 would be clamped back to the same value. */
@@ -23,6 +29,9 @@ class StreamPlayer(
     private val onPlaying: () -> Unit,
     // Reached only with repeat off, after the last item.
     private val onEnded: () -> Unit = {},
+    // For https items only: what is read is kept here and read from here next time.
+    @OptIn(UnstableApi::class)
+    private val cache: Cache? = null,
 ) {
     private val player = ExoPlayer.Builder(context)
         .setAudioAttributes(
@@ -31,12 +40,16 @@ class StreamPlayer(
         )
         .setHandleAudioBecomingNoisy(false)
         .setWakeMode(wakeMode)
+        .cached(context, cache)
         .build()
 
     init {
         player.addListener(
             object : Player.Listener {
-                override fun onPlayerError(error: PlaybackException) = guarded(onError)
+                override fun onPlayerError(error: PlaybackException) {
+                    if (dropsCachedCopy(error.errorCode)) guarded(::dropCachedCopy)
+                    guarded(onError)
+                }
 
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
                     if (isPlaying) guarded(onPlaying)
@@ -99,6 +112,13 @@ class StreamPlayer(
 
     fun release() = player.release()
 
+    // The key CacheDataSource uses by default is the item's address, before any redirect.
+    @OptIn(UnstableApi::class)
+    private fun dropCachedCopy() {
+        val uri = player.currentMediaItem?.localConfiguration?.uri ?: return
+        cache?.removeResource(uri.toString())
+    }
+
     private fun guarded(callback: () -> Unit) {
         try {
             callback()
@@ -106,4 +126,14 @@ class StreamPlayer(
             // Sound trouble never reaches the lock.
         }
     }
+}
+
+@OptIn(UnstableApi::class)
+private fun ExoPlayer.Builder.cached(context: Context, cache: Cache?): ExoPlayer.Builder {
+    if (cache == null) return this
+    val sources = CacheDataSource.Factory()
+        .setCache(cache)
+        .setUpstreamDataSourceFactory(DefaultHttpDataSource.Factory())
+        .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+    return setMediaSourceFactory(DefaultMediaSourceFactory(context).setDataSourceFactory(sources))
 }
