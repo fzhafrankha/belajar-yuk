@@ -53,7 +53,7 @@ Rincian perilaku tiap fitur ada di [spec tahap 1](specs/2026-12-03-belajar-yuk-a
 
 ## Yang masih terbuka dari bagian 5
 
-Diverifikasi di emulator saja pada `bbc7e43`, dengan uji ulang sebagian pada `05cb6d9`; pemilik memilih melewati uji HP asli untuk sekarang. Rincian ada di [hasil uji](notes/2026-12-uji-bagian5.md): 38 LULUS, 0 GAGAL, 9 TIDAK DIUJI. Yang ditinggalkan, termasuk dua syarat sebelum daftar ambience diisi, ada di [catatan bawaan](notes/2026-12-bawaan-bagian-5.md).
+Diverifikasi di emulator saja pada `bbc7e43`, dengan uji ulang sebagian pada `05cb6d9`; pemilik memilih melewati uji HP asli untuk sekarang. Rincian ada di [hasil uji](notes/2026-12-uji-bagian5.md): 38 LULUS, 0 GAGAL, 9 TIDAK DIUJI (baris 39: file saja). Yang ditinggalkan, termasuk dua syarat sebelum daftar ambience diisi, ada di [catatan bawaan](notes/2026-12-bawaan-bagian-5.md).
 
 - Volume penuh sesudah panggilan di Android 8 sudah diperbaiki dan diuji ulang di emulator untuk file; ambience dan HP asli belum.
 - Rekaman ambience belum diunggah, jadi daftarnya kosong. Ambience Ogg belum pernah berhasil diputar; uji dengan alamat rilis sesudah diunggah.

@@ -11,7 +11,7 @@ Dijalankan 5 Desember 2026 di cabang `tahap1-bagian5` (belum digabung saat diuji
 - **Apakah ada suara yang terdengar tidak diketahui.** Yang diperiksa hanya trek audio, volumenya, fokus, dan wake lock.
 - **Ambience Ogg belum pernah berhasil diputar.** Satu-satunya item Ogg yang dicoba dijawab 416 lalu 429 oleh server (di bawah).
 
-Jumlah baris: 38 LULUS, 0 GAGAL, 9 TIDAK DIUJI. Sebelum perbaikan baris 39 (`bbc7e43`): 37 LULUS, 1 GAGAL, 9 TIDAK DIUJI.
+Jumlah baris: 38 LULUS, 0 GAGAL, 9 TIDAK DIUJI. Baris 39 diuji ulang untuk file saja, tidak untuk ambience. Sebelum perbaikan baris 39 (`bbc7e43`): 37 LULUS, 1 GAGAL, 9 TIDAK DIUJI.
 
 ## Yang tidak bisa ditunjukkan emulator
 
@@ -175,7 +175,7 @@ Batas: ambience tidak diuji ulang (memakai pemutar dan cara tulis volume yang sa
 
 App dicopot dan folder uji dihapus di kedua AVD, mode pesawat dan Jangan Ganggu mati, kedua emulator dimatikan. Selama uji di Android 15, lama tunggu berhenti di app diset 30 detik (hilang bersama data app).
 
-Sesudah uji ulang pada `05cb6d9`, app dicopot dan file uji dihapus lagi di kedua AVD, dan kedua emulator dimatikan.
+Sesudah uji ulang pada `05cb6d9`, app dicopot dan file uji dihapus lagi di kedua AVD, dan kedua emulator dimatikan. Saat dimatikan, sesi uji masih berjalan dengan `zen_mode` 1 dan nilainya tidak dibaca lagi: Jangan Ganggu mungkin masih menyala di kedua AVD. Periksa sebelum uji berikutnya.
 
 ## Pemeriksaan HP asli yang masih terbuka
 
