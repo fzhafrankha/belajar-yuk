@@ -187,6 +187,57 @@ Tiga sumber terpisah, masing-masing punya volume dan bisa digabung:
 
 Suara tetap jalan saat layar mati.
 
+**Yang diputuskan atau baru diketahui saat bagian 5 dibangun** (2026-12-05). Diverifikasi **di emulator saja** (Android 15 dan Android 8). Pemilik memilih melewati uji di HP asli untuk sekarang; daftar yang masih terbuka ada di hasil uji: `docs/superpowers/notes/2026-12-uji-bagian5.md`.
+
+Keputusan pemilik:
+
+- Izin `WAKE_LOCK` ditambahkan, hanya untuk memutar suara, dan hanya dipegang selama sesuatu diputar. Bunyi pergantian fase tidak pernah memegang wake lock.
+- Ambience: rekaman CC0 (hujan, hutan, kafe), diunggah ke GitHub Releases repo publik ini, lisensi tiap rekaman diperiksa. Rekaman belum diunggah, jadi daftar yang dikirim (`ambience.json`) masih kosong dan panel menulis "Ambience belum tersedia."
+- Uji di HP asli dilewati untuk sekarang dan bukan syarat merge.
+
+Temuan:
+
+- Jangan Ganggu app sudah meloloskan suara media, jadi aturannya tidak diubah. Di Android 15+, Jangan Ganggu milik pengguna yang lebih ketat (senyap total) tetap membisukan suara belajar (dibaca dari kode dan dokumentasi, belum diuji).
+- Manifest gabungan: Media3 membawa `ACCESS_NETWORK_STATE` (izin normal, tanpa dialog; kode app tidak memakainya) dan `WAKE_LOCK`. Daftar izin gabungan ada di hasil uji.
+- Pemutar YouTube di kunci tidak bisa diandalkan meminta fokus audio, jadi membuka pemutar menjeda semua suara dan tidak melanjutkannya.
+- Ambience tanpa cache diunduh ulang tiap putaran (diukur: sekitar 10 MB tiap putaran WAV 54 detik, kira-kira 11 MB per menit).
+- Saat offline, bagian ambience tidak dinonaktifkan: sesudah Putar, panel menulis bahwa ambience tidak bisa dimuat, dan Putar bisa diketuk lagi.
+- Di Android 8, sesudah panggilan masuk volume file dan ambience kembali ke penuh, tidak mengikuti slider (gagal uji pada `bbc7e43`).
+- Ambience Ogg belum pernah berhasil diputar: item uji Ogg dijawab server 416 lalu 429.
+
+Keputusan pembangun, semuanya **(usul)** dan bisa kamu batalkan:
+
+1. Suara hanya diputar selama sesi, dari layar kunci; layar "Suara belajar" hanya mengatur daftar file, tanpa pratinjau. **(usul)**
+2. Tombol "Suara" membuka panel di dalam layar kunci, dengan "Kembali ke kunci". **(usul)**
+3. Folder dibaca tidak rekursif: hanya file `audio/*` langsung di dalamnya, urut nama, paling banyak 500. **(usul)**
+4. Paling banyak 20 pilihan (file atau folder); izin baca yang tidak dipakai lagi dilepas. **(usul)**
+5. Tombol pemilih nonaktif sejak peringatan 5 menit sampai sesi selesai. **(usul)**
+6. "Ulang" berputar Mati, Semua, Satu; bawaannya Semua. **(usul)**
+7. Volume awal: file 70, ambience 50, noise 40; kurva `gain = (v/100)²`. **(usul)**
+8. Noise bawaan brown; ambience bawaan item pertama. **(usul)**
+9. Tiap item ambience memuat `license` (harus `CC0-1.0`) dan `source` (`https`); alamat harus `https`, host tidak dibatasi. **(usul)**
+10. Daftar ambience kosong atau rusak tampil sebagai "Ambience belum tersedia.", tanpa tombol. **(usul)**
+11. Ambience di-stream tiap kali, tanpa cache; gagal memuat menjeda sumber itu dengan keterangan; panel menulis "Memakai internet." **(usul)**
+12. `ACCESS_NETWORK_STATE` dari manifest Media3 dibiarkan. **(usul)**
+13. Pengecilan suara sesaat (ducking) diserahkan ke sistem. **(usul)**
+14. Fokus audio ditolak (misalnya saat panggilan): tidak ada yang diputar, dengan keterangan. **(usul)**
+15. Wake lock dipegang `ExoPlayer` untuk file dan ambience; noise memegang wake lock sendiri dengan batas waktu sisa sesi ditambah satu menit. **(usul)**
+16. Suara milik satu sesi; sesi berikutnya tidak membawa suaranya. **(usul)**
+17. Volume disimpan saat slider dilepas; pilihan lain saat dipilih. **(usul)**
+18. Masalah suara hanya ditulis di panel, tanpa notifikasi kedua. **(usul)**
+19. Noise tanpa fade; jeda bisa terdengar "klik". **(usul)**
+20. Sumber yang dijeda pengguna saat fokus hilang sementara tidak ikut dilanjutkan saat fokus kembali. **(usul)**
+
+**Batas yang harus diketahui:**
+
+- Apakah suara terdengar, juga dengan layar mati lama, Doze, penghemat baterai pabrikan, earphone dicabut, dan panggilan sungguhan, belum diketahui.
+- Android 17 dan review Google Play untuk audio di service `specialUse` tanpa jenis `mediaPlayback` belum diperiksa.
+- Ambience memakai kuota di tiap putaran dan berhenti bila internet hilang.
+- Browser belajar tidak menjeda suara app bila halaman tidak meminta fokus; dua suara bisa bertumpuk (belum diuji).
+- Noise memegang wake lock selama diputar, jadi baterai lebih boros.
+- Kuota izin URI sistem dibagi dengan semua pilihan; app membatasi 20.
+- Tidak ada pratinjau di luar sesi, kontrol di notifikasi, cache ambience, fade, atau folder rekursif.
+
 ### 4.7 Bahasa dan layar
 - Indonesia dan Inggris, dipilih saat pertama buka dan bisa diganti. Bila bahasa HP bukan Indonesia, bawaannya Inggris **(usul)**.
 - Layar: sambutan dan bahasa, penyiapan izin, kuis, hasil, beranda, edit jadwal, peringatan, sesi, browser belajar, berhenti lebih awal, sesi selesai, pengaturan.
