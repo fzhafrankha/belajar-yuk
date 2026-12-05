@@ -2,7 +2,6 @@ package app.belajaryuk.android.lock
 
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
-import android.graphics.Color
 import android.net.Uri
 import android.webkit.CookieManager
 import android.webkit.RenderProcessGoneDetail
@@ -70,10 +69,14 @@ class WebGate(
 
     override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) = backstop(view, url)
 
-    // The browser starts dark so it does not flash white; a page that sets no background of its own
-    // still needs the usual white behind it.
-    override fun onPageCommitVisible(view: WebView, url: String) {
-        if (url != BLANK) view.setBackgroundColor(Color.WHITE)
+    // The browser starts see-through over the dark lock so it does not flash white before the first page.
+    // Not a dark WebView background: a page without a background of its own would be dark text on dark.
+    override fun onPageCommitVisible(view: WebView, url: String) = show(view, url)
+
+    override fun onPageFinished(view: WebView, url: String) = show(view, url)
+
+    private fun show(view: WebView, url: String) {
+        if (url != BLANK) view.alpha = 1f
     }
 
     override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
