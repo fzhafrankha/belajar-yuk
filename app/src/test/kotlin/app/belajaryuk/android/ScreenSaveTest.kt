@@ -11,7 +11,7 @@ class ScreenSaveTest {
 
     @Test fun everyScreenButDoneComesBack() {
         val screens = listOf(
-            Screen.Welcome, Screen.Setup, Screen.Home, Screen.StartNow, Screen.Settings,
+            Screen.Welcome, Screen.Setup, Screen.Home, Screen.StartNow, Screen.Settings, Screen.Quiz,
             Screen.Edit(null), Screen.Edit(""), Screen.Edit("a:b"),
         )
         for (screen in screens) assertEquals(screen, restored(screen))
@@ -23,7 +23,7 @@ class ScreenSaveTest {
     }
 
     @Test fun unknownTextComesBackAsHome() {
-        assertEquals(Screen.Home, screenFromSaved("Quiz"))
+        assertEquals(Screen.Home, screenFromSaved("Nope"))
         assertEquals(Screen.Home, screenFromSaved(""))
     }
 }

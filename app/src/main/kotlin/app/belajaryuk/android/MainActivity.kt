@@ -37,6 +37,7 @@ import app.belajaryuk.android.ui.DarkColors
 import app.belajaryuk.android.ui.DoneScreen
 import app.belajaryuk.android.ui.HomeScreen
 import app.belajaryuk.android.ui.LightColors
+import app.belajaryuk.android.ui.QuizScreen
 import app.belajaryuk.android.ui.ScheduleScreen
 import app.belajaryuk.android.ui.SettingsScreen
 import app.belajaryuk.android.ui.SetupScreen
@@ -52,6 +53,7 @@ sealed interface Screen {
     data object StartNow : Screen
     data class Edit(val scheduleId: String?) : Screen
     data object Settings : Screen
+    data object Quiz : Screen
     data class Done(val entry: HistoryEntry) : Screen
 }
 
@@ -65,7 +67,7 @@ fun Screen.toSaved(): String = when (this) {
 fun screenFromSaved(saved: String): Screen = when {
     saved == "Edit" -> Screen.Edit(null)
     saved.startsWith("Edit:") -> Screen.Edit(saved.removePrefix("Edit:"))
-    else -> listOf(Screen.Welcome, Screen.Setup, Screen.StartNow, Screen.Settings)
+    else -> listOf(Screen.Welcome, Screen.Setup, Screen.StartNow, Screen.Settings, Screen.Quiz)
         .firstOrNull { it.toString() == saved } ?: Screen.Home
 }
 
@@ -150,9 +152,11 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onBack = { leaveSetup(if (store.settings.welcomed) Screen.Home else Screen.Welcome) },
                                 // Set here, not on Welcome, so leaving halfway shows the setup again.
+                                // The first finished setup goes on to the quiz.
                                 onDone = {
+                                    val first = !store.settings.welcomed
                                     store.settings = store.settings.copy(welcomed = true)
-                                    leaveSetup(Screen.Home)
+                                    leaveSetup(if (first) Screen.Quiz else Screen.Home)
                                 },
                             )
                             Screen.StartNow -> StartNowScreen(
@@ -185,12 +189,14 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onBack = { screen = Screen.Home },
                             )
+                            Screen.Quiz -> QuizScreen(onDone = { screen = Screen.Home })
                             Screen.Home -> HomeScreen(
                                 onNew = { screen = Screen.Edit(null) },
                                 onEdit = { screen = Screen.Edit(it) },
                                 onStartNow = { screen = Screen.StartNow },
                                 onSetup = { screen = Screen.Setup },
                                 onSettings = { screen = Screen.Settings },
+                                onQuiz = { screen = Screen.Quiz },
                             )
                         }
                     }
