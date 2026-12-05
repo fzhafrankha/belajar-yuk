@@ -1,4 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="quiz_content_language">id</string>
+
+    <string name="quiz_title">Kuis teknik belajar</string>
+    <string name="quiz_privacy">Jawabanmu hanya disimpan di HP ini.</string>
+    <string name="quiz_disclaimer">Kuis ini hanya panduan, bukan alat ukur yang sudah divalidasi. Hasilnya adalah saran teknik belajar untuk dicoba, bukan penilaian tentang kemampuanmu.</string>
+    <string name="quiz_start">Mulai</string>
+    <string name="quiz_progress">Pertanyaan %1$d dari %2$d</string>
+    <string name="quiz_skip_question">Lewati pertanyaan ini</string>
+    <string name="quiz_skip">Lewati kuis</string>
+    <string name="quiz_choose_later">Kamu bisa memilih teknik sendiri saat membuat jadwal.</string>
+    <string name="quiz_result_title">Saran untukmu saat ini</string>
+    <string name="quiz_main_technique">Teknik utama</string>
+    <string name="quiz_support_technique">Teknik pendukung</string>
+    <string name="quiz_why">Mengapa ini bisa membantu</string>
+    <string name="quiz_steps">Tiga langkah</string>
+    <string name="quiz_break_plan">%1$d menit belajar, %2$d menit istirahat</string>
+    <string name="quiz_closing">Cobalah beberapa kali. Kalau tidak cocok, tidak apa-apa; ganti teknik atau ulangi kuis kapan saja.</string>
+    <string name="quiz_retake">Ulangi kuis</string>
+    <plurals name="quiz_intro">
+        <item quantity="other">%1$d pertanyaan singkat untuk menyarankan teknik belajar yang bisa kamu coba. Tidak ada jawaban benar atau salah.</item>
+    </plurals>
+    <plurals name="quiz_too_few">
+        <item quantity="other">Jawab setidaknya %1$d pertanyaan agar kami bisa memberi saran.</item>
+    </plurals>
+    <plurals name="quiz_session_minutes">
+        <item quantity="other">Saran lama sesi: %1$d menit</item>
+    </plurals>
 </resources>
