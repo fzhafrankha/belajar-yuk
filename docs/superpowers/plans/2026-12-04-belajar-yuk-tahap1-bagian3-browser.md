@@ -69,7 +69,7 @@ Ganti setiap kode R dengan kata biasa (daftar keputusan aslinya sudah dihapus; i
 | R44 | Saat Pengaturan terkunci hanya karena jadwal segera mulai, yang tampil adalah teks `messenger_locked`. |
 
 - [ ] **Step 1:** `grep -rnE '\bR(31|34|40|43|44)\b' docs/superpowers/notes docs/superpowers/rencana-utama.md` dan ganti tiap temuan dengan kalimat dari tabel (boleh diringkas sesuai konteks). Di `rencana-utama.md` hapus butir tentang kode R.
-- [ ] **Step 2:** Di `2026-12-uji-bagian2.md` tandai pernyataan usang: langkah 5 mengukur penjaga lama (60 dtk), dan kalimat yang menyebut alarm presisi atau kuota "perlu keputusan" sudah diputuskan di "Perbaikan akhir". Beri catatan di tempatnya; jangan mengubah hasil uji.
+- [ ] **Step 2:** Di `2026-12-uji-bagian2.md` tandai pernyataan usang: langkah 5 mengukur penjaga lama (45 dtk, alarm allow-while-idle; yang berubah sesudahnya adalah jenis alarmnya, bukan selangnya), dan kalimat yang menyebut alarm presisi atau kuota "perlu keputusan" sudah diputuskan di "Perbaikan akhir". Beri catatan di tempatnya; jangan mengubah hasil uji.
 - [ ] **Step 3:** Run: grep yang sama. Expected: tidak ada hasil.
 - [ ] **Step 4:** Commit `docs: replace dangling decision codes and mark stale verification notes`
 

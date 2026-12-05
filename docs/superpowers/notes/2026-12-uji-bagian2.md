@@ -125,6 +125,7 @@ Tombol "Stop" di dialog "Active apps" (panel cepat, "1 app is active") ditekan l
 
 **5c. Alarm akhir sesi saat kuota habis.**
 - Konstanta sistem: `allow_while_idle_quota=72`, `allow_while_idle_window=+1h`. Kuota hanya terpakai saat Doze, dan penjaga 45 dtk memakai 80 per jam. Jadi pada sesi Doze yang lebih dari sekitar 54 menit, kuota habis sebelum alarm akhir sesi.
+  > Catatan: angka 54 menit hanya berlaku untuk penjaga lama yang memakai alarm allow-while-idle. Penjaga sekarang tidak memakai kuota itu (lihat "Perbaikan akhir").
 - Agar keadaan itu tercapai tanpa menunggu satu jam, kuota diturunkan: `device_config put alarm_manager allow_while_idle_quota 3`, lalu sesi 4 menit dalam Doze. Kuota sudah habis oleh sesi 5b sebelumnya.
   ```
   tag=*walarm*:app.belajaryuk.android.GUARD  policyWhenElapsed: requester=-2m38s290ms ... device_idle=+11m36s870ms
@@ -266,6 +267,7 @@ Izin overlay dicabut di luar sesi agar kartu izin muncul. Home, "Open permission
 - Xiaomi: izin pop-up saat berjalan di latar belakang. Tanpa izin itu kunci menyerah sekitar 10 dtk: penutup dilepas, sesi ditandai terputus, dan peringatan muncul.
 - Warna ikon bilah navigasi bila tema app berlawanan dengan tema HP.
 - Sesi panjang (lebih dari sekitar 54 menit) dalam Doze sungguhan, dengan CPU benar-benar tidur (lihat langkah 5c).
+  > Catatan: batas 54 menit berasal dari penjaga lama (allow-while-idle). Dengan penjaga sekarang, yang tetap perlu diuji adalah sesi panjang dalam Doze sungguhan dan alarm akhir sesinya.
 
 Log dan tangkapan layar mentah hanya ada di komputer pengembang dan tidak ikut repositori.
 

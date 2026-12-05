@@ -49,7 +49,7 @@ Dua dari enam bagian sudah digabung dan bagian ketiga menunggu penggabungan; ren
 | 5. Suara | File sendiri, ambience online, noise; tetap jalan saat layar mati | Belum mulai | |
 | 6. Rilis Google Play | Akun developer, uji tertutup, kebijakan privasi, formulir keamanan data | Ditunda | Diputuskan 2026-12-04: belum diunggah ke Google Play. Syaratnya dicek ulang sebelum rilis |
 
-Rincian perilaku tiap fitur ada di [spec tahap 1](specs/2026-12-03-belajar-yuk-android-tahap1-design.md). Tes terakhir di `main` pada 2026-12-04: 168 tes lulus, dijalankan lokal, tanpa CI. Di cabang `tahap1-bagian3` pada 2026-12-05: 199 tes unit dan 3 tes perangkat (di emulator Android 15 dan Android 8) lulus, lint 0 error.
+Rincian perilaku tiap fitur ada di [spec tahap 1](specs/2026-12-03-belajar-yuk-android-tahap1-design.md). Tes terakhir di `main` pada 2026-12-04: 168 tes lulus, dijalankan lokal, tanpa CI. Di cabang `tahap1-bagian3` pada 2026-12-05, sesudah perbaikan review akhir: 202 tes unit dan 4 tes perangkat (di emulator Android 15 dan Android 8) lulus, lint 0 error.
 
 ## Yang masih terbuka dari bagian 3
 
@@ -57,8 +57,9 @@ Semua diuji di emulator saja. Rincian dan daftar uji HP asli ada di [hasil uji](
 
 - Browser: iframe yang dialihkan server dan POST yang dijawab 307/308 bisa mencapai host lain.
 - Browser: sebagian alamat sah di situs yang diizinkan terblokir (`|`, `{`, `}`, `%` telanjang di query).
-- Berhenti lebih awal (dari bagian 2): Home tidak mengulang hitungan tunggu, padahal teks layar mengatakan mengulang.
-- Dari review, belum diuji: menu teks yang disorot di browser mungkin bisa membuka app lain, dan pengalihan `https` ke `http` mungkin memuat ulang tanpa henti.
+- Browser: bingkai di dalam sematan YouTube terdaftar mungkin ikut terblokir; halaman pencarian dan persetujuan Google tidak lagi dimuat sebagai bingkai, dampaknya di jaringan sungguhan belum diuji.
+- Dari review, belum diuji: menu teks yang disorot di browser mungkin bisa membuka app lain.
+- YouTube: WebView bukan buatan Google bisa menomori versinya lain, sehingga pemutar salah dimatikan.
 - [ ] Uji di HP asli.
 
 ## Yang masih terbuka dari bagian 2
