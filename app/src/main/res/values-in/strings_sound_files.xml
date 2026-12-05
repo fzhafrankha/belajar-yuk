@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sound_files_title">Suara belajar</string>
+    <string name="sound_files_intro">Pilih file audio atau folder di sini. Saat sesi, putar dari layar kunci.</string>
+    <string name="sound_pick_files">Pilih file</string>
+    <string name="sound_pick_folder">Pilih folder</string>
+    <string name="sound_pick_locked">File bisa dipilih lagi sesudah sesi.</string>
+    <string name="sound_pick_full">Paling banyak %1$d. Hapus satu dulu.</string>
+    <string name="sound_pick_refused">%1$d tidak bisa ditambahkan.</string>
+    <string name="sound_pick_unreadable">Tidak bisa dibuka lagi</string>
+    <string name="sound_files_empty">Belum ada file dipilih.</string>
+    <string name="sound_folder_named">Folder: %1$s</string>
+</resources>

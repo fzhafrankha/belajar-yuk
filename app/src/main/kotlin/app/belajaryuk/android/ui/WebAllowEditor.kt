@@ -288,7 +288,7 @@ private fun Refusal(text: Int?) {
 
 /** One added entry. [name] tells the remove buttons apart for TalkBack. */
 @Composable
-private fun Entry(name: String, onRemove: () -> Unit, content: @Composable () -> Unit) {
+internal fun Entry(name: String, onRemove: () -> Unit, content: @Composable () -> Unit) {
     val removeLabel = stringResource(R.string.web_remove_named, name)
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp),
