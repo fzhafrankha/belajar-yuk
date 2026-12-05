@@ -58,7 +58,7 @@ Semua pemeriksaan yang butuh HP asli, dari semua bagian, ada di satu tempat: [da
 Diverifikasi di emulator saja pada `bbc7e43`, dengan uji ulang sebagian pada `05cb6d9`; pemilik memilih melewati uji HP asli untuk sekarang. Rincian ada di [hasil uji](notes/2026-12-uji-bagian5.md): 38 LULUS, 0 GAGAL, 9 TIDAK DIUJI (baris 39: file saja). Yang ditinggalkan, termasuk hasil dua syarat daftar ambience, ada di [catatan bawaan](notes/2026-12-bawaan-bagian-5.md).
 
 - Volume penuh sesudah panggilan di Android 8 sudah diperbaiki dan diuji ulang di emulator untuk file; ambience dan HP asli belum.
-- Tiga rekaman ambience ada di rilis `ambience-v1` dan terputar di emulator Android 15 dan 8. Belum ada catatan bahwa ada yang sudah mendengarnya.
+- Tiga rekaman ambience ada di rilis `ambience-v1` dan terputar di emulator Android 15 dan 8. Pemilik menyetujui unggahnya; belum didengar di HP lewat app.
 - Ambience diunduh ulang tiap putaran (rekaman hujan: sekitar 1,1 sampai 1,3 MB per menit sesudah muatan awal). Perlu cache atau tidak belum diputuskan.
 
 Pemeriksaan HP asli (bukan syarat merge): [daftar gabungan uji HP asli](uji-hp-asli.md), bagian 5 dan ambience.

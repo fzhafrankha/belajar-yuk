@@ -159,7 +159,7 @@ Pakai Pomodoro dengan fase pendek (misalnya 2 dan 1 menit) untuk memeriksa bunyi
 
 ## Ambience lewat internet
 
-Rekaman ada di rilis `ambience-v1` dan `ambience.json` berisi daftarnya. Di emulator ketiganya [terputar](notes/2026-12-uji-bagian5.md#uji-tiga-rekaman-ogg-dari-rilis-ambience-v1-5-desember-2026), tetapi belum ada catatan bahwa ada yang mendengarnya.
+Rekaman ada di rilis `ambience-v1` dan `ambience.json` berisi daftarnya. Di emulator ketiganya [terputar](notes/2026-12-uji-bagian5.md#uji-tiga-rekaman-ogg-dari-rilis-ambience-v1-5-desember-2026), tetapi belum didengar di HP lewat app.
 
 | ID | Yang dicek | Langkah singkat | Hasil yang diharapkan | Status | Sumber |
 | --- | --- | --- | --- | --- | --- |

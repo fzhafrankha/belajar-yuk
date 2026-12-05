@@ -10,7 +10,7 @@ Yang ditinggalkan bagian 5 (suara belajar), per 2026-12-05. Butir bertanda "(kod
 ## Rekaman ambience
 
 - Tiga rekaman CC0 1.0 (`rain.ogg`, `forest.ogg`, `cafe.ogg`) ada di rilis GitHub `ambience-v1`, dan `ambience.json` diisi dengan alamatnya. Salinan lokal dan `SOURCES.md` ada di `.superpowers/ambience-b5/` (di luar git); menghapus folder `.superpowers/` menghilangkannya.
-- **Tidak ada catatan bahwa ada yang sudah mendengarnya**, dan uji emulator tidak mendengarkan apa pun. Isi, keras pelan, dan bunyi di sambungan putaran perlu didengar di HP asli.
+- Pemilik menyetujui unggah pada 5 Desember 2026 sesudah diminta mendengarnya dulu; uji emulator tidak mendengarkan apa pun. Isi, keras pelan, dan bunyi di sambungan putaran perlu didengar di HP asli.
 - Sumbernya: hujan dari [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Light_Rain_Distant_Thunder_July_5th_2016.wav), hutan dari [freesound 385280](https://freesound.org/people/bajko/sounds/385280/), kafe dari [freesound 370973](https://freesound.org/people/waweee/sounds/370973/). Lisensi hujan (CC0 1.0) diperiksa di Commons dan freesound; hutan dan kafe tercatat CC0 1.0 di Openverse. Yang diunduh untuk hutan dan kafe adalah pratinjau MP3, lalu diubah ke Ogg.
 
 ## Belum terbukti di HP asli
