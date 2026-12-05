@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Which text of assets/quiz.json to show: "en" here, "id" in values-in. -->
+    <string name="quiz_content_language">en</string>
+
+    <string name="quiz_title">Study technique quiz</string>
+    <string name="quiz_privacy">Your answers are stored only on this phone.</string>
+    <string name="quiz_disclaimer">This quiz is only a guide, not a validated test. The result suggests study techniques to try; it is not a judgement of your abilities.</string>
+    <string name="quiz_start">Start</string>
+    <string name="quiz_progress">Question %1$d of %2$d</string>
+    <string name="quiz_skip_question">Skip this question</string>
+    <string name="quiz_skip">Skip the quiz</string>
+    <string name="quiz_choose_later">You can choose a technique yourself when you create a schedule.</string>
+    <string name="quiz_result_title">A suggestion for you right now</string>
+    <string name="quiz_main_technique">Main technique</string>
+    <string name="quiz_support_technique">Supporting technique</string>
+    <string name="quiz_why">Why this may help</string>
+    <string name="quiz_steps">Three steps</string>
+    <string name="quiz_break_plan">%1$d minutes of study, %2$d minutes of break</string>
+    <string name="quiz_closing">Try it a few times. If it doesn\'t suit you, that\'s fine; switch techniques or retake the quiz any time.</string>
+    <string name="quiz_retake">Retake the quiz</string>
+    <plurals name="quiz_intro">
+        <item quantity="one">%1$d short question to suggest study techniques you could try. There are no right or wrong answers.</item>
+        <item quantity="other">%1$d short questions to suggest study techniques you could try. There are no right or wrong answers.</item>
+    </plurals>
+    <plurals name="quiz_too_few">
+        <item quantity="one">Answer at least %1$d question so we can make a suggestion.</item>
+        <item quantity="other">Answer at least %1$d questions so we can make a suggestion.</item>
+    </plurals>
+    <plurals name="quiz_session_minutes">
+        <item quantity="one">Suggested session: %1$d minute</item>
+        <item quantity="other">Suggested session: %1$d minutes</item>
+    </plurals>
+</resources>

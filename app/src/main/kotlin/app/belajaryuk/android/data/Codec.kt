@@ -1,5 +1,6 @@
 package app.belajaryuk.android.data
 
+import app.belajaryuk.core.BreakPlan
 import app.belajaryuk.core.ClockReading
 import app.belajaryuk.core.CoreConfig
 import app.belajaryuk.core.Outcome
@@ -43,6 +44,8 @@ object Codec {
             .put("subject", s.subject)
             .put("intention", s.intention)
             .put("allowedApps", strings(s.allowedApps))
+            .put("technique", s.technique)
+            .put("breakPlan", s.breakPlan?.let(::breakJson))
     }.toString()
 
     /** A broken entry, or one failing [isValid], is skipped. */
@@ -65,6 +68,8 @@ object Codec {
             intention = string(o, "intention"),
             allowedApps = stringSet(o.getJSONArray("allowedApps")),
             web = web(o),
+            technique = (o.opt("technique") as? String)?.takeIf { it.isNotEmpty() },
+            breakPlan = breakPlan(o),
         ).takeIf { isValid(time) }
     }
 
@@ -81,6 +86,7 @@ object Codec {
             .put("allowedApps", strings(s.allowedApps))
             .put("lastSeenRemaining", s.lastSeenRemaining.toMillis())
             .put("permissionLost", s.permissionLost)
+            .put("breakPlan", s.breakPlan?.let(::breakJson))
             .toString()
     }
 
@@ -101,6 +107,7 @@ object Codec {
             lastSeenRemaining = Duration.ofMillis(number(o, "lastSeenRemaining").toLong()),
             permissionLost = o.opt("permissionLost") as? Boolean ?: false,
             web = web(o),
+            breakPlan = breakPlan(o),
         ).takeIf { isStorable(running) }
     }.getOrNull()
 
@@ -108,6 +115,23 @@ object Codec {
 
     fun decodeWeb(json: String?): WebAllow =
         runCatching { JSONObject(json.orEmpty()) }.getOrNull()?.let(::web) ?: WebAllow()
+
+    fun encodeQuizAnswers(a: QuizAnswers): String = JSONObject()
+        .put("version", a.version)
+        .put("completedAt", a.completedAt.toEpochMilli())
+        .put("answers", JSONObject().also { o -> a.answers.forEach { (question, option) -> o.put(question, option) } })
+        .toString()
+
+    /** Null if broken; an answer that is not text is skipped on its own. */
+    fun decodeQuizAnswers(json: String?): QuizAnswers? = runCatching {
+        val o = JSONObject(json.orEmpty())
+        val answers = mutableMapOf<String, String>()
+        (o.opt("answers") as? JSONObject)?.let { stored ->
+            // keys() is the one way to list them that Android and the test jar share.
+            for (question in stored.keys()) (stored.opt(question) as? String)?.let { answers[question] = it }
+        }
+        QuizAnswers(number(o, "version").toInt(), instant(o, "completedAt"), answers)
+    }.getOrNull()
 
     fun encodeSettings(s: AppSettings): String = JSONObject()
         .put("language", s.language)
@@ -178,6 +202,16 @@ object Codec {
     private fun elements(o: JSONObject, key: String): List<Any?> {
         val array = o.opt(key) as? JSONArray ?: return emptyList()
         return (0 until array.length()).map { array.opt(it) }
+    }
+
+    private fun breakJson(p: BreakPlan): JSONObject = JSONObject().put("study", p.studyMinutes).put("break", p.breakMinutes)
+
+    /** Never throws, not even for a value [BreakPlan] refuses: its schedule or session stays. */
+    private fun breakPlan(o: JSONObject): BreakPlan? {
+        val plan = o.opt("breakPlan") as? JSONObject ?: return null
+        val study = plan.opt("study") as? Number ?: return null
+        val rest = plan.opt("break") as? Number ?: return null
+        return runCatching { BreakPlan(study.toInt(), rest.toInt()) }.getOrNull()
     }
 
     private fun putWindow(o: JSONObject, w: Window): JSONObject =

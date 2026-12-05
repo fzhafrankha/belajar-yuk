@@ -144,6 +144,41 @@ Kuis ini panduan, bukan alat ukur yang tervalidasi, dan app mengatakannya. Isi k
 
 **Jeda istirahat:** bila teknik pada jadwal punya jeda (misalnya Pomodoro), sesi terbagi menjadi fase belajar dan fase istirahat. Kunci tetap menyala selama istirahat. Panjang fase ada di file data teknik dan bisa diubah per jadwal sebelum sesi **(usul)**. Istirahat terhitung di dalam durasi sesi **(usul)**. Bunyi singkat menandai pergantian fase **(usul)**.
 
+**Yang diputuskan atau baru diketahui saat bagian 4 dibangun** (2026-12-05; semuanya **(usul)** dan bisa kamu batalkan). Bagian 4 ada di cabang `tahap1-bagian4`, belum digabung. Hasil uji emulator: `docs/superpowers/notes/2026-12-uji-bagian4.md`.
+
+1. Kuis bisa dilewati seluruhnya ("Lewati kuis") atau per pertanyaan ("Lewati pertanyaan ini"). **(usul)**
+2. Saran hanya bila minimal 6 pertanyaan dijawab (`min_answered` di file data); kalau kurang, tidak ada saran dan pengguna memilih teknik di jadwal. **(usul)**
+3. Urutan seri seperti draf: `active_recall`, `spaced_repetition`, `practice_questions`, `interleaving`, `feynman`, `pomodoro`. **(usul)**
+4. Pomodoro yang hanya menjadi teknik pendukung tidak membagi sesi; yang membagi hanya teknik yang dipilih di jadwal. **(usul)**
+5. Sesi boleh berakhir di tengah atau sesudah istirahat; durasi tidak dibulatkan ke putaran utuh. **(usul)**
+6. Tidak ada varian fase pendek sekarang; panjang fase bisa diubah per jadwal sebelum sesi. **(usul)**
+7. Nama "Teknik Feynman" dipertahankan, dengan penjelasan sederhana dari draf. **(usul)**
+8. Saran lama sesi hanya saran, tidak dipendekkan menurut jawaban P9. **(usul)**
+9. Tidak ada tautan sumber penelitian di app. **(usul)**
+10. Uji teks dengan pelajar di luar rencana ini. **(usul)**
+11. Teks antarmuka (judul, tombol, penegas) ada di `values/` dan `values-in/`; isi kuis (pertanyaan, pilihan, teks hasil) ada di file data, karena spec §4.5 meminta satu file data dua bahasa. Bahasa isi dipilih lewat string `quiz_content_language` (`en`/`id`), jadi mengikuti bahasa app tanpa membandingkan kode lokal. **(usul)**
+12. "Lewati kuis" di tengah jalan membuang jawaban sementara dan tidak menyimpan apa pun; jawaban tersimpan sebelumnya tetap. Kuis yang sampai akhir disimpan bila minimal satu pertanyaan dijawab, walau di bawah 6 (tanpa saran). **(usul)**
+13. Waktu disimpan sebagai epoch milidetik (`completedAt`), bukan hanya tanggal. **(usul)**
+14. Id pertanyaan stabil untuk tahap 3: `goal, material, focus, forgetting, exam, subjects, checking, distraction, time, starting, explaining, hard_questions` (P1–P12); id pilihan `a`–`d`. **(usul)**
+15. Pembuka kuis menyebut bahwa jawaban hanya disimpan di HP ini. **(usul)**
+16. Sesudah penyiapan izin pertama kali, kuis langsung tampil (bisa dilewati); sesudahnya lewat tombol di Beranda. Bila jawaban tersimpan masih versi yang sama, tombol itu membuka hasilnya dulu, dengan tombol "Ulangi kuis". **(usul)**
+17. Jadwal baru dan "Mulai sekarang" memilih teknik utama hasil kuis terakhir sebagai bawaan; tanpa saran, bawaannya "Tanpa teknik". **(usul)**
+18. "Mulai sekarang" juga punya pilihan teknik dan fase, dan chip "salin dari jadwal" ikut menyalinnya. **(usul)**
+19. Irama fase mengikuti jendela sesi: sesi terjadwal yang mulai terlambat masuk di tengah putaran, dan restart HP tidak mengulang putaran. **(usul)**
+20. Bunyi: `ToneGenerator` di aliran media (lolos Jangan Ganggu app di Android 9+ dan tidak disenyapkan di Android 8), volume `CoreConfig.PHASE_TONE_VOLUME`, tanpa getar (getar butuh izin baru). Tidak ada bunyi saat sesi mulai atau selesai, atau pada pembacaan pertama sesudah app hidup lagi. **(usul)**
+21. Bunyi diatur timer `Handler` di `LockService` yang dipasang tepat di batas fase, dan fase juga diperiksa di setiap alarm penjaga. Timer `Handler` berhenti saat CPU tidur (layar mati, tanpa wakelock), jadi dengan layar mati bunyi bisa terlambat sampai sekitar `CoreConfig.GUARD_SECONDS` (45 detik); saat Doze bunyi menunggu HP bangun. Tidak ada alarm `AlarmManager` baru, karena kuota while-idle disimpan untuk akhir sesi. Bunyi tepat waktu dengan layar mati butuh izin baru `WAKE_LOCK`; itu pilihan pemilik dan tidak dibuat di sini. **(usul)**
+22. Panjang fase 1–120 menit (`CoreConfig.MIN_PHASE_MINUTES`, `MAX_PHASE_MINUTES`). **(usul)**
+23. Layar selesai tetap menulis "N menit belajar" untuk seluruh sesi, termasuk istirahat (spec: istirahat terhitung di dalam sesi). **(usul)**
+24. Id teknik yang tersimpan tetapi tidak ada lagi di file data tampil sebagai "Tanpa teknik"; `breakPlan` yang tersimpan tetap dipakai sesi sampai jadwal disimpan ulang. **(usul)**
+
+**Batas yang harus diketahui:**
+
+- Bunyi diatur timer di service yang berhenti saat CPU tidur. Dengan layar mati bunyi bisa terlambat (rancangannya sampai sekitar 45 detik, jarak alarm penjaga), dan saat Doze bunyi menunggu HP bangun. Belum diukur di HP asli.
+- Apakah bunyi terdengar belum diketahui: di emulator tanpa layar yang terbukti hanya app memutar nada di aliran media. Pindah ke aliran alarm belum diputuskan.
+- Kuis yang diulang dan diselesaikan dengan 1-5 jawaban mengganti hasil lama.
+- Label fase hanya ada di layar kunci utama.
+- Isi kuis masih draf yang belum kamu baca.
+
 ### 4.6 Suara
 Tiga sumber terpisah, masing-masing punya volume dan bisa digabung:
 - **File sendiri:** pilih file atau folder audio di HP; putar, jeda, berikutnya, ulang.

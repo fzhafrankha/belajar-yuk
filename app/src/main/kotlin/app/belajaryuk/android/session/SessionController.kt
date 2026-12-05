@@ -10,6 +10,7 @@ import app.belajaryuk.android.lock.LockService
 import app.belajaryuk.android.system.Zen
 import app.belajaryuk.android.system.permissionStatus
 import app.belajaryuk.android.system.readClock
+import app.belajaryuk.core.BreakPlan
 import app.belajaryuk.core.ClockReading
 import app.belajaryuk.core.CoreConfig
 import app.belajaryuk.core.Outcome
@@ -73,7 +74,10 @@ internal fun planSync(
     }
     val session = when (step) {
         is SessionStep.Start -> list.first { it.state.time.id == step.session.scheduleId }.let {
-            ActiveSession(step.session, it.subject, it.intention, it.allowedApps, step.session.timing.length, web = it.web)
+            ActiveSession(
+                step.session, it.subject, it.intention, it.allowedApps, step.session.timing.length,
+                web = it.web, breakPlan = it.breakPlan,
+            )
         }
         // Keep may carry a timing re-anchored after a reboot.
         is SessionStep.Keep -> checkNotNull(stored).copy(running = step.session)
@@ -194,12 +198,22 @@ class SessionController(private val context: Context) {
      * False without the required permissions, during a session, while [frozenSchedules] is not empty, or
      * for an empty intention or bad length.
      */
-    fun startNow(subject: String, intention: String, minutes: Int, allowedApps: Set<String>, web: WebAllow): Boolean {
+    fun startNow(
+        subject: String,
+        intention: String,
+        minutes: Int,
+        allowedApps: Set<String>,
+        web: WebAllow,
+        breakPlan: BreakPlan?,
+    ): Boolean {
         if (!permitted() || store.session != null || frozenSchedules().isNotEmpty() || !isStartable(intention, minutes)) {
             return false
         }
         val running = manualSession(minutes, readClock(context))
-        val session = ActiveSession(running, subject.trim(), intention.trim(), allowedApps, running.timing.length, web = web)
+        val session = ActiveSession(
+            running, subject.trim(), intention.trim(), allowedApps, running.timing.length,
+            web = web, breakPlan = breakPlan,
+        )
         run(session, fresh = true)
         sync()
         return true

@@ -1,6 +1,8 @@
 package app.belajaryuk.android.lock
 
 import app.belajaryuk.core.CoreConfig
+import app.belajaryuk.core.PhaseKind
+import app.belajaryuk.core.Window
 
 /**
  * The app in front, from MOVE_TO_FOREGROUND events (package, timeStamp), oldest first. Time stamps
@@ -97,5 +99,19 @@ internal class CoverWatchdog(private val limit: Int) {
     fun lockInFront() {
         count = 0
         tripped = false
+    }
+}
+
+/**
+ * True only for a change from one phase to the other between two readings of the same session, so the
+ * start, the end, the next session and the first reading of a new process stay silent.
+ */
+internal class PhaseWatch {
+    private var last: Pair<Window, PhaseKind?>? = null
+
+    fun changed(window: Window, kind: PhaseKind?): Boolean {
+        val before = last?.takeIf { it.first == window }?.second
+        last = window to kind
+        return before != null && kind != null && before != kind
     }
 }

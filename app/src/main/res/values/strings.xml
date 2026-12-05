@@ -94,7 +94,7 @@
     <string name="dialog_ok">OK</string>
     <string name="home_new_schedule">+ New schedule</string>
     <string name="home_permissions_missing">Required permissions are missing, so scheduled sessions may not lock.</string>
-    <string name="start_now_copy">Copy the list of a schedule:</string>
+    <string name="start_now_copy">Copy settings from a schedule:</string>
     <string name="start_now_schedule_soon">A scheduled session is about to start or should be running, so Start now is not available.</string>
 
     <string name="schedule_new">New schedule</string>
