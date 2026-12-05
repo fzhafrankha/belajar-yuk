@@ -1,9 +1,12 @@
 package app.belajaryuk.android.data
 
+import app.belajaryuk.core.AudioPick
 import app.belajaryuk.core.BreakPlan
 import app.belajaryuk.core.ClockReading
 import app.belajaryuk.core.CoreConfig
+import app.belajaryuk.core.NoiseColor
 import app.belajaryuk.core.Outcome
+import app.belajaryuk.core.RepeatMode
 import app.belajaryuk.core.RunningSession
 import app.belajaryuk.core.ScheduleState
 import app.belajaryuk.core.ScheduleTime
@@ -156,6 +159,34 @@ object Codec {
         )
     }
 
+    fun encodeSound(s: SoundSettings): String = JSONObject()
+        .put("fileVolume", s.fileVolume)
+        .put("ambienceVolume", s.ambienceVolume)
+        .put("noiseVolume", s.noiseVolume)
+        .put("ambience", s.ambience)
+        .put("noise", s.noise.name)
+        .put("repeat", s.repeat.name)
+        .put("picks", array(s.picks) { JSONObject().put("uri", it.uri).put("folder", it.folder) })
+        .toString()
+
+    /** Each missing or broken field takes its default on its own; a broken pick is skipped on its own. */
+    fun decodeSound(json: String?): SoundSettings {
+        val o = runCatching { JSONObject(json.orEmpty()) }.getOrNull() ?: return SoundSettings()
+        val defaults = SoundSettings()
+        fun volume(key: String, default: Int) = ((o.opt(key) as? Number)?.toInt() ?: default).coerceIn(0, 100)
+        return SoundSettings(
+            fileVolume = volume("fileVolume", defaults.fileVolume),
+            ambienceVolume = volume("ambienceVolume", defaults.ambienceVolume),
+            noiseVolume = volume("noiseVolume", defaults.noiseVolume),
+            ambience = o.opt("ambience") as? String,
+            noise = NoiseColor.entries.firstOrNull { it.name == o.opt("noise") } ?: defaults.noise,
+            repeat = RepeatMode.entries.firstOrNull { it.name == o.opt("repeat") } ?: defaults.repeat,
+            picks = elements(o, "picks").filterIsInstance<JSONObject>().mapNotNull(::audioPick)
+                .distinctBy { it.uri }
+                .take(CoreConfig.MAX_AUDIO_PICKS),
+        )
+    }
+
     fun encodeHistory(list: List<HistoryEntry>): String = array(list) { e ->
         putWindow(JSONObject(), Window(e.start, e.end))
             .put("subject", e.subject)
@@ -197,6 +228,12 @@ object Codec {
         val id = o.opt("id") as? String ?: return null
         val isPlaylist = o.opt("playlist") as? Boolean ?: return null
         return YouTubeItem(id, isPlaylist, o.opt("label") as? String ?: "")
+    }
+
+    private fun audioPick(o: JSONObject): AudioPick? {
+        val uri = o.opt("uri") as? String ?: return null
+        val folder = o.opt("folder") as? Boolean ?: return null
+        return AudioPick(uri, folder)
     }
 
     private fun elements(o: JSONObject, key: String): List<Any?> {

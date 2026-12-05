@@ -23,6 +23,10 @@ class Store(context: Context) {
         get() = Codec.decodeSettings(prefs.getString(SETTINGS, null))
         set(value) = prefs.edit().putString(SETTINGS, Codec.encodeSettings(value)).apply()
 
+    var sound: SoundSettings
+        get() = Codec.decodeSound(prefs.getString(SOUND, null))
+        set(value) = prefs.edit().putString(SOUND, Codec.encodeSound(value)).apply()
+
     var quizAnswers: QuizAnswers?
         get() = Codec.decodeQuizAnswers(prefs.getString(QUIZ_ANSWERS, null))
         set(value) = prefs.edit().putString(QUIZ_ANSWERS, value?.let(Codec::encodeQuizAnswers)).apply()
@@ -63,5 +67,6 @@ class Store(context: Context) {
         const val PENDING_DONE = "pendingDone"
         const val WARNED = "warned"
         const val QUIZ_ANSWERS = "quizAnswers"
+        const val SOUND = "sound"
     }
 }
