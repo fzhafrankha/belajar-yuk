@@ -84,6 +84,16 @@ class NoiseTest {
         assertTrue(brown > 0.95, "BROWN r1=$brown")
     }
 
+    @Test fun filterStateCarriesAcrossFills() {
+        for (color in listOf(NoiseColor.BROWN, NoiseColor.PINK)) {
+            val whole = FloatArray(200).also { NoiseGenerator(color, 7).fill(it) }
+            val generator = NoiseGenerator(color, 7)
+            val first = FloatArray(100).also(generator::fill)
+            val second = FloatArray(100).also(generator::fill)
+            assertTrue(whole.contentEquals(first + second), "$color")
+        }
+    }
+
     @Test fun sameSeedSameSamples() {
         fun samples(seed: Long) = FloatArray(CHUNK).also { NoiseGenerator(NoiseColor.BROWN, seed).fill(it) }
         assertTrue(samples(7).contentEquals(samples(7)))

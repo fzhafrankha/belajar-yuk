@@ -32,6 +32,23 @@ class SoundRulesTest {
         val b = SoundBoard().play(FILES).play(NOISE).on(LOSS_TRANSIENT).pause(NOISE).on(GAIN)
         assertEquals(setOf(FILES), b.playing)
     }
+    @Test fun pauseStopsAPlayingSource() {
+        val one = SoundBoard().play(FILES)
+        assertTrue(one.holdsFocus)
+        assertEquals(emptySet(), one.pause(FILES).playing)
+    }
+    @Test fun lossWhileWaitingDropsTheWaitingSources() {
+        val lost = SoundBoard().play(FILES).on(LOSS_TRANSIENT)
+        for (change in listOf(LOSS, BECOMING_NOISY)) assertEquals(SoundBoard(), lost.on(change), "$change")
+    }
+    @Test fun gainKeepsWhatStartedWhileWaiting() {
+        val lost = SoundBoard().play(FILES).on(LOSS_TRANSIENT)
+        assertEquals(setOf(FILES, NOISE), lost.play(NOISE).on(GAIN).playing)
+    }
+    @Test fun secondTransientLossKeepsTheWaitingSources() {
+        val lost = SoundBoard().play(FILES).on(LOSS_TRANSIENT)
+        assertEquals(SoundBoard(setOf(FILES)), lost.on(LOSS_TRANSIENT).on(GAIN))
+    }
     @Test fun volumeCurve() {
         assertEquals(0f, volumeGain(0))
         assertEquals(0.25f, volumeGain(50))
