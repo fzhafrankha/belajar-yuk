@@ -4,7 +4,7 @@ Yang ditinggalkan bagian 5 (suara belajar), per 2026-12-05. Butir bertanda "(kod
 
 ## Dua syarat sebelum `ambience.json` diisi
 
-1. **Putar alamat rilis tiap file di emulator: sudah** (5 Desember 2026, [rincian](2026-12-uji-bagian5.md#uji-tiga-rekaman-ogg-dari-rilis-ambience-v1-5-desember-2026)). Ketiga file Ogg dari rilis `ambience-v1` jalan di emulator Android 15 dan Android 8. Batas putaran dilewati oleh `rain` (keduanya) dan `forest` (Android 15 saja); putaran `cafe` belum diuji. "Jalan" artinya trek audio terus memakai frame, bukan bahwa suaranya terdengar. Item Ogg uji yang dulu dijawab HTTP 416 lalu 429 tetap belum diketahui sebabnya.
+1. **Putar alamat rilis tiap file di emulator: sudah** (5 Desember 2026, [rincian](2026-12-uji-bagian5.md#uji-tiga-rekaman-ogg-dari-rilis-ambience-v1-5-desember-2026)). Ketiga file Ogg dari rilis `ambience-v1` jalan di emulator Android 15 dan Android 8. Waktu itu batas putaran dilewati oleh `rain` (keduanya) dan `forest` (Android 15 saja); uji cache sehari kemudian juga melewatkan `forest` di Android 8 dan `cafe` di Android 15. Putaran `cafe` di Android 8 belum diuji. "Jalan" artinya trek audio terus memakai frame, bukan bahwa suaranya terdengar. Item Ogg uji yang dulu dijawab HTTP 416 lalu 429 tetap belum diketahui sebabnya.
 2. **Ambience diunduh lagi selama diputar**: untuk `rain` di Android 15 kira-kira 1,1 sampai 1,3 MB per menit sesudah muatan awal sekitar 4,3 MB, dihitung dari 1,4 sampai 1,6 juta byte tiap putaran 73 detik (WAV uji dulu sekitar 11 MB per menit). Pemilik memilih cache: sudah dibuat dan diuji di emulator (6 Desember 2026, [hasil](2026-12-uji-bagian5.md#uji-cache-ambience-6-desember-2026)). Sesudah berkas lengkap tersimpan, putaran dan sesi berikutnya tidak menambah byte yang berarti.
 
 ## Rekaman ambience
@@ -15,7 +15,8 @@ Yang ditinggalkan bagian 5 (suara belajar), per 2026-12-05. Butir bertanda "(kod
 
 ## Cache ambience, yang masih terbuka
 
-- Unduhan pertama 1,1 sampai 2,1 kali ukuran berkas di emulator; sebabnya tidak diperiksa.
+- Unduhan pertama 1,1 sampai 2,1 kali ukuran berkas di emulator. Dugaan dari membaca sumber media3, belum diukur: pembaca Ogg melompat ke akhir berkas untuk mencari durasi, sehingga sambungan ditutup dan dibuka lagi dan byte yang sedang di jalan terbuang.
+- Berkas yang sudah tersimpan penuh tidak pernah diminta lagi. Rekaman yang diganti harus terbit dengan alamat baru (tag rilis atau nama berkas baru); mengganti berkas di alamat yang sama tidak sampai ke HP yang sudah menyimpannya, dan salinan yang baru sebagian bisa tercampur. (kode)
 - Satu underrun sekitar seperempat detik pada pemutaran pertama `cafe` di Android 15; tidak terulang, sebabnya tidak diperiksa.
 - Belum diuji: rekaman terunduh sebagian lalu internet putus, cache penuh (batas 20 MB), dan sistem menghapus cache.
 - Salinan dibuang pada galat apa pun selain jaringan putus atau habis waktu, jadi jawaban galat server di tengah unduhan juga membuang bagian yang sudah tersimpan. (kode)

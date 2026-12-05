@@ -50,7 +50,7 @@ Perkiraan kasar, belum pernah diukur: sekitar 4 sampai 5 jam kerja, ditambah sat
 1. Pasang dan siapkan (B5-01).
 2. Kunci, layar, bahasa, jadwal (bagian 2).
 3. Browser dan YouTube (bagian 3).
-4. Bunyi fase, kuis, suara, dan ambience (bagian 4, 5, ambience).
+4. Bunyi fase, kuis, suara, dan ambience (bagian 4, 5, ambience). A-07 butuh dua hari: bagian pertamanya di sini, bagian "besoknya" menyusul sehari kemudian.
 5. Semua yang butuh HP kedua, sekaligus.
 6. Restart di tengah sesi: B2-07 dan B5-10 sekali jalan.
 7. Tanpa charger dan layar mati: B5-04, A-05, lalu sesi panjang B2-08 dan B4-04.
