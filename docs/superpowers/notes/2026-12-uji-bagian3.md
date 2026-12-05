@@ -231,6 +231,8 @@ Tidak diuji di sini: kedipan putih pemutar sebelum halaman pertamanya (terlalu c
 
 ## Daftar uji yang butuh HP asli
 
+> Daftar yang masih berlaku untuk dijalankan: [daftar gabungan uji HP asli](../uji-hp-asli.md). Isi di bawah dibiarkan sebagai riwayat.
+
 Semua di bawah ini **belum diuji**.
 
 - [ ] Video dan playlist terputar, dan suaranya benar-benar terdengar saat Jangan Ganggu menyala.

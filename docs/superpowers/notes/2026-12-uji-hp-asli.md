@@ -1,4 +1,4 @@
-# Hasil uji di HP asli (Redmi Note 11, HyperOS)
+# Hasil uji di HP asli (Xiaomi, HyperOS)
 
 Dijalankan 4 Desember 2026 malam (WIB) pada cabang `tahap1-bagian2`, APK debug versi `0.1.0` yang sudah terpasang (HEAD cabang saat uji: `149535f`; commit pembuatan APK tidak dicek). Uji ini tidak mengubah kode produk.
 
@@ -19,7 +19,7 @@ Dijalankan 4 Desember 2026 malam (WIB) pada cabang `tahap1-bagian2`, APK debug v
 
 | | |
 |---|---|
-| HP | Redmi Note 11, Android 13 (API 33), HyperOS 1.0, bahasa en-US |
+| HP | Xiaomi, Android 13 (API 33), HyperOS 1.0, bahasa en-US |
 | Layar | 1080x2400, densitas 440, `font_scale` 0.86, navigasi gestur (`navigation_mode` 2), tema HP terang |
 | Kunci layar | aktif. Karena itu langkah yang mematikan layar dijalankan paling akhir |
 | Daya | charger AC sepanjang uji; `stay_on_while_plugged_in=7` |
@@ -127,6 +127,8 @@ Selama app ada di daftar baterai, pencabutan lewat `appops` tidak mengubah apa p
 
 ## Yang hanya bisa diuji pengguna
 
+> Daftar yang masih berlaku untuk dijalankan: [daftar gabungan uji HP asli](../uji-hp-asli.md). Isi di bawah dibiarkan sebagai riwayat.
+
 - Panggilan biasa masuk dari HP lain saat sesi.
 - Panggilan WhatsApp masuk dari HP lain saat sesi.
 - Restart di tengah sesi (butuh membuka kunci HP).
@@ -145,7 +147,7 @@ Dipasang ulang di atas pemasangan lama (`adb install -r`). Percobaan pertama dit
 | Baris lama | Pemeriksaan | Hasil |
 |---|---|---|
 | 3i | "Security" di pemilih "Choose apps" | **LULUS**. Daftar digulir sampai habis; tidak ada entri "Security". Blokir saat sesi: lihat di bawah tabel |
-| 1f | Tombol "No battery restrictions" di Redmi | **LULUS**. Membuka App info app ini (`ApplicationsDetailsActivity`) yang memuat baris "Power". Untuk memunculkan tombol, pengecualian baterai dicabut sebentar lewat `cmd deviceidle whitelist`, lalu dikembalikan |
+| 1f | Tombol "No battery restrictions" di Xiaomi | **LULUS**. Membuka App info app ini (`ApplicationsDetailsActivity`) yang memuat baris "Power". Untuk memunculkan tombol, pengecualian baterai dicabut sebentar lewat `cmd deviceidle whitelist`, lalu dikembalikan |
 | 1h, 1i | Petunjuk Xiaomi | **LULUS** untuk bahasa Inggris: teks baru tampil di layar Setup. Teks bahasa Indonesia tidak dilihat di HP |
 | 3h | Daftar app pesan | **LULUS** sebagian. Hanya pilihan WhatsApp yang tampil; tidak ada app dari daftar dikenal yang terpasang, jadi kemunculan app pesan lain belum diuji |
 

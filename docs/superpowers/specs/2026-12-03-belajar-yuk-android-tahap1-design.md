@@ -192,7 +192,7 @@ Suara tetap jalan saat layar mati.
 Keputusan pemilik:
 
 - Izin `WAKE_LOCK` ditambahkan, hanya untuk memutar suara, dan hanya dipegang selama sesuatu diputar. Bunyi pergantian fase tidak pernah memegang wake lock.
-- Ambience: rekaman CC0 (hujan, hutan, kafe), diunggah ke GitHub Releases repo publik ini, lisensi tiap rekaman diperiksa. Rekaman belum diunggah, jadi daftar yang dikirim (`ambience.json`) masih kosong dan panel menulis "Ambience belum tersedia."
+- Ambience: rekaman CC0 (hujan, hutan, kafe), diunggah ke GitHub Releases repo publik ini, lisensi tiap rekaman diperiksa. Tiga rekaman diunggah ke rilis `ambience-v1`, dan `ambience.json` berisi alamatnya. Bila daftarnya kosong, panel menulis "Ambience belum tersedia."
 - Uji di HP asli dilewati untuk sekarang dan bukan syarat merge.
 
 Temuan:
@@ -203,7 +203,7 @@ Temuan:
 - Ambience tanpa cache diunduh ulang tiap putaran (diukur: sekitar 10 MB tiap putaran WAV 54 detik, kira-kira 11 MB per menit).
 - Saat offline, bagian ambience tidak dinonaktifkan: sesudah Putar, panel menulis bahwa ambience tidak bisa dimuat, dan Putar bisa diketuk lagi.
 - Di Android 8, sesudah panggilan masuk volume file dan ambience kembali ke penuh, tidak mengikuti slider (gagal uji pada `bbc7e43`). Diperbaiki: volume ditulis ulang, sekali lagi 500 ms sesudah fokus audio kembali; lulus di emulator untuk file pada `05cb6d9`, ambience tidak diuji ulang. Sisa dari bagian 5: [catatan bawaan](../notes/2026-12-bawaan-bagian-5.md).
-- Ambience Ogg belum pernah berhasil diputar: item uji Ogg dijawab server 416 lalu 429.
+- Tiga rekaman Ogg dari rilis `ambience-v1` terputar di emulator Android 15 dan 8. Item uji Ogg lain pernah dijawab server 416 lalu 429; sebabnya belum diketahui.
 
 Keputusan pembangun, semuanya **(usul)** dan bisa kamu batalkan:
 

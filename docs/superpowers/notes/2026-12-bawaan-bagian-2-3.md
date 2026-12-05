@@ -65,12 +65,16 @@ Temuan review bagian 2 yang belum dikerjakan. Tidak ada yang kritis menurut revi
 
 ### Belum diuji di perangkat
 
+> Butir yang butuh HP asli dijalankan dari [daftar gabungan uji HP asli](../uji-hp-asli.md); sisanya (bisa di emulator) hanya tercatat di sini. Isi di bawah dibiarkan sebagai riwayat.
+
 - Teks `messenger_locked` di Pengaturan saat terkunci hanya karena jadwal segera mulai; kembali ke WhatsApp bila app pesan tersimpan tidak lagi boleh; perbaikan riwayat 1970.
 - Android 8 untuk perbaikan penjaga, izin, pemilih app pesan, dan layar kunci saat app di depan.
 - Pemulihan sesudah alarm presisi dicabut saat tidak ada activity app di task; penjaga di bawah batas app standby.
 - Sesi Doze 60 menit yang sungguhan.
 
 ## Bawaan dari uji HP asli (2026-12-04)
+
+> Daftar yang masih berlaku untuk dijalankan: [daftar gabungan uji HP asli](../uji-hp-asli.md). Isi di bawah dibiarkan sebagai riwayat.
 
 Sumber: `2026-12-uji-hp-asli.md`.
 

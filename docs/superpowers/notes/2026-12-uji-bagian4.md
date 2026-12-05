@@ -122,6 +122,8 @@ Sesudahnya app dicopot, Jangan Ganggu mati, dan emulator dimatikan.
 
 ## Daftar uji yang butuh HP asli
 
+> Daftar yang masih berlaku untuk dijalankan: [daftar gabungan uji HP asli](../uji-hp-asli.md). Isi di bawah dibiarkan sebagai riwayat.
+
 Semua di bawah ini **belum diuji**.
 
 - [ ] Bunyi pergantian fase benar-benar terdengar saat Jangan Ganggu menyala, di Android 8 dan yang lebih baru; cukup keras pada volume media biasa dan pelan bila volume media 0. Bila tidak terdengar, putuskan apakah pindah ke `STREAM_ALARM`.

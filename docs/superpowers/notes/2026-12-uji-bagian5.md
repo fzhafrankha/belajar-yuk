@@ -9,7 +9,7 @@ Dijalankan 5 Desember 2026 di cabang `tahap1-bagian5` (belum digabung saat diuji
 - Pilih file, putar file, ambience WAV, noise, gabungan ketiganya, jeda saat panggilan dan pemutar YouTube, pelepasan di akhir sesi, restart, dan pembaruan di atas data lama berjalan seperti di rencana pada kasus yang diuji.
 - Satu **GAGAL** pada `bbc7e43`: di Android 8, sesudah panggilan masuk, volume file dan ambience kembali ke penuh, bukan ke nilai slider. Sudah diperbaiki dan **LULUS** diuji ulang untuk file pada `05cb6d9`; ambience tidak diuji ulang ([baris 39](#gagal-baris-39)).
 - **Apakah ada suara yang terdengar tidak diketahui.** Yang diperiksa hanya trek audio, volumenya, fokus, dan wake lock.
-- **Ambience Ogg belum pernah berhasil diputar.** Satu-satunya item Ogg yang dicoba dijawab 416 lalu 429 oleh server (di bawah).
+- **Ambience Ogg belum pernah berhasil diputar.** Satu-satunya item Ogg yang dicoba dijawab 416 lalu 429 oleh server (di bawah). Sudah berubah untuk tiga rekaman rilis: lihat [uji tiga rekaman Ogg](#uji-tiga-rekaman-ogg-dari-rilis-ambience-v1-5-desember-2026).
 
 Jumlah baris: 38 LULUS, 0 GAGAL, 9 TIDAK DIUJI. Baris 39 diuji ulang untuk file saja, tidak untuk ambience. Sebelum perbaikan baris 39 (`bbc7e43`): 37 LULUS, 1 GAGAL, 9 TIDAK DIUJI.
 
@@ -179,6 +179,8 @@ Sesudah uji ulang pada `05cb6d9`, app dicopot dan file uji dihapus lagi di kedua
 
 ## Pemeriksaan HP asli yang masih terbuka
 
+> Daftar yang masih berlaku untuk dijalankan: [daftar gabungan uji HP asli](../uji-hp-asli.md). Isi di bawah dibiarkan sebagai riwayat.
+
 Belum dikerjakan; **bukan syarat merge** (pilihan pemilik).
 
 - [ ] File, ambience, dan tiap warna noise terdengar; keras pelan tiga warna terasa setara; slider mengubah volume; gabungan tidak pecah.
@@ -191,3 +193,38 @@ Belum dikerjakan; **bukan syarat merge** (pilihan pemilik).
 - [ ] Restart HP di tengah sesi (dengan PIN): tidak ada suara sampai Putar diketuk.
 - [ ] TalkBack: label slider, tombol, dan pilihan terbaca.
 - [ ] Bagian 4 yang masih terbuka: bunyi fase terdengar dan ujungnya tidak terpotong; bila tidak terdengar, putuskan pindah ke `STREAM_ALARM`.
+
+## Uji tiga rekaman Ogg dari rilis `ambience-v1` (5 Desember 2026)
+
+Emulator tanpa layar saja (`BelajarYuk_API_35` dan `BelajarYuk_API_26`, satu per satu), kode `dc13969` ditambah `ambience.json` berisi tiga alamat rilis GitHub (belum di-commit saat diuji). **Tidak ada yang mendengarkan dan tidak ada uji HP asli.** Bagian ini menggantikan keterangan di atas bahwa ambience Ogg belum pernah diputar, hanya untuk tiga berkas ini. Sebab 416 pada item Ogg yang dulu tetap belum diketahui.
+
+Tes dan build (`--rerun-tasks`): 279 tes unit (134 `core`, 145 `app`), 0 gagal, 0 dilewati; lint 0 error, 30 peringatan; `assembleDebug` berhasil.
+
+Berkas rilis: `rain.ogg` 1.037.103 byte, `forest.ogg` 1.870.292 byte, `cafe.ogg` 2.548.981 byte. Dari komputer uji, beberapa permintaan ke GitHub diputus (connection reset) sebelum ada status HTTP; sesudah diulang, ketiganya menjawab 200.
+
+"Jalan" berarti trek audio milik app aktif dan penghitung frame (`Server` di `dumpsys media.audio_flinger`) terus naik pada tiap bacaan (jeda bacaan 5 sampai 10 detik), tanpa underrun di trek. Jeda yang sangat pendek di sambungan putaran tidak bisa dilihat dengan cara ini.
+
+| Item | Android 15 | Android 8 |
+|---|---|---|
+| `rain` (73 detik) | **LULUS**: sekitar 235 detik, melewati tiga batas putaran | **LULUS**: sekitar 126 detik audio, melewati satu batas putaran |
+| `forest` (132 detik) | **LULUS**: 180 detik, melewati satu batas putaran | **LULUS**: sekitar 28 detik; batas putaran tidak diuji |
+| `cafe` (180 detik, mono) | **LULUS**: sekitar 27 detik; batas putaran tidak diuji | **LULUS**: sekitar 28 detik; batas putaran tidak diuji |
+| Jeda lalu Putar (`rain`) | **LULUS**: penghitung diam sekitar 100 detik, lalu naik lagi di trek yang sama | **LULUS**: sama, jeda sekitar 20 detik |
+
+Selama uji tidak ada galat yang menghentikan pemutaran: tidak ada baris galat pemutar di logcat dan panel tidak menampilkan keterangan gagal. Unduhan yang gagal lalu berhasil sesudah diulang tidak akan terlihat dengan cara ini.
+
+Di Android 8 frame terpakai sekitar 44.100 per detik pada trek ambience 48 kHz. Trek noise 44,1 kHz di AVD yang sama juga lebih lambat sekitar 8% dari nominalnya, jadi ini tidak khusus ambience. Sebabnya tidak diperiksa.
+
+**Byte diterima app** (`dumpsys netstats`, uid app, Android 15):
+
+| Keadaan | Byte |
+|---|---|
+| `rain` jalan, kira-kira 4 menit pertama (termasuk muatan awal) | 7.272.891 |
+| dari jumlah itu, pada sekitar 30 detik pertama | 4.326.463 |
+| tambahan sesudahnya, per lonjakan (jarak antar lonjakan kira-kira satu putaran) | sekitar 1,4 sampai 1,6 juta |
+| sekitar 12 detik pertama sesudah Jeda | 1.491.162 |
+| 90 detik berikutnya, masih dijeda | 104 |
+
+Jadi `rain` diunduh lagi selama diputar, kira-kira 1,1 sampai 1,3 MB per menit sesudah muatan awal (dihitung dari 1,4 sampai 1,6 juta byte tiap putaran 73 detik), dan saat dijeda berhenti sesudah unduhan yang tersisa. Angkanya lebih besar daripada ukuran berkas; rinciannya tidak diperiksa. Untuk `forest`, 185 detik pertama (termasuk muatan awal) 6.579.072 byte.
+
+**Sesudah uji:** app dicopot di kedua AVD dan kedua emulator dimatikan. `zen_mode` bernilai 1 di kedua AVD sebelum uji ini (sisa uji sebelumnya); sebelum dimatikan sudah dimatikan dan dibaca 0.

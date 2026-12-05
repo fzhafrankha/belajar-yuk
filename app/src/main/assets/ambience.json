@@ -1,4 +1,26 @@
 {
   "version": 1,
-  "items": []
+  "items": [
+    {
+      "id": "rain",
+      "name": { "id": "Hujan", "en": "Rain" },
+      "url": "https://github.com/fzhafrankha/belajar-yuk/releases/download/ambience-v1/rain.ogg",
+      "license": "CC0-1.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Light_Rain_Distant_Thunder_July_5th_2016.wav"
+    },
+    {
+      "id": "forest",
+      "name": { "id": "Hutan", "en": "Forest" },
+      "url": "https://github.com/fzhafrankha/belajar-yuk/releases/download/ambience-v1/forest.ogg",
+      "license": "CC0-1.0",
+      "source": "https://freesound.org/people/bajko/sounds/385280/"
+    },
+    {
+      "id": "cafe",
+      "name": { "id": "Kafe", "en": "Cafe" },
+      "url": "https://github.com/fzhafrankha/belajar-yuk/releases/download/ambience-v1/cafe.ogg",
+      "license": "CC0-1.0",
+      "source": "https://freesound.org/people/waweee/sounds/370973/"
+    }
+  ]
 }

@@ -1,0 +1,180 @@
+# Daftar gabungan uji HP asli
+
+Satu-satunya daftar pemeriksaan yang hanya bisa dijawab HP asli, dari awal proyek sampai sekarang, supaya bisa dijalankan sekaligus dalam satu kali duduk. Per 2026-12-05.
+
+**Aturan tetap.** Setiap kali sebuah pekerjaan butuh pemeriksaan yang hanya bisa dijawab HP asli, pemeriksaannya ditambahkan di sini. Tugas verifikasi di setiap rencana berikutnya juga begitu. Pemeriksaan di sini **tidak menghalangi merge**. Semuanya dijalankan bersama di akhir, saat pemilik memintanya.
+
+**Status.**
+
+- `belum`: belum pernah dijalankan di HP asli. Lulus di emulator tidak dihitung.
+- `gagal`: gagal di HP asli, dan tidak ada catatan sesudahnya yang menunjukkan sudah beres.
+- `ulang`: pernah lulus di HP asli, tetapi kode yang dilewatinya berubah sesudahnya.
+- `lulus`: lulus di HP asli dan jalurnya tidak berubah sejak itu.
+
+Satu-satunya uji HP asli sejauh ini ada di [catatan uji HP asli](notes/2026-12-uji-hp-asli.md) (4 Desember 2026, Xiaomi, Android 13 HyperOS, charger terpasang, bahasa app Inggris). Commit pembuatan APK-nya tidak dicek. Status `ulang` dan `lulus` di sini membandingkan kode dengan `149535f` (HEAD cabang saat itu), dan untuk pemeriksaan sesudah perbaikan dengan commit perbaikan sampai `067b450` (commit build uji ulang juga tidak dicatat).
+
+## Persiapan
+
+### Yang dibutuhkan
+
+- HP uji dengan PIN atau kunci layar aktif.
+- HP kedua yang bisa menelepon, mengirim SMS, dan menelepon lewat WhatsApp (suara dan video).
+- Earphone kabel, dan satu perangkat audio Bluetooth.
+- Wi-Fi dan data seluler dengan sisa kuota (ambience memakai data terus-menerus).
+- Baterai cukup untuk diuji tanpa charger, dan charger untuk pembanding.
+- Komputer dengan `adb` dan kabel, untuk memasang APK dan untuk baris yang menyebut `adb`.
+- Beberapa file audio sendiri (misalnya MP3 dan M4A) dalam satu folder.
+- Bila ada: HP Android 8 atau 9, dan HP merek lain. Baris yang memerlukannya tetap `belum` bila tidak ada.
+
+### Sebelum mulai
+
+- Catat commit APK, merek HP, versi Android, dan versi Android System WebView.
+- Pasang dengan `adb install -r` di atas pemasangan lama (baris B5-01).
+- Turunkan lama tunggu berhenti lebih awal di Pengaturan app menjadi 0:30. Kembalikan sesudahnya.
+- Pakai sesi pendek. Kuncinya sungguhan.
+- Pengaturan HP diblokir selama sesi. Nyalakan TalkBack, Jangan Ganggu pabrikan, atau penghemat baterai **sebelum** sesi, dan pastikan tahu cara mematikannya.
+- Catat nilai tiap pengaturan HP sebelum diubah, lalu kembalikan.
+
+### Batas aman
+
+- Jangan pernah menelepon nomor darurat dan jangan memicu SOS (termasuk lewat tombol daya). Tombol darurat hanya dicek sampai dialer terbuka. SOS lewat tombol daya sengaja tidak ada di daftar ini.
+- Jangan uninstall, hapus data, atau `pm clear` app yang berisi data yang masih dipakai tanpa bilang dulu: jadwal, riwayat, dan jawaban kuis ikut hilang.
+- Jangan jalankan `connectedDebugAndroidTest` di HP asli: app dicopot sesudahnya.
+- Force-stop hanya pada sesi uji.
+- Repo ini publik. Hasil yang ditulis hanya boleh menyebut merek HP dan versi Android. Tanpa nomor, kontak, akun, nomor seri, nama perangkat, atau nama app terpasang.
+
+### Urutan dan perkiraan waktu
+
+Perkiraan kasar, belum pernah diukur: sekitar 4 sampai 5 jam kerja, ditambah satu sesi tanpa charger lebih dari satu jam.
+
+1. Pasang dan siapkan (B5-01).
+2. Kunci, layar, bahasa, jadwal (bagian 2).
+3. Browser dan YouTube (bagian 3).
+4. Bunyi fase, kuis, suara, dan ambience (bagian 4, 5, ambience).
+5. Semua yang butuh HP kedua, sekaligus.
+6. Restart di tengah sesi: B2-07 dan B5-10 sekali jalan.
+7. Tanpa charger dan layar mati: B5-04, A-05, lalu sesi panjang B2-08 dan B4-04.
+8. Penghemat baterai pabrikan: B1-03, B4-05, B5-09.
+9. Paling akhir, yang bisa mengganggu pemasangan atau pengaturan: B1-04, B1-05, B2-11, B1-06.
+
+## Bagian 1: risiko dasar
+
+| ID | Yang dicek | Langkah singkat | Hasil yang diharapkan | Status | Sumber |
+| --- | --- | --- | --- | --- | --- |
+| B1-01 | Panggilan WhatsApp saat Jangan Ganggu | Mulai sesi, telepon dari HP kedua lewat WhatsApp: suara, lalu video | Berdering atau layar panggilan muncul. Bila senyap: penyiapan perlu memandu menambah WhatsApp sebagai pengecualian | belum | [spec §7](specs/2026-12-03-belajar-yuk-android-tahap1-design.md), [uji emulator](notes/2026-12-uji-emulator.md) |
+| B1-02 | Jangan Ganggu milik pengguna yang sudah menyala | Nyalakan Jangan Ganggu sendiri (berdurasi, hanya kontak berbintang), jalankan sesi, telepon dari HP kedua, tunggu sesi selesai | Penelepon yang dibatasi tetap senyap (batas tertulis). Sesudah sesi keadaannya kembali seperti semula; catat bedanya, termasuk durasinya | belum | [spec §4.2](specs/2026-12-03-belajar-yuk-android-tahap1-design.md), [uji emulator](notes/2026-12-uji-emulator.md) |
+| B1-03 | Penghemat baterai pabrikan mematikan jadwal | Jadwal 10 menit lagi, geser app dari daftar terbaru, layar mati, tanpa charger. Ulangi: tanpa pengecualian baterai, dengan pengecualian, dan dengan mode hemat baterai menyala | Sesi mulai, terlambat kurang dari 60 detik. Catat keterlambatannya | belum | [rencana bagian 1](plans/2026-12-03-belajar-yuk-tahap1-bagian1-fondasi.md), [spec §7](specs/2026-12-03-belajar-yuk-android-tahap1-design.md) |
+| B1-04 | Tombol "Stop" di daftar app aktif (Android 13+) | Saat sesi, buka panel "app aktif", tekan Stop. Ulangi 3 kali, layar menyala | Kunci kembali dalam 60 detik. Catat tiap angka (di HP asli belum diukur) | belum | [spec §4.2](specs/2026-12-03-belajar-yuk-android-tahap1-design.md), [uji HP asli](notes/2026-12-uji-hp-asli.md) |
+| B1-05 | Batas force-stop | Sesi uji 5 menit. `adb shell am force-stop app.belajaryuk.android`, tunggu 3 menit, restart HP, buka kunci layar, lalu buka app. Ulangi sekali dan buka app sesudah sesi lewat | Kunci tidak kembali sampai app dibuka (sesudah restart: diperkirakan juga tidak, catat). Saat dibuka: mengunci lagi bila sesi masih jalan, atau Jangan Ganggu dipulihkan bila sudah lewat. Catat juga apakah "Paksa berhenti" bisa dicapai pengguna saat sesi | belum | [spec §4.2](specs/2026-12-03-belajar-yuk-android-tahap1-design.md), [uji emulator](notes/2026-12-uji-emulator.md) |
+| B1-06 | "Pengaturan terbatas" dan Play Protect untuk APK dari browser atau pengelola file | **Menghapus data app.** Bilang dulu, uninstall, pasang APK lewat pengelola file, lalu jalani penyiapan izin | Semua izin bisa diberikan, atau tercatat izin mana yang ditolak dan jalan keluarnya | belum | [uji HP asli](notes/2026-12-uji-hp-asli.md) baris 1j, [spec §7](specs/2026-12-03-belajar-yuk-android-tahap1-design.md) |
+
+## Bagian 2: mesin sesi dan kunci
+
+| ID | Yang dicek | Langkah singkat | Hasil yang diharapkan | Status | Sumber |
+| --- | --- | --- | --- | --- | --- |
+| B2-01 | Ketepatan alarm jadwal | Izin lengkap, baterai tanpa batasan, jadwal sekitar 8 menit lagi, tekan Home, tunggu. Ukur dengan charger dan tanpa charger | Peringatan dan mulai tepat waktu. Terakhir: peringatan +5,7 detik, mulai +17,3 detik (satu kali, dengan charger); belum diperbaiki | gagal | [uji HP asli](notes/2026-12-uji-hp-asli.md) baris 6c |
+| B2-02 | Jadwal mulai saat layar mati dan terkunci | Buat jadwal, kunci HP, tunggu. Sesudah sesi, hapus jadwalnya | Peringatan muncul, sesi mulai, kunci di depan saat HP dibuka, jadwal bisa dihapus | belum | [uji HP asli](notes/2026-12-uji-hp-asli.md) baris 6d |
+| B2-03 | Telepon biasa masuk saat sesi | Telepon dari HP kedua, angkat, tutup. Sebaiknya juga di HP merek lain, termasuk Xiaomi lain | Berdering, layar panggilan bawaan bisa dipakai, sesudahnya kembali ke kunci | belum | [uji HP asli](notes/2026-12-uji-hp-asli.md), [catatan bawaan](notes/2026-12-bawaan-bagian-2-3.md) |
+| B2-04 | SMS dan pesan WhatsApp sungguhan | Saat sesi, kirim dan terima SMS dan pesan WhatsApp dengan HP kedua | Terkirim dan terbaca; app tidak dilempar ke kunci | belum | [uji HP asli](notes/2026-12-uji-hp-asli.md) |
+| B2-05 | Layar alarm jam yang sedang berbunyi | Pasang alarm jam yang berbunyi di tengah sesi | Layar alarm tampil dan bisa dimatikan | belum | [spec §4.2](specs/2026-12-03-belajar-yuk-android-tahap1-design.md) |
+| B2-06 | "Clear all" di daftar terbaru dan boost app Keamanan | Di luar sesi, pakai clear all, lalu boost. Sesudah tiap tindakan tunggu jadwal berikutnya | Jadwal tetap mulai dan kunci jalan | belum | [uji HP asli](notes/2026-12-uji-hp-asli.md) baris 4a dan 4b |
+| B2-07 | Restart di tengah sesi (dengan PIN) | Sesi terjadwal 10 menit, restart sekitar menit ke-3, buka kunci layar, jangan buka app | Kunci kembali sendiri, sisa waktu wajar, Jangan Ganggu menyala. Catat juga menit di layar selesai dan jam "Sampai": di emulator menit belajar kurang hitung dan jam itu sempat satu menit lebih awal | belum | [uji HP asli](notes/2026-12-uji-hp-asli.md), [uji bagian 4](notes/2026-12-uji-bagian4.md) baris 29 dan 30 |
+| B2-08 | Sesi panjang dalam Doze sungguhan | Sesi lebih dari 60 menit, tanpa charger, layar mati, HP diam | Selesai tepat waktu, tercatat selesai, Jangan Ganggu mati | belum | [spec §4.2](specs/2026-12-03-belajar-yuk-android-tahap1-design.md), [uji bagian 2](notes/2026-12-uji-bagian2.md) |
+| B2-09 | App diberi batasan baterai "Restricted" | Di luar sesi, batasi app di pengaturan baterai, buat jadwal, tunggu. Kembalikan sesudahnya | Catat apakah jadwal mulai. Dari pembacaan kode, keadaan ini tidak terdeteksi dan jadwal bisa tidak pernah mulai | belum | [catatan bawaan](notes/2026-12-bawaan-bagian-2-3.md) |
+| B2-10 | Daftar izin lama yang sudah memuat app Keamanan (Xiaomi) | Hanya bila ada jadwal yang dibuat dengan build lama dan memuat Security: jalankan, buka Security | Security tetap dilempar ke kunci. Catat juga apakah Security masih terhitung di "extra apps" dan bisa dicentang lepas (kekurangan yang belum diperbaiki) | belum | [catatan bawaan](notes/2026-12-bawaan-bagian-2-3.md) |
+| B2-11 | App Lock Xiaomi pada WhatsApp, telepon, atau SMS (dugaan) | Nyalakan App Lock untuk salah satunya, mulai sesi, buka app itu. **Matikan lagi App Lock sesudahnya** | App terbuka. Dugaan: layar sandinya dilempar ke kunci, melanggar aturan app yang tidak pernah dikunci | belum | [catatan bawaan](notes/2026-12-bawaan-bagian-2-3.md) |
+| B2-12 | App pesan dikenal sebagai pengganti WhatsApp | Dengan app pesan dikenal terpasang, pilih sebagai pengganti, jalankan sesi. Lalu buat pilihan itu tidak boleh lagi (misalnya dinonaktifkan) | Muncul di pilihan dan bisa dibuka saat sesi; sesudah tidak boleh, kembali ke WhatsApp | belum | [uji HP asli](notes/2026-12-uji-hp-asli.md) cek ulang 3h, [catatan bawaan](notes/2026-12-bawaan-bagian-2-3.md) |
+| B2-13 | Bahasa Indonesia dan petunjuk Xiaomi diikuti dengan tangan | Pakai bahasa Indonesia di semua layar. Ikuti petunjuk Autostart dan pop-up sampai menunya ketemu, dalam kedua bahasa. Lihat Pengaturan app saat jadwal segera mulai | Teks terbaca, tidak terpotong, nama menu cocok dengan HP, pesan terkunci masuk akal | belum | [uji HP asli](notes/2026-12-uji-hp-asli.md) cek ulang 1h dan 1i, [spec §8](specs/2026-12-03-belajar-yuk-android-tahap1-design.md) |
+| B2-14 | Kunci muncul dan kembali tanpa izin pop-up Xiaomi | Izin "Open new windows while running in the background" ditolak. Mulai sesi, tekan Home. Ulangi dengan izin diberikan | Kunci muncul dan kembali; sesi tidak tercatat terputus. Kode layar dan layanan kunci berubah di bagian 3 sampai 5 | ulang | [uji HP asli](notes/2026-12-uji-hp-asli.md) baris 2a, 2b, 3a |
+| B2-15 | App terblokir dilempar kembali | Buka browser, Pengaturan, Security, App info app ini, Play Store, pengelola file, daftar terbaru (gestur dan tombol) | Semua kembali ke kunci, sekitar 1 detik atau kurang. Layanan kunci berubah | ulang | [uji HP asli](notes/2026-12-uji-hp-asli.md) baris 3b, 3c, 5 |
+| B2-16 | App yang selalu diizinkan | Dari tombol di layar kunci buka telepon, SMS, kontak, WhatsApp, WhatsApp Business | Tetap di depan. Tata letak layar kunci berubah | ulang | [uji HP asli](notes/2026-12-uji-hp-asli.md) baris 3d |
+| B2-17 | Tombol darurat | Ketuk "Panggilan darurat", lalu Back. **Jangan menekan panggil** | Dialer bawaan terbuka, Back kembali ke kunci. Layar kunci berubah | ulang | [uji HP asli](notes/2026-12-uji-hp-asli.md) baris 3e |
+| B2-18 | Berhenti lebih awal | Tunggu habis, ketik ulang niat, Stop | Sesi tercatat dihentikan, Jangan Ganggu mati. Layar berhenti berubah | ulang | [uji HP asli](notes/2026-12-uji-hp-asli.md) baris 3f |
+| B2-19 | Layar mati di tengah sesi | Layar mati beberapa menit, nyalakan, buka kunci layar | Kunci langsung di depan, sesi selesai tepat waktu. Layanan kunci berubah; uji lama memakai charger | ulang | [uji HP asli](notes/2026-12-uji-hp-asli.md) baris 4c, 4d, 4f |
+| B2-20 | Izin dicabut di tengah sesi | `adb shell appops set app.belajaryuk.android SYSTEM_ALERT_WINDOW ignore`, lalu `allow`. Alarm exact: keluarkan app dari daftar tanpa batasan baterai dulu, lalu cabut; kembalikan keduanya | Peringatan izin hilang dalam beberapa detik, sesi tercatat terputus. Kode sesi dan layanan berubah | ulang | [uji HP asli](notes/2026-12-uji-hp-asli.md) baris 7a dan 7b |
+| B2-21 | Jadwal dari awal sampai dihapus | Buat jadwal lewat editor, lihat peringatan 5 menit, biarkan selesai, hapus | Jalan seperti jadwal, Jangan Ganggu mati. Editor jadwal berubah | ulang | [uji HP asli](notes/2026-12-uji-hp-asli.md) baris 6a, 6b, 6e, 6f |
+| B2-22 | Tata letak dan warna | Lihat semua layar, termasuk yang baru; tema app gelap dengan HP terang | Tidak ada teks terpotong atau bertumpuk; garis gestur terlihat. Banyak layar berubah atau baru | ulang | [uji HP asli](notes/2026-12-uji-hp-asli.md) baris 8 dan 9 |
+| B2-26 | Petunjuk Xiaomi di layar penyiapan | Buka layar penyiapan, baca petunjuk autostart (bahasa Inggris; yang Indonesia ada di B2-13) | Teks yang sekarang tampil dan cocok dengan menu HP. Kalimat autostart diubah (`067b450`) sekitar waktu cek ulang, dan build yang dicek tidak dicatat | ulang | [uji HP asli](notes/2026-12-uji-hp-asli.md) cek ulang 1h dan 1i |
+| B2-29 | Pemilik SOS ada di daftar selalu diizinkan | Lihat daftar "Selalu diizinkan" di Pengaturan app. **Jangan picu SOS** | App keadaan darurat bawaan tercantum. Cara daftar itu disusun berubah sesudah uji (`766a74c`) | ulang | [uji HP asli](notes/2026-12-uji-hp-asli.md) baris 3g |
+| B2-31 | Versi Android lain | Bila ada HP Android 8 sampai 12, 14, atau 16: penyiapan izin, satu sesi terjadwal, restart, berhenti lebih awal | Sama seperti di HP utama; catat versi dan bedanya | belum | [uji bagian 2](notes/2026-12-uji-bagian2.md), [uji emulator](notes/2026-12-uji-emulator.md) |
+
+Lulus dan tidak perlu diulang:
+
+| ID | Yang sudah lulus | Status | Sumber |
+| --- | --- | --- | --- |
+| B2-23 | Pasang lewat `adb` tanpa izin yang terblokir | lulus | [uji HP asli](notes/2026-12-uji-hp-asli.md) baris 0, 1j |
+| B2-24 | Tombol akses penggunaan, overlay, Jangan Ganggu, alarm, notifikasi, dan hitungan izin di layar penyiapan | lulus | [uji HP asli](notes/2026-12-uji-hp-asli.md) baris 1a sampai 1e, 1k |
+| B2-25 | Tombol baterai membuka App info; "No restrictions" bisa dipilih | lulus | [uji HP asli](notes/2026-12-uji-hp-asli.md) baris 1g, cek ulang 1f |
+| B2-27 | App Keamanan tidak ada di pemilih app | lulus | [uji HP asli](notes/2026-12-uji-hp-asli.md) cek ulang 3i |
+| B2-28 | Tanpa app pesan dikenal lain, pilihan pengganti hanya WhatsApp | lulus | [uji HP asli](notes/2026-12-uji-hp-asli.md) cek ulang 3h |
+| B2-30 | Jangan Ganggu yang semula mati kembali persis sesudah sesi | lulus | [uji HP asli](notes/2026-12-uji-hp-asli.md) baris 7c dan "Keadaan akhir" |
+
+## Bagian 3: browser belajar dan YouTube
+
+| ID | Yang dicek | Langkah singkat | Hasil yang diharapkan | Status | Sumber |
+| --- | --- | --- | --- | --- | --- |
+| B3-01 | Versi WebView minimum untuk YouTube | Catat versi Android System WebView, mulai sesi dengan video terdaftar | Versi utama 124 ke atas: video bisa diputar. Di bawahnya: petunjuk memperbarui, bagian lain tetap jalan | belum | [spec §4.3](specs/2026-12-03-belajar-yuk-android-tahap1-design.md), [uji bagian 3](notes/2026-12-uji-bagian3.md) |
+| B3-02 | WebView lama atau bukan buatan Google | Di HP Android 8 atau 9, HP dengan WebView versi 59 sampai 123, atau WebView bukan Google, bila ada. Di luar sesi perbarui Chrome atau WebView | Catat versi dan apakah pemutar benar dimatikan atau dinyalakan; petunjuk pembaruan membantu. Hanya 58 (gagal) dan 124 (jalan) yang pernah diukur, jadi batas 124 mungkin terlalu tinggi | belum | [uji bagian 3](notes/2026-12-uji-bagian3.md), [uji emulator](notes/2026-12-uji-emulator.md) |
+| B3-03 | Video dan playlist terputar dengan suara | Dengan Jangan Ganggu app menyala, putar video dan playlist terdaftar | Terputar, tanpa error 152/153, suaranya terdengar | belum | [uji bagian 3](notes/2026-12-uji-bagian3.md) |
+| B3-04 | Video terjeda oleh Home, layar mati, dan telepon | Saat video jalan: Home; ulangi dengan layar mati; ulangi dengan telepon dari HP kedua | Video terjeda, tidak ada suara tertinggal (Home hanya menjeda lewat `WebView.onPause`) | belum | [uji bagian 3](notes/2026-12-uji-bagian3.md) |
+| B3-05 | Layar penuh, putar layar, layar terbagi | Potret dan lanskap, keluar dengan Back dan tombol pemutar, coba layar terbagi | Video tetap jalan, tidak terpotong, tidak ada layar hitam tersisa atau kedip putih | belum | [uji bagian 3](notes/2026-12-uji-bagian3.md), [belum dikerjakan](notes/2026-12-bawaan-bagian-3-4.md) |
+| B3-06 | Tautan keluar dan bingkai di dalam pemutar | Dengan app YouTube terpasang: ketuk judul, logo, bagikan, video terkait, layar akhir | Kunci mengambil alih lagi, tidak crash; bagian pemutar tidak rusak karena bingkai bersarang diblokir | belum | [uji bagian 3](notes/2026-12-uji-bagian3.md) |
+| B3-07 | Browser belajar dasar | Buka situs terdaftar: Back, Home, putar layar, coba unduh | Mundur di riwayat, halaman bertahan, unduhan ditolak dengan pesan | belum | [uji bagian 3](notes/2026-12-uji-bagian3.md) |
+| B3-08 | Menu teks yang disorot | Sorot teks di browser, coba tiap pilihan menu | Tidak ada app lain yang bisa dipakai lewat menu itu | belum | [uji bagian 3](notes/2026-12-uji-bagian3.md), [belum dikerjakan](notes/2026-12-bawaan-bagian-3-4.md) |
+| B3-09 | Pencarian Google di data seluler | Google dinyalakan: cari, lewati halaman persetujuan bila ada, klik hasil sungguhan ke situs terdaftar dan tidak terdaftar | Hasil tampil; hanya situs terdaftar yang terbuka. Catat bila muncul `/sorry/` (pencarian terblokir) atau fitur yang memakai bingkai Google rusak | belum | [uji bagian 3](notes/2026-12-uji-bagian3.md) |
+| B3-10 | Home di layar berhenti lebih awal | Saat hitungan berjalan tekan Home. Juga di HP Android 8 bila ada | Hitungan mulai lagi dari awal | belum | [uji bagian 3](notes/2026-12-uji-bagian3.md) |
+
+## Bagian 4: kuis dan jeda istirahat
+
+Pakai Pomodoro dengan fase pendek (misalnya 2 dan 1 menit) untuk memeriksa bunyi.
+
+| ID | Yang dicek | Langkah singkat | Hasil yang diharapkan | Status | Sumber |
+| --- | --- | --- | --- | --- | --- |
+| B4-01 | Bunyi pergantian fase terdengar; keputusan `STREAM_ALARM` | Jangan Ganggu app menyala, volume media biasa, lalu volume media 0. Di Android 8 juga bila ada | Cukup keras pada volume biasa, pelan atau senyap pada volume 0. **Bila tidak terdengar, putuskan apakah pindah dari aliran media ke `STREAM_ALARM`** | belum | [uji bagian 4](notes/2026-12-uji-bagian4.md), [belum dikerjakan](notes/2026-12-bawaan-bagian-4-5.md) |
+| B4-02 | Ujung bunyi tidak terpotong | Dengarkan beberapa pergantian dari dekat | Nada utuh | belum | [uji bagian 4](notes/2026-12-uji-bagian4.md) |
+| B4-03 | Bunyi dengan layar mati | Tanpa noise (noise menahan CPU). Layar mati melewati pergantian, dengan dan tanpa charger | Catat keterlambatannya; rancangannya sampai sekitar 45 detik. Bila terlalu telat, pemilik memutuskan apakah bunyi boleh memakai `WAKE_LOCK` | belum | [spec §4.5](specs/2026-12-03-belajar-yuk-android-tahap1-design.md), [uji bagian 4](notes/2026-12-uji-bagian4.md) |
+| B4-04 | Bunyi saat Doze | Sama dengan B2-08, dengan fase | Bunyi menunggu HP bangun; fase yang tampil sesudahnya benar | belum | [uji bagian 4](notes/2026-12-uji-bagian4.md) |
+| B4-05 | Jangan Ganggu dan penghemat baterai pabrikan | Nyalakan keduanya sebelum sesi, lewati beberapa pergantian | Bunyi dan fase tetap jalan | belum | [uji bagian 4](notes/2026-12-uji-bagian4.md), [uji bagian 5](notes/2026-12-uji-bagian5.md) |
+| B4-06 | Bunyi saat HP sedang dipakai hal lain | Pergantian saat telepon masuk, saat video di pemutar, dengan earphone kabel, dan Bluetooth | Catat terdengar atau tidak di tiap keadaan; kunci tetap jalan | belum | [uji bagian 4](notes/2026-12-uji-bagian4.md) |
+| B4-07 | TalkBack pada kuis dan label fase | Kerjakan beberapa pertanyaan; tunggu satu pergantian fase | Fokus pindah wajar saat halaman berganti; label fase diumumkan, hitung mundur tidak dibacakan tiap detik | belum | [uji bagian 4](notes/2026-12-uji-bagian4.md) |
+| B4-08 | Tombol Next dan Done di papan ketik HP | Isi menit belajar dan istirahat di editor jadwal dan "Mulai sekarang" | Fokus pindah ke kolom berikutnya, papan ketik tertutup di akhir | belum | [belum dikerjakan](notes/2026-12-bawaan-bagian-4-5.md) |
+
+## Bagian 5: suara belajar
+
+| ID | Yang dicek | Langkah singkat | Hasil yang diharapkan | Status | Sumber |
+| --- | --- | --- | --- | --- | --- |
+| B5-01 | Pembaruan di atas data lama | Sebelum memasang, catat jadwal yang ada. `adb install -r`, buka app | Jadwal dan pengaturan tetap, izin tetap | belum | [rencana bagian 5](plans/2026-12-05-belajar-yuk-tahap1-bagian5-suara.md) Task 8 |
+| B5-02 | Memilih file dan folder sendiri | Di luar sesi, pilih file dan folder lewat pemilih sistem. Saat sesi: Putar, Berikutnya, Ulang, Jeda | Nama tampil, file terputar, pilihan masih bisa dibaca di sesi berikutnya | belum | [rencana bagian 5](plans/2026-12-05-belajar-yuk-tahap1-bagian5-suara.md) Task 8 |
+| B5-03 | Suara terdengar dan seimbang | Putar file dan tiap warna noise, geser slider, gabungkan (juga dengan ambience bila A-01 sudah jalan) | Semua terdengar; keras pelan tiga warna terasa setara; slider mengubah volume; gabungan tidak pecah | belum | [uji bagian 5](notes/2026-12-uji-bagian5.md) |
+| B5-04 | Layar mati 10 menit tanpa charger | Putar file dan noise, matikan layar | Suara tidak terputus. Catat penurunan baterai (noise menahan CPU) | belum | [uji bagian 5](notes/2026-12-uji-bagian5.md), [spec §4.6](specs/2026-12-03-belajar-yuk-android-tahap1-design.md) |
+| B5-05 | Jangan Ganggu app dan pabrikan | Putar suara dengan Jangan Ganggu app, lalu juga Jangan Ganggu pabrikan | Suara belajar dan bunyi fase terdengar. Di Android 15+ Jangan Ganggu pengguna "senyap total" diperkirakan membisukan suara belajar; catat | belum | [uji bagian 5](notes/2026-12-uji-bagian5.md) baris 43 dan 47 |
+| B5-06 | Panggilan telepon dan WhatsApp saat suara jalan, termasuk volume di Android lama | File, noise, dan ambience bila ada, slider jauh di bawah penuh. Telepon dari HP kedua, tutup; ulangi beberapa kali, dan lewat WhatsApp. **Terutama di HP Android 8** | Jeda saat berdering, lanjut sesudahnya, panggilan terdengar, volume kembali ke nilai slider. Di Android 8 bisa penuh sampai sekitar 500 ms; catat bila tetap penuh (perbaikannya hanya diuji di emulator, untuk file) | belum | [uji bagian 5](notes/2026-12-uji-bagian5.md) baris 39, [catatan bawaan](notes/2026-12-bawaan-bagian-5.md) |
+| B5-07 | Earphone dan Bluetooth terputus | Saat suara jalan, cabut earphone kabel. Ulangi dengan mematikan perangkat Bluetooth | Suara jeda dan tidak lanjut sendiri | belum | [uji bagian 5](notes/2026-12-uji-bagian5.md), [catatan bawaan](notes/2026-12-bawaan-bagian-5.md) |
+| B5-08 | Video YouTube di layar kunci | Saat suara jalan, buka video terdaftar, lalu tutup | Suara jeda dan tidak lanjut sendiri | belum | [uji bagian 5](notes/2026-12-uji-bagian5.md) |
+| B5-09 | Penghemat baterai pabrikan | Nyalakan sebelum sesi, putar suara, layar mati | Suara dan bunyi fase tetap jalan | belum | [uji bagian 5](notes/2026-12-uji-bagian5.md), [rencana bagian 5](plans/2026-12-05-belajar-yuk-tahap1-bagian5-suara.md) |
+| B5-10 | Restart di tengah sesi | Bersama B2-07, saat suara jalan | Tidak ada suara sampai Putar diketuk | belum | [uji bagian 5](notes/2026-12-uji-bagian5.md) |
+| B5-11 | Akhir sesi menghentikan suara | Biarkan satu sesi selesai sendiri dan hentikan satu sesi lebih awal, saat suara jalan | Suara berhenti di kedua kasus | belum | [rencana bagian 5](plans/2026-12-05-belajar-yuk-tahap1-bagian5-suara.md) Task 8 |
+| B5-12 | TalkBack di panel suara | Jelajahi panel suara | Label slider (termasuk nilai persen), tombol, dan pilihan terbaca | belum | [uji bagian 5](notes/2026-12-uji-bagian5.md) baris 46 |
+| B5-13 | Bunyi halaman situs menimpa suara belajar | Putar noise, lalu buka halaman bersuara di browser belajar | Catat apakah dua suara bertumpuk (diperkirakan bisa, dari pembacaan kode) | belum | [catatan bawaan](notes/2026-12-bawaan-bagian-5.md) |
+
+## Ambience lewat internet
+
+Rekaman ada di rilis `ambience-v1` dan `ambience.json` berisi daftarnya. Di emulator ketiganya [terputar](notes/2026-12-uji-bagian5.md#uji-tiga-rekaman-ogg-dari-rilis-ambience-v1-5-desember-2026), tetapi belum ada catatan bahwa ada yang mendengarnya.
+
+| ID | Yang dicek | Langkah singkat | Hasil yang diharapkan | Status | Sumber |
+| --- | --- | --- | --- | --- | --- |
+| A-01 | Hujan, hutan, dan kafe terputar | Putar tiap item lewat Wi-Fi, dengarkan lebih dari satu putaran | Terdengar, volume wajar, sambungan putaran tidak mengganggu, terulang tanpa gagal | belum | [catatan bawaan](notes/2026-12-bawaan-bagian-5.md), [uji bagian 5](notes/2026-12-uji-bagian5.md) baris 14 |
+| A-02 | Ambience lewat data seluler | Matikan Wi-Fi, putar. Pindah dari Wi-Fi ke data di tengah putar | Jalan; catat lama memuat dan putus-putusnya | belum | [spec §4.6](specs/2026-12-03-belajar-yuk-android-tahap1-design.md) |
+| A-03 | Pemakaian data | Catat pemakaian data app sebelum sesi, putar satu item 10 menit di data seluler, catat sesudahnya | Catat MB per menit. Ambience diunduh ulang tiap putaran (rekaman hujan di emulator: sekitar 1,1 sampai 1,3 MB per menit sesudah muatan awal sekitar 4,3 MB); pemilik memutuskan apakah bisa diterima atau perlu cache | belum | [uji bagian 5](notes/2026-12-uji-bagian5.md), [catatan bawaan](notes/2026-12-bawaan-bagian-5.md) |
+| A-04 | Internet putus | Mode pesawat lalu Putar; nyalakan internet, Putar lagi. Juga putuskan internet di tengah putaran | Ada keterangan, tidak crash, kunci jalan, bisa diputar lagi sesudah internet kembali | belum | [spec §4.6](specs/2026-12-03-belajar-yuk-android-tahap1-design.md), [uji bagian 5](notes/2026-12-uji-bagian5.md) |
+| A-05 | Layar mati 10 menit dengan ambience | Tanpa charger, sekali di Wi-Fi dan sekali di data seluler | Tidak terputus, termasuk saat putaran baru mengunduh | belum | [uji bagian 5](notes/2026-12-uji-bagian5.md) baris 19 dan 42 |
+| A-06 | Ambience lewat earphone kabel dan Bluetooth | Putar tiap item lewat keduanya, termasuk lewati sambungan putaran | Terdengar, tidak pecah, tidak ada klik atau jeda yang mengganggu | belum | [uji bagian 5](notes/2026-12-uji-bagian5.md) |
+
+## Cara menambah baris
+
+1. Taruh di bagian yang sesuai. Untuk pekerjaan baru, buat bagian baru dengan awalan ID baru.
+2. Pakai nomor berikutnya di bagian itu. ID tidak pernah dipakai ulang atau dinomori ulang.
+3. Isi semua kolom: yang dicek, langkah, hasil yang diharapkan, status (`belum` untuk baris baru), dan tautan relatif ke sumbernya.
+4. Sesudah diuji, tulis hasilnya di catatan uji bertanggal di `notes/`, lalu ubah status di sini dan tautkan catatan itu. `lulus` hanya bila catatannya menunjukkan lulus di HP asli.
+5. Bila perubahan kode menyentuh jalur baris `lulus`, ubah menjadi `ulang` dalam perubahan yang sama.
+6. Jangan membuat daftar HP asli kedua di berkas lain; tautkan ke sini.

@@ -4,15 +4,18 @@ Yang ditinggalkan bagian 5 (suara belajar), per 2026-12-05. Butir bertanda "(kod
 
 ## Dua syarat sebelum `ambience.json` diisi
 
-1. **Putar alamat rilis tiap file di emulator**, atau ubah ke format yang sudah terbukti bisa diputar. Ogg belum pernah berhasil diputar: item uji dari host uji dijawab HTTP 416, lalu 429, dan sebabnya belum diketahui. Ketiga rekaman yang direncanakan berformat Ogg. Yang sudah terbukti diputar lewat HTTP hanya WAV.
-2. **Ambience diunduh lagi tiap putaran**: sekitar 11 MB per menit untuk WAV uji. Putuskan apakah itu bisa diterima, atau tambahkan cache dulu.
+1. **Putar alamat rilis tiap file di emulator: sudah** (5 Desember 2026, [rincian](2026-12-uji-bagian5.md#uji-tiga-rekaman-ogg-dari-rilis-ambience-v1-5-desember-2026)). Ketiga file Ogg dari rilis `ambience-v1` jalan di emulator Android 15 dan Android 8. Batas putaran dilewati oleh `rain` (keduanya) dan `forest` (Android 15 saja); putaran `cafe` belum diuji. "Jalan" artinya trek audio terus memakai frame, bukan bahwa suaranya terdengar. Item Ogg uji yang dulu dijawab HTTP 416 lalu 429 tetap belum diketahui sebabnya.
+2. **Ambience diunduh lagi selama diputar**: untuk `rain` di Android 15 kira-kira 1,1 sampai 1,3 MB per menit sesudah muatan awal sekitar 4,3 MB, dihitung dari 1,4 sampai 1,6 juta byte tiap putaran 73 detik (WAV uji dulu sekitar 11 MB per menit). Apakah itu bisa diterima, atau perlu cache dulu, keputusan pemilik; belum tercatat.
 
 ## Rekaman ambience
 
-- Daftar yang dikirim masih kosong. Tiga rekaman CC0 1.0 sudah disiapkan di luar git, **belum diunggah dan belum didengar siapa pun**. File `rain.ogg`, `forest.ogg`, `cafe.ogg` dan `SOURCES.md` ada di `.superpowers/ambience-b5/`; menghapus folder `.superpowers/` menghilangkannya. Pemilik harus mendengarnya sebelum diunggah ke GitHub Releases.
+- Tiga rekaman CC0 1.0 (`rain.ogg`, `forest.ogg`, `cafe.ogg`) ada di rilis GitHub `ambience-v1`, dan `ambience.json` diisi dengan alamatnya. Salinan lokal dan `SOURCES.md` ada di `.superpowers/ambience-b5/` (di luar git); menghapus folder `.superpowers/` menghilangkannya.
+- **Tidak ada catatan bahwa ada yang sudah mendengarnya**, dan uji emulator tidak mendengarkan apa pun. Isi, keras pelan, dan bunyi di sambungan putaran perlu didengar di HP asli.
 - Sumbernya: hujan dari [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Light_Rain_Distant_Thunder_July_5th_2016.wav), hutan dari [freesound 385280](https://freesound.org/people/bajko/sounds/385280/), kafe dari [freesound 370973](https://freesound.org/people/waweee/sounds/370973/). Lisensi hujan (CC0 1.0) diperiksa di Commons dan freesound; hutan dan kafe tercatat CC0 1.0 di Openverse. Yang diunduh untuk hutan dan kafe adalah pratinjau MP3, lalu diubah ke Ogg.
 
 ## Belum terbukti di HP asli
+
+> Daftar yang masih berlaku untuk dijalankan: [daftar gabungan uji HP asli](../uji-hp-asli.md). Isi di bawah dibiarkan sebagai riwayat.
 
 - Tidak ada satu pun yang diuji di HP asli: suara terdengar, layar mati, Doze, batas baterai pabrikan, panggilan, earphone, dan Bluetooth.
 - Bunyi pergantian fase dari bagian 4 juga belum.
