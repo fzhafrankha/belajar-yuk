@@ -170,6 +170,7 @@ Rekaman ada di rilis `ambience-v1` dan `ambience.json` berisi daftarnya. Di emul
 | A-05 | Layar mati 10 menit dengan ambience | Tanpa charger, sekali di Wi-Fi dan sekali di data seluler, masing-masing dengan rekaman yang belum tersimpan | Tidak terputus, termasuk saat unduhan pertama dan di sambungan putaran | belum | [uji bagian 5](notes/2026-12-uji-bagian5.md) baris 19 dan 42 |
 | A-06 | Ambience lewat earphone kabel dan Bluetooth | Putar tiap item lewat keduanya, termasuk lewati sambungan putaran | Terdengar, tidak pecah, tidak ada klik atau jeda yang mengganggu | belum | [uji bagian 5](notes/2026-12-uji-bagian5.md) |
 | A-07 | Cache dihapus oleh HP | Sesudah satu rekaman tersimpan, di luar sesi jalankan pembersih bawaan pabrikan atau "Hapus cache" untuk app. Lalu di sesi, putar rekaman itu dengan internet. Besoknya, tanpa menjalankan pembersih, putar dengan internet mati | Sesudah dibersihkan: diunduh lagi dan terputar, tidak crash. Besoknya: catat apakah salinan masih ada | belum | [uji cache](notes/2026-12-uji-bagian5.md#uji-cache-ambience-6-desember-2026) |
+| A-08 | Salinan bertahan saat keluaran suara berganti | Sesudah satu rekaman tersimpan, putar lewat earphone kabel lalu cabut; ulangi dengan memutus Bluetooth. Lalu mode pesawat, Putar rekaman yang sama | Terputar tanpa internet. Bila muncul keterangan gagal, catat: galat keluaran suara membuang salinan yang masih baik | belum | [catatan bawaan](notes/2026-12-bawaan-bagian-5.md) |
 
 ## Cara menambah baris
 
