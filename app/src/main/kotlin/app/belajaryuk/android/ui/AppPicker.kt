@@ -82,6 +82,7 @@ private fun AppOption(app: AppEntry, checked: Boolean, onChecked: (Boolean) -> U
             val warning = when {
                 !checked -> null
                 app.isBrowser -> R.string.apps_warning_browser
+                app.isGoogleApp -> R.string.apps_warning_google
                 app.isYouTube -> R.string.apps_warning_youtube
                 else -> null
             }

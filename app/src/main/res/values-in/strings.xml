@@ -127,6 +127,36 @@
     <string name="apps_warning_browser">Browser membuka situs apa saja selama sesi.</string>
     <string name="apps_warning_youtube">YouTube membuka video apa saja selama sesi.</string>
 
+    <!-- Situs dan YouTube yang diizinkan (editor daftar web) -->
+    <string name="apps_warning_google">App Google membuka situs selama sesi.</string>
+    <string name="web_title">Situs dan YouTube</string>
+    <string name="web_button">Situs dan YouTube (%1$d)</string>
+    <string name="web_remove">Hapus</string>
+    <string name="web_remove_named">Hapus %1$s</string>
+    <string name="web_sites">Situs</string>
+    <string name="web_site_address">Alamat situs, misalnya example.org</string>
+    <string name="web_site_hint">Daftarkan domain utamanya, misalnya wikipedia.org, bukan en.wikipedia.org: situs bisa mengarahkan HP ke subdomain lain.</string>
+    <string name="web_site_add">Tambah situs</string>
+    <string name="web_site_broad">Ini mengizinkan semua situs yang alamatnya berakhiran %1$s, bukan hanya milik satu pihak.</string>
+    <string name="web_site_google">Google tidak bisa ditambahkan sebagai situs. Pakai sakelar pencarian Google.</string>
+    <string name="web_site_youtube">YouTube tidak bisa ditambahkan sebagai situs. Tambahkan di bagian YouTube.</string>
+    <string name="web_site_invalid">Ini bukan alamat situs.</string>
+    <string name="web_google">Pencarian Google</string>
+    <string name="web_google_switch">Izinkan pencarian Google</string>
+    <string name="web_google_hint">Hasil pencarian hanya terbuka bila situsnya juga ada di daftarmu.</string>
+    <string name="web_youtube">YouTube</string>
+    <string name="web_youtube_link">Tautan video atau playlist</string>
+    <string name="web_youtube_name">Nama (boleh kosong)</string>
+    <string name="web_youtube_add">Tambah ke daftar YouTube</string>
+    <string name="web_youtube_video">Video</string>
+    <string name="web_youtube_playlist">Playlist</string>
+    <string name="web_youtube_channel">Channel tidak bisa ditambahkan. Daftarkan playlist milik channel itu.</string>
+    <string name="web_youtube_invalid">Ini bukan tautan video atau playlist YouTube.</string>
+    <string name="web_youtube_limit">Yang dibatasi hanya titik mulainya. Dari dalam pemutar kamu masih bisa pindah ke video lain.</string>
+    <string name="web_youtube_terms">Dengan memakai fitur YouTube ini, kamu setuju terikat pada Persyaratan Layanan YouTube.</string>
+    <string name="web_youtube_terms_link">Persyaratan Layanan YouTube (youtube.com/t/terms)</string>
+    <string name="web_youtube_update_webview">YouTube belum bisa diputar di HP ini. Perbarui Chrome atau Android System WebView di luar sesi.</string>
+
     <string name="settings_locked">Tidak bisa diubah saat sesi berjalan</string>
     <string name="settings_language">Bahasa</string>
     <string name="settings_theme">Tema</string>
@@ -137,4 +167,14 @@
     <string name="settings_exit_wait_intro">Menit dan detik yang kamu tunggu sebelum bisa berhenti lebih awal.</string>
     <string name="settings_always">Selalu diizinkan</string>
     <string name="settings_always_intro">App ini tetap bisa dibuka di setiap sesi. Bagian sistem untuk panggilan, darurat, dan alarm juga tidak diblokir.</string>
+
+    <!-- Study browser on the lock screen (task 6). -->
+    <string name="lock_websites">Situs belajar</string>
+    <string name="lock_type_address">Ketik alamat</string>
+    <string name="browser_back_to_lock">Kembali ke kunci</string>
+    <string name="browser_reload">Muat ulang</string>
+    <string name="browser_address">Alamat</string>
+    <string name="browser_open">Buka</string>
+    <string name="browser_blocked">Diblokir: %1$s</string>
+    <string name="browser_downloads_off">Unduhan dimatikan</string>
 </resources>

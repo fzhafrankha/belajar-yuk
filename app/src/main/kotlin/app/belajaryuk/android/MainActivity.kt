@@ -156,9 +156,9 @@ class MainActivity : ComponentActivity() {
                                 },
                             )
                             Screen.StartNow -> StartNowScreen(
-                                onStart = { subject, intention, minutes, allowedApps ->
+                                onStart = { subject, intention, minutes, allowedApps, web ->
                                     val controller = SessionController(this@MainActivity)
-                                    if (controller.startNow(subject, intention, minutes, allowedApps)) {
+                                    if (controller.startNow(subject, intention, minutes, allowedApps, web)) {
                                         screen = Screen.Home
                                         openLock()
                                         null

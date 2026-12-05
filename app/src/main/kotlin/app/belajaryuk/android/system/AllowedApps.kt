@@ -11,6 +11,7 @@ import android.provider.Settings
 import android.provider.Telephony
 import android.telecom.TelecomManager
 import app.belajaryuk.core.AllowContext
+import app.belajaryuk.core.GOOGLE_APP_PACKAGE
 import app.belajaryuk.core.KNOWN_MESSENGER_PACKAGES
 import app.belajaryuk.core.SECURITY_MANAGER_PACKAGES
 import app.belajaryuk.core.WHATSAPP_PACKAGES
@@ -25,7 +26,9 @@ private const val IN_CALL_SERVICE = "android.telecom.InCallService"
 private const val EMERGENCY_ASSISTANCE = "android.telephony.action.EMERGENCY_ASSISTANCE"
 private const val YOUTUBE_PACKAGE = "com.google.android.youtube"
 
-data class AppEntry(val packageName: String, val label: String, val isBrowser: Boolean, val isYouTube: Boolean)
+data class AppEntry(val packageName: String, val label: String, val isBrowser: Boolean, val isYouTube: Boolean) {
+    val isGoogleApp: Boolean get() = packageName == GOOGLE_APP_PACKAGE
+}
 
 /** What the lock lets through. A package wrongly listed as always allowed is a hole in the lock. */
 fun lockContext(context: Context, sessionAllowed: Set<String>, messenger: String?): AllowContext {

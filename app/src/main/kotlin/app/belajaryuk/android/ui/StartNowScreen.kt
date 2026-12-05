@@ -35,24 +35,29 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import app.belajaryuk.android.R
+import app.belajaryuk.android.data.Codec
 import app.belajaryuk.android.data.Store
 import app.belajaryuk.core.CoreConfig
+import app.belajaryuk.core.WebAllow
 import app.belajaryuk.core.intentionMatches
 
 /**
- * [onStart] returns null once the session started, else the string saying why not. The allow list is
+ * [onStart] returns null once the session started, else the string saying why not. The allow lists are
  * copied from a schedule or built here.
  */
 @Composable
 fun StartNowScreen(
-    onStart: (subject: String, intention: String, minutes: Int, allowedApps: Set<String>) -> Int?,
+    onStart: (subject: String, intention: String, minutes: Int, allowedApps: Set<String>, web: WebAllow) -> Int?,
     onSetup: () -> Unit,
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
-    val schedules = remember { Store(context).schedules.filter { it.allowedApps.isNotEmpty() } }
+    val schedules = remember { Store(context).schedules.filter { it.allowedApps.isNotEmpty() || !it.web.isEmpty } }
     var apps by rememberSaveable { mutableStateOf(ArrayList<String>()) }
     var picking by rememberSaveable { mutableStateOf(false) }
+    var webText by rememberSaveable { mutableStateOf(Codec.encodeWeb(WebAllow())) }
+    var editingWeb by rememberSaveable { mutableStateOf(false) }
+    val web = remember(webText) { Codec.decodeWeb(webText) }
     var subject by rememberSaveable { mutableStateOf("") }
     var intention by rememberSaveable { mutableStateOf("") }
     var minutesText by rememberSaveable { mutableStateOf(CoreConfig.DEFAULT_NOW_MINUTES.toString()) }
@@ -61,6 +66,10 @@ fun StartNowScreen(
     val minutes = minutesText.toIntOrNull()?.takeIf { it in CoreConfig.MIN_DURATION_MINUTES..CoreConfig.MAX_DURATION_MINUTES }
     if (picking) {
         AppPicker(apps, { apps = ArrayList(it) }, onDone = { picking = false })
+        return
+    }
+    if (editingWeb) {
+        WebAllowEditor(web, { webText = Codec.encodeWeb(it) }, onDone = { editingWeb = false })
         return
     }
     BackHandler(onBack = onBack)
@@ -108,8 +117,11 @@ fun StartNowScreen(
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (s in schedules) {
                     FilterChip(
-                        selected = apps.toSet() == s.allowedApps,
-                        onClick = { apps = ArrayList(s.allowedApps) },
+                        selected = apps.toSet() == s.allowedApps && web == s.web,
+                        onClick = {
+                            apps = ArrayList(s.allowedApps)
+                            webText = Codec.encodeWeb(s.web)
+                        },
                         label = { Text(s.subject.ifBlank { stringResource(R.string.session_untitled) }) },
                     )
                 }
@@ -117,6 +129,9 @@ fun StartNowScreen(
         }
         OutlinedButton({ picking = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.apps_choose)) }
         Text(stringResource(R.string.apps_always), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        OutlinedButton({ editingWeb = true }, Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.web_button, web.entryCount))
+        }
         failure?.let {
             Text(stringResource(it), color = MaterialTheme.colorScheme.error)
             if (it == R.string.start_now_failed) {
@@ -125,7 +140,7 @@ fun StartNowScreen(
         }
         Spacer(Modifier.height(4.dp))
         Button(
-            { failure = onStart(subject, intention, checkNotNull(minutes), apps.toSet()) },
+            { failure = onStart(subject, intention, checkNotNull(minutes), apps.toSet(), web) },
             Modifier.fillMaxWidth(),
             enabled = intentionOk && minutes != null,
         ) { Text(stringResource(R.string.start_now_start)) }

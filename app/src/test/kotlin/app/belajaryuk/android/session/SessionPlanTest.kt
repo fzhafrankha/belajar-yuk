@@ -9,6 +9,7 @@ import app.belajaryuk.core.Outcome
 import app.belajaryuk.core.ScheduleState
 import app.belajaryuk.core.ScheduleTime
 import app.belajaryuk.core.SessionTiming
+import app.belajaryuk.core.WebAllow
 import app.belajaryuk.core.Window
 import app.belajaryuk.core.manualSession
 import java.time.DayOfWeek
@@ -55,6 +56,12 @@ class SessionPlanTest {
         assertEquals(at("2026-12-07T20:30"), plan.wake)
         // So its warning is cancelled.
         assertNull(plan.warn)
+    }
+
+    @Test fun scheduledSessionCarriesItsWebList() {
+        val web = WebAllow(sites = setOf("example.org"))
+        val plan = planSync(null, listOf(schedule("a", "19:30").copy(web = web)), clock("2026-12-07T19:30", 0), jkt, false)
+        assertEquals(web, assertNotNull(plan.session).web)
     }
 
     @Test fun keepStoresTheReanchoredTimingAndKeepsTheRest() {

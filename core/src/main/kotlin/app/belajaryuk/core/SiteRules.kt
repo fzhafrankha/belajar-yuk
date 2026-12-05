@@ -1,5 +1,6 @@
 package app.belajaryuk.core
 
+import java.net.IDN
 import java.net.URI
 import java.net.URLDecoder
 
@@ -12,6 +13,10 @@ private val googleSearchHosts = setOf("google.com", "www.google.com")
 private const val GOOGLE_CONSENT_HOST = "consent.google.com"
 private val googleSearchPaths = setOf("", "/", "/search")
 private val leadingWww = Regex("^(www\\.)+")
+// Anchored: a "://" further in, as in a redirect's query, is not the link's own scheme.
+private val leadingScheme = Regex("^[A-Za-z][A-Za-z0-9+.-]*://")
+// java.net.IDN (IDNA2003) rewrites or drops these, naming another domain than the one a browser opens.
+private const val IDN_DEVIATIONS = "ßẞς\u200C\u200D"
 
 private fun parse(url: String): URI? = runCatching { URI(url) }.getOrNull()
 
@@ -21,17 +26,40 @@ private fun URI.hasScheme(vararg allowed: String): Boolean = scheme?.lowercase()
 
 private fun String.isWithin(domain: String): Boolean = this == domain || endsWith(".$domain")
 
-private fun isYouTubeHost(host: String): Boolean = youtubeDomains.any { host.isWithin(it) }
+internal fun isYouTubeHost(host: String): Boolean = youtubeDomains.any { host.isWithin(it) }
 
-fun normalizeDomain(input: String): String? {
+internal fun isGoogleHost(host: String): Boolean = googleCountryHost.matches(host) || host in googleAliasHosts
+
+/** The Google domain [host] is or sits under, such as google.co.id for images.google.co.id. */
+private fun googleDomainOf(host: String): String? =
+    generateSequence(host) { it.substringAfter('.', "").ifEmpty { null } }
+        .firstOrNull { googleCountryHost.matches(it) }
+
+/** Typed or pasted text as an address: https is added when it names no scheme of its own. */
+internal fun withScheme(input: String): String {
     val text = input.trim()
-    val url = if ("://" in text) text else "https://$text"
-    // Every leading "www." goes, so "www.www.google.com" cannot slip past the Google check.
-    val host = parse(url)?.cleanHost?.replace(leadingWww, "") ?: return null
-    val isGoogle = googleCountryHost.matches(host) || host in googleAliasHosts
-    val blocked = '.' !in host || isGoogle || isYouTubeHost(host)
-    return host.takeUnless { blocked }
+    return if (leadingScheme.containsMatchIn(text)) text else "https://$text"
 }
+
+/** [withScheme] with a non-Latin host as punycode, which java.net.URI needs; null if it cannot convert. */
+internal fun toAsciiAddress(input: String): String? {
+    val url = withScheme(input)
+    val start = url.indexOf("://") + 3
+    val end = url.indexOfAny(charArrayOf('/', '?', '#'), start).takeIf { it >= 0 } ?: url.length
+    val host = url.substring(start, end)
+    if (host.all { it.code < 128 }) return url
+    if (host.any { it in IDN_DEVIATIONS }) return null
+    // STD3 rules refuse "@", ":" and "/", including full-width forms that would fold into them.
+    val ascii = runCatching { IDN.toASCII(host, IDN.USE_STD3_ASCII_RULES) }.getOrNull() ?: return null
+    return url.substring(0, start) + ascii + url.substring(end)
+}
+
+/** The host a typed address names, without any leading "www.". */
+internal fun typedHost(input: String): String? =
+    // Every leading "www." goes, so "www.www.google.com" cannot slip past the Google check.
+    toAsciiAddress(input)?.let { parse(it) }?.cleanHost?.replace(leadingWww, "")
+
+fun normalizeDomain(input: String): String? = (registerDomain(input) as? DomainRegistration.Site)?.domain
 
 fun hostAllowed(url: String, domains: Set<String>): Boolean {
     val uri = parse(url) ?: return false
@@ -40,7 +68,11 @@ fun hostAllowed(url: String, domains: Set<String>): Boolean {
     val host = uri.cleanHost ?: return false
     // YouTube goes through YouTubeRules only, whatever the stored list says.
     if (isYouTubeHost(host)) return false
-    return domains.any { host.isWithin(it) }
+    // Google search comes only through the Google switch, even under a broad entry such as co.id.
+    if (isGoogleHost(host.replace(leadingWww, ""))) return false
+    // Nor may a broad entry reach inside a Google domain: images.google.co.id searches too.
+    val google = googleDomainOf(host)
+    return domains.any { host.isWithin(it) && (google == null || it.endsWith(".$google")) }
 }
 
 fun unwrapGoogleRedirect(url: String): String {

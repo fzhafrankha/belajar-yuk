@@ -39,4 +39,8 @@ object CoreConfig {
     const val INTERRUPTED_AFTER_SECONDS = 120
     const val MAX_EXIT_WAIT_SECONDS = 600
     const val HISTORY_LIMIT = 200
+
+    // Oldest WebView major version the YouTube player page is shown on.
+    // shortcut: hanya 58 (gagal) dan 124 (jalan) yang diukur; turunkan bila versi di antaranya terbukti jalan
+    const val MIN_WEBVIEW_MAJOR = 124
 }

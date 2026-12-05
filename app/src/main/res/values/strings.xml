@@ -133,6 +133,36 @@
     <string name="apps_warning_browser">A browser opens any website during the session.</string>
     <string name="apps_warning_youtube">YouTube opens any video during the session.</string>
 
+    <!-- Allowed sites and YouTube (web allow list editor) -->
+    <string name="apps_warning_google">The Google app opens websites during the session.</string>
+    <string name="web_title">Sites and YouTube</string>
+    <string name="web_button">Sites and YouTube (%1$d)</string>
+    <string name="web_remove">Remove</string>
+    <string name="web_remove_named">Remove %1$s</string>
+    <string name="web_sites">Sites</string>
+    <string name="web_site_address">Site address, such as example.org</string>
+    <string name="web_site_hint">Add the main domain, such as wikipedia.org rather than en.wikipedia.org: a site may send phones to another subdomain.</string>
+    <string name="web_site_add">Add site</string>
+    <string name="web_site_broad">This allows every site whose address ends in %1$s, not just one owner\'s.</string>
+    <string name="web_site_google">Google cannot be added as a site. Use the Google search switch.</string>
+    <string name="web_site_youtube">YouTube cannot be added as a site. Add it in the YouTube section.</string>
+    <string name="web_site_invalid">This is not a site address.</string>
+    <string name="web_google">Google search</string>
+    <string name="web_google_switch">Allow Google search</string>
+    <string name="web_google_hint">A search result opens only if its site is also in your list.</string>
+    <string name="web_youtube">YouTube</string>
+    <string name="web_youtube_link">Video or playlist link</string>
+    <string name="web_youtube_name">Name (optional)</string>
+    <string name="web_youtube_add">Add to YouTube list</string>
+    <string name="web_youtube_video">Video</string>
+    <string name="web_youtube_playlist">Playlist</string>
+    <string name="web_youtube_channel">A channel cannot be added. Add a playlist of that channel instead.</string>
+    <string name="web_youtube_invalid">This is not a link to a YouTube video or playlist.</string>
+    <string name="web_youtube_limit">This only limits what you start. Inside the player you can still move to other videos.</string>
+    <string name="web_youtube_terms">By using this YouTube feature, you agree to be bound by the YouTube Terms of Service.</string>
+    <string name="web_youtube_terms_link">YouTube Terms of Service (youtube.com/t/terms)</string>
+    <string name="web_youtube_update_webview">YouTube cannot play on this phone yet. Update Chrome or Android System WebView outside a session.</string>
+
     <string name="settings_locked">This cannot be changed while a session is running</string>
     <string name="settings_language">Language</string>
     <string name="settings_theme">Theme</string>
@@ -143,4 +173,14 @@
     <string name="settings_exit_wait_intro">Minutes and seconds you wait before you can stop a session early.</string>
     <string name="settings_always">Always allowed</string>
     <string name="settings_always_intro">These stay open in every session. System parts for calls, emergencies and alarms are not blocked either.</string>
+
+    <!-- Study browser on the lock screen (task 6). -->
+    <string name="lock_websites">Study websites</string>
+    <string name="lock_type_address">Type an address</string>
+    <string name="browser_back_to_lock">Back to lock</string>
+    <string name="browser_reload">Reload</string>
+    <string name="browser_address">Address</string>
+    <string name="browser_open">Open</string>
+    <string name="browser_blocked">Blocked: %1$s</string>
+    <string name="browser_downloads_off">Downloads are turned off</string>
 </resources>

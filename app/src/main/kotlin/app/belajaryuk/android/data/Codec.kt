@@ -7,9 +7,12 @@ import app.belajaryuk.core.RunningSession
 import app.belajaryuk.core.ScheduleState
 import app.belajaryuk.core.ScheduleTime
 import app.belajaryuk.core.SessionTiming
+import app.belajaryuk.core.WebAllow
 import app.belajaryuk.core.Window
+import app.belajaryuk.core.YouTubeItem
 import app.belajaryuk.core.isStorable
 import app.belajaryuk.core.isValid
+import app.belajaryuk.core.normalizeDomain
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -29,7 +32,7 @@ object Codec {
 
     fun encodeSchedules(list: List<Schedule>): String = array(list) { s ->
         val time = s.state.time
-        JSONObject()
+        putWeb(JSONObject(), s.web)
             .put("id", time.id)
             .put("days", JSONArray().also { days -> time.days.forEach { days.put(it.value) } })
             .put("start", time.start.format(timeFormat))
@@ -61,12 +64,13 @@ object Codec {
             subject = string(o, "subject"),
             intention = string(o, "intention"),
             allowedApps = stringSet(o.getJSONArray("allowedApps")),
+            web = web(o),
         ).takeIf { isValid(time) }
     }
 
     fun encodeSession(s: ActiveSession): String {
         val timing = s.running.timing
-        return putWindow(JSONObject(), s.running.window)
+        return putWeb(putWindow(JSONObject(), s.running.window), s.web)
             .put("scheduleId", s.running.scheduleId)
             .put("startedWall", timing.startedAt.wall.toEpochMilli())
             .put("startedElapsed", timing.startedAt.elapsedMillis)
@@ -96,8 +100,14 @@ object Codec {
             allowedApps = stringSet(o.getJSONArray("allowedApps")),
             lastSeenRemaining = Duration.ofMillis(number(o, "lastSeenRemaining").toLong()),
             permissionLost = o.opt("permissionLost") as? Boolean ?: false,
+            web = web(o),
         ).takeIf { isStorable(running) }
     }.getOrNull()
+
+    fun encodeWeb(w: WebAllow): String = putWeb(JSONObject(), w).toString()
+
+    fun decodeWeb(json: String?): WebAllow =
+        runCatching { JSONObject(json.orEmpty()) }.getOrNull()?.let(::web) ?: WebAllow()
 
     fun encodeSettings(s: AppSettings): String = JSONObject()
         .put("language", s.language)
@@ -139,6 +149,35 @@ object Codec {
     private fun <T : Any> list(json: String?, decode: (JSONObject) -> T?): List<T> {
         val array = runCatching { JSONArray(json.orEmpty()) }.getOrNull() ?: return emptyList()
         return (0 until array.length()).mapNotNull { runCatching { decode(array.getJSONObject(it)) }.getOrNull() }
+    }
+
+    private fun putWeb(o: JSONObject, w: WebAllow): JSONObject = o
+        .put("sites", strings(w.sites))
+        .put("google", w.google)
+        .put(
+            "youtube",
+            array(w.youtube) { JSONObject().put("id", it.id).put("playlist", it.isPlaylist).put("label", it.label) },
+        )
+
+    /**
+     * Never throws: a broken entry, or one registration could not have produced, is skipped on its own,
+     * so its schedule or session stays.
+     */
+    private fun web(o: JSONObject): WebAllow = WebAllow(
+        sites = elements(o, "sites").filterIsInstance<String>().filter { normalizeDomain(it) == it }.toSet(),
+        google = o.opt("google") as? Boolean ?: false,
+        youtube = elements(o, "youtube").filterIsInstance<JSONObject>().mapNotNull(::youTubeItem).filter(::isStorable),
+    )
+
+    private fun youTubeItem(o: JSONObject): YouTubeItem? {
+        val id = o.opt("id") as? String ?: return null
+        val isPlaylist = o.opt("playlist") as? Boolean ?: return null
+        return YouTubeItem(id, isPlaylist, o.opt("label") as? String ?: "")
+    }
+
+    private fun elements(o: JSONObject, key: String): List<Any?> {
+        val array = o.opt(key) as? JSONArray ?: return emptyList()
+        return (0 until array.length()).map { array.opt(it) }
     }
 
     private fun putWindow(o: JSONObject, w: Window): JSONObject =

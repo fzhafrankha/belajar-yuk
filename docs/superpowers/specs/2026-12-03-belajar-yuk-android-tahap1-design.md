@@ -85,10 +85,16 @@ Bila izin penting hilang saat sesi, app menampilkan peringatan dan mencatat sesi
 ### 4.3 Browser belajar
 Karena izin per situs tidak bisa dipaksakan di browser lain, semua browser diblokir saat sesi, kecuali bila pengguna sengaja memasukkannya ke daftar izin (diberi peringatan) **(usul)**. Situs yang diizinkan dibuka di browser dalam app.
 
-- **Situs:** domain yang didaftarkan beserta subdomainnya.
+- **Situs:** domain yang didaftarkan beserta subdomainnya. Yang dibatasi hanya halaman dan dokumen bingkai; isi lain sebuah halaman bisa datang dari host mana pun (lihat batas di bawah).
 - **Google:** hanya tersedia bila dimasukkan ke daftar izin jadwal itu **(usul)**. Halaman hasil pencarian boleh; tautan hanya terbuka bila domainnya terdaftar.
 - Unduhan dan tautan ke app lain dimatikan. PDF tidak tampil di browser ini: unduh sebelum sesi dan izinkan pembaca PDF **(usul)**.
 - Login akun Google di browser dalam app tidak didukung Google; situs yang butuh login itu tidak didukung.
+- **Batas yang terukur di emulator** (`docs/superpowers/notes/2026-12-uji-bagian3.md`):
+  - Iframe di situs yang diizinkan yang dialihkan server ke host lain memuat halaman tujuan itu, karena WebView tidak memberi tahu gerbang tentang pengalihan di dalam iframe. Yang diuji hanya satu pengalihan (`httpbin.org/redirect-to`, sekali). Dari pembacaan kode, belum diuji: bila situs yang diizinkan punya pengalihan terbuka, tiap tautan di bingkai itu yang lewat pengalihan tersebut juga tembus, jadi orang bisa menjelajah langkah demi langkah dari situs mana pun yang diizinkan dan menampilkan HTML tulisan pengguna. Dengan Google dinyalakan, bingkai tidak bisa langsung membuka halaman pencarian atau persetujuan Google lalu lewat pengalihannya: halaman itu tidak dimuat sebagai bingkai. Pengalihan terbuka di situs yang diizinkan tetap bisa membawa bingkai ke mana pun. Situs yang menolak dimuat di bingkai (`X-Frame-Options`, `frame-ancestors`) membatasinya; ini belum diuji. Menutupnya mungkin bisa, dengan gerbang mengambil sendiri dokumen bingkai (pengalihan dimatikan, cookie disalin); cara ini belum dibuat dan belum dicoba.
+  - Gerbang hanya memeriksa dokumen. Gambar, skrip, CSS, video dan audio, `fetch`/XHR, WebSocket, dan isi `<object>`/`<embed>` yang tidak meminta `text/html` dimuat dari host mana pun. Halaman yang diizinkan dan penggunanya bisa menulis skrip (misalnya tempat uji kode) bisa menampilkan isi situs lain. Yang diuji hanya gambar dari host lain (dimuat); stylesheet dan sisanya belum diuji.
+  - Formulir POST yang dijawab pengalihan 307/308 ke host lain: permintaannya sampai ke host itu dan halamannya sempat dimuat, lalu browser langsung kembali ke halaman sebelumnya.
+  - Alamat di situs yang diizinkan diblokir bila query-nya memuat `|`, `{`, `}` atau `%` telanjang, atau path-nya memuat `%` telanjang.
+  - Bila Google meminta verifikasi "unusual traffic" (`/sorry/`), pencarian diblokir; beranda Google tetap terbuka.
 
 **YouTube (pemutar resmi saja)**
 
@@ -105,11 +111,23 @@ Dasarnya: `docs/superpowers/notes/2026-12-youtube-ketentuan.md`. YouTube melaran
 - Tautan keluar dari pemutar (judul, logo) diteruskan ke sistem, lalu kunci memperlakukannya seperti app lain. Apakah YouTube menerima ini tidak disebut di sumber yang dibaca.
 - Video yang pemiliknya melarang sematan tidak bisa diputar.
 - Aplikasi YouTube diblokir selama sesi, kecuali pengguna sengaja mengizinkannya (diberi peringatan).
-- **WebView minimum:** pemutar YouTube hanya dibuka bila Android System WebView memenuhi versi minimum; syarat ketukan tidak dimatikan. Di emulator Android 8 dengan WebView bawaan 58 pemutar tidak mau memulai (tanpa error 152/153, jadi bukan karena Referer); WebView 124 di Android 15 jalan. Angka minimumnya ditetapkan lewat uji dan disimpan di konfigurasi.
-- Bila versinya kurang, hanya bagian YouTube yang dinonaktifkan, dengan petunjuk memperbarui WebView di luar sesi **(usul)**. HP yang tidak bisa memperbaruinya tidak mendapat YouTube.
+- **WebView minimum:** pemutar YouTube hanya dibuka bila Android System WebView memenuhi versi minimum; syarat ketukan tidak dimatikan. Di emulator Android 8 dengan WebView bawaan 58 pemutar tidak mau memulai (tanpa error 152/153, jadi bukan karena Referer); WebView 124 di Android 15 jalan. Angka minimumnya ditetapkan lewat uji dan disimpan di konfigurasi: sekarang versi utama **124** (`CoreConfig.MIN_WEBVIEW_MAJOR`) **(usul)**. Hanya 58 (gagal) dan 124 (jalan) yang diukur; versi di antaranya belum diuji, jadi angka ini mungkin terlalu tinggi.
+- Bila versinya kurang, hanya bagian YouTube yang dinonaktifkan, dengan petunjuk memperbarui Chrome atau Android System WebView di luar sesi (di Android 8 dan 9 WebView biasanya disediakan Chrome) **(usul)**. HP yang tidak bisa memperbaruinya tidak mendapat YouTube.
+
+**Yang berbeda dari rencana atau baru diketahui saat bagian 3 dibangun** (2026-12-05; belum kamu setujui):
+
+- Halaman selalu dimuat lewat `https`: alamat `http` dinaikkan ke `https`. Situs yang tidak punya `https` tidak bisa dibuka. Bila server mengalihkan halaman ke alamat `http`, yang ditampilkan pesan "Diblokir", tidak dinaikkan lagi: server yang mengirim `https` kembali ke `http` akan membuat halaman dimuat ulang tanpa henti. Alamat `http` yang diketik atau diketuk tetap dinaikkan.
+- Di editor, alamat situs dan tautan YouTube yang sudah diketik tetapi belum ditambahkan ikut ditambahkan saat "Selesai" atau Back. Bila ditolak, editor tetap terbuka dengan alasannya. Petunjuk di bawah kolom situs meminta domain utama (misalnya `wikipedia.org`, bukan `en.wikipedia.org`), karena situs bisa mengarahkan HP ke subdomain lain.
+- Browser dan pemutar tidak berkedip putih sebelum halaman pertama tampil: browser tidak terlihat (yang tampak latar gelap kunci) sampai halaman pertamanya tampil, lalu memakai latar putih bawaan WebView, supaya halaman tanpa latar sendiri tetap terbaca. Pemutar berlatar hitam.
+- Entri luas seperti `co.id` diberi peringatan, tidak punya tombol di layar kunci (alamatnya diketik), dan tidak membuka domain Google **(usul)**.
+- Halaman pencarian Google per negara (`google.co.id/search`) tetap diblokir; tombol Google membuka `google.com` **(usul)**.
+- Dari pembacaan kode, belum diuji: dengan Google dinyalakan, apa pun yang Google tampilkan di `google.com/search` ikut terbuka, dan semua halaman `consent.google.com` lolos. Subdomain Google yang didaftarkan sendiri sebagai situs (misalnya `m.google.co.id`) terbuka tanpa sakelar Google. Halaman pencarian dan persetujuan Google hanya dibuka sebagai halaman utama, tidak pernah sebagai dokumen bingkai (diuji di tes unit dan tes perangkat).
+- Di dalam bingkai, satu-satunya pengecualian YouTube adalah sematan video atau playlist yang terdaftar.
+- Daftar unggahan (`UU…`) ditolak seperti channel. Playlist campuran otomatis (`RD…`) masih bisa didaftarkan, padahal isinya bisa terus bertambah (dari pembacaan kode, belum diuji) **(usul)**.
+- Home saat video jalan menjeda video dan pemutar tetap terbuka; mematikan layar menutup pemutar (diuji di emulator Android 15).
 
 ### 4.4 Berhenti lebih awal
-Tunggu 2 menit (bisa diatur di Pengaturan, di luar sesi), lalu ketik ulang niat belajar. Perbandingan mengabaikan huruf besar-kecil dan spasi berlebih, serta memaafkan beda bentuk apostrof, satu titik di akhir, dan harakat Arab (diputuskan 2026-12-04). "Lanjut belajar" tetap tombol utama. Meninggalkan layar mengulang hitungan **(usul)**.
+Tunggu 2 menit (bisa diatur di Pengaturan, di luar sesi), lalu ketik ulang niat belajar. Perbandingan mengabaikan huruf besar-kecil dan spasi berlebih, serta memaafkan beda bentuk apostrof, satu titik di akhir, dan harakat Arab (diputuskan 2026-12-04). "Lanjut belajar" tetap tombol utama. Meninggalkan layar mengulang hitungan **(usul)**: Home, membuka app lain (termasuk panggilan darurat), dan layar mati menutup layar berhenti, jadi hitungannya mulai lagi. Home tetap terhitung walau kunci langsung kembali ke depan. Menarik panel notifikasi tidak mengulangnya.
 
 ### 4.5 Kuis teknik belajar
 12 pertanyaan pilihan ganda **(usul)**, bisa dilewati dan diulang. Yang ditanyakan: tujuan belajar, jenis materi, lama bisa fokus, cepat lupa atau tidak, jarak ke ujian, jumlah mata pelajaran, cara mengecek pemahaman, gangguan utama, waktu belajar yang tersedia, kebiasaan menunda, kemampuan menjelaskan ulang, dan jenis soal yang sulit.
@@ -117,6 +135,12 @@ Tunggu 2 menit (bisa diatur di Pengaturan, di luar sesi), lalu ketik ulang niat 
 Hasil: satu teknik utama dan satu pendukung dari active recall, spaced repetition, Pomodoro, teknik Feynman, latihan soal, dan selang-seling materi (interleaving). Tiap hasil berisi alasan, tiga langkah, dan durasi sesi yang disarankan. Pertanyaan, bobot nilai, dan teks hasil disimpan sebagai file data dua bahasa, bukan di dalam kode. Bila nilai seri, dipakai urutan prioritas yang ditulis di file data.
 
 Kuis ini panduan, bukan alat ukur yang tervalidasi, dan app mengatakannya. Isi kuis (pertanyaan, bobot, teks hasil) saya tulis, lalu kamu periksa **(usul)**.
+
+**Untuk apa kuis ini** (ditegaskan 2026-12-05): jawabannya menjadi bahan analisis AI, yang lalu menyarankan teknik belajar untuk pengguna. AI baru ada di tahap 3. Di tahap 1 saran dihitung di HP dengan bobot di file data, tanpa internet, dan app tidak menyebutnya sebagai analisis AI.
+
+**Jawaban disimpan:** tiap kuis yang selesai disimpan di HP sebagai versi kuis, tanggal, dan pilihan untuk tiap pertanyaan yang dijawab (id pertanyaan dan id pilihan, bukan teksnya), supaya tahap 3 bisa menganalisisnya walau teks kuis sudah berubah. Yang disimpan hanya pengisian terakhir **(usul)**. Tidak ada yang dikirim keluar HP di tahap 1. Pengiriman ke AI di tahap 3 butuh persetujuan pengguna lebih dulu, dirancang di tahap itu.
+
+**Pendekatan yang dipertimbangkan:** (A) saran sementara dari bobot dan jawaban disimpan untuk tahap 3; (B) AI sejak bagian 4, yang berarti server tahap 3 harus dibuat lebih dulu, ada biaya per pemakaian, kuis butuh internet, dan jawaban (mungkin dari anak di bawah umur) keluar dari HP. Kunci AI tidak bisa ditaruh di app karena repo dan APK-nya publik. Dipilih A pada 2026-12-05.
 
 **Jeda istirahat:** bila teknik pada jadwal punya jeda (misalnya Pomodoro), sesi terbagi menjadi fase belajar dan fase istirahat. Kunci tetap menyala selama istirahat. Panjang fase ada di file data teknik dan bisa diubah per jadwal sebelum sesi **(usul)**. Istirahat terhitung di dalam durasi sesi **(usul)**. Bunyi singkat menandai pergantian fase **(usul)**.
 

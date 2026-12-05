@@ -15,14 +15,20 @@ sealed interface YouTubeTarget {
 data class YouTubeAllow(
     val videoIds: Set<String> = emptySet(),
     val playlistIds: Set<String> = emptySet(),
-    val channelKeys: Set<String> = emptySet(),
 )
 
 sealed interface YouTubeDecision {
     data class PlayVideo(val videoId: String) : YouTubeDecision
     data class PlayPlaylist(val playlistId: String) : YouTubeDecision
-    data class PlayChannelUploads(val channelKey: String) : YouTubeDecision
     data object Block : YouTubeDecision
+}
+
+data class YouTubeItem(val id: String, val isPlaylist: Boolean, val label: String = "")
+
+sealed interface YouTubeRegistration {
+    data class Item(val item: YouTubeItem) : YouTubeRegistration
+    data object Channel : YouTubeRegistration
+    data object Invalid : YouTubeRegistration
 }
 
 private val YOUTUBE_HOSTS = setOf(
@@ -32,8 +38,14 @@ private val YOUTUBE_HOSTS = setOf(
 private val VIDEO_ID = Regex("[A-Za-z0-9_-]{11}")
 // Embed keywords that happen to be 11 characters long.
 private val NOT_VIDEO_IDS = setOf("videoseries", "live_stream")
-private val PLAYLIST_ID = Regex("[A-Za-z0-9_-]+")
+internal val PLAYLIST_ID = Regex("[A-Za-z0-9_-]+")
 private val CHANNEL_SUBPAGES = setOf("videos", "playlists", "streams")
+// A channel's uploads lists (UU, UUSH, ...) are the channel itself, which cannot be registered.
+private const val UPLOADS_PLAYLIST_PREFIX = "UU"
+
+/** False for an item [registerYouTube] could never have produced, so stored data cannot add one. */
+fun isStorable(item: YouTubeItem): Boolean =
+    PLAYLIST_ID.matches(item.id) && !(item.isPlaylist && item.id.startsWith(UPLOADS_PLAYLIST_PREFIX))
 
 /** Null means "not recognised as YouTube", never "allowed". */
 fun parseYouTube(url: String): YouTubeTarget? {
@@ -62,9 +74,13 @@ fun parseYouTube(url: String): YouTubeTarget? {
 
     return when {
         host == "youtu.be" -> video(path.singleOrNull())
+        // Before the /embed/<id> form: "videoseries" is the playlist player, not a video.
+        // With another listType, "list" names a user or a search, not a playlist.
+        path == listOf("playlist") ||
+            path == listOf("embed", "videoseries") && param("listType").let { it == null || it == "playlist" } ->
+            playlistId?.let { YouTubeTarget.Playlist(it) } ?: YouTubeTarget.Other
         path == listOf("watch") -> video(param("v"))
         path.size == 2 && (path[0] == "embed" || path[0] == "live") -> video(path[1])
-        path == listOf("playlist") -> playlistId?.let { YouTubeTarget.Playlist(it) } ?: YouTubeTarget.Other
         else -> channelKey(path)?.let { YouTubeTarget.Channel(it) } ?: YouTubeTarget.Other
     }
 }
@@ -79,10 +95,23 @@ fun decideYouTube(target: YouTubeTarget, allow: YouTubeAllow): YouTubeDecision =
     }
     is YouTubeTarget.Playlist ->
         if (target.id in allow.playlistIds) YouTubeDecision.PlayPlaylist(target.id) else YouTubeDecision.Block
-    is YouTubeTarget.Channel ->
-        if (target.key in allow.channelKeys) YouTubeDecision.PlayChannelUploads(target.key)
-        else YouTubeDecision.Block
-    YouTubeTarget.Other -> YouTubeDecision.Block
+    // Channels never play: their playlists are registered instead.
+    is YouTubeTarget.Channel, YouTubeTarget.Other -> YouTubeDecision.Block
+}
+
+/** What a pasted link registers. A video inside a list registers the video alone. */
+fun registerYouTube(input: String, label: String = ""): YouTubeRegistration {
+    val url = withScheme(input)
+    fun item(id: String, isPlaylist: Boolean) =
+        YouTubeRegistration.Item(YouTubeItem(id, isPlaylist, label.trim()))
+    return when (val target = parseYouTube(unwrapGoogleRedirect(url))) {
+        is YouTubeTarget.Video -> item(target.id, isPlaylist = false)
+        is YouTubeTarget.Playlist ->
+            if (target.id.startsWith(UPLOADS_PLAYLIST_PREFIX)) YouTubeRegistration.Channel
+            else item(target.id, isPlaylist = true)
+        is YouTubeTarget.Channel -> YouTubeRegistration.Channel
+        YouTubeTarget.Other, null -> YouTubeRegistration.Invalid
+    }
 }
 
 /** Percent-decoded and NFC-normalised, or null if the segment is malformed or hides a slash. */

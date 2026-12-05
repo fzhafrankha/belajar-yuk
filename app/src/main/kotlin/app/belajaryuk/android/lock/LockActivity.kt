@@ -43,8 +43,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.belajaryuk.android.MainActivity
 import app.belajaryuk.android.R
@@ -58,8 +56,15 @@ import app.belajaryuk.android.ui.BelajarTheme
 import app.belajaryuk.android.ui.DarkAmber
 import app.belajaryuk.android.ui.formatTime
 import app.belajaryuk.android.ui.localized
+import app.belajaryuk.android.ui.webViewVersion
+import app.belajaryuk.core.GOOGLE_HOME_URL
+import app.belajaryuk.core.WebAllow
 import app.belajaryuk.core.Window
+import app.belajaryuk.core.YouTubeDecision
+import app.belajaryuk.core.YouTubeItem
+import app.belajaryuk.core.isBroadDomain
 import app.belajaryuk.core.remaining
+import app.belajaryuk.core.webViewSupportsPlayer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -77,6 +82,9 @@ internal fun formatRemaining(left: Duration): String {
 
 /** The running session, always dark. Once no session is stored it closes; if in front, the app takes over. */
 class LockActivity : ComponentActivity() {
+    // The window the exit screen is open for: a session that follows has its own intention.
+    private var exitingFor by mutableStateOf<Window?>(null)
+
     override fun attachBaseContext(newBase: Context) =
         super.attachBaseContext(newBase.localized(Store(newBase).settings.language))
 
@@ -88,7 +96,13 @@ class LockActivity : ComponentActivity() {
         setContent {
             BelajarTheme(dark = true) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    LockScreen(onGone = ::finish, open = { open(it) }, onEmergency = ::dial)
+                    LockScreen(
+                        exitingFor,
+                        onExiting = { exitingFor = it },
+                        onGone = ::finish,
+                        open = { open(it) },
+                        onEmergency = ::dial,
+                    )
                 }
             }
         }
@@ -103,6 +117,18 @@ class LockActivity : ComponentActivity() {
     override fun onPause() {
         front = null
         super.onPause()
+    }
+
+    // Leaving starts the early-exit wait again. After Home the lock is back before it ever stops, so the
+    // hint is what sees Home. Not on every pause: the lock service bringing the lock back pauses it too.
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        exitingFor = null
+    }
+
+    override fun onStop() {
+        exitingFor = null
+        super.onStop()
     }
 
     /** In a task of its own, so the app picks up where it was and not on this screen. */
@@ -154,16 +180,21 @@ class LockActivity : ComponentActivity() {
 }
 
 @Composable
-private fun LockScreen(onGone: () -> Unit, open: (Intent) -> Unit, onEmergency: () -> Unit) {
+private fun LockScreen(
+    exitingFor: Window?,
+    onExiting: (Window?) -> Unit,
+    onGone: () -> Unit,
+    open: (Intent) -> Unit,
+    onEmergency: () -> Unit,
+) {
     val context = LocalContext.current
     val store = remember { Store(context) }
     var session by remember { mutableStateOf<ActiveSession?>(null) }
     var left by remember { mutableStateOf(Duration.ZERO) }
     val scope = rememberCoroutineScope()
-    // The window the exit screen is open for: a session that follows has its own intention.
-    var exitingFor by remember { mutableStateOf<Window?>(null) }
-    // Leaving starts the wait again.
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { exitingFor = null }
+    // The open browser and its start address, kept when leaving so Home and back finds the page again.
+    var browsing by remember { mutableStateOf<Pair<Window, String>?>(null) }
+    var playing by remember { mutableStateOf<Pair<Window, YouTubeDecision>?>(null) }
     // Reread every second while shown: the service, an alarm or the clock may have changed the session.
     LifecycleResumeEffect(Unit) {
         val ticker = scope.launch {
@@ -184,12 +215,30 @@ private fun LockScreen(onGone: () -> Unit, open: (Intent) -> Unit, onEmergency: 
             intention = s.intention,
             waitSeconds = remember { store.settings.exitWaitSeconds },
             remaining = left,
-            onStay = { exitingFor = null },
+            onStay = { onExiting(null) },
             onStop = {
                 // The next session may have started since this screen was drawn.
                 if (store.session?.running?.window == s.running.window) SessionController(context).stopEarly()
             },
             onEmergency = onEmergency,
+        )
+        return
+    }
+    playing?.takeIf { it.first == s.running.window }?.let { (_, play) ->
+        PlayerScreen(play, left, onClose = { playing = null })
+        return
+    }
+    browsing?.takeIf { it.first == s.running.window }?.let { (_, url) ->
+        BrowserScreen(
+            s.web,
+            url,
+            left,
+            // The player takes the browser's place, and its button leads back to the lock.
+            onPlay = {
+                browsing = null
+                playing = s.running.window to it
+            },
+            onClose = { browsing = null },
         )
         return
     }
@@ -218,10 +267,12 @@ private fun LockScreen(onGone: () -> Unit, open: (Intent) -> Unit, onEmergency: 
         Text(endsAt, color = MaterialTheme.colorScheme.onSurfaceVariant)
         AppRow(stringResource(R.string.lock_always_open), always, open)
         AppRow(stringResource(R.string.lock_session_apps), sessionApps, open)
+        WebRow(s.web) { browsing = s.running.window to it }
+        YouTubeRow(s.web.youtube) { playing = s.running.window to it }
         Button(onClick = onEmergency) {
             Text(stringResource(R.string.lock_emergency_call))
         }
-        TextButton(onClick = { exitingFor = s.running.window }) {
+        TextButton(onClick = { onExiting(s.running.window) }) {
             Text(stringResource(R.string.lock_stop_early), style = MaterialTheme.typography.bodySmall)
         }
     }
@@ -238,6 +289,59 @@ private fun AppRow(title: String, apps: List<AppEntry>, open: (Intent) -> Unit) 
                 FilledTonalButton(onClick = { pm.getLaunchIntentForPackage(app.packageName)?.let(open) }) {
                     Text(app.label)
                 }
+            }
+        }
+    }
+}
+
+/** A button per site with a home page, Google if chosen, and a typed address whenever sites are allowed. */
+@Composable
+private fun WebRow(web: WebAllow, open: (String) -> Unit) {
+    if (web.sites.isEmpty() && !web.google) return
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            stringResource(R.string.lock_websites),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+            // A broad entry such as co.id has no page of its own: its sites are typed.
+            for (site in web.sites.filterNot(::isBroadDomain).sorted()) {
+                FilledTonalButton(onClick = { open("https://$site/") }) { Text(site) }
+            }
+            if (web.google) FilledTonalButton(onClick = { open(GOOGLE_HOME_URL) }) { Text("Google") }
+            if (web.sites.isNotEmpty()) {
+                FilledTonalButton(onClick = { open("") }) { Text(stringResource(R.string.lock_type_address)) }
+            }
+        }
+    }
+}
+
+/** The session's videos and playlists, or how to make them playable when the WebView is too old. */
+@Composable
+private fun YouTubeRow(items: List<YouTubeItem>, play: (YouTubeDecision) -> Unit) {
+    if (items.isEmpty()) return
+    val supported = remember { webViewSupportsPlayer(webViewVersion()) }
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            stringResource(R.string.web_youtube),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (!supported) {
+            Text(stringResource(R.string.web_youtube_update_webview), textAlign = TextAlign.Center)
+            return@Column
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+            for (item in items) {
+                FilledTonalButton(
+                    onClick = {
+                        play(
+                            if (item.isPlaylist) YouTubeDecision.PlayPlaylist(item.id)
+                            else YouTubeDecision.PlayVideo(item.id),
+                        )
+                    },
+                ) { Text(item.label.ifBlank { item.id }) }
             }
         }
     }

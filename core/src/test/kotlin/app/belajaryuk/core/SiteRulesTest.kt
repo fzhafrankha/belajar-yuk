@@ -15,6 +15,12 @@ class SiteRulesTest {
         listOf("", "localhost", "youtube.com", "m.youtube.com", "youtu.be", "google.com", "www.google.com")
             .forEach { assertNull(normalizeDomain(it), it) }
     }
+    @Test fun schemeIsOnlyReadAtTheStart() {
+        assertEquals("example.org", normalizeDomain("example.org/?u=https://bad.example"))
+    }
+    @Test fun nonLatinNamesBecomePunycode() {
+        assertEquals("xn--e1afmkfd.xn--p1ai", normalizeDomain("https://www.пример.рф/путь"))
+    }
     @Test fun hostAndSubdomain() {
         assertTrue(hostAllowed("https://example.org/x", sites))
         assertTrue(hostAllowed("http://a.b.EXAMPLE.org", sites))
