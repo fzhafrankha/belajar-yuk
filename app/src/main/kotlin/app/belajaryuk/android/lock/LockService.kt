@@ -152,7 +152,7 @@ class LockService : Service() {
         try {
             val tone = ToneGenerator(AudioManager.STREAM_MUSIC, CoreConfig.PHASE_TONE_VOLUME)
             // Posted before the start, so a start that throws still releases.
-            handler.postDelayed({ tone.release() }, CoreConfig.PHASE_TONE_MS.toLong())
+            handler.postDelayed({ tone.release() }, (CoreConfig.PHASE_TONE_MS + CoreConfig.PHASE_TONE_RELEASE_MARGIN_MS).toLong())
             tone.startTone(ToneGenerator.TONE_PROP_BEEP2, CoreConfig.PHASE_TONE_MS)
         } catch (_: RuntimeException) {
             // No audio resource right now: the change goes unheard, the lock is not touched.

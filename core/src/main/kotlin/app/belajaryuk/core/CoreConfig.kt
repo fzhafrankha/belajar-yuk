@@ -44,6 +44,8 @@ object CoreConfig {
     const val PHASE_TONE_VOLUME = 80 // 0..100 of the media volume
 
     const val PHASE_TONE_MS = 400
+    // The tone starts late: releasing at exactly its length may clip its end.
+    const val PHASE_TONE_RELEASE_MARGIN_MS = 200
 
     // Oldest WebView major version the YouTube player page is shown on.
     // shortcut: hanya 58 (gagal) dan 124 (jalan) yang diukur; turunkan bila versi di antaranya terbukti jalan

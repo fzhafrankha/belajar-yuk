@@ -91,7 +91,7 @@
     <string name="dialog_ok">OK</string>
     <string name="home_new_schedule">+ Jadwal baru</string>
     <string name="home_permissions_missing">Izin wajib belum lengkap, jadi sesi terjadwal bisa tidak mengunci.</string>
-    <string name="start_now_copy">Salin daftar dari jadwal:</string>
+    <string name="start_now_copy">Salin pengaturan dari jadwal:</string>
     <string name="start_now_schedule_soon">Ada sesi terjadwal yang segera mulai atau seharusnya berjalan, jadi Mulai sekarang tidak bisa dipakai.</string>
 
     <string name="schedule_new">Jadwal baru</string>
