@@ -1,5 +1,7 @@
 package app.belajaryuk.android.ui
 
+import android.os.SystemClock
+import android.view.ViewConfiguration
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -51,6 +53,9 @@ internal fun finishedAnswers(quiz: Quiz, answers: Map<String, String>, now: Inst
     return if (known.isEmpty()) null else QuizAnswers(quiz.version, now, known)
 }
 
+/** A double tap's second tap arrives after the next question is drawn, in the same place. */
+internal fun tapAccepted(shownAt: Long, now: Long, window: Long): Boolean = now - shownAt >= window
+
 /** Opens on the stored suggestion when there is one. Leaving before the last question stores nothing. */
 @Composable
 fun QuizScreen(onDone: () -> Unit) {
@@ -94,16 +99,21 @@ fun QuizScreen(onDone: () -> Unit) {
                 shown == INTRO -> Intro(quiz, onStart = { page = 0 }, onSkip = onDone)
                 shown < result -> {
                     val question = quiz.questions[shown]
+                    val shownAt = remember { SystemClock.uptimeMillis() }
+                    fun tap(optionId: String?) {
+                        val window = ViewConfiguration.getDoubleTapTimeout().toLong()
+                        if (tapAccepted(shownAt, SystemClock.uptimeMillis(), window)) answer(shown, optionId)
+                    }
                     PageTitle(stringResource(R.string.quiz_progress, shown + 1, result))
                     Text(question.text.pick(language), style = MaterialTheme.typography.titleLarge)
                     RadioCard {
                         for (option in question.options) {
                             RadioOption(option.text.pick(language), answers[question.id] == option.id, enabled = true) {
-                                answer(shown, option.id)
+                                tap(option.id)
                             }
                         }
                     }
-                    OutlinedButton({ answer(shown, null) }, Modifier.fillMaxWidth()) {
+                    OutlinedButton({ tap(null) }, Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.quiz_skip_question))
                     }
                     TextButton(onDone, Modifier.fillMaxWidth()) { Text(stringResource(R.string.quiz_skip)) }
