@@ -45,15 +45,15 @@ Tiga dari enam bagian sudah selesai dan digabung; rencana rinci ditulis per bagi
 | 1. Fondasi | Kerangka proyek, uji coba kecil, logika inti beserta tesnya | Selesai | [Rencana](plans/2026-12-03-belajar-yuk-tahap1-bagian1-fondasi.md), PR #1 |
 | 2. Mesin sesi dan kunci | Jadwal, izin, Jangan Ganggu, restart, berhenti lebih awal, layar, dua bahasa | Selesai | [Rencana](plans/2026-12-04-belajar-yuk-tahap1-bagian2-kunci.md), [PR #2](https://github.com/fzhafrankha/belajar-yuk/pull/2) |
 | 3. Browser belajar dan YouTube | Situs yang diizinkan, Google bila dipilih, video dan playlist di pemutar resmi, versi WebView minimum | Selesai (diuji di emulator, belum di HP asli) | [Rencana](plans/2026-12-04-belajar-yuk-tahap1-bagian3-browser.md), [hasil uji](notes/2026-12-uji-bagian3.md), [catatan bawaan](notes/2026-12-bawaan-bagian-2-3.md), [belum dikerjakan](notes/2026-12-bawaan-bagian-3-4.md), [PR #3](https://github.com/fzhafrankha/belajar-yuk/pull/3) |
-| 4. Kuis dan jeda istirahat | 12 pertanyaan, rekomendasi teknik, fase belajar dan istirahat di layar | Di cabang, belum digabung (diuji di emulator, belum di HP asli) | Isi kuis masih draf, belum dibaca pemilik. [Rencana](plans/2026-12-05-belajar-yuk-tahap1-bagian4-kuis.md), [hasil uji](notes/2026-12-uji-bagian4.md) |
+| 4. Kuis dan jeda istirahat | 12 pertanyaan, rekomendasi teknik, fase belajar dan istirahat di layar | Di cabang, belum digabung (diuji di emulator, belum di HP asli) | Isi kuis masih draf, belum dibaca pemilik. [Rencana](plans/2026-12-05-belajar-yuk-tahap1-bagian4-kuis.md), [hasil uji](notes/2026-12-uji-bagian4.md), [belum dikerjakan](notes/2026-12-bawaan-bagian-4-5.md) |
 | 5. Suara | File sendiri, ambience online, noise; tetap jalan saat layar mati | Belum mulai | |
 | 6. Rilis Google Play | Akun developer, uji tertutup, kebijakan privasi, formulir keamanan data | Ditunda | Diputuskan 2026-12-04: belum diunggah ke Google Play. Syaratnya dicek ulang sebelum rilis |
 
-Rincian perilaku tiap fitur ada di [spec tahap 1](specs/2026-12-03-belajar-yuk-android-tahap1-design.md). Tes terakhir pada 2026-12-05, kode yang sama dengan `main` sesudah PR #3: 202 tes unit dan 4 tes perangkat (di emulator Android 15 dan Android 8) lulus, lint 0 error, dijalankan lokal, tanpa CI. Di cabang `tahap1-bagian4` (`e2d278b`, 2026-12-05): 239 tes unit dan 4 tes perangkat lulus, lint 0 error.
+Rincian perilaku tiap fitur ada di [spec tahap 1](specs/2026-12-03-belajar-yuk-android-tahap1-design.md). Tes terakhir pada 2026-12-05, kode yang sama dengan `main` sesudah PR #3: 202 tes unit dan 4 tes perangkat (di emulator Android 15 dan Android 8) lulus, lint 0 error, dijalankan lokal, tanpa CI. Di cabang `tahap1-bagian4` (`e2d278b`, 2026-12-05): 239 tes unit dan 4 tes perangkat lulus, lint 0 error. Sesudah perbaikan akhir (`3e204e6`): 239 tes unit lulus, lint 0 error; tes perangkat tidak diulang.
 
 ## Yang masih terbuka dari bagian 4
 
-Semua diuji di emulator saja. Rincian ada di [hasil uji](notes/2026-12-uji-bagian4.md).
+Semua diuji di emulator saja. Rincian ada di [hasil uji](notes/2026-12-uji-bagian4.md) dan [catatan bawaan](notes/2026-12-bawaan-bagian-4-5.md).
 
 - Isi kuis (pertanyaan, bobot, teks hasil) masih draf. Teksnya sudah ada di repo; pemilik harus membacanya sebelum rilis.
 - Kuis yang diulang dan diselesaikan dengan 1-5 jawaban mengganti hasil lama.

@@ -21,7 +21,7 @@ Temuan review bagian 3 yang belum dikerjakan, per 2026-12-05. Tidak satu pun mem
 - Editor tetap terbuka saat masa beku jadwal mulai (Simpan tetap ditolak).
 - Dua entri bernama sama punya label hapus yang sama.
 - Menambahkan ulang tautan dengan nama kosong menghapus nama lamanya.
-- Teks tombol salin masih menyebut satu daftar, padahal menyalin app dan web.
+- Teks tombol salin masih menyebut satu daftar, padahal menyalin app dan web. (Selesai di `3e204e6`: teksnya kini "Salin pengaturan dari jadwal:".)
 
 ## Browser
 

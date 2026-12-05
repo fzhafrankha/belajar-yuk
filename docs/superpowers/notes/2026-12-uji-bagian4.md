@@ -2,6 +2,8 @@
 
 Dijalankan 5 Desember 2026 di cabang `tahap1-bagian4` (belum digabung), kode pada `e2d278b`. **Semua hasil berasal dari emulator tanpa layar** (`BelajarYuk_API_35` Android 15 dan `BelajarYuk_API_26` Android 8, satu per satu). Kode produk dan tes tidak diubah. Review akhir seluruh cabang berjalan bersamaan dengan uji ini; bila ada perbaikan sesudahnya, hasil di sini berlaku untuk `e2d278b`.
 
+Perbaikan sesudahnya ada di `3e204e6` (teks tombol salin dan cadangan waktu sebelum bunyi dilepas). Hanya baris 24 dan 25 yang diulang pada kode itu, hanya di Android 15, dan keduanya LULUS ([rincian](#ulangan-pada-3e204e6)). Selebihnya tetap berlaku untuk `e2d278b`.
+
 ## Kesimpulan
 
 - Kuis, pilihan teknik, fase belajar dan istirahat, pembaruan di atas data lama, dan restart di tengah sesi berjalan seperti di rencana pada kasus yang diuji.
@@ -15,7 +17,7 @@ Dijalankan 5 Desember 2026 di cabang `tahap1-bagian4` (belum digabung), kode pad
 
 `adb shell dumpsys media.audio_flinger` mencatat tiap trek audio yang ditambah dan dilepas, beserta proses pemiliknya, jenis aliran, dan jamnya. Yang dihitung hanya trek milik proses app, di aliran media (jenis 3). Keadaan Jangan Ganggu dibaca dari `settings get global zen_mode` (1 = prioritas). Ini membuktikan app memutar nada dan nada sampai ke pencampur audio emulator, **bukan** bahwa nada terdengar dari pengeras suara.
 
-Di kedua versi trek hidup sekitar 340-500 ms dan sekitar 14.400 frame (300 ms pada 48 kHz) terpakai sebelum trek dilepas. Apakah ujung bunyi terpotong di HP asli belum diketahui.
+Di kedua versi trek hidup sekitar 340-500 ms dan sekitar 14.400 frame (300 ms pada 48 kHz) terpakai sebelum trek dilepas. Apakah ujung bunyi terpotong di HP asli belum diketahui. Angka ini dari `e2d278b`; ukuran pada `3e204e6` ada di [ulangan](#ulangan-pada-3e204e6).
 
 ## Lingkungan
 
@@ -96,6 +98,20 @@ Izin di Android 15 diberikan lewat `adb`, jadi layar izin sudah menunjukkan "All
 | 45 | Bunyi benar-benar terdengar | **TIDAK DIUJI** |
 | 46 | Restart, layar mati, jadwal beku, dan sesi terjadwal dengan fase | **TIDAK DIUJI** |
 
+## Ulangan pada `3e204e6`
+
+Android 15 saja, emulator tanpa layar, 5 Desember 2026. Tes unit dan build diulang dengan `--rerun-tasks`: 239 tes (116 `core`, 123 `app`), 0 gagal, lint 0 error, 21 peringatan. Tes perangkat tidak diulang.
+
+| # | Uji | Hasil |
+|---|---|---|
+| 25 | Jadwal dengan situs `wikipedia.org`, Pomodoro, fase 2/1: label chip "Copy settings from a schedule:", dan mengetuk chip memilih Pomodoro dengan fase 2/1 | **LULUS** |
+| 25 | Sesudah bahasa app diganti lewat Pengaturan: label "Salin pengaturan dari jadwal:" (ketukan chip tidak diulang dalam bahasa Indonesia) | **LULUS** |
+| 24 | "Mulai sekarang" 3 menit, fase 2/2, mulai 12:11:12: satu trek bunyi pada 12:13:11 saat istirahat mulai, aliran media; tidak ada trek app saat mulai maupun saat selesai (dibaca sampai sekitar 30 detik sesudah selesai) | **LULUS** |
+
+Jangan Ganggu menyala saat dibaca di tengah sesi dan mati sesudah selesai. Trek itu berhenti 395 ms sesudah ditambah (`AT::remove`, 12:13:11.925 sampai 12:13:12.320, status `S`) dan baru dilepas pada 600 ms (`removeTrack_l`). Pada `e2d278b`, dua trek yang catatannya masih ada dilepas pada 400 dan 433 ms, 1-9 ms sesudah `AT::remove` (status `S` pada yang pertama, `T` pada yang kedua). Jadi pelepasan mundur sesuai cadangan 200 ms. Frame terpakai tetap 14.400, sehingga dari sini tidak bisa diketahui apakah ujung bunyi pernah terpotong; itu tetap perlu HP asli. Diukur satu kali.
+
+Sesudahnya app dicopot, Jangan Ganggu mati, dan emulator dimatikan.
+
 ## Batas yang diketahui
 
 - Kuis yang diulang dan diselesaikan dengan 1-5 jawaban mengganti hasil lama, jadi saran sebelumnya hilang (keputusan 12; terlihat di baris 9).
@@ -109,7 +125,7 @@ Izin di Android 15 diberikan lewat `adb`, jadi layar izin sudah menunjukkan "All
 Semua di bawah ini **belum diuji**.
 
 - [ ] Bunyi pergantian fase benar-benar terdengar saat Jangan Ganggu menyala, di Android 8 dan yang lebih baru; cukup keras pada volume media biasa dan pelan bila volume media 0. Bila tidak terdengar, putuskan apakah pindah ke `STREAM_ALARM`.
-- [ ] Ujung bunyi tidak terpotong (dari pembacaan kode, pelepasan dijadwalkan 400 ms sesudah nada dibuat, tanpa waktu cadangan).
+- [ ] Ujung bunyi tidak terpotong (sejak `3e204e6` pelepasan dijadwalkan sesudah lama nada 400 ms ditambah cadangan 200 ms; terpotong atau tidak belum diuji di HP asli).
 - [ ] Bunyi dengan layar mati: seberapa terlambat, dengan dan tanpa charger.
 - [ ] Bunyi saat Doze, pada sesi panjang tanpa charger.
 - [ ] Jangan Ganggu dan penghemat baterai buatan pabrikan: bunyi dan fase tetap jalan.
