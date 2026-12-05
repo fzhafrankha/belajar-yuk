@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="technique_title">Study technique</string>
+    <string name="technique_none">No technique</string>
+    <string name="technique_study_minutes">Study minutes</string>
+    <string name="technique_break_minutes">Break minutes</string>
+    <string name="technique_break_note">Breaks count towards the session length. The lock stays on during breaks.</string>
+</resources>
