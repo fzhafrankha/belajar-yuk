@@ -15,6 +15,7 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -104,11 +105,10 @@ class DashboardTest {
             course("small", "Small", target = 90.0),
             course("big", "Big", target = 100.0),
         )
-        val scores = listOf("small", "big").flatMap { line(it) }
-        val rows = build(courses, scores).rows
-        // Both forecasts clamp to 100 at the period end, so use the actual SAS instead for distinct gaps.
-        assertEquals(listOf("Apple", "banana"), rows.filter { it.gap == null }.map { it.course.name })
-        val sas = scores + score(70.0, start.plusDays(40), ScoreKind.SAS, "small") + score(50.0, start.plusDays(40), ScoreKind.SAS, "big")
+        val sas = listOf(
+            score(70.0, start.plusDays(40), ScoreKind.SAS, "small"),
+            score(50.0, start.plusDays(40), ScoreKind.SAS, "big"),
+        )
         assertEquals(listOf("Big", "Small", "Apple", "banana"), build(courses, sas).rows.map { it.course.name })
     }
 
@@ -185,5 +185,62 @@ class DashboardTest {
         )
         assertEquals(0.85 * 85.0 + 0.15 * 40.0, blended.forecast.point, 1e-9)
         assertTrue(blended.forecast.point < plain.forecast.point)
+    }
+
+    @Test fun anEstimateReachesTheTargetOnlyThroughItsLowerBound() {
+        val exam = start.plusDays(35)
+        val forecast = assertIs<Outlook.Estimate>(build(listOf(course(examDate = exam)), line()).rows.single().outlook).forecast
+        assertEquals(85.0, forecast.point, 1e-9)
+        assertEquals(82.0, forecast.low, 1e-9)
+
+        // The point clears this target but the low end does not: never over-optimistic.
+        val pointOnly = build(listOf(course(examDate = exam, target = forecast.point - 1.0)), line()).rows.single()
+        assertEquals(false, pointOnly.reaches)
+
+        // Exactly on the lower bound counts as reaching it.
+        val onLow = build(listOf(course(examDate = exam, target = forecast.low)), line()).rows.single()
+        assertEquals(true, onLow.reaches)
+    }
+
+    @Test fun rowsMixTiesNegativeGapsAndNoGapInOneOrder() {
+        val courses = listOf(
+            course("n", "None"),
+            course("o", "Over", target = 60.0),
+            course("b", "beta", target = 80.0),
+            course("a", "Alpha", target = 80.0),
+            course("z", "Zed", target = 90.0),
+        )
+        val sas = courses.map { score(70.0, start.plusDays(40), ScoreKind.SAS, it.id) }
+        // Gaps: Zed 20, Alpha and beta 10 (tie, by name ignoring case), Over -10, None has no target.
+        assertEquals(listOf("Zed", "Alpha", "beta", "Over", "None"), build(courses, sas).rows.map { it.course.name })
+    }
+
+    @Test fun blankSubjectsNeverMatch() {
+        assertTrue(sameSubject(" Math", "math "))
+        assertFalse(sameSubject("", ""))
+        assertFalse(sameSubject("  ", ""))
+        assertFalse(sameSubject("Math", " "))
+        val monday = today.with(DayOfWeek.MONDAY)
+        val history = listOf(session(" ", monday, 30), session("", monday, 30))
+        assertEquals(List(5) { 0 }, build(listOf(course(name = "Math")), history = history).rows.single().weeklyMinutes)
+        assertEquals(List(5) { 0 }, build(listOf(course(name = "")), history = history).rows.single().weeklyMinutes)
+    }
+
+    @Test fun aSasScoreOutsideThePeriodIsIgnored() {
+        val outside = score(95.0, end.plusDays(1), ScoreKind.SAS)
+        assertIs<Outlook.Estimate>(build(listOf(course()), line() + outside).rows.single().outlook)
+        assertEquals(Outlook.NotEnough, build(listOf(course()), line().take(2) + outside).rows.single().outlook)
+    }
+
+    @Test fun aTargetCourseWithoutAJudgmentIsLeftOutOfTheSummary() {
+        val dashboard = build(listOf(course(target = 80.0)), line().take(2))
+        assertEquals(0, dashboard.withTarget)
+        assertEquals(0, dashboard.reaching)
+    }
+
+    @Test fun historyInAFutureWeekIsLeftOut() {
+        val nextMonday = today.with(DayOfWeek.MONDAY).plusWeeks(1)
+        val row = build(listOf(course(name = "Math")), history = listOf(session("Math", nextMonday, 30))).rows.single()
+        assertEquals(List(5) { 0 }, row.weeklyMinutes)
     }
 }

@@ -36,9 +36,12 @@ data class CourseRow(
     val scores: List<SchoolScore>,
 )
 
+/** [withTarget] counts only courses with a target and a judgment (an actual result or a forecast); [reaching] those that reach it. */
 data class Dashboard(val rows: List<CourseRow>, val reaching: Int, val withTarget: Int, val averageGain: Double?)
 
-fun sameSubject(a: String, b: String): Boolean = a.trim().equals(b.trim(), ignoreCase = true)
+/** Trimmed, case-insensitive match; a blank name never matches, not even another blank one. */
+fun sameSubject(a: String, b: String): Boolean =
+    a.isNotBlank() && b.isNotBlank() && a.trim().equals(b.trim(), ignoreCase = true)
 
 fun buildDashboard(
     courses: List<Course>,
