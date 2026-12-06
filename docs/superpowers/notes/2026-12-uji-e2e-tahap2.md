@@ -71,3 +71,15 @@ Beberapa kali jawaban yang saya masukkan lewat skrip tercatat satu soal bergeser
 ## Keadaan emulator sesudah uji
 
 App dicopot (`pm uninstall`), emulator dimatikan (`emu kill`). `Pixel_API_35` tidak dijalankan. HP asli tidak disentuh: setiap perintah `adb` memakai `-s` ke serial emulator, kecuali satu `adb devices` untuk membaca serial.
+
+## Layar penuh pemutar (emulator)
+
+Dicek 7 Desember 2026 di emulator `BelajarYuk_API_35` (Android 15, WebView 124) pada ujung cabang `tahap2-bagian2` (`0a6648d`), yang sudah memuat `LockWebView` (commit `1840760`). Satu video terdaftar (Big Buck Bunny, Blender Foundation) dibuka dari layar kunci lewat sesi "Mulai sekarang". Semua perintah `adb` disematkan ke serial emulator; HP asli tidak disentuh. Tidak ada data pribadi yang dikirim.
+
+Hasil:
+
+- Dengan `LockWebView`, tombol layar penuh **bekerja**: video masuk layar penuh, bilah sistem hilang, Back keluar dari layar penuh dan tetap di pemutar, tombol keluar milik pemutar juga bekerja. Tidak ada galat WebView atau view khusus di logcat.
+- Awalnya tampak mati: tiga ketukan di tombol tidak berbuat apa-apa. Penyebabnya cara mengetuk saya, bukan app. Kontrol YouTube menghilang sendiri sekitar tiga detik sesudah ketukan, dan ketukan pada kontrol yang sedang tersembunyi hanya memunculkannya kembali (tangkapan layar sesudah ketukan memang menampilkan kontrol, jadi tampak seolah ketukan "sampai" tetapi tidak berbuat apa-apa). Ketukan kedua beberapa detik kemudian jatuh lagi sesudah kontrol hilang. Dengan urutan yang sama persis di build ujung cabang: ketuk video, ketuk tombol di dalam dua detik, layar penuh masuk. Sekali lagi: ketuk (kontrol muncul), ketuk lagi (layar penuh masuk).
+- Pembanding: build sementara dengan `WebView` biasa di pemutar, build dengan subkelas kosong, dan build yang hanya menimpa `startActionMode(callback, type)` semuanya juga bisa masuk layar penuh. Build ujung cabang dengan `LockWebView` utuh sama baiknya. Jadi `LockWebView` tidak merusak layar penuh. Varian sementara itu tidak di-commit.
+
+Kesimpulan: **bukan regresi dari commit `1840760`**; di emulator layar penuh bekerja sebelum dan sesudahnya. Tidak ada perubahan kode. Mengapa tombol tidak berbuat apa-apa di HP asli (empat ketukan, B3-05) belum diketahui dan **tidak dapat direproduksi di sini**. Kemungkinan: WebView atau ROM HP itu, atau ketukan yang jatuh sesudah kontrol hilang. Yang berguna bila diulang di HP asli: ketuk video sekali sampai kontrol muncul, lalu langsung ketuk tombol; dan lihat `adb logcat` bila bisa untuk "chromium" dan panggilan `onShowCustomView`.
