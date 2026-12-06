@@ -30,8 +30,6 @@ import app.belajaryuk.core.GradeScale
 import app.belajaryuk.core.Track
 import kotlin.math.roundToInt
 
-// IGCSE and A Level grades sit in 10-point bands (see GradeScale).
-private const val GRADE_STEP = 10.0
 private const val LINE_HEIGHT_DP = 40
 private const val LINE_STROKE_DP = 2f
 private const val DOT_RADIUS_DP = 4f
@@ -52,26 +50,41 @@ internal fun rangeText(track: Track, forecast: Forecast): String {
 }
 
 internal sealed interface TargetStatus {
+    /** A real result at or above the target; the only state shown in green. */
     data object Reached : TargetStatus
+
+    /** A forecast whose low end is at or above the target. */
+    data object OnTrack : TargetStatus
 
     /** [by] is points for Merdeka, grades for IGCSE and A Level; never below 1. */
     data class Short(val by: Int) : TargetStatus
 
-    /** The point estimate is at the target but the low end of the range is not. */
+    /** Below the target by the number, but not by a whole shown grade, or the low end of the range is under it. */
     data object MayFall : TargetStatus
 }
 
 /** Null when there is no target or nothing to judge it against. */
-internal fun targetStatus(row: CourseRow): TargetStatus? = when {
-    row.course.target == null -> null
-    row.reaches == null -> null
-    row.reaches -> TargetStatus.Reached
-    else -> row.gap?.takeIf { it > 0 }?.let { TargetStatus.Short(shortBy(row.course.track, it)) } ?: TargetStatus.MayFall
+internal fun targetStatus(row: CourseRow): TargetStatus? {
+    val target = row.course.target ?: return null
+    val outlook = row.outlook
+    val value = when (outlook) {
+        is Outlook.Actual -> outlook.percent
+        is Outlook.Estimate -> outlook.forecast.point
+        Outlook.NotEnough -> return null
+    }
+    return when (row.reaches) {
+        null -> null
+        true -> if (outlook is Outlook.Actual) TargetStatus.Reached else TargetStatus.OnTrack
+        false -> shortBy(row.course.track, target, value)?.let { TargetStatus.Short(it) } ?: TargetStatus.MayFall
+    }
 }
 
-private fun shortBy(track: Track, gap: Double): Int {
-    val amount = if (track == Track.MERDEKA) gap else gap / GRADE_STEP
-    return amount.roundToInt().coerceAtLeast(1)
+/** Points for Merdeka, whole grades for the others (by the shown labels); null when there is no real shortfall. */
+private fun shortBy(track: Track, target: Double, value: Double): Int? {
+    if (track == Track.MERDEKA) return (target - value).takeIf { it > 0 }?.roundToInt()?.coerceAtLeast(1)
+    val labels = GradeScale.labels(track)
+    val grades = labels.indexOf(scoreText(track, value)) - labels.indexOf(scoreText(track, target))
+    return grades.takeIf { it > 0 }
 }
 
 private fun tabular(style: TextStyle) = style.copy(fontFeatureSettings = "tnum")
@@ -79,7 +92,7 @@ private fun tabular(style: TextStyle) = style.copy(fontFeatureSettings = "tnum")
 /** Amber for target and forecast markers; the darker shade on light backgrounds keeps it readable. */
 private val markerAmber: Color
     @Composable get() =
-        if (MaterialTheme.colorScheme.background == DarkColors.background) DarkAmber else Color(0xFF8F5600)
+        if (MaterialTheme.colorScheme.background == DarkColors.background) DarkAmber else AmberOnLight
 
 /** Layers 1 and 2 of the dashboard, or the empty state when there are no subjects. */
 @Composable
@@ -133,12 +146,14 @@ fun CourseCard(row: CourseRow, onClick: () -> Unit) {
     val status = targetStatus(row)
     val statusText = when (status) {
         TargetStatus.Reached -> stringResource(R.string.dash_reached)
+        TargetStatus.OnTrack -> stringResource(R.string.dash_on_track)
         is TargetStatus.Short -> stringResource(R.string.dash_short_by, status.by)
         TargetStatus.MayFall -> stringResource(R.string.dash_may_fall_short)
         null -> null
     }
-    val targetLine = listOfNotNull(target, statusText).joinToString(" · ")
-    val description = listOf(row.course.name, result, targetLine).filter { it.isNotBlank() }.joinToString(". ")
+    val targetParts = listOfNotNull(target, statusText)
+    val targetLine = targetParts.joinToString(" · ")
+    val description = (listOf(row.course.name, result) + targetParts).joinToString(", ")
 
     Card(onClick, Modifier.fillMaxWidth()) {
         // One spoken summary instead of the pieces and the unlabelled line.
@@ -152,7 +167,11 @@ fun CourseCard(row: CourseRow, onClick: () -> Unit) {
             if (targetLine.isNotEmpty()) {
                 Text(
                     targetLine,
-                    color = if (status == TargetStatus.Reached) doneGreen else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = when (status) {
+                        TargetStatus.Reached -> doneGreen
+                        TargetStatus.OnTrack -> MaterialTheme.colorScheme.primary
+                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+                    },
                     style = tabular(MaterialTheme.typography.bodyMedium),
                 )
             }
@@ -173,7 +192,10 @@ private fun ScoreLine(row: CourseRow) {
         val radius = DOT_RADIUS_DP.dp.toPx()
         fun y(percent: Float) = radius + (size.height - 2 * radius) * (1f - percent / LINE_PERCENT_MAX)
         target?.let { drawLine(amber, Offset(0f, y(it.toFloat())), Offset(size.width, y(it.toFloat())), stroke) }
-        val xs = values.indices.map { if (values.size == 1) 0f else size.width * SCORES_WIDTH_FRACTION * it / (values.size - 1) }
+        // Start at the dot radius so a single dot is not clipped at the edge.
+        val xs = values.indices.map {
+            if (values.size == 1) radius else radius + (size.width * SCORES_WIDTH_FRACTION - radius) * it / (values.size - 1)
+        }
         for (i in 1 until values.size) {
             drawLine(lineColor, Offset(xs[i - 1], y(values[i - 1])), Offset(xs[i], y(values[i])), stroke, StrokeCap.Round)
         }

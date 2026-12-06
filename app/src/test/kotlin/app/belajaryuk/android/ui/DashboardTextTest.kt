@@ -9,10 +9,19 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class DashboardTextTest {
-    private fun row(track: Track, target: Double?, reaches: Boolean?, gap: Double?) = CourseRow(
-        Course("c", "Math", track, null, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 6, 30), null, target),
-        Outlook.NotEnough, null, gap, reaches, emptyList(), null, emptyList(),
-    )
+    private fun row(track: Track, target: Double?, outlook: Outlook, reaches: Boolean?): CourseRow {
+        val value = when (outlook) {
+            is Outlook.Actual -> outlook.percent
+            is Outlook.Estimate -> outlook.forecast.point
+            Outlook.NotEnough -> null
+        }
+        return CourseRow(
+            Course("c", "Math", track, null, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 6, 30), null, target),
+            outlook, null, if (target != null && value != null) target - value else null, reaches, emptyList(), null, emptyList(),
+        )
+    }
+
+    private fun estimate(point: Double) = Outlook.Estimate(Forecast(point, point - 5, point + 5), 3)
 
     @Test
     fun merdekaShowsTheNumberAndIgcseTheGrade() {
@@ -29,13 +38,33 @@ class DashboardTextTest {
     }
 
     @Test
-    fun reachedShortAndUnjudged() {
-        assertEquals(TargetStatus.Reached, targetStatus(row(Track.MERDEKA, 80.0, true, -3.0)))
-        assertEquals(TargetStatus.Short(8), targetStatus(row(Track.MERDEKA, 80.0, false, 7.6)))
-        assertEquals(TargetStatus.Short(2), targetStatus(row(Track.IGCSE, 85.0, false, 20.0)))
-        assertEquals(TargetStatus.Short(1), targetStatus(row(Track.MERDEKA, 80.0, false, 0.2)))
-        assertEquals(TargetStatus.MayFall, targetStatus(row(Track.MERDEKA, 80.0, false, -2.0)))
-        assertNull(targetStatus(row(Track.MERDEKA, 80.0, null, null)))
-        assertNull(targetStatus(row(Track.MERDEKA, null, null, null)))
+    fun onlyARealResultIsReachedAndAForecastIsOnTrack() {
+        assertEquals(TargetStatus.Reached, targetStatus(row(Track.MERDEKA, 80.0, Outlook.Actual(83.0), true)))
+        assertEquals(TargetStatus.OnTrack, targetStatus(row(Track.MERDEKA, 80.0, estimate(88.0), true)))
+        assertEquals(TargetStatus.OnTrack, targetStatus(row(Track.IGCSE, 75.0, estimate(88.0), true)))
+    }
+
+    @Test
+    fun merdekaShortfallIsInPoints() {
+        assertEquals(TargetStatus.Short(8), targetStatus(row(Track.MERDEKA, 80.0, estimate(72.4), false)))
+        assertEquals(TargetStatus.Short(1), targetStatus(row(Track.MERDEKA, 80.0, Outlook.Actual(79.8), false)))
+        assertEquals(TargetStatus.MayFall, targetStatus(row(Track.MERDEKA, 80.0, estimate(82.0), false)))
+    }
+
+    @Test
+    fun gradeShortfallComesFromTheShownLabels() {
+        // Target 85 is grade 8; point 81 is also grade 8, so never "short by 1" beside matching labels.
+        assertEquals(TargetStatus.MayFall, targetStatus(row(Track.IGCSE, 85.0, estimate(81.0), false)))
+        // Point 62 is grade 6: two grades under 8.
+        assertEquals(TargetStatus.Short(2), targetStatus(row(Track.IGCSE, 85.0, estimate(62.0), false)))
+        // A Level: target A (85), point 62 is C: two grades under.
+        assertEquals(TargetStatus.Short(2), targetStatus(row(Track.ALEVEL, 85.0, estimate(62.0), false)))
+        assertEquals(TargetStatus.MayFall, targetStatus(row(Track.ALEVEL, 85.0, estimate(81.0), false)))
+    }
+
+    @Test
+    fun noJudgmentGivesNoStatus() {
+        assertNull(targetStatus(row(Track.MERDEKA, 80.0, Outlook.NotEnough, null)))
+        assertNull(targetStatus(row(Track.MERDEKA, null, Outlook.Actual(70.0), null)))
     }
 }

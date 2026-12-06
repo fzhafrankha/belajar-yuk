@@ -29,6 +29,9 @@ private val DarkRed = Color(0xFFF2766F)
 /** Timer colour on the always-dark lock screen; never a button. */
 val DarkAmber = Color(0xFFF5B14C)
 
+/** Amber for lines and markers on light backgrounds (palette: amber text on light); dark mode uses [DarkAmber]. */
+val AmberOnLight = Color(0xFF8F5600)
+
 /** For a finished session only; text, never a button. */
 val doneGreen: Color
     @Composable get() =

@@ -190,6 +190,7 @@
     <string name="dash_target">target %1$s</string>
     <string name="dash_reached">tercapai</string>
     <string name="dash_short_by">kurang %1$d</string>
+    <string name="dash_on_track">di jalur</string>
     <string name="dash_may_fall_short">bisa kurang</string>
     <plurals name="dash_not_enough">
         <item quantity="other">baru %1$d nilai</item>
