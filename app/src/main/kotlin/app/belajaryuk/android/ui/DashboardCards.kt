@@ -87,10 +87,10 @@ private fun shortBy(track: Track, target: Double, value: Double): Int? {
     return grades.takeIf { it > 0 }
 }
 
-private fun tabular(style: TextStyle) = style.copy(fontFeatureSettings = "tnum")
+internal fun tabular(style: TextStyle) = style.copy(fontFeatureSettings = "tnum")
 
 /** Amber for target and forecast markers; the darker shade on light backgrounds keeps it readable. */
-private val markerAmber: Color
+internal val markerAmber: Color
     @Composable get() =
         if (MaterialTheme.colorScheme.background == DarkColors.background) DarkAmber else AmberOnLight
 
@@ -133,17 +133,18 @@ fun SummaryCard(dashboard: Dashboard) {
     }
 }
 
-/** Layer 2: one subject. Tapping opens it. */
+/** "Result: 83", "Estimate: 78 (72–84)" or how few scores there are; the same words on the card and the detail. */
 @Composable
-fun CourseCard(row: CourseRow, onClick: () -> Unit) {
-    val track = row.course.track
-    val result = when (val outlook = row.outlook) {
-        is Outlook.Actual -> stringResource(R.string.dash_result, scoreText(track, outlook.percent))
-        is Outlook.Estimate -> stringResource(R.string.dash_estimate, rangeText(track, outlook.forecast))
-        Outlook.NotEnough -> pluralStringResource(R.plurals.dash_not_enough, row.scores.size, row.scores.size)
-    }
-    val target = row.course.target?.let { stringResource(R.string.dash_target, scoreText(track, it)) }
-    val status = targetStatus(row)
+internal fun resultText(row: CourseRow): String = when (val outlook = row.outlook) {
+    is Outlook.Actual -> stringResource(R.string.dash_result, scoreText(row.course.track, outlook.percent))
+    is Outlook.Estimate -> stringResource(R.string.dash_estimate, rangeText(row.course.track, outlook.forecast))
+    Outlook.NotEnough -> pluralStringResource(R.plurals.dash_not_enough, row.scores.size, row.scores.size)
+}
+
+/** "target 80" and, when it can be judged, "reached", "on track", "short by 3" or "may fall short". */
+@Composable
+internal fun targetParts(row: CourseRow, status: TargetStatus?): List<String> {
+    val target = row.course.target?.let { stringResource(R.string.dash_target, scoreText(row.course.track, it)) }
     val statusText = when (status) {
         TargetStatus.Reached -> stringResource(R.string.dash_reached)
         TargetStatus.OnTrack -> stringResource(R.string.dash_on_track)
@@ -151,7 +152,23 @@ fun CourseCard(row: CourseRow, onClick: () -> Unit) {
         TargetStatus.MayFall -> stringResource(R.string.dash_may_fall_short)
         null -> null
     }
-    val targetParts = listOfNotNull(target, statusText)
+    return listOfNotNull(target, statusText)
+}
+
+/** Green only for a real reached result. */
+@Composable
+internal fun targetColor(status: TargetStatus?): Color = when (status) {
+    TargetStatus.Reached -> doneGreen
+    TargetStatus.OnTrack -> MaterialTheme.colorScheme.primary
+    else -> MaterialTheme.colorScheme.onSurfaceVariant
+}
+
+/** Layer 2: one subject. Tapping opens it. */
+@Composable
+fun CourseCard(row: CourseRow, onClick: () -> Unit) {
+    val result = resultText(row)
+    val status = targetStatus(row)
+    val targetParts = targetParts(row, status)
     val targetLine = targetParts.joinToString(" · ")
     val description = (listOf(row.course.name, result) + targetParts).joinToString(", ")
 
@@ -165,15 +182,7 @@ fun CourseCard(row: CourseRow, onClick: () -> Unit) {
             ScoreLine(row)
             Text(result, style = tabular(MaterialTheme.typography.bodyMedium))
             if (targetLine.isNotEmpty()) {
-                Text(
-                    targetLine,
-                    color = when (status) {
-                        TargetStatus.Reached -> doneGreen
-                        TargetStatus.OnTrack -> MaterialTheme.colorScheme.primary
-                        else -> MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    style = tabular(MaterialTheme.typography.bodyMedium),
-                )
+                Text(targetLine, color = targetColor(status), style = tabular(MaterialTheme.typography.bodyMedium))
             }
         }
     }

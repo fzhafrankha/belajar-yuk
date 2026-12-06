@@ -41,7 +41,7 @@ import java.util.UUID
 
 /** Edexcel has no "SAS"; the same kind is its final exam. */
 @Composable
-private fun kindLabel(kind: ScoreKind, track: Track): String = stringResource(
+internal fun kindLabel(kind: ScoreKind, track: Track): String = stringResource(
     when (kind) {
         ScoreKind.UH -> R.string.kind_uh
         ScoreKind.TUGAS -> R.string.kind_task

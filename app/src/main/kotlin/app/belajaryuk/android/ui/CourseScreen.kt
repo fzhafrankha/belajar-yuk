@@ -1,0 +1,209 @@
+package app.belajaryuk.android.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import app.belajaryuk.android.R
+import app.belajaryuk.android.data.Store
+import app.belajaryuk.core.Mastery
+import java.time.LocalDate
+import java.time.ZoneId
+import java.util.Locale
+import kotlin.math.roundToInt
+
+private const val BAR_AREA_HEIGHT_DP = 80
+private const val BAR_WIDTH_DP = 24
+private const val BAR_MIN_HEIGHT_DP = 2
+private const val BAR_LABEL_HEIGHT_DP = 36
+private const val MUTED_BAR_ALPHA = 0.4f
+private const val MINUTES_PER_HOUR = 60
+
+internal enum class WeekLabel { THIS, LAST, NONE }
+
+/** Only the current and the previous week are named; [index] 0 is the oldest of [count]. */
+internal fun weekLabel(index: Int, count: Int): WeekLabel = when (count - 1 - index) {
+    0 -> WeekLabel.THIS
+    1 -> WeekLabel.LAST
+    else -> WeekLabel.NONE
+}
+
+/** Each week as a share of the longest one; all zero when nothing was studied. */
+internal fun barFractions(minutes: List<Int>): List<Float> {
+    val longest = minutes.maxOrNull()?.takeIf { it > 0 } ?: return minutes.map { 0f }
+    return minutes.map { it.toFloat() / longest }
+}
+
+/** "2" for whole hours, else one decimal ("1.5", or "1,5" in Indonesian). */
+internal fun hoursText(minutes: Int, locale: Locale): String =
+    if (minutes % MINUTES_PER_HOUR == 0) (minutes / MINUTES_PER_HOUR).toString()
+    else String.format(locale, "%.1f", minutes.toDouble() / MINUTES_PER_HOUR)
+
+/** Layer 3: one subject with its chart, study hours, chapter mastery and scores. */
+@Composable
+fun CourseScreen(courseId: String, onBack: () -> Unit, onEditCourse: () -> Unit, onAddScore: () -> Unit) {
+    val context = LocalContext.current
+    val row = remember(courseId) {
+        val store = Store(context)
+        buildDashboard(
+            store.courses.filter { it.id == courseId }, store.scores, store.practice, store.history,
+            LocalDate.now(), ZoneId.systemDefault(),
+        ).rows.singleOrNull()
+    }
+    BackHandler(onBack = onBack)
+    if (row == null) {
+        // Deleted since this screen was saved.
+        LaunchedEffect(Unit) { onBack() }
+        return
+    }
+    val course = row.course
+    val track = course.track
+    val status = targetStatus(row)
+    val result = resultText(row)
+    val targetParts = targetParts(row, status)
+    val chartHeading = stringResource(R.string.detail_chart_heading)
+    val latest = row.scores.lastOrNull()?.let { stringResource(R.string.detail_cd_latest, scaleText(track, it.percent)) }
+    val chartDescription = (listOfNotNull(chartHeading, latest, result) + targetParts).joinToString(", ")
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(course.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(trackNameRes(track)), color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+        Text(chartHeading, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+        if (row.scores.isEmpty()) {
+            Text(stringResource(R.string.detail_chart_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else {
+            ScoreChart(
+                row.scores, row.outlook, course.target, track, course.periodStart, course.periodEnd,
+                course.examDate ?: course.periodEnd,
+                Modifier.clearAndSetSemantics { contentDescription = chartDescription },
+            )
+        }
+        Text(result, style = tabular(MaterialTheme.typography.bodyLarge))
+        if (targetParts.isNotEmpty()) {
+            Text(targetParts.joinToString(" · "), color = targetColor(status), style = tabular(MaterialTheme.typography.bodyLarge))
+        }
+        if (row.outlook is Outlook.Estimate) {
+            Text(
+                stringResource(R.string.detail_estimate_note),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+
+        Text(
+            stringResource(R.string.detail_study_heading),
+            Modifier.padding(top = 8.dp).semantics { heading() },
+            style = MaterialTheme.typography.titleMedium,
+        )
+        StudyBars(row.weeklyMinutes)
+
+        Text(
+            stringResource(R.string.detail_mastery_heading),
+            Modifier.padding(top = 8.dp).semantics { heading() },
+            style = MaterialTheme.typography.titleMedium,
+        )
+        MasteryText(row.mastery)
+
+        if (row.scores.isNotEmpty()) {
+            Text(
+                stringResource(R.string.score_list_heading),
+                Modifier.padding(top = 8.dp).semantics { heading() },
+                style = MaterialTheme.typography.titleMedium,
+            )
+            for (score in row.scores.asReversed()) {
+                Text(
+                    "${kindLabel(score.kind, track)} · ${scaleText(track, score.percent)} · ${context.formatDate(score.date)}",
+                    style = tabular(MaterialTheme.typography.bodyMedium),
+                )
+            }
+        }
+
+        Button(onAddScore, Modifier.fillMaxWidth().padding(top = 8.dp)) { Text(stringResource(R.string.detail_add_score)) }
+        OutlinedButton(onEditCourse, Modifier.fillMaxWidth()) { Text(stringResource(R.string.course_edit_title)) }
+        OutlinedButton(onBack, Modifier.fillMaxWidth()) { Text(stringResource(R.string.course_back)) }
+    }
+}
+
+@Composable
+private fun MasteryText(mastery: Mastery?) {
+    if (mastery == null) {
+        Text(stringResource(R.string.detail_mastery_none), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    } else {
+        Text(
+            pluralStringResource(R.plurals.detail_mastery_value, mastery.chapters, mastery.percent.roundToInt(), mastery.chapters),
+            style = tabular(MaterialTheme.typography.bodyLarge),
+        )
+    }
+}
+
+/** Five weeks, oldest first; the current week is full indigo and named, as is the previous one. */
+@Composable
+private fun StudyBars(weeklyMinutes: List<Int>) {
+    val locale = LocalLocale.current.platformLocale
+    val values = weeklyMinutes.map { stringResource(R.string.detail_study_value, hoursText(it, locale)) }
+    val description = stringResource(R.string.detail_cd_study, values.joinToString(", "))
+    val fractions = barFractions(weeklyMinutes)
+    val color = MaterialTheme.colorScheme.primary
+    Row(
+        Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description },
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        values.forEachIndexed { i, value ->
+            val current = weekLabel(i, values.size) == WeekLabel.THIS
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(value, style = tabular(MaterialTheme.typography.labelSmall), textAlign = TextAlign.Center)
+                Box(Modifier.height(BAR_AREA_HEIGHT_DP.dp), contentAlignment = Alignment.BottomCenter) {
+                    Box(
+                        Modifier.width(BAR_WIDTH_DP.dp)
+                            .height((BAR_AREA_HEIGHT_DP * fractions[i]).dp.coerceAtLeast(BAR_MIN_HEIGHT_DP.dp))
+                            .background(if (current) color else color.copy(alpha = MUTED_BAR_ALPHA), RoundedCornerShape(4.dp)),
+                    )
+                }
+                Text(
+                    when (weekLabel(i, values.size)) {
+                        WeekLabel.THIS -> stringResource(R.string.detail_week_this)
+                        WeekLabel.LAST -> stringResource(R.string.detail_week_last)
+                        WeekLabel.NONE -> ""
+                    },
+                    Modifier.height(BAR_LABEL_HEIGHT_DP.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+}

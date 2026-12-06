@@ -35,6 +35,7 @@ import app.belajaryuk.android.session.SessionController
 import app.belajaryuk.android.ui.AddCourseScreen
 import app.belajaryuk.android.ui.BelajarTheme
 import app.belajaryuk.android.ui.CourseEditScreen
+import app.belajaryuk.android.ui.CourseScreen
 import app.belajaryuk.android.ui.DarkColors
 import app.belajaryuk.android.ui.DoneScreen
 import app.belajaryuk.android.ui.HomeScreen
@@ -202,11 +203,21 @@ class MainActivity : ComponentActivity() {
                                 // One new subject goes straight on to its form; several are set up from Home.
                                 onCreated = { ids -> screen = ids.singleOrNull()?.let(Screen::CourseEdit) ?: Screen.Home },
                             )
+                            // Back to the subject's detail, unless it was deleted.
                             is Screen.CourseEdit -> CourseEditScreen(
                                 current.courseId,
-                                onDone = { screen = Screen.Home },
+                                onDone = {
+                                    screen = current.courseId?.takeIf { id -> store.courses.any { it.id == id } }
+                                        ?.let(Screen::Course) ?: Screen.Home
+                                },
                             )
-                            is Screen.ScoreEntry -> ScoreEntryScreen(current.courseId, onDone = { screen = Screen.Home })
+                            is Screen.ScoreEntry -> ScoreEntryScreen(current.courseId, onDone = { screen = Screen.Course(current.courseId) })
+                            is Screen.Course -> CourseScreen(
+                                current.courseId,
+                                onBack = { screen = Screen.Home },
+                                onEditCourse = { screen = Screen.CourseEdit(current.courseId) },
+                                onAddScore = { screen = Screen.ScoreEntry(current.courseId) },
+                            )
                             Screen.Settings -> SettingsScreen(
                                 onRecreate = { recreate() },
                                 onSetup = {
@@ -217,8 +228,7 @@ class MainActivity : ComponentActivity() {
                             )
                             Screen.Quiz -> QuizScreen(onDone = { screen = Screen.Home })
                             Screen.Sound -> SoundScreen(onBack = { screen = Screen.Home })
-                            // The detail screen is Task 7; until then a subject opens Home.
-                            Screen.Home, is Screen.Course -> HomeScreen(
+                            Screen.Home -> HomeScreen(
                                 onNew = { screen = Screen.Edit(null) },
                                 onEdit = { screen = Screen.Edit(it) },
                                 onStartNow = { screen = Screen.StartNow },

@@ -56,4 +56,20 @@
     <string name="form_error_grade">Pilih nilainya.</string>
     <string name="form_error_future">Tanggal tidak boleh di masa depan.</string>
     <string name="form_error_score_period">Tanggal harus di dalam periode pelajaran.</string>
+
+    <string name="detail_chart_heading">Nilai dan perkiraan</string>
+    <string name="detail_chart_empty">Belum ada nilai. Tambahkan yang pertama untuk melihat grafik.</string>
+    <string name="detail_cd_latest">nilai terakhir %1$s</string>
+    <string name="detail_estimate_note">Perkiraan dari nilai yang sudah ada. Rentangnya menunjukkan kemungkinan hasilnya.</string>
+    <string name="detail_study_heading">Jam belajar per minggu</string>
+    <string name="detail_study_value">%1$s jam</string>
+    <string name="detail_week_this">Minggu ini</string>
+    <string name="detail_week_last">Minggu lalu</string>
+    <string name="detail_cd_study">Jam belajar per minggu, dari yang terlama: %1$s</string>
+    <string name="detail_mastery_heading">Penguasaan bab</string>
+    <string name="detail_mastery_none">Nilai latihan akan tampil di sini.</string>
+    <plurals name="detail_mastery_value">
+        <item quantity="other">%1$d%% benar, dari %2$d bab</item>
+    </plurals>
+    <string name="detail_add_score">Tambah nilai</string>
 </resources>
