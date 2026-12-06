@@ -83,7 +83,7 @@ Alat bantu (skrip pembaca layar, hanya untuk app ini) dan tangkapan layar mentah
 
 ### B2-29: pemilik SOS ada di daftar selalu diizinkan (LULUS)
 
-Daftar "Always allowed" di Pengaturan app memuat: Clock, Contacts and dialer, Messaging, satu app keadaan darurat bawaan (pemegang peran EMERGENCY, ditanya lewat `cmd role`, cocok dengan app yang tampil), WhatsApp, WhatsApp Business. SOS tidak dipicu.
+Daftar "Always allowed" di Pengaturan app memuat jam, telepon dan kontak, pesan, satu app keadaan darurat bawaan (pemegang peran EMERGENCY, cocok dengan app yang tampil), dan app pesan yang dikenal. SOS tidak dipicu.
 
 ## Baris dikerjakan sebagian (status tidak berubah)
 
