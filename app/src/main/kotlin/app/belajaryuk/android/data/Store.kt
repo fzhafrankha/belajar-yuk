@@ -3,6 +3,10 @@ package app.belajaryuk.android.data
 import android.content.Context
 import app.belajaryuk.core.CoreConfig
 
+/** [new] added at the end; past [CoreConfig.PRACTICE_LIMIT] the oldest are dropped. */
+internal fun withPractice(list: List<PracticeResult>, new: PracticeResult): List<PracticeResult> =
+    (list + new).takeLast(CoreConfig.PRACTICE_LIMIT)
+
 /**
  * Keeps no copy in memory: activity, service and receivers each make their own Store. The session,
  * the Do-Not-Disturb snapshot and the pending done screen use commit(), so they are on disk if the
@@ -53,6 +57,22 @@ class Store(context: Context) {
         prefs.edit().putString(HISTORY, Codec.encodeHistory(kept)).apply()
     }
 
+    var courses: List<Course>
+        get() = Codec.decodeCourses(prefs.getString(COURSES, null))
+        set(value) = prefs.edit().putString(COURSES, Codec.encodeCourses(value)).apply()
+
+    var scores: List<SchoolScore>
+        get() = Codec.decodeScores(prefs.getString(SCORES, null))
+        set(value) = prefs.edit().putString(SCORES, Codec.encodeScores(value)).apply()
+
+    var practice: List<PracticeResult>
+        get() = Codec.decodePractice(prefs.getString(PRACTICE, null))
+        set(value) = prefs.edit().putString(PRACTICE, Codec.encodePractice(value)).apply()
+
+    fun addPractice(r: PracticeResult) {
+        practice = withPractice(practice, r)
+    }
+
     /** A null [value] removes the key. */
     private fun commit(key: String, value: String?) {
         prefs.edit().putString(key, value).commit()
@@ -68,5 +88,8 @@ class Store(context: Context) {
         const val WARNED = "warned"
         const val QUIZ_ANSWERS = "quizAnswers"
         const val SOUND = "sound"
+        const val COURSES = "courses"
+        const val SCORES = "scores"
+        const val PRACTICE = "practice"
     }
 }

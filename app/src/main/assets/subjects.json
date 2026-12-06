@@ -1,0 +1,300 @@
+{
+  "version": 1,
+  "curricula": [
+    {
+      "track": "MERDEKA",
+      "subjects": [
+        {
+          "id": "mathematics",
+          "name": {
+            "id": "Matematika",
+            "en": "Mathematics"
+          },
+          "punyaLatihan": true
+        },
+        {
+          "id": "physics",
+          "name": {
+            "id": "Fisika",
+            "en": "Physics"
+          },
+          "punyaLatihan": true
+        },
+        {
+          "id": "chemistry",
+          "name": {
+            "id": "Kimia",
+            "en": "Chemistry"
+          },
+          "punyaLatihan": true
+        },
+        {
+          "id": "biology",
+          "name": {
+            "id": "Biologi",
+            "en": "Biology"
+          },
+          "punyaLatihan": true
+        },
+        {
+          "id": "geography",
+          "name": {
+            "id": "Geografi",
+            "en": "Geography"
+          },
+          "punyaLatihan": false
+        },
+        {
+          "id": "history",
+          "name": {
+            "id": "Sejarah",
+            "en": "History"
+          },
+          "punyaLatihan": false
+        },
+        {
+          "id": "economics",
+          "name": {
+            "id": "Ekonomi",
+            "en": "Economics"
+          },
+          "punyaLatihan": false
+        },
+        {
+          "id": "sociology",
+          "name": {
+            "id": "Sosiologi",
+            "en": "Sociology"
+          },
+          "punyaLatihan": false
+        },
+        {
+          "id": "informatics",
+          "name": {
+            "id": "Informatika",
+            "en": "Informatics"
+          },
+          "punyaLatihan": false
+        },
+        {
+          "id": "indonesian",
+          "name": {
+            "id": "Bahasa Indonesia",
+            "en": "Indonesian Language"
+          },
+          "punyaLatihan": false
+        },
+        {
+          "id": "english",
+          "name": {
+            "id": "Bahasa Inggris",
+            "en": "English"
+          },
+          "punyaLatihan": false
+        },
+        {
+          "id": "civics",
+          "name": {
+            "id": "PPKn",
+            "en": "Civics (PPKn)"
+          },
+          "punyaLatihan": false
+        },
+        {
+          "id": "religion",
+          "name": {
+            "id": "Pendidikan Agama",
+            "en": "Religious Education"
+          },
+          "punyaLatihan": false
+        }
+      ]
+    },
+    {
+      "track": "IGCSE",
+      "subjects": [
+        {
+          "id": "mathematics",
+          "name": {
+            "id": "Mathematics",
+            "en": "Mathematics"
+          },
+          "punyaLatihan": true
+        },
+        {
+          "id": "physics",
+          "name": {
+            "id": "Physics",
+            "en": "Physics"
+          },
+          "punyaLatihan": true
+        },
+        {
+          "id": "chemistry",
+          "name": {
+            "id": "Chemistry",
+            "en": "Chemistry"
+          },
+          "punyaLatihan": true
+        },
+        {
+          "id": "biology",
+          "name": {
+            "id": "Biology",
+            "en": "Biology"
+          },
+          "punyaLatihan": true
+        },
+        {
+          "id": "geography",
+          "name": {
+            "id": "Geography",
+            "en": "Geography"
+          },
+          "punyaLatihan": false
+        },
+        {
+          "id": "history",
+          "name": {
+            "id": "History",
+            "en": "History"
+          },
+          "punyaLatihan": false
+        },
+        {
+          "id": "economics",
+          "name": {
+            "id": "Economics",
+            "en": "Economics"
+          },
+          "punyaLatihan": false
+        },
+        {
+          "id": "business",
+          "name": {
+            "id": "Business",
+            "en": "Business"
+          },
+          "punyaLatihan": false
+        },
+        {
+          "id": "computer_science",
+          "name": {
+            "id": "Computer Science",
+            "en": "Computer Science"
+          },
+          "punyaLatihan": false
+        },
+        {
+          "id": "english_language",
+          "name": {
+            "id": "English Language",
+            "en": "English Language"
+          },
+          "punyaLatihan": false
+        },
+        {
+          "id": "english_literature",
+          "name": {
+            "id": "English Literature",
+            "en": "English Literature"
+          },
+          "punyaLatihan": false
+        }
+      ]
+    },
+    {
+      "track": "ALEVEL",
+      "subjects": [
+        {
+          "id": "mathematics",
+          "name": {
+            "id": "Mathematics",
+            "en": "Mathematics"
+          },
+          "punyaLatihan": true
+        },
+        {
+          "id": "physics",
+          "name": {
+            "id": "Physics",
+            "en": "Physics"
+          },
+          "punyaLatihan": true
+        },
+        {
+          "id": "chemistry",
+          "name": {
+            "id": "Chemistry",
+            "en": "Chemistry"
+          },
+          "punyaLatihan": true
+        },
+        {
+          "id": "biology",
+          "name": {
+            "id": "Biology",
+            "en": "Biology"
+          },
+          "punyaLatihan": true
+        },
+        {
+          "id": "geography",
+          "name": {
+            "id": "Geography",
+            "en": "Geography"
+          },
+          "punyaLatihan": false
+        },
+        {
+          "id": "history",
+          "name": {
+            "id": "History",
+            "en": "History"
+          },
+          "punyaLatihan": false
+        },
+        {
+          "id": "economics",
+          "name": {
+            "id": "Economics",
+            "en": "Economics"
+          },
+          "punyaLatihan": false
+        },
+        {
+          "id": "business",
+          "name": {
+            "id": "Business",
+            "en": "Business"
+          },
+          "punyaLatihan": false
+        },
+        {
+          "id": "computer_science",
+          "name": {
+            "id": "Computer Science",
+            "en": "Computer Science"
+          },
+          "punyaLatihan": false
+        },
+        {
+          "id": "english_language",
+          "name": {
+            "id": "English Language",
+            "en": "English Language"
+          },
+          "punyaLatihan": false
+        },
+        {
+          "id": "english_literature",
+          "name": {
+            "id": "English Literature",
+            "en": "English Literature"
+          },
+          "punyaLatihan": false
+        }
+      ]
+    }
+  ]
+}

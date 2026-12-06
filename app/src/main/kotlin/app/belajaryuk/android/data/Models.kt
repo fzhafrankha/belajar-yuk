@@ -8,9 +8,11 @@ import app.belajaryuk.core.Outcome
 import app.belajaryuk.core.RepeatMode
 import app.belajaryuk.core.RunningSession
 import app.belajaryuk.core.ScheduleState
+import app.belajaryuk.core.Track
 import app.belajaryuk.core.WebAllow
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 
 enum class ThemeChoice { SYSTEM, LIGHT, DARK }
 
@@ -58,3 +60,27 @@ data class SoundSettings(
 data class QuizAnswers(val version: Int, val completedAt: Instant, val answers: Map<String, String>)
 
 data class HistoryEntry(val subject: String, val start: Instant, val end: Instant, val outcome: Outcome)
+
+/** School years a Merdeka subject can be in. */
+val SCHOOL_GRADES = 10..12
+
+enum class ScoreKind { UH, TUGAS, PTS, SAS }
+
+enum class PracticeSource { APP, MANUAL }
+
+/** [grade] is the school year; [examDate] and [target] (a percent) are optional. */
+data class Course(
+    val id: String,
+    val name: String,
+    val track: Track,
+    val grade: Int?,
+    val periodStart: LocalDate,
+    val periodEnd: LocalDate,
+    val examDate: LocalDate?,
+    val target: Double?,
+)
+
+/** A school score as a percent, 0..100. */
+data class SchoolScore(val id: String, val courseId: String, val kind: ScoreKind, val percent: Double, val date: LocalDate)
+
+data class PracticeResult(val courseId: String, val chapter: String, val percent: Double, val at: Instant, val source: PracticeSource)

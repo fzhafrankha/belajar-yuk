@@ -1,10 +1,10 @@
 # Belajar Yuk! — Rencana Utama
 
-Per 2026-12-05. Status bagian di berkas ini diperbarui manual.
+Per 2026-12-06. Status bagian di berkas ini diperbarui manual.
 
 ## Posisi sekarang
 
-Tahap 1 bagian 1 sampai 5 sudah selesai dan digabung ke `main`. Isi kuisnya masih draf yang menunggu bacaan pemilik. Bagian 5 (suara) diverifikasi di emulator saja.
+Tahap 1 bagian 1 sampai 5 sudah selesai dan digabung ke `main`. Isi kuisnya masih draf yang menunggu bacaan pemilik. Bagian 5 (suara) diverifikasi di emulator saja. Tahap 2 sub-proyek 1 (nilai, target, dashboard, perkiraan SAS) selesai di cabang `tahap2-bagian1` dan belum digabung; sub-proyek 2 (latihan soal) masih terbuka.
 
 Belajar Yuk! adalah app yang mengunci HP selama sesi belajar, pada jadwal dan durasi yang ditentukan pengguna. App ini juga membantu memilih teknik belajar dan menyediakan suara untuk konsentrasi. Sasarannya pengguna umum di seluruh dunia, dalam bahasa Indonesia dan Inggris.
 
@@ -26,10 +26,10 @@ Tahap 1 dibuat untuk Android tanpa akun, dengan Kotlin dan Jetpack Compose, untu
 
 ## Lima tahap
 
-Android dikerjakan lebih dulu; tahap 2 sampai 5 belum didesain dan belum dibagi menjadi bagian.
+Android dikerjakan lebih dulu; tahap 3 sampai 5 belum didesain dan belum dibagi menjadi bagian. Tahap 2 sudah didesain: [spec tahap 2](specs/2026-12-06-belajar-yuk-tahap2-nilai-dashboard-latihan-design.md).
 
 1. **Android tanpa akun.** Jadwal, kunci dengan daftar izin, browser belajar, berhenti lebih awal, kuis teknik belajar, dan suara. Sedang berjalan.
-2. **Nilai dan target.** Pengguna memasukkan nilai tiap selesai ujian, dengan target per ujian, per semester, dan per kelas.
+2. **Nilai, target, dashboard, dan latihan soal.** Pengguna memasukkan nilai sekolah dan target per pelajaran per semester; dashboard di Beranda menampilkan peningkatan per pelajaran dan perkiraan SAS; latihan soal per bab (soal asli, diunduh saat dibutuhkan) ikut memengaruhi perkiraan. Cakupan: SMA kelas 10 sampai 12 (Kurikulum Merdeka) dan Pearson Edexcel IGCSE dan A Level; Matematika, Fisika, Kimia, Biologi. Desain disetujui 2026-12-06; dua sub-proyek: (1) nilai dan dashboard, (2) latihan soal. Sub-proyek 1 (nilai, target, dashboard, perkiraan SAS) selesai di cabang `tahap2-bagian1`, belum digabung ke `main`: [rencana](plans/2026-12-06-belajar-yuk-tahap2-bagian1-nilai-dashboard.md), [hasil uji](notes/2026-12-uji-tahap2-bagian1.md) (emulator saja, belum di HP asli). Sub-proyek 2 (latihan soal) belum dikerjakan.
 3. **Server, akun, dan AI.** Chat AI di layar kunci; evaluasi AI atas nilai, kerajinan, dan teknik belajar; penilaian AI apakah suatu video termasuk pelajaran. Penggunanya bisa termasuk anak di bawah umur.
 4. **Desktop.** macOS, Windows, dan Linux.
 5. **Sinkron** antar perangkat.

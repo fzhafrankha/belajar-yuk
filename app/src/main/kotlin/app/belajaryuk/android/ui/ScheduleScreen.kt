@@ -82,6 +82,27 @@ internal fun <T> rememberPolled(read: () -> T): MutableState<T> {
     return state
 }
 
+/** One row of the registered course names under a subject field; tapping one fills the field. Nothing when there are none. */
+@Composable
+internal fun CourseNameChips(subject: String, enabled: Boolean, onPick: (String) -> Unit) {
+    val context = LocalContext.current
+    val names = remember { Store(context).courses.map { it.name } }
+    if (names.isEmpty()) return
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (name in names) {
+            val selected = sameSubject(subject, name)
+            FilterChip(
+                selected = selected,
+                onClick = { onPick(name) },
+                label = { Text(name) },
+                enabled = enabled,
+                // The mark keeps the choice visible without relying on the soft fill alone.
+                leadingIcon = if (selected) { { Text("✓") } } else null,
+            )
+        }
+    }
+}
+
 /** The week in the order of this context's language. */
 private fun Context.weekDays(): List<DayOfWeek> {
     val first = WeekFields.of(resources.configuration.locales[0]).firstDayOfWeek
@@ -211,6 +232,7 @@ fun ScheduleScreen(scheduleId: String?, onDone: () -> Unit, onSetup: () -> Unit)
             singleLine = true,
             keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
         )
+        CourseNameChips(subject, enabled = !frozen) { subject = it }
         Text(stringResource(R.string.schedule_days), style = MaterialTheme.typography.titleMedium)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (day in context.weekDays()) {

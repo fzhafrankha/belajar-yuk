@@ -64,4 +64,23 @@ object CoreConfig {
     // Oldest WebView major version the YouTube player page is shown on.
     // shortcut: hanya 58 (gagal) dan 124 (jalan) yang diukur; turunkan bila versi di antaranya terbukti jalan
     const val MIN_WEBVIEW_MAJOR = 124
+
+    // Score forecast. Proposals, not yet measured on real scores.
+    const val FORECAST_MIN_SCORES = 3
+    const val PRACTICE_WEIGHT = 0.15 // share of practice mastery in a forecast
+    const val PRACTICE_MIN_CHAPTERS = 2 // chapters of practice before it counts
+    const val FORECAST_MIN_HALF_WIDTH = 3.0 // percent, so a perfect line still shows a range
+    const val GRADE_HALF_BAND = 5.0 // percent, half a grade band: the narrowest range on the grade tracks
+    const val FORECAST_SIGMAS = 2.0 // range half width in standard errors
+
+    // School scores and practice. Proposals, not yet confirmed by the spec.
+    const val MAX_COURSE_NAME = 60
+    const val PRACTICE_LIMIT = 2000
+    // A new subject's period is the current semester: July-December, or January-June.
+    const val FIRST_SEMESTER_START_MONTH = 7
+    const val SECOND_SEMESTER_START_MONTH = 1
+    const val SEMESTER_START_DAY = 1
+    const val SEMESTER_MONTHS = 6
+    const val SCORE_DECIMALS = 2 // typed scores and targets keep this many decimals, the same as they are shown
+    const val SCORE_LIMIT = 2000 // the oldest added are dropped past this, as with PRACTICE_LIMIT
 }

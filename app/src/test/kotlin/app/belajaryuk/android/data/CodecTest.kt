@@ -11,6 +11,7 @@ import app.belajaryuk.core.RunningSession
 import app.belajaryuk.core.ScheduleState
 import app.belajaryuk.core.ScheduleTime
 import app.belajaryuk.core.SessionTiming
+import app.belajaryuk.core.Track
 import app.belajaryuk.core.WebAllow
 import app.belajaryuk.core.Window
 import app.belajaryuk.core.YouTubeItem
@@ -19,6 +20,7 @@ import org.json.JSONObject
 import java.time.DayOfWeek
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -379,5 +381,166 @@ class CodecTest {
             AppSettings("in", ThemeChoice.LIGHT, 120, "x", welcomed = true),
             Codec.decodeSettings("""{"language":"in","theme":"LIGHT","exitWaitSeconds":120,"messenger":"x","welcomed":true}"""),
         )
+    }
+
+    private val start = LocalDate.of(2026, 7, 1)
+    private val end = LocalDate.of(2026, 12, 15)
+
+    private fun course(id: String, name: String = "Matematika", periodEnd: LocalDate = end) =
+        Course(id, name, Track.MERDEKA, 10, start, periodEnd, LocalDate.of(2026, 12, 10), 85.5)
+
+    private var nextId = 0
+
+    private fun rawCourse(name: Any? = "Fisika", track: String = "IGCSE", periodEnd: String = "2026-12-15", id: String = "c${nextId++}"): JSONObject =
+        JSONObject().put("id", id).put("track", track).put("periodStart", "2026-07-01").put("periodEnd", periodEnd)
+            .also { if (name != null) it.put("name", name) }
+
+    private fun rawScore(percent: Any, kind: String = "UH", id: String = "s${nextId++}"): JSONObject =
+        JSONObject().put("id", id).put("courseId", "c").put("kind", kind).put("percent", percent).put("date", "2026-09-01")
+
+    private fun rawPractice(percent: Any, source: String = "APP"): JSONObject =
+        JSONObject().put("courseId", "c").put("chapter", "Bab 1").put("percent", percent).put("at", 1_000).put("source", source)
+
+    @Test
+    fun coursesRoundTrip() {
+        val list = listOf(
+            course("a"),
+            Course("b", "Fisika", Track.ALEVEL, null, start, start, null, null),
+        )
+
+        assertEquals(list, Codec.decodeCourses(Codec.encodeCourses(list)))
+        assertEquals(setOf("id", "name", "track", "periodStart", "periodEnd"), JSONObject(JSONArray(Codec.encodeCourses(list.drop(1))).get(0).toString()).keys().asSequence().toSet())
+    }
+
+    @Test
+    fun scoresRoundTrip() {
+        val list = listOf(
+            SchoolScore("s1", "a", ScoreKind.UH, 78.5, LocalDate.of(2026, 9, 1)),
+            SchoolScore("s2", "a", ScoreKind.SAS, 0.0, LocalDate.of(2026, 12, 1)),
+        )
+
+        assertEquals(list, Codec.decodeScores(Codec.encodeScores(list)))
+    }
+
+    @Test
+    fun practiceRoundTrip() {
+        val list = listOf(
+            PracticeResult("a", "Bab 1", 60.0, now, PracticeSource.APP),
+            PracticeResult("a", "Bab 2", 100.0, now.plusSeconds(5), PracticeSource.MANUAL),
+        )
+
+        assertEquals(list, Codec.decodePractice(Codec.encodePractice(list)))
+    }
+
+    @Test
+    fun brokenCourseIsSkippedNotFatal() {
+        val json = JSONArray()
+            .put(rawCourse(name = null))
+            .put(rawCourse(periodEnd = "2026-06-30"))
+            .put(rawCourse(name = ""))
+            .put(rawCourse(name = "   "))
+            .put(rawCourse(name = "x".repeat(CoreConfig.MAX_COURSE_NAME + 1)))
+            .put(rawCourse(name = 5))
+            .put(rawCourse(name = "x".repeat(CoreConfig.MAX_COURSE_NAME)))
+            .put(rawCourse(periodEnd = "bukan tanggal"))
+            .put(rawCourse(name = "Kimia"))
+            .toString()
+
+        assertEquals(
+            listOf("x".repeat(CoreConfig.MAX_COURSE_NAME), "Kimia"),
+            Codec.decodeCourses(json).map { it.name },
+        )
+    }
+
+    @Test
+    fun invalidPercentIsSkipped() {
+        val bad = listOf(-1, 101, "80")
+        val scores = JSONArray().also { a -> bad.forEach { a.put(rawScore(it)) } }.put(rawScore(100)).put(rawScore(0)).toString()
+        val practice = JSONArray().also { a -> bad.forEach { a.put(rawPractice(it)) } }.put(rawPractice(55)).toString()
+
+        assertEquals(listOf(100.0, 0.0), Codec.decodeScores(scores).map { it.percent })
+        assertEquals(listOf(55.0), Codec.decodePractice(practice).map { it.percent })
+        // org.json cannot put NaN, so it comes in as text; however the parser takes it, nothing is kept.
+        val nan = """[{"id":"n","courseId":"c","kind":"UH","percent":NaN,"date":"2026-09-01"}]"""
+        assertEquals(emptyList(), Codec.decodeScores(nan))
+    }
+
+    @Test
+    fun gradeThatOnlyFitsAfterWrappingIsDropped() {
+        // 4294967306 is 2^32 + 10: toInt() would wrap it to a valid grade 10.
+        for (grade in listOf(4294967306L, 4294967297L, 9L, 13L)) {
+            val json = JSONArray().put(rawCourse(track = "MERDEKA").put("grade", grade)).toString()
+            assertNull(Codec.decodeCourses(json).single().grade, grade.toString())
+        }
+        val ok = JSONArray().put(rawCourse(track = "MERDEKA").put("grade", 12)).toString()
+        assertEquals(12, Codec.decodeCourses(ok).single().grade)
+    }
+
+    @Test
+    fun encodingNeverThrowsOnNonFinitePercents() {
+        val bad = listOf(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY)
+        val scores = bad.mapIndexed { i, p -> SchoolScore("b$i", "a", ScoreKind.UH, p, start) } + SchoolScore("ok", "a", ScoreKind.UH, 70.0, start)
+        val practice = bad.map { PracticeResult("a", "Bab 1", it, now, PracticeSource.APP) } + PracticeResult("a", "Bab 2", 40.0, now, PracticeSource.APP)
+        val courses = bad.mapIndexed { i, t -> course("t$i").copy(target = t) }
+
+        assertEquals(listOf("ok"), Codec.decodeScores(Codec.encodeScores(scores)).map { it.id })
+        assertEquals(listOf(40.0), Codec.decodePractice(Codec.encodePractice(practice)).map { it.percent })
+        assertEquals(List(3) { null }, Codec.decodeCourses(Codec.encodeCourses(courses)).map { it.target })
+    }
+
+    @Test
+    fun unknownTrackOrKindIsSkipped() {
+        val courses = JSONArray().put(rawCourse(track = "SMP")).put(rawCourse(track = "MERDEKA")).toString()
+        val scores = JSONArray().put(rawScore(50, kind = "QUIZ")).put(rawScore(50, kind = "PTS")).toString()
+        val practice = JSONArray().put(rawPractice(50, source = "WEB")).put(rawPractice(50, source = "MANUAL")).toString()
+
+        assertEquals(listOf(Track.MERDEKA), Codec.decodeCourses(courses).map { it.track })
+        assertEquals(listOf(ScoreKind.PTS), Codec.decodeScores(scores).map { it.kind })
+        assertEquals(listOf(PracticeSource.MANUAL), Codec.decodePractice(practice).map { it.source })
+    }
+
+    @Test
+    fun garbageOrMissingJsonDecodesEmpty() {
+        for (json in listOf(null, "", "{", "[1,2]")) {
+            assertEquals(emptyList(), Codec.decodeCourses(json))
+            assertEquals(emptyList(), Codec.decodeScores(json))
+            assertEquals(emptyList(), Codec.decodePractice(json))
+        }
+    }
+
+    @Test
+    fun courseTargetOutsideRangeBecomesNull() {
+        fun target(value: Any) = Codec.decodeCourses(JSONArray().put(rawCourse().put("target", value)).toString()).single().target
+
+        assertNull(target(150))
+        assertNull(target(-5))
+        assertEquals(0.0, target(0))
+        assertEquals(100.0, target(100))
+    }
+
+    @Test
+    fun badOptionalExamDateKeepsTheCourse() {
+        val course = Codec.decodeCourses(JSONArray().put(rawCourse().put("examDate", "bukan tanggal")).toString()).single()
+
+        assertNull(course.examDate)
+    }
+
+    @Test
+    fun gradeIsKeptOnlyFor10To12() {
+        fun grade(value: Any) = Codec.decodeCourses(JSONArray().put(rawCourse().put("grade", value)).toString()).single().grade
+
+        assertEquals(listOf(10, 11, 12), listOf(10, 11, 12).map { grade(it) })
+        assertNull(grade(9))
+        assertNull(grade(13))
+        assertNull(grade(1_000_000_000_000L))
+    }
+
+    @Test
+    fun duplicateIdsKeepTheFirst() {
+        val courses = JSONArray().put(rawCourse("Satu", id = "same")).put(rawCourse("Dua", id = "same")).toString()
+        val scores = JSONArray().put(rawScore(10, id = "same")).put(rawScore(20, id = "same")).toString()
+
+        assertEquals(listOf("Satu"), Codec.decodeCourses(courses).map { it.name })
+        assertEquals(listOf(10.0), Codec.decodeScores(scores).map { it.percent })
     }
 }
