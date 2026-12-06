@@ -84,7 +84,7 @@ Pemilik memilih agar PDF tampil di dalam sesi. Yang dibangun adalah `PdfRenderer
   - Harus `200`, `application/pdf`, dan isi diawali `%PDF-`.
   - Paling besar 8 MiB, dihitung selama mengalir.
   - Keluar dari layar atau sesi berakhir membatalkannya.
-- **Berkas sementara:** isi ditulis ke `cacheDir/pearson-tmp`, dibuka sebagai `ParcelFileDescriptor`, lalu berkasnya **langsung dihapus** selagi deskriptor tetap terbuka. Tidak ada berkas bernama yang tertinggal. Ruang dibebaskan saat dokumen ditutup (keluar dari layar atau sesi berakhir). Isi folder itu dibersihkan sekali tiap proses dimulai, untuk sisa dari proses yang mati di tengah jalan.
+- **Berkas sementara:** isi ditulis ke `cacheDir/pearson-tmp`, dibuka sebagai `ParcelFileDescriptor`, lalu berkasnya **langsung dihapus** selagi deskriptor tetap terbuka. Tidak ada berkas bernama yang tertinggal. Ruang dibebaskan saat dokumen ditutup (keluar dari layar atau sesi berakhir). Isi folder itu dibersihkan saat penampil pertama kali dipakai di tiap proses, untuk sisa dari proses yang mati di tengah jalan.
 - **Tampilan:**
   - Halaman digambar satu per satu (`PdfRenderer` tidak aman dipakai bersamaan) menjadi gambar berlatar putih.
   - Paling banyak 4 gambar halaman disimpan di memori.
@@ -93,7 +93,7 @@ Pemilik memilih agar PDF tampil di dalam sesi. Yang dibangun adalah `PdfRenderer
   - Belum ada zoom.
 - **Skor:** diketik di luar sesi, di layar pelajaran, sebagai hasil latihan dengan sumber `manual` dan bab `pearson:<id>`.
 
-Lima alamat di tabel "Calon isi `pearson.json`" semuanya dipakai. Pada 6 Desember 2026, `curl -sI` terhadap masing-masing menjawab `HTTP/2 200`, `application/pdf`, tanpa `location`. Ukurannya:
+Empat alamat dari tabel "Calon isi `pearson.json`" dipakai. Mark scheme Paper 1HR Juni 2025 tidak dipakai karena soalnya tidak ada di daftar (skor diketik per soal). Pada 6 Desember 2026, `curl -sI` terhadap masing-masing menjawab `HTTP/2 200`, `application/pdf`, tanpa `location`. Ukurannya:
 
 | Berkas | Ukuran (byte) |
 | --- | --- |

@@ -117,7 +117,17 @@ class PearsonLinksTest {
     fun theChapterOfAScoreCannotCollideWithAPackId() {
         val chapter = pearsonChapter(link())
         assertEquals("pearson:igcse-4ma1-1h-2024-06-que", chapter)
-        assertFalse(Regex("[a-z0-9-]{3,60}").matches(chapter))
+        assertFalse(CHAPTER_ID.matches(chapter))
+    }
+
+    @Test
+    fun onlyQuestionPapersTakeAScoreSoOneSittingCountsOnce() {
+        val que1 = link("igcse-1h-que")
+        val rms1 = link("igcse-1h-rms", good.replace("1h-que", "1h-rms"), kind = "rms")
+        val que2 = link("igcse-2h-que", good.replace("1h-que", "2h-que"))
+        assertEquals(listOf(que1, que2), scorablePearsonLinks(listOf(que1, rms1, que2)))
+        assertEquals(emptyList(), scorablePearsonLinks(listOf(rms1)))
+        assertEquals(emptyList(), scorablePearsonLinks(emptyList()))
     }
 
     @Test

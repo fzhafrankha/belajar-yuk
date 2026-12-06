@@ -62,7 +62,10 @@ class PearsonDataTest {
     fun theShippedListPasses() {
         val json = File("src/main/assets/pearson.json").readText()
         val links = parsePearson(json)
-        assertEquals(5, links.size)
+        assertEquals(4, links.size)
+        // Every mark scheme ships with its question paper, so a score can be typed for each sitting.
+        val sittings = links.groupBy { it.id.substringBeforeLast('-') }
+        for ((sitting, both) in sittings) assertEquals(setOf("que", "rms"), both.map { it.kind }.toSet(), sitting)
         for (l in links) {
             assertTrue(isPearsonPdfUrl(l.url), l.url)
             assertTrue('%' !in l.url, l.url)

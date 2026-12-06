@@ -52,6 +52,7 @@ import app.belajaryuk.core.Mastery
 import app.belajaryuk.core.PearsonLink
 import app.belajaryuk.core.Track
 import app.belajaryuk.core.pearsonLinksFor
+import app.belajaryuk.core.scorablePearsonLinks
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -161,7 +162,7 @@ fun CourseScreen(courseId: String, onBack: () -> Unit, onEditCourse: () -> Unit,
         )
         MasteryText(row.mastery)
         val papers = remember(course.track, course.catalogId) {
-            course.catalogId?.let { pearsonLinksFor(loadPearson(context), course.track, it) }.orEmpty()
+            course.catalogId?.let { scorablePearsonLinks(pearsonLinksFor(loadPearson(context), course.track, it)) }.orEmpty()
         }
         if (papers.isNotEmpty()) PearsonScoreRow(course.id, papers) { pearsonSaves++ }
 
@@ -228,7 +229,6 @@ private fun PearsonScoreRow(courseId: String, papers: List<PearsonLink>, onSaved
                     saved = null
                 },
                 label = { Text(p.title.pick(language)) },
-                leadingIcon = if (on) { { Text("✓") } } else null,
             )
         }
     }

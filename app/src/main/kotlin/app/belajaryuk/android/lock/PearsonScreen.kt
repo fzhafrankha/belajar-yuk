@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -126,7 +125,7 @@ private fun Paper(link: PearsonLink, source: PearsonPdfSource, attempt: Int, onR
                 else -> Text(stringResource(R.string.pearson_failed), color = MaterialTheme.colorScheme.error)
             }
             // One request per tap: there is no automatic retry.
-            if (r != null) Button(onClick = onRetry, Modifier.fillMaxWidth()) { Text(stringResource(R.string.pearson_retry)) }
+            if (r != null) FilledTonalButton(onClick = onRetry, Modifier.fillMaxWidth()) { Text(stringResource(R.string.pearson_retry)) }
             OutlinedButton(onClick = onBack, Modifier.fillMaxWidth()) { Text(stringResource(R.string.pearson_back_to_list)) }
         }
     }

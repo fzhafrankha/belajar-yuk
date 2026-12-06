@@ -3,9 +3,9 @@ package app.belajaryuk.core
 import java.net.URI
 
 private const val CHAPTER_PREFIX = "pearson:"
-private val LINK_ID = Regex("[a-z0-9-]{3,60}")
 private val SUBJECT_ID = Regex("[a-z_]+")
-private val KINDS = setOf("que", "rms") // question paper, mark scheme
+private const val KIND_QUESTION_PAPER = "que"
+private val KINDS = setOf(KIND_QUESTION_PAPER, "rms") // question paper, mark scheme
 private val TRACKS = setOf(Track.IGCSE, Track.ALEVEL)
 
 // Letters, digits, ".", "_", "-" and "/" only: no "%", "?", "#", "@", ":", space or backslash can appear after the prefix.
@@ -40,7 +40,7 @@ fun pearsonProblems(links: List<PearsonLink>): List<String> = buildList {
     for (url in duplicates(links.map { it.url })) add("address '$url' is listed twice")
     for (l in links) {
         val where = "link '${l.id}'"
-        if (!LINK_ID.matches(l.id)) add("$where: id is not 3-60 of a-z, 0-9 and '-'")
+        if (!CHAPTER_ID.matches(l.id)) add("$where: id is not 3-60 of a-z, 0-9 and '-'")
         if (l.track !in TRACKS) add("$where: track must be IGCSE or ALEVEL")
         if (!SUBJECT_ID.matches(l.subject)) add("$where: subject must be only a-z and _")
         if (l.kind !in KINDS) add("$where: kind must be ${KINDS.joinToString(" or ")}")
@@ -53,6 +53,12 @@ fun pearsonProblems(links: List<PearsonLink>): List<String> = buildList {
 
 fun pearsonLinksFor(links: List<PearsonLink>, track: Track, subjectId: String): List<PearsonLink> =
     links.filter { it.track == track && it.subject == subjectId }
+
+/**
+ * The papers a score is typed for: question papers only. A sitting's mark scheme is a separate link, and scoring both
+ * would count one exam as two practice chapters.
+ */
+fun scorablePearsonLinks(links: List<PearsonLink>): List<PearsonLink> = links.filter { it.kind == KIND_QUESTION_PAPER }
 
 /** The practice-result chapter of a typed past-paper score; the ":" keeps it apart from pack chapter ids. */
 fun pearsonChapter(link: PearsonLink): String = CHAPTER_PREFIX + link.id

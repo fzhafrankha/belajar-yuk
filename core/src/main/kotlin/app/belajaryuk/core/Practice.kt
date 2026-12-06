@@ -4,7 +4,8 @@ import java.net.URI
 
 private const val MAX_PERCENT = 100.0
 private const val HTTPS = "https"
-private val CHAPTER_ID = Regex("[a-z0-9-]{3,60}")
+// Pack chapter ids, and the ids of shipped past papers (whose score chapter "pearson:<id>" can then never be one).
+internal val CHAPTER_ID = Regex("[a-z0-9-]{3,60}")
 private val SHA256 = Regex("[0-9a-f]{64}")
 private val LANGUAGES = setOf("id", "en")
 
