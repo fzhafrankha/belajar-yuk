@@ -67,9 +67,11 @@
     <string name="detail_week_last">Minggu lalu</string>
     <string name="detail_cd_study">Jam belajar per minggu, dari yang terlama: %1$s</string>
     <string name="detail_mastery_heading">Penguasaan bab</string>
-    <string name="detail_mastery_none">Nilai latihan akan tampil di sini.</string>
+    <string name="detail_mastery_none">Belum ada hasil latihan.</string>
     <plurals name="detail_mastery_value">
         <item quantity="other">%1$d%% benar, dari %2$d bab</item>
     </plurals>
+    <string name="detail_scores_hint">Ketuk nilai untuk menghapusnya.</string>
+    <string name="detail_score_open">Buka daftar nilai untuk menghapusnya</string>
     <string name="detail_add_score">Tambah nilai</string>
 </resources>

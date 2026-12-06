@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
@@ -68,6 +69,20 @@ internal fun labelledIndices(xs: List<Float>, minGap: Float): Set<Int> {
     return kept
 }
 
+/** The estimate cannot sit before the last score, or its dashed line would run backwards. */
+internal fun forecastDay(forecastDate: LocalDate, lastScoreDate: LocalDate?): LocalDate =
+    if (lastScoreDate != null && forecastDate < lastScoreDate) lastScoreDate else forecastDate
+
+/** The target label sits above its line, unless a label is already there and the slot below is free. */
+internal fun targetLabelAbove(
+    above: ClosedFloatingPointRange<Float>,
+    below: ClosedFloatingPointRange<Float>,
+    occupied: List<ClosedFloatingPointRange<Float>>,
+): Boolean {
+    fun taken(slot: ClosedFloatingPointRange<Float>) = occupied.any { it.start <= slot.endInclusive && slot.start <= it.endInclusive }
+    return !taken(above) || taken(below)
+}
+
 /**
  * School [scores] (by date) on a fixed 0-100 axis across the period, the [target] as a dashed amber line, and for an
  * estimate its marker with the range as a band at [forecastDate]. The caller gives the chart its spoken summary.
@@ -106,10 +121,14 @@ fun ScoreChart(
             fun x(day: LocalDate) = inset + width * xFraction(day, periodStart, periodEnd)
             fun y(percent: Double) = top + (bottom - top) * (1f - yFraction(percent))
 
-            fun label(text: String, centerX: Float, anchorY: Float, left: Boolean = false) {
+            val lift = LABEL_LIFT_DP.dp.toPx()
+            val drawn = mutableListOf<Rect>()
+            fun label(text: String, centerX: Float, anchorY: Float) {
                 val layout = measurer.measure(text, labelStyle)
-                val labelX = if (left) 0f else (centerX - layout.size.width / 2f).coerceIn(0f, size.width - layout.size.width)
-                drawText(layout, labelColor, Offset(labelX, anchorY - layout.size.height - LABEL_LIFT_DP.dp.toPx()))
+                val labelX = (centerX - layout.size.width / 2f).coerceIn(0f, size.width - layout.size.width)
+                val topLeft = Offset(labelX, anchorY - layout.size.height - lift)
+                drawText(layout, labelColor, topLeft)
+                drawn += Rect(topLeft, Size(layout.size.width.toFloat(), layout.size.height.toFloat()))
             }
 
             for (percent in GRID_PERCENTS) {
@@ -117,14 +136,13 @@ fun ScoreChart(
             }
             target?.let {
                 drawLine(amber, Offset(inset, y(it)), Offset(inset + width, y(it)), stroke, pathEffect = dashed)
-                label(targetLabel.orEmpty(), 0f, y(it) - radius, left = true)
             }
 
             val xs = scores.map { x(it.date) }
             val points = scores.mapIndexed { i, score -> Offset(xs[i], y(score.percent)) }
             for (i in 1 until points.size) drawLine(lineColor, points[i - 1], points[i], stroke, StrokeCap.Round)
 
-            val forecastX = x(forecastDate)
+            val forecastX = x(forecastDay(forecastDate, scores.lastOrNull()?.date))
             forecast?.let {
                 val band = BAND_HALF_WIDTH_DP.dp.toPx()
                 drawRect(
@@ -147,6 +165,17 @@ fun ScoreChart(
                 } else if (forecast != null) {
                     label(scoreText(track, forecast.point), forecastX, y(forecast.point) - radius)
                 }
+            }
+            // Last, at the right edge, on whichever side of the line is clear of the labels already drawn.
+            target?.let {
+                val layout = measurer.measure(targetLabel.orEmpty(), labelStyle)
+                val height = layout.size.height.toFloat()
+                val left = size.width - layout.size.width
+                val aboveTop = y(it) - radius - lift - height
+                val belowTop = y(it) + radius + lift
+                val occupied = drawn.filter { rect -> rect.right > left }.map { rect -> rect.top..rect.bottom }
+                val above = targetLabelAbove(aboveTop..aboveTop + height, belowTop..belowTop + height, occupied)
+                drawText(layout, amber, Offset(left, if (above) aboveTop else belowTop))
             }
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = CHART_INSET_DP.dp), horizontalArrangement = Arrangement.SpaceBetween) {

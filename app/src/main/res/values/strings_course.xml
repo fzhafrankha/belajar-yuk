@@ -69,10 +69,12 @@
     <string name="detail_week_last">Last week</string>
     <string name="detail_cd_study">Study hours per week, oldest first: %1$s</string>
     <string name="detail_mastery_heading">Chapter mastery</string>
-    <string name="detail_mastery_none">Practice scores will show here.</string>
+    <string name="detail_mastery_none">No practice results yet.</string>
     <plurals name="detail_mastery_value">
         <item quantity="one">%1$d%% correct, from %2$d chapter</item>
         <item quantity="other">%1$d%% correct, from %2$d chapters</item>
     </plurals>
+    <string name="detail_scores_hint">Tap a score to delete it.</string>
+    <string name="detail_score_open">Open the score list to delete it</string>
     <string name="detail_add_score">Add score</string>
 </resources>

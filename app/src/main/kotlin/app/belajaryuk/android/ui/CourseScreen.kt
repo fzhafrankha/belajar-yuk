@@ -2,6 +2,7 @@ package app.belajaryuk.android.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -29,6 +31,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -47,6 +50,7 @@ private const val BAR_MIN_HEIGHT_DP = 2
 private const val BAR_LABEL_HEIGHT_DP = 36
 private const val MUTED_BAR_ALPHA = 0.4f
 private const val MINUTES_PER_HOUR = 60
+private const val MIN_TOUCH_DP = 48
 
 internal enum class WeekLabel { THIS, LAST, NONE }
 
@@ -143,11 +147,24 @@ fun CourseScreen(courseId: String, onBack: () -> Unit, onEditCourse: () -> Unit,
                 Modifier.padding(top = 8.dp).semantics { heading() },
                 style = MaterialTheme.typography.titleMedium,
             )
+            Text(
+                stringResource(R.string.detail_scores_hint),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
+            // Deleting lives on the score screen, so a row opens that.
+            val openLabel = stringResource(R.string.detail_score_open)
             for (score in row.scores.asReversed()) {
-                Text(
-                    "${kindLabel(score.kind, track)} · ${scaleText(track, score.percent)} · ${context.formatDate(score.date)}",
-                    style = tabular(MaterialTheme.typography.bodyMedium),
-                )
+                Box(
+                    Modifier.fillMaxWidth().heightIn(min = MIN_TOUCH_DP.dp)
+                        .clickable(onClickLabel = openLabel, role = Role.Button, onClick = onAddScore),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    Text(
+                        "${kindLabel(score.kind, track)} · ${scaleText(track, score.percent)} · ${context.formatDate(score.date)}",
+                        style = tabular(MaterialTheme.typography.bodyMedium),
+                    )
+                }
             }
         }
 

@@ -4,6 +4,8 @@ import java.time.LocalDate
 import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class CourseDetailTest {
     private val start = LocalDate.of(2026, 1, 1)
@@ -72,5 +74,24 @@ class CourseDetailTest {
         assertEquals("1.5", hoursText(90, Locale.US))
         assertEquals("0.3", hoursText(20, Locale.US))
         assertEquals("1,5", hoursText(90, Locale.forLanguageTag("id")))
+    }
+
+    @Test
+    fun theEstimateNeverSitsBeforeTheLastScore() {
+        val last = LocalDate.of(2026, 1, 8)
+        assertEquals(last, forecastDay(LocalDate.of(2026, 1, 5), last))
+        assertEquals(LocalDate.of(2026, 1, 9), forecastDay(LocalDate.of(2026, 1, 9), last))
+        assertEquals(LocalDate.of(2026, 1, 5), forecastDay(LocalDate.of(2026, 1, 5), null))
+    }
+
+    @Test
+    fun theTargetLabelMovesBelowItsLineOnlyWhenAboveIsTakenAndBelowIsFree() {
+        val above = 10f..22f
+        val below = 30f..42f
+        assertTrue(targetLabelAbove(above, below, emptyList()))
+        assertTrue(targetLabelAbove(above, below, listOf(50f..60f)))
+        assertFalse(targetLabelAbove(above, below, listOf(15f..25f)))
+        // Both taken: stay above.
+        assertTrue(targetLabelAbove(above, below, listOf(15f..25f, 35f..45f)))
     }
 }
