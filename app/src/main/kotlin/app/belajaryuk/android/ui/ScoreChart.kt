@@ -91,7 +91,7 @@ internal fun targetLabelAbove(
  * estimate its marker with the range as a band at [forecastDate]. The caller gives the chart its spoken summary.
  */
 @Composable
-fun ScoreChart(
+internal fun ScoreChart(
     scores: List<SchoolScore>,
     outlook: Outlook,
     target: Double?,
@@ -99,6 +99,7 @@ fun ScoreChart(
     periodStart: LocalDate,
     periodEnd: LocalDate,
     forecastDate: LocalDate,
+    targetStatus: TargetStatus?,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -109,7 +110,7 @@ fun ScoreChart(
     val labelColor = MaterialTheme.colorScheme.onSurface
     val labelStyle = tabular(MaterialTheme.typography.labelMedium)
     val measurer = rememberTextMeasurer()
-    val targetLabel = target?.let { stringResource(R.string.dash_target, scoreText(track, it)) }
+    val targetLabel = target?.let { stringResource(R.string.dash_target, targetValueText(track, it, targetStatus, locale)) }
     val forecast = (outlook as? Outlook.Estimate)?.forecast
     val actualIndex = if (outlook is Outlook.Actual) scores.indexOfLast { it.kind == ScoreKind.SAS } else -1
 

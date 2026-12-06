@@ -112,7 +112,7 @@ fun CourseScreen(courseId: String, onBack: () -> Unit, onEditCourse: () -> Unit,
         } else {
             ScoreChart(
                 row.scores, row.outlook, course.target, track, course.periodStart, course.periodEnd,
-                course.examDate ?: course.periodEnd,
+                course.examDate ?: course.periodEnd, status,
                 Modifier.clearAndSetSemantics { contentDescription = chartDescription },
             )
         }

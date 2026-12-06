@@ -38,6 +38,16 @@ class GradeScaleTest {
     }
 
     @Test
+    fun typedNumbersAreCappedAtTwoDecimals() {
+        assertEquals(85.12, GradeScale.toPercent(Track.MERDEKA, "85,12"))
+        assertEquals(85.1, GradeScale.toPercent(Track.OTHER, "85.1"))
+        for (text in listOf("85,125", "79,996", "85.125", "0,001")) {
+            assertNull(GradeScale.toPercent(Track.MERDEKA, text), text)
+            assertNull(GradeScale.toPercent(Track.OTHER, text), text)
+        }
+    }
+
+    @Test
     fun rejectsOutOfRangeAndJunk() {
         for (input in listOf("101", "-1", "", "abc", "NaN")) {
             assertNull(GradeScale.toPercent(Track.MERDEKA, input), input)

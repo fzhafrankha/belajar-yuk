@@ -98,6 +98,10 @@ private fun shortBy(track: Track, target: Double, value: Double): Int? {
 internal fun actualText(track: Track, percent: Double, status: TargetStatus?, locale: Locale): String =
     if (status == TargetStatus.Below) formatNumber(percent, locale) else scoreText(track, percent)
 
+/** The target as shown: rounded, except beside a [TargetStatus.Below] result, which is exact, so both numbers have the same precision. */
+internal fun targetValueText(track: Track, target: Double, status: TargetStatus?, locale: Locale): String =
+    if (status == TargetStatus.Below) formatNumber(target, locale) else scoreText(track, target)
+
 /** No score at all: the card says so and draws no line. */
 internal fun hasNoScores(row: CourseRow): Boolean = row.outlook == Outlook.NotEnough && row.scores.isEmpty()
 
@@ -163,7 +167,10 @@ internal fun resultText(row: CourseRow): String = when (val outlook = row.outloo
 /** "target 80" and, when it can be judged, "reached", "on track", "short by 3" or "may fall short". */
 @Composable
 internal fun targetParts(row: CourseRow, status: TargetStatus?): List<String> {
-    val target = row.course.target?.let { stringResource(R.string.dash_target, scoreText(row.course.track, it)) }
+    val locale = LocalLocale.current.platformLocale
+    val target = row.course.target?.let {
+        stringResource(R.string.dash_target, targetValueText(row.course.track, it, status, locale))
+    }
     val statusText = when (status) {
         TargetStatus.Reached -> stringResource(R.string.dash_reached)
         TargetStatus.OnTrack -> stringResource(R.string.dash_on_track)

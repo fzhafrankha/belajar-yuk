@@ -126,7 +126,7 @@ data class Records(val courses: List<Course>, val scores: List<SchoolScore>, val
 fun formatNumber(value: Double, locale: Locale): String =
     DecimalFormat(NUMBER_PATTERN, DecimalFormatSymbols(locale)).apply { roundingMode = RoundingMode.HALF_UP }.format(value)
 
-private const val NUMBER_PATTERN = "0.##"
+private val NUMBER_PATTERN = "0." + "#".repeat(CoreConfig.SCORE_DECIMALS)
 
 /** [percent] as the user types it in the track's scale: a grade for IGCSE and A Level, else a number without a trailing zero. */
 fun scaleText(track: Track, percent: Double, locale: Locale): String =

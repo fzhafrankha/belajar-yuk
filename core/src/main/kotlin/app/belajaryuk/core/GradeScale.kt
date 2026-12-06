@@ -12,8 +12,8 @@ private val GRADE_BANDS: Map<Track, List<Pair<String, Double>>> = mapOf(
 
 private const val MAX_PERCENT = 100.0
 
-// Digits with an optional decimal part; no sign, exponent, suffix or hex, which toDoubleOrNull would take.
-private val PLAIN_NUMBER = Regex("""\d+([.,]\d+)?""")
+// Digits with an optional decimal part of at most SCORE_DECIMALS digits; no sign, exponent, suffix or hex, which toDoubleOrNull would take.
+private val PLAIN_NUMBER = Regex("""\d+([.,]\d{1,${CoreConfig.SCORE_DECIMALS}})?""")
 
 /** Scores are stored as percent 0..100; IGCSE and A Level letter/number grades map to band midpoints. */
 object GradeScale {

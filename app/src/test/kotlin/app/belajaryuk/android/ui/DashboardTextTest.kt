@@ -90,6 +90,25 @@ class DashboardTextTest {
     }
 
     @Test
+    fun aTargetBesideAnExactBelowResultIsExactToo() {
+        val indonesian = Locale.forLanguageTag("id-ID")
+        // Target 85,4 and result 85,3 both round to 85, so the status is Below and both numbers are exact.
+        val below = row(Track.MERDEKA, 85.4, Outlook.Actual(85.3), false)
+        assertEquals(TargetStatus.Below, targetStatus(below))
+        assertEquals("85,4", targetValueText(Track.MERDEKA, 85.4, TargetStatus.Below, indonesian))
+        assertEquals("85.4", targetValueText(Track.MERDEKA, 85.4, TargetStatus.Below, Locale.US))
+        assertEquals("85,3", actualText(Track.MERDEKA, 85.3, TargetStatus.Below, indonesian))
+        // A whole target is the same either way.
+        assertEquals(TargetStatus.Below, targetStatus(row(Track.MERDEKA, 80.0, Outlook.Actual(79.8), false)))
+        assertEquals("80", targetValueText(Track.MERDEKA, 80.0, TargetStatus.Below, indonesian))
+        // Short, reached and the rest keep the rounded target.
+        assertEquals("85", targetValueText(Track.MERDEKA, 85.4, TargetStatus.Short(2), indonesian))
+        assertEquals("85", targetValueText(Track.MERDEKA, 85.4, TargetStatus.Reached, indonesian))
+        assertEquals("85", targetValueText(Track.OTHER, 85.4, null, indonesian))
+        assertEquals("7", targetValueText(Track.IGCSE, 75.0, TargetStatus.Short(1), indonesian))
+    }
+
+    @Test
     fun aSubjectWithoutScoresSaysSo() {
         assertEquals(true, hasNoScores(row(Track.MERDEKA, 80.0, Outlook.NotEnough, null)))
         val one = row(Track.MERDEKA, 80.0, Outlook.NotEnough, null)

@@ -81,5 +81,6 @@ object CoreConfig {
     const val SECOND_SEMESTER_START_MONTH = 1
     const val SEMESTER_START_DAY = 1
     const val SEMESTER_MONTHS = 6
+    const val SCORE_DECIMALS = 2 // typed scores and targets keep this many decimals, the same as they are shown
     const val SCORE_LIMIT = 2000 // the oldest added are dropped past this, as with PRACTICE_LIMIT
 }
