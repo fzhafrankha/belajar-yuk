@@ -68,3 +68,39 @@ Pertanyaan:
 ## Yang tidak bisa ditunjukkan spike ini
 
 HP asli (WebView lebih lama, Android 8 dengan WebView 58 tidak diuji sama sekali di spike ini), perilaku halaman daftar bila Pearson mengubah markup, apakah Pearson menerapkan pembatasan negara atau pembatasan laju (beberapa permintaan `curl` pertama dari komputer pengembang kehabisan waktu lalu berhasil pada percobaan berikutnya, dan penyebabnya tidak diselidiki), dan pdf.js. Tidak ada yang masuk `docs/superpowers/uji-hp-asli.md`; bila pemilik memilih jalur pdf.js, uji HP asli perlu ditambahkan saat itu.
+
+## Jalur yang dibangun (Task 10, 6 Desember 2026)
+
+Pemilik memilih agar PDF tampil di dalam sesi. Yang dibangun adalah `PdfRenderer` bawaan Android, di layar sendiri di dalam `LockActivity` (`lock/PearsonScreen.kt`, dibuka dari layar Latihan). `WebGate` dan `BrowserScreen` tidak diubah. Tidak ada Custom Tabs, penampil luar, WebView, atau pdf.js.
+
+- **Daftar tetap:** `app/src/main/assets/pearson.json` ikut di app dan tidak pernah diunduh. Sebuah alamat hanya diambil bila **sama persis** dengan satu entri daftar itu. Bentuknya juga harus resmi:
+  - https;
+  - host `qualifications.pearson.com`, tanpa port dan tanpa userinfo;
+  - jalur di bawah `/content/dam/pdf/` yang berakhir `.pdf`;
+  - tanpa query, fragment, `%`, atau `..`.
+- **Unduhan:**
+  - Hanya terjadi saat pengguna mengetuk satu past paper. "Coba lagi" berarti satu permintaan per ketukan, tanpa ulang otomatis.
+  - Tanpa pengalihan, tanpa cookie, dengan User-Agent umum `BelajarYuk`.
+  - Harus `200`, `application/pdf`, dan isi diawali `%PDF-`.
+  - Paling besar 8 MiB, dihitung selama mengalir.
+  - Keluar dari layar atau sesi berakhir membatalkannya.
+- **Berkas sementara:** isi ditulis ke `cacheDir/pearson-tmp`, dibuka sebagai `ParcelFileDescriptor`, lalu berkasnya **langsung dihapus** selagi deskriptor tetap terbuka. Tidak ada berkas bernama yang tertinggal. Ruang dibebaskan saat dokumen ditutup (keluar dari layar atau sesi berakhir). Isi folder itu dibersihkan sekali tiap proses dimulai, untuk sisa dari proses yang mati di tengah jalan.
+- **Tampilan:**
+  - Halaman digambar satu per satu (`PdfRenderer` tidak aman dipakai bersamaan) menjadi gambar berlatar putih.
+  - Paling banyak 4 gambar halaman disimpan di memori.
+  - Gambar tidak bisa diketuk, jadi tidak ada tautan keluar.
+  - Pemberitahuan hak cipta Pearson di halaman tetap terlihat, dengan baris "Sumber: Pearson Edexcel (tautan resmi)".
+  - Belum ada zoom.
+- **Skor:** diketik di luar sesi, di layar pelajaran, sebagai hasil latihan dengan sumber `manual` dan bab `pearson:<id>`.
+
+Lima alamat di tabel "Calon isi `pearson.json`" semuanya dipakai. Pada 6 Desember 2026, `curl -sI` terhadap masing-masing menjawab `HTTP/2 200`, `application/pdf`, tanpa `location`. Ukurannya:
+
+| Berkas | Ukuran (byte) |
+| --- | --- |
+| `4ma1-1h-que-20240517.pdf` | 1314259 |
+| `4ma1-1h-rms-20240822.pdf` | 578666 |
+| `4ma1-2h-que-20240604.pdf` | 1020212 |
+| `4ma1-2h-rms-20240822.pdf` | 658565 |
+| `4ma1-1hr-rms-20250821.pdf` | 608018 |
+
+Sebagian besar percobaan pertama diputus ("connection reset") dan berhasil pada percobaan berikutnya.
