@@ -45,6 +45,7 @@ fun validateCourse(
     examDate: LocalDate?,
     targetInput: String,
     otherNames: List<String>,
+    catalogId: String? = null,
 ): Checked<Course> {
     val trimmed = name.trim()
     val error = when {
@@ -61,7 +62,7 @@ fun validateCourse(
     }
     // The school year only means something for Merdeka.
     val schoolGrade = grade?.takeIf { track == Track.MERDEKA && it in SCHOOL_GRADES }
-    return Checked.Valid(Course(id, trimmed, track, schoolGrade, periodStart, periodEnd, examDate, target))
+    return Checked.Valid(Course(id, trimmed, track, schoolGrade, periodStart, periodEnd, examDate, target, catalogId))
 }
 
 /** The score as a percent; [input] is in the track's scale. A date outside the period would be ignored by the dashboard, so it is refused. */
@@ -94,16 +95,19 @@ fun defaultPeriod(today: LocalDate): Pair<LocalDate, LocalDate> {
 fun canPickDate(earliest: LocalDate?, latest: LocalDate?): Boolean =
     earliest == null || latest == null || !earliest.isAfter(latest)
 
+/** A subject chosen in the add form: [catalogId] is null for a typed name. */
+data class PickedSubject(val name: String, val catalogId: String?)
+
 /**
  * One course per name, with the current semester as its period. Blank, overlong and repeated names are left out,
  * and so are names [existing] already has: history hours are matched by name, so two would count twice.
  */
-fun pickedCourses(names: List<String>, track: Track, existing: List<Course>, today: LocalDate, newId: () -> String): List<Course> {
+fun pickedCourses(picks: List<PickedSubject>, track: Track, existing: List<Course>, today: LocalDate, newId: () -> String): List<Course> {
     val taken = existing.map { it.name.trim().lowercase() }.toMutableSet()
     val (periodStart, periodEnd) = defaultPeriod(today)
-    return names.map(String::trim)
-        .filter { it.isNotEmpty() && it.length <= CoreConfig.MAX_COURSE_NAME && taken.add(it.lowercase()) }
-        .map { Course(newId(), it, track, null, periodStart, periodEnd, null, null) }
+    return picks.map { it.copy(name = it.name.trim()) }
+        .filter { it.name.isNotEmpty() && it.name.length <= CoreConfig.MAX_COURSE_NAME && taken.add(it.name.lowercase()) }
+        .map { Course(newId(), it.name, track, null, periodStart, periodEnd, null, null, it.catalogId) }
 }
 
 /**

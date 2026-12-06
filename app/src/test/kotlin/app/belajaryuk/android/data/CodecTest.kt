@@ -1,6 +1,7 @@
 package app.belajaryuk.android.data
 
 import app.belajaryuk.core.AudioPick
+import app.belajaryuk.core.Bilingual
 import app.belajaryuk.core.BreakPlan
 import app.belajaryuk.core.ClockReading
 import app.belajaryuk.core.CoreConfig
@@ -386,8 +387,19 @@ class CodecTest {
     private val start = LocalDate.of(2026, 7, 1)
     private val end = LocalDate.of(2026, 12, 15)
 
-    private fun course(id: String, name: String = "Matematika", periodEnd: LocalDate = end) =
-        Course(id, name, Track.MERDEKA, 10, start, periodEnd, LocalDate.of(2026, 12, 10), 85.5)
+    private fun course(id: String, name: String = "Matematika", periodEnd: LocalDate = end, catalogId: String? = null) =
+        Course(id, name, Track.MERDEKA, 10, start, periodEnd, LocalDate.of(2026, 12, 10), 85.5, catalogId)
+
+    private val curricula = listOf(
+        Curriculum(
+            Track.MERDEKA,
+            listOf(
+                Subject("mathematics", Bilingual("Matematika", "Mathematics"), true),
+                Subject("physics", Bilingual("Fisika", "Physics"), true),
+            ),
+        ),
+        Curriculum(Track.IGCSE, listOf(Subject("art", Bilingual("Seni", "Art"), false))),
+    )
 
     private var nextId = 0
 
@@ -410,6 +422,40 @@ class CodecTest {
 
         assertEquals(list, Codec.decodeCourses(Codec.encodeCourses(list)))
         assertEquals(setOf("id", "name", "track", "periodStart", "periodEnd"), JSONObject(JSONArray(Codec.encodeCourses(list.drop(1))).get(0).toString()).keys().asSequence().toSet())
+    }
+
+    @Test
+    fun catalogIdRoundTripsAndIsWrittenOnlyWhenSet() {
+        val list = listOf(course("a", catalogId = "mathematics"), course("b", name = "Seni Rupa"))
+
+        assertEquals(list, Codec.decodeCourses(Codec.encodeCourses(list), curricula))
+        val written = JSONArray(Codec.encodeCourses(list))
+        assertEquals("mathematics", written.getJSONObject(0).getString("catalog"))
+        assertEquals(false, written.getJSONObject(1).has("catalog"))
+    }
+
+    @Test
+    fun oldCoursesWithoutCatalogAreMatchedByNameInTheirOwnTrack() {
+        fun catalogOf(name: String, track: String = "MERDEKA") = Codec.decodeCourses(
+            JSONArray().put(rawCourse(name = name, track = track)).toString(), curricula,
+        ).single().catalogId
+
+        assertEquals("mathematics", catalogOf("matematika"))
+        assertEquals("mathematics", catalogOf(" Mathematics "))
+        assertEquals("physics", catalogOf("FISIKA"))
+        assertEquals(null, catalogOf("Seni Rupa"))
+        assertEquals(null, catalogOf("Fisika", track = "IGCSE"))
+        assertEquals(null, catalogOf("Fisika", track = "OTHER"))
+    }
+
+    @Test
+    fun noCurriculaOrAWrongTypedCatalogGivesNullWithoutThrowing() {
+        val old = JSONArray().put(rawCourse(name = "Fisika", track = "MERDEKA")).toString()
+        assertEquals(null, Codec.decodeCourses(old).single().catalogId)
+        val wrong = JSONArray().put(rawCourse(name = "Fisika", track = "MERDEKA").put("catalog", 5)).toString()
+        assertEquals(null, Codec.decodeCourses(wrong, curricula).single().catalogId)
+        val stored = JSONArray().put(rawCourse(name = "Seni Rupa", track = "MERDEKA").put("catalog", "physics")).toString()
+        assertEquals("physics", Codec.decodeCourses(stored, curricula).single().catalogId)
     }
 
     @Test

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="practice_open">Latihan</string>
+    <string name="practice_subject">Pelajaran</string>
+    <string name="practice_chapters">Bab</string>
+    <string name="practice_loading">Memuat…</string>
+    <string name="practice_index_offline">Sambungkan ke internet sekali untuk memuat daftar bab.</string>
+    <string name="practice_index_failed">Daftar bab tidak bisa dimuat. Coba lagi nanti.</string>
+    <string name="practice_index_stored">Daftar bab terbaru tidak bisa diambil; yang tersimpan ditampilkan.</string>
+    <string name="practice_no_chapters">Belum ada bab latihan untuk pelajaran dan kelas ini.</string>
+    <string name="practice_chapter_offline">Bab ini belum diunduh. Sambungkan ke internet, lalu ketuk bab ini lagi.</string>
+    <string name="practice_chapter_failed">Bab ini tidak bisa dimuat. Coba lagi nanti.</string>
+    <string name="practice_back_to_chapters">Kembali ke daftar bab</string>
+    <string name="practice_progress">Soal %1$d dari %2$d</string>
+    <string name="practice_not_reviewed">Belum ditinjau guru</string>
+    <string name="practice_previous">Sebelumnya</string>
+    <string name="practice_next">Berikutnya</string>
+    <string name="practice_finish">Selesai</string>
+    <string name="practice_unanswered_wrong">Soal yang belum dijawab dihitung salah.</string>
+    <string name="practice_result">%1$s%% benar</string>
+    <string name="practice_all_correct">Semua jawaban benar.</string>
+    <string name="practice_review">Pembahasan jawaban yang salah</string>
+    <string name="practice_your_answer">Jawabanmu: %1$s</string>
+    <string name="practice_no_answer">Jawabanmu: tidak dijawab</string>
+    <string name="practice_correct_answer">Jawaban benar: %1$s</string>
+</resources>

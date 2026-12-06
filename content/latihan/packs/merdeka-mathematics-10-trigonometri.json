@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "chapter": "merdeka-mathematics-10-trigonometri",
+  "language": "id",
+  "questions": [
+    {
+      "id": "q1",
+      "kind": "mcq",
+      "text": "Sisi tegak sebuah segitiga siku-siku panjangnya 6 cm dan 8 cm. Panjang sisi miringnya adalah",
+      "options": [
+        "10 cm",
+        "14 cm",
+        "12 cm",
+        "48 cm"
+      ],
+      "key": 0,
+      "explanation": "Pythagoras: √(6² + 8²) = √100 = 10 cm.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q2",
+      "kind": "mcq",
+      "text": "Pada segitiga siku-siku dengan sudut lancip 30°, sisi di depan sudut 30° adalah setengah sisi miring. Nilai sin 30° adalah",
+      "options": [
+        "√3/2",
+        "√2/2",
+        "1/2",
+        "1"
+      ],
+      "key": 2,
+      "explanation": "sin 30° = sisi depan ÷ sisi miring = 1/2 (misalnya 5 ÷ 10).",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q3",
+      "kind": "mcq",
+      "text": "Pada segitiga siku-siku sama kaki, sudut lancipnya 45°. Nilai tan 45° adalah",
+      "options": [
+        "0",
+        "1",
+        "√2",
+        "2"
+      ],
+      "key": 1,
+      "explanation": "Kedua sisi tegak sama panjang, sehingga tan 45° = sisi depan ÷ sisi samping = 1.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q4",
+      "kind": "mcq",
+      "text": "Pada segitiga ABC siku-siku di B dengan AB = 12, BC = 5, dan AC = 13, nilai cos A adalah",
+      "options": [
+        "5/13",
+        "5/12",
+        "13/12",
+        "12/13"
+      ],
+      "key": 3,
+      "explanation": "cos A = sisi samping ÷ sisi miring = AB ÷ AC = 12/13.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q5",
+      "kind": "mcq",
+      "text": "Tangga sepanjang 10 meter disandarkan pada dinding tegak. Ujung bawah tangga berjarak 6 meter dari dinding. Tinggi ujung atas tangga dari tanah adalah",
+      "options": [
+        "16 meter",
+        "12 meter",
+        "8 meter",
+        "4 meter"
+      ],
+      "key": 2,
+      "explanation": "Tinggi = √(10² − 6²) = √64 = 8 meter.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q6",
+      "kind": "mcq",
+      "text": "Sudut θ lancip dengan sin θ = 3/5. Nilai cos θ adalah",
+      "options": [
+        "4/5",
+        "3/4",
+        "5/4",
+        "5/3"
+      ],
+      "key": 0,
+      "explanation": "cos θ = √(1 − sin² θ) = √(1 − 9/25) = √(16/25) = 4/5.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q7",
+      "kind": "mcq",
+      "text": "Mata seorang pengamat berada 1,5 meter di atas tanah dan berjarak 20 meter dari sebuah tiang. Sudut elevasi puncak tiang 45°. Tinggi tiang adalah",
+      "options": [
+        "20 meter",
+        "41,5 meter",
+        "18,5 meter",
+        "21,5 meter"
+      ],
+      "key": 3,
+      "explanation": "Bagian di atas mata = 20 × tan 45° = 20 meter. Ditambah tinggi mata, tiang setinggi 21,5 meter.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q8",
+      "kind": "mcq",
+      "text": "Pada segitiga siku-siku, sin α = 0,6 dan sisi miringnya 25 cm. Panjang sisi di depan sudut α adalah",
+      "options": [
+        "20 cm",
+        "15 cm",
+        "41,7 cm",
+        "10 cm"
+      ],
+      "key": 1,
+      "explanation": "Sisi depan = sin α × sisi miring = 0,6 × 25 = 15 cm.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q9",
+      "kind": "mcq",
+      "text": "Sebuah segitiga siku-siku memiliki sisi miring 26 cm dan satu sisi tegak 10 cm. Luas segitiga itu adalah",
+      "options": [
+        "240 cm²",
+        "120 cm²",
+        "130 cm²",
+        "60 cm²"
+      ],
+      "key": 1,
+      "explanation": "Sisi tegak lainnya √(26² − 10²) = √576 = 24 cm. Luas = 1/2 × 10 × 24 = 120 cm².",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q10",
+      "kind": "mcq",
+      "text": "Benang sebuah layang-layang terentang lurus sepanjang 100 meter dan membentuk sudut 30° dengan tanah. Abaikan tinggi pemegang benang. Tinggi layang-layang dari tanah adalah",
+      "options": [
+        "50 meter",
+        "86,6 meter",
+        "57,7 meter",
+        "100 meter"
+      ],
+      "key": 0,
+      "explanation": "Tinggi = 100 × sin 30° = 100 × 1/2 = 50 meter.",
+      "ditinjau_guru": false
+    }
+  ]
+}

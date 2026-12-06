@@ -62,13 +62,20 @@ fun HomeScreen(
     onNewCourse: () -> Unit,
 ) {
     val context = LocalContext.current
+    // Polled every second, but the dashboard is rebuilt only when its stored data, the day or the zone changes.
+    val dashboardFor = remember {
+        memoizeLast<List<Any?>, Dashboard> {
+            val store = Store(context)
+            buildDashboard(store.courses, store.scores, store.practice, store.history, LocalDate.now(), ZoneId.systemDefault())
+        }
+    }
     fun read(): HomeState {
         val store = Store(context)
         return HomeState(
             store.schedules,
             SessionController(context).frozenSchedules().toSet(),
             permissionStatus(context).requiredGranted,
-            buildDashboard(store.courses, store.scores, store.practice, store.history, LocalDate.now(), ZoneId.systemDefault()),
+            dashboardFor(dashboardKey(store, LocalDate.now(), ZoneId.systemDefault())),
         )
     }
     var state by rememberPolled(::read)

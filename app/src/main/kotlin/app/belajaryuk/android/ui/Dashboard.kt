@@ -73,7 +73,9 @@ private fun buildRow(
         .sortedBy { it.date }
     val points = scores.map { ScorePoint(it.date.toEpochDay(), it.percent) }
 
-    val mastery = allPractice.filter { it.courseId == course.id }
+    // Chapters are keyed by their stable id; results outside the period never count, like scores.
+    val mastery = allPractice
+        .filter { it.courseId == course.id && it.at.atZone(zone).toLocalDate() in course.periodStart..course.periodEnd }
         .groupBy { it.chapter }
         .map { (_, results) -> results.maxBy { it.at }.percent }
         .takeIf { it.isNotEmpty() }

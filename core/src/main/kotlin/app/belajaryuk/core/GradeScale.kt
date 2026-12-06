@@ -17,14 +17,17 @@ private val PLAIN_NUMBER = Regex("""\d+([.,]\d{1,${CoreConfig.SCORE_DECIMALS}})?
 
 /** Scores are stored as percent 0..100; IGCSE and A Level letter/number grades map to band midpoints. */
 object GradeScale {
+    /** A typed percent 0..100: plain digits with a dot or comma decimal, whatever the track. Null otherwise. */
+    fun parsePercent(input: String): Double? =
+        PLAIN_NUMBER.matchEntire(input.trim())?.value?.replace(',', '.')?.toDoubleOrNull()?.takeIf { it in 0.0..MAX_PERCENT }
+
     /** Grades the user can pick, best first. Empty for Merdeka and Other, which take a typed number. */
     fun labels(track: Track): List<String> = GRADE_BANDS[track].orEmpty().map { it.first }
 
     /** Null when [input] is not a valid score or grade for [track]; typed scores are plain digits, with a dot or comma decimal. */
     fun toPercent(track: Track, input: String): Double? {
+        val bands = GRADE_BANDS[track] ?: return parsePercent(input)
         val text = input.trim()
-        val bands = GRADE_BANDS[track] ?: return PLAIN_NUMBER.matchEntire(text)?.value?.replace(',', '.')?.toDoubleOrNull()
-            ?.takeIf { it in 0.0..MAX_PERCENT }
         return bands.firstOrNull { it.first == text }?.second
     }
 

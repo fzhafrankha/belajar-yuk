@@ -33,6 +33,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,6 +51,10 @@ import app.belajaryuk.android.MainActivity
 import app.belajaryuk.android.R
 import app.belajaryuk.android.data.ActiveSession
 import app.belajaryuk.android.data.Store
+import app.belajaryuk.android.data.loadSubjects
+import app.belajaryuk.android.practice.loadPearson
+import app.belajaryuk.android.practice.pearsonPdfSource
+import app.belajaryuk.android.practice.practiceRepository
 import app.belajaryuk.android.session.SessionController
 import app.belajaryuk.android.system.AppEntry
 import app.belajaryuk.android.system.lockScreenApps
@@ -202,6 +207,10 @@ private fun LockScreen(
     var browsing by remember { mutableStateOf<Pair<Window, String>?>(null) }
     var playing by remember { mutableStateOf<Pair<Window, YouTubeDecision>?>(null) }
     var sounding by remember { mutableStateOf<Window?>(null) }
+    // The session practice was opened in, by its start. Saveable, so answers survive the process being killed.
+    var practicing by rememberSaveable { mutableStateOf<Long?>(null) }
+    // Only course fields are read for practice; results are only ever added, through the practice screen.
+    val practiceList = remember { practiceCourses(store.courses, loadSubjects(context)) }
     // Reread every second while shown: the service, an alarm or the clock may have changed the session.
     LifecycleResumeEffect(Unit) {
         val ticker = scope.launch {
@@ -260,6 +269,21 @@ private fun LockScreen(
         SoundPanel(onClose = { sounding = null })
         return
     }
+    if (practicing == s.running.window.start.toEpochMilli()) {
+        PracticeScreen(
+            practiceList,
+            remember { practiceRepository(context) },
+            remember { loadPearson(context) },
+            remember { pearsonPdfSource(context) },
+            left,
+            // The session may have ended since the screen was drawn: then nothing is saved.
+            onSave = { result ->
+                if (canSavePractice(store.session?.running?.window?.start?.toEpochMilli(), practicing)) store.addPractice(result)
+            },
+            onClose = { practicing = null },
+        )
+        return
+    }
     val subject = s.subject.ifBlank { stringResource(R.string.session_untitled) }
     val endsAt = stringResource(R.string.session_until, context.formatTime(Instant.now() + left))
     val time = formatRemaining(left)
@@ -290,6 +314,11 @@ private fun LockScreen(
         YouTubeRow(s.web.youtube, startVideo)
         FilledTonalButton(onClick = { sounding = s.running.window }) {
             Text(stringResource(R.string.sound_panel_open))
+        }
+        if (practiceList.isNotEmpty()) {
+            FilledTonalButton(onClick = { practicing = s.running.window.start.toEpochMilli() }) {
+                Text(stringResource(R.string.practice_open))
+            }
         }
         Button(onClick = onEmergency) {
             Text(stringResource(R.string.lock_emergency_call))

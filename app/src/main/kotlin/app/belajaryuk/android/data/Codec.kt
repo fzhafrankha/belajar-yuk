@@ -210,27 +210,39 @@ object Codec {
             .put("periodEnd", c.periodEnd.toString())
             .put("examDate", c.examDate?.toString())
             .put("target", c.target?.takeIf { it.isFinite() })
+            .put("catalog", c.catalogId)
     }.toString()
 
     /**
      * A broken entry, one with a bad name or period, an unknown track, or a repeated id is skipped.
-     * A bad optional field (exam date, grade, target) becomes null on its own.
+     * A bad optional field (exam date, grade, target, catalog) becomes null on its own.
+     * A course saved before catalog ids existed (no "catalog" key) gets the id of the subject in its own
+     * track's [curricula] whose Indonesian or English name matches, ignoring case and outer spaces.
      */
-    fun decodeCourses(json: String?): List<Course> = list(json) { o ->
+    fun decodeCourses(json: String?, curricula: List<Curriculum> = emptyList()): List<Course> = list(json) { o ->
         val name = string(o, "name")
         val periodStart = date(o, "periodStart")
         val periodEnd = date(o, "periodEnd")
+        val track = Track.valueOf(string(o, "track"))
         Course(
             id = string(o, "id"),
             name = name,
-            track = Track.valueOf(string(o, "track")),
+            track = track,
             grade = (o.opt("grade") as? Number)?.toLong()?.takeIf { it in SCHOOL_GRADES.first.toLong()..SCHOOL_GRADES.last.toLong() }?.toInt(),
             periodStart = periodStart,
             periodEnd = periodEnd,
             examDate = (o.opt("examDate") as? String)?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
             target = (o.opt("target") as? Number)?.toDouble()?.takeIf { it.isFinite() && it in 0.0..100.0 },
+            catalogId = if (o.has("catalog")) (o.opt("catalog") as? String)?.takeIf { it.isNotBlank() } else catalogIdByName(curricula, track, name),
         ).takeIf { name.isNotBlank() && name.length <= CoreConfig.MAX_COURSE_NAME && !periodEnd.isBefore(periodStart) }
     }.distinctBy { it.id }
+
+    private fun catalogIdByName(curricula: List<Curriculum>, track: Track, name: String): String? {
+        val wanted = name.trim().lowercase()
+        return curricula.firstOrNull { it.track == track }?.subjects?.firstOrNull { s ->
+            wanted == s.name.indonesian.trim().lowercase() || wanted == s.name.english.trim().lowercase()
+        }?.id
+    }
 
     /** A score or practice result with a NaN or infinite percent is left out: org.json would throw, and decoding skips it anyway. */
     fun encodeScores(list: List<SchoolScore>): String = array(list.filter { it.percent.isFinite() }) { s ->

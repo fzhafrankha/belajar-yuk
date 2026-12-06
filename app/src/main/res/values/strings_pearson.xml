@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pearson_title">Pearson past papers</string>
+    <string name="pearson_open">Open past papers</string>
+    <string name="pearson_source">Source: Pearson Edexcel (official link)</string>
+    <string name="pearson_list_note">A paper downloads only when you tap it, and is not kept after you close it.</string>
+    <string name="pearson_loading">Downloading the paper…</string>
+    <string name="pearson_offline">Could not reach Pearson. Check the connection, then try again.</string>
+    <string name="pearson_failed">This paper could not be opened.</string>
+    <string name="pearson_retry">Try again</string>
+    <string name="pearson_back_to_list">Back to the papers</string>
+    <string name="pearson_page_of">Page %1$d of %2$d</string>
+    <string name="pearson_page_loading">Preparing the page…</string>
+    <string name="pearson_page_failed">This page could not be shown.</string>
+    <string name="pearson_score_heading">Pearson past paper score</string>
+    <string name="pearson_score_hint">After checking your answers against the mark scheme in a session, type your percent here.</string>
+    <string name="pearson_score_value" formatted="false">Score (%)</string>
+    <string name="pearson_score_invalid">Type a number from 0 to 100.</string>
+    <string name="pearson_score_save">Save score</string>
+    <string name="pearson_score_saved">Saved: %1$s%%</string>
+</resources>
