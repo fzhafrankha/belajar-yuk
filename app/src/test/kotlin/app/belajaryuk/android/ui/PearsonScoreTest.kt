@@ -35,4 +35,9 @@ class PearsonScoreTest {
         // IGCSE courses take grades 9-1 for school scores; a past-paper score is still a percent.
         for (bad in listOf("abc", "101", "", " ", "-5", "9a", "1e2", "85,555")) assertNull(pearsonScore("course-1", link, bad, at), bad)
     }
+
+    @Test
+    fun aMarkSchemeLinkIsNotScorable() {
+        assertNull(pearsonScore("course-1", link.copy(kind = "rms"), "85", at))
+    }
 }
