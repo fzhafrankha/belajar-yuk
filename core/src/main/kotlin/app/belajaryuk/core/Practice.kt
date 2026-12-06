@@ -103,5 +103,5 @@ private fun parseHttps(url: String): URI? {
     return uri.takeIf { it.scheme == HTTPS && it.rawUserInfo == null && it.host != null }
 }
 
-private fun duplicates(ids: List<String>): Set<String> =
+internal fun duplicates(ids: List<String>): Set<String> =
     ids.groupingBy { it }.eachCount().filterValues { it > 1 }.keys

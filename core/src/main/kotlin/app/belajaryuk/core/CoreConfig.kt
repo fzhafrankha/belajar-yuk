@@ -99,4 +99,15 @@ object CoreConfig {
     const val PRACTICE_MAX_TEXT = 1500
     const val PRACTICE_CONNECT_TIMEOUT_MS = 10_000
     const val PRACTICE_READ_TIMEOUT_MS = 20_000
+
+    // Official Pearson past papers, shown as pictures inside the lock. Proposals, not yet confirmed by the spec.
+    // Fixes https, host, no port and no userinfo; every shipped link must also equal an entry of pearson.json.
+    const val PEARSON_URL_PREFIX = "https://qualifications.pearson.com/content/dam/pdf/"
+    const val PEARSON_PDF_MAX_BYTES = 8 * 1024 * 1024 // the 2024-2025 4MA1 papers are 0.6-1.3 MB
+    const val PEARSON_MAX_PAGES = 100 // a paper has about 24-32 pages
+    const val PEARSON_MAX_TITLE = 80
+    const val PEARSON_RENDER_MAX_WIDTH_PX = 1200 // a page bitmap is at most 1200 x 1800 x 4 bytes, about 8.6 MB
+    const val PEARSON_PAGE_MAX_ASPECT = 1.5 // height / width; taller pages are drawn squeezed rather than in a huge bitmap
+    const val PEARSON_PLACEHOLDER_ASPECT = 1.414 // A4, until the page is drawn
+    const val PEARSON_CACHED_PAGES = 4 // page bitmaps kept at once: those on screen and the next one
 }
