@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "chapter": "merdeka-mathematics-10-fungsi-kuadrat",
+  "language": "id",
+  "questions": [
+    {
+      "id": "q1",
+      "kind": "mcq",
+      "text": "Diketahui f(x) = x² − 4x + 3. Nilai f(5) adalah",
+      "options": [
+        "48",
+        "2",
+        "8",
+        "18"
+      ],
+      "key": 2,
+      "explanation": "f(5) = 25 − 20 + 3 = 8.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q2",
+      "kind": "mcq",
+      "text": "Sumbu simetri grafik y = x² − 6x + 5 adalah",
+      "options": [
+        "x = 3",
+        "x = −3",
+        "x = 6",
+        "x = 5"
+      ],
+      "key": 0,
+      "explanation": "Sumbu simetri x = −b/(2a) = 6/2 = 3.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q3",
+      "kind": "mcq",
+      "text": "Grafik y = 2x² − 5x + 7 memotong sumbu y di titik dengan ordinat",
+      "options": [
+        "−5",
+        "2",
+        "−7",
+        "7"
+      ],
+      "key": 3,
+      "explanation": "Titik potong sumbu y diperoleh dengan x = 0, sehingga y = 7.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q4",
+      "kind": "mcq",
+      "text": "Diskriminan dari persamaan x² − 6x + 4 = 0 adalah",
+      "options": [
+        "52",
+        "20",
+        "32",
+        "−20"
+      ],
+      "key": 1,
+      "explanation": "D = b² − 4ac = 36 − 16 = 20.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q5",
+      "kind": "mcq",
+      "text": "Nilai minimum fungsi f(x) = x² − 8x + 20 adalah",
+      "options": [
+        "4",
+        "12",
+        "20",
+        "−12"
+      ],
+      "key": 0,
+      "explanation": "Minimum terjadi di x = 4, sehingga f(4) = 16 − 32 + 20 = 4.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q6",
+      "kind": "mcq",
+      "text": "Hasil kali akar-akar persamaan 2x² − 9x + 12 = 0 adalah",
+      "options": [
+        "12",
+        "4,5",
+        "6",
+        "−6"
+      ],
+      "key": 2,
+      "explanation": "Hasil kali akar = c/a = 12/2 = 6.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q7",
+      "kind": "mcq",
+      "text": "Akar positif dari persamaan x² − 5x − 14 = 0 adalah",
+      "options": [
+        "2",
+        "7",
+        "14",
+        "5"
+      ],
+      "key": 1,
+      "explanation": "Faktorkan: (x − 7)(x + 2) = 0, sehingga akar positifnya 7.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q8",
+      "kind": "mcq",
+      "text": "Grafik y = x² − 2x − 8 memotong sumbu x di dua titik. Jarak kedua titik itu adalah",
+      "options": [
+        "2",
+        "8",
+        "4",
+        "6"
+      ],
+      "key": 3,
+      "explanation": "Faktorkan: (x − 4)(x + 2) = 0, akarnya 4 dan −2. Jaraknya 4 − (−2) = 6.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q9",
+      "kind": "mcq",
+      "text": "Tinggi bola (meter) setelah t detik dinyatakan h(t) = −4t² + 24t. Tinggi maksimum bola adalah",
+      "options": [
+        "36 meter",
+        "72 meter",
+        "18 meter",
+        "48 meter"
+      ],
+      "key": 0,
+      "explanation": "Maksimum di t = 24/8 = 3 detik, sehingga h(3) = −36 + 72 = 36 meter.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q10",
+      "kind": "mcq",
+      "text": "Seorang petani punya kawat sepanjang 60 meter untuk memagari tiga sisi kebun persegi panjang; sisi keempat berupa tembok. Luas maksimum kebun adalah",
+      "options": [
+        "900 m²",
+        "225 m²",
+        "450 m²",
+        "400 m²"
+      ],
+      "key": 2,
+      "explanation": "Misal lebar x, panjang 60 − 2x. Luas = x(60 − 2x) maksimum di x = 15, yaitu 15 × 30 = 450 m².",
+      "ditinjau_guru": false
+    }
+  ]
+}

@@ -1,1 +1,46 @@
-[]
+[
+  {
+    "id": "merdeka-mathematics-10-eksponen-logaritma",
+    "track": "MERDEKA",
+    "subject": "mathematics",
+    "grade": 10,
+    "title": {
+      "id": "Eksponen dan Logaritma",
+      "en": "Exponents and Logarithms"
+    },
+    "syllabus": "Capaian Pembelajaran Matematika Fase E, Kurikulum Merdeka (Kemendikdasmen); disusun dari struktur CP Fase E; belum dicek ke dokumen resmi (situs resmi tidak terjangkau, hanya ringkasan hasil pencarian web)"
+  },
+  {
+    "id": "merdeka-mathematics-10-fungsi-kuadrat",
+    "track": "MERDEKA",
+    "subject": "mathematics",
+    "grade": 10,
+    "title": {
+      "id": "Fungsi dan Persamaan Kuadrat",
+      "en": "Quadratic Functions and Equations"
+    },
+    "syllabus": "Capaian Pembelajaran Matematika Fase E, Kurikulum Merdeka (Kemendikdasmen); disusun dari struktur CP Fase E; belum dicek ke dokumen resmi (situs resmi tidak terjangkau, hanya ringkasan hasil pencarian web)"
+  },
+  {
+    "id": "merdeka-mathematics-10-barisan-deret",
+    "track": "MERDEKA",
+    "subject": "mathematics",
+    "grade": 10,
+    "title": {
+      "id": "Barisan dan Deret",
+      "en": "Sequences and Series"
+    },
+    "syllabus": "Capaian Pembelajaran Matematika Fase E, Kurikulum Merdeka (Kemendikdasmen); disusun dari struktur CP Fase E; belum dicek ke dokumen resmi (situs resmi tidak terjangkau, hanya ringkasan hasil pencarian web)"
+  },
+  {
+    "id": "merdeka-mathematics-10-trigonometri",
+    "track": "MERDEKA",
+    "subject": "mathematics",
+    "grade": 10,
+    "title": {
+      "id": "Trigonometri pada Segitiga Siku-siku",
+      "en": "Right-Triangle Trigonometry"
+    },
+    "syllabus": "Capaian Pembelajaran Matematika Fase E, Kurikulum Merdeka (Kemendikdasmen); disusun dari struktur CP Fase E; belum dicek ke dokumen resmi (situs resmi tidak terjangkau, hanya ringkasan hasil pencarian web)"
+  }
+]

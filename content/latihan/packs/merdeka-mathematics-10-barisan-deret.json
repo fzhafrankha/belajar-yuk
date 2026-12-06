@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "chapter": "merdeka-mathematics-10-barisan-deret",
+  "language": "id",
+  "questions": [
+    {
+      "id": "q1",
+      "kind": "mcq",
+      "text": "Suku ke-10 dari barisan aritmetika 3, 7, 11, ... adalah",
+      "options": [
+        "43",
+        "37",
+        "31",
+        "39"
+      ],
+      "key": 3,
+      "explanation": "Beda 4, jadi U10 = 3 + 9 × 4 = 39.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q2",
+      "kind": "mcq",
+      "text": "Suku ke-6 dari barisan geometri 2, 6, 18, ... adalah",
+      "options": [
+        "162",
+        "486",
+        "972",
+        "1.458"
+      ],
+      "key": 1,
+      "explanation": "Rasio 3, jadi U6 = 2 × 3⁵ = 2 × 243 = 486.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q3",
+      "kind": "mcq",
+      "text": "Jumlah 10 suku pertama deret aritmetika 5 + 8 + 11 + ... adalah",
+      "options": [
+        "170",
+        "155",
+        "185",
+        "190"
+      ],
+      "key": 2,
+      "explanation": "Beda 3. S10 = 10/2 × (2 × 5 + 9 × 3) = 5 × 37 = 185.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q4",
+      "kind": "mcq",
+      "text": "Suku berikutnya dari barisan 4, 9, 14, 19, ... adalah",
+      "options": [
+        "24",
+        "23",
+        "25",
+        "29"
+      ],
+      "key": 0,
+      "explanation": "Barisan naik tetap 5, jadi suku berikutnya 19 + 5 = 24.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q5",
+      "kind": "mcq",
+      "text": "Pada barisan aritmetika, suku ke-3 adalah 17 dan suku ke-7 adalah 37. Beda barisan itu adalah",
+      "options": [
+        "4",
+        "10",
+        "20",
+        "5"
+      ],
+      "key": 3,
+      "explanation": "Selisih 4 beda sama dengan 37 − 17 = 20, sehingga beda = 20 ÷ 4 = 5.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q6",
+      "kind": "mcq",
+      "text": "Jumlah lima suku pertama deret geometri 2 + 6 + 18 + ... adalah",
+      "options": [
+        "486",
+        "242",
+        "160",
+        "80"
+      ],
+      "key": 1,
+      "explanation": "Rasio 3. S5 = 2(3⁵ − 1)/(3 − 1) = 2 × 242 / 2 = 242.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q7",
+      "kind": "mcq",
+      "text": "Banyaknya bilangan asli kelipatan 7 yang kurang dari 100 adalah",
+      "options": [
+        "14",
+        "13",
+        "15",
+        "16"
+      ],
+      "key": 0,
+      "explanation": "Bilangan itu 7, 14, ..., 98. Banyaknya = (98 − 7)/7 + 1 = 14.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q8",
+      "kind": "mcq",
+      "text": "Jumlah n suku pertama suatu deret adalah Sₙ = n² + 2n. Suku ke-5 deret itu adalah",
+      "options": [
+        "35",
+        "24",
+        "11",
+        "13"
+      ],
+      "key": 2,
+      "explanation": "U5 = S5 − S4 = (25 + 10) − (16 + 8) = 35 − 24 = 11.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q9",
+      "kind": "mcq",
+      "text": "Gaji awal seorang pegawai Rp4.000.000 per bulan dan naik tetap Rp250.000 setiap bulan. Total gaji yang diterima selama 8 bulan pertama adalah",
+      "options": [
+        "Rp46.000.000",
+        "Rp33.250.000",
+        "Rp39.000.000",
+        "Rp32.000.000"
+      ],
+      "key": 2,
+      "explanation": "Deret aritmetika: S8 = 8/2 × (2 × 4.000.000 + 7 × 250.000) = 4 × 9.750.000 = 39.000.000.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q10",
+      "kind": "mcq",
+      "text": "Pada barisan geometri, suku ke-2 adalah 6 dan suku ke-5 adalah 162. Suku ke-4 adalah",
+      "options": [
+        "18",
+        "54",
+        "162",
+        "27"
+      ],
+      "key": 1,
+      "explanation": "Rasio r³ = 162 ÷ 6 = 27, jadi r = 3. Suku ke-4 = 6 × 3² = 54.",
+      "ditinjau_guru": false
+    }
+  ]
+}
