@@ -13,6 +13,8 @@ Satu-satunya daftar pemeriksaan yang hanya bisa dijawab HP asli, dari awal proye
 
 Satu-satunya uji HP asli sejauh ini ada di [catatan uji HP asli](notes/2026-12-uji-hp-asli.md) (4 Desember 2026, Xiaomi, Android 13 HyperOS, charger terpasang, bahasa app Inggris). Commit pembuatan APK-nya tidak dicek. Status `ulang` dan `lulus` di sini membandingkan kode dengan `149535f` (HEAD cabang saat itu), dan untuk pemeriksaan sesudah perbaikan dengan commit perbaikan sampai `067b450` (commit build uji ulang juga tidak dicatat).
 
+Uji kedua, lewat `adb` saja dan dihentikan lebih awal, ada di [catatan uji HP asli tahap 2](notes/2026-12-uji-hp-asli-tahap2.md) (6 Desember 2026, `7897c2e`): B5-01, B2-21, dan B2-29 lulus; baris lain tidak diubah.
+
 ## Persiapan
 
 ### Yang dibutuhkan
@@ -92,10 +94,10 @@ Perkiraan kasar, belum pernah diukur: sekitar 4 sampai 5 jam kerja, ditambah sat
 | B2-18 | Berhenti lebih awal | Tunggu habis, ketik ulang niat, Stop | Sesi tercatat dihentikan, Jangan Ganggu mati. Layar berhenti berubah | ulang | [uji HP asli](notes/2026-12-uji-hp-asli.md) baris 3f |
 | B2-19 | Layar mati di tengah sesi | Layar mati beberapa menit, nyalakan, buka kunci layar | Kunci langsung di depan, sesi selesai tepat waktu. Layanan kunci berubah; uji lama memakai charger | ulang | [uji HP asli](notes/2026-12-uji-hp-asli.md) baris 4c, 4d, 4f |
 | B2-20 | Izin dicabut di tengah sesi | `adb shell appops set app.belajaryuk.android SYSTEM_ALERT_WINDOW ignore`, lalu `allow`. Alarm exact: keluarkan app dari daftar tanpa batasan baterai dulu, lalu cabut; kembalikan keduanya | Peringatan izin hilang dalam beberapa detik, sesi tercatat terputus. Kode sesi dan layanan berubah | ulang | [uji HP asli](notes/2026-12-uji-hp-asli.md) baris 7a dan 7b |
-| B2-21 | Jadwal dari awal sampai dihapus | Buat jadwal lewat editor, lihat peringatan 5 menit, biarkan selesai, hapus | Jalan seperti jadwal, Jangan Ganggu mati. Editor jadwal berubah | ulang | [uji HP asli](notes/2026-12-uji-hp-asli.md) baris 6a, 6b, 6e, 6f |
+| B2-21 | Jadwal dari awal sampai dihapus | Buat jadwal lewat editor, lihat peringatan 5 menit, biarkan selesai, hapus | Jalan seperti jadwal, Jangan Ganggu mati. Editor jadwal berubah | lulus | [uji HP asli](notes/2026-12-uji-hp-asli.md) baris 6a, 6b, 6e, 6f, [uji HP asli tahap 2](notes/2026-12-uji-hp-asli-tahap2.md) |
 | B2-22 | Tata letak dan warna | Lihat semua layar, termasuk yang baru; tema app gelap dengan HP terang | Tidak ada teks terpotong atau bertumpuk; garis gestur terlihat. Banyak layar berubah atau baru | ulang | [uji HP asli](notes/2026-12-uji-hp-asli.md) baris 8 dan 9 |
 | B2-26 | Petunjuk Xiaomi di layar penyiapan | Buka layar penyiapan, baca petunjuk autostart (bahasa Inggris; yang Indonesia ada di B2-13) | Teks yang sekarang tampil dan cocok dengan menu HP. Kalimat autostart diubah (`067b450`) sekitar waktu cek ulang, dan build yang dicek tidak dicatat | ulang | [uji HP asli](notes/2026-12-uji-hp-asli.md) cek ulang 1h dan 1i |
-| B2-29 | Pemilik SOS ada di daftar selalu diizinkan | Lihat daftar "Selalu diizinkan" di Pengaturan app. **Jangan picu SOS** | App keadaan darurat bawaan tercantum. Cara daftar itu disusun berubah sesudah uji (`766a74c`) | ulang | [uji HP asli](notes/2026-12-uji-hp-asli.md) baris 3g |
+| B2-29 | Pemilik SOS ada di daftar selalu diizinkan | Lihat daftar "Selalu diizinkan" di Pengaturan app. **Jangan picu SOS** | App keadaan darurat bawaan tercantum. Cara daftar itu disusun berubah sesudah uji (`766a74c`) | lulus | [uji HP asli](notes/2026-12-uji-hp-asli.md) baris 3g, [uji HP asli tahap 2](notes/2026-12-uji-hp-asli-tahap2.md) |
 | B2-31 | Versi Android lain | Bila ada HP Android 8 sampai 12, 14, atau 16: penyiapan izin, satu sesi terjadwal, restart, berhenti lebih awal | Sama seperti di HP utama; catat versi dan bedanya | belum | [uji bagian 2](notes/2026-12-uji-bagian2.md), [uji emulator](notes/2026-12-uji-emulator.md) |
 
 Lulus dan tidak perlu diulang:
@@ -143,7 +145,7 @@ Pakai Pomodoro dengan fase pendek (misalnya 2 dan 1 menit) untuk memeriksa bunyi
 
 | ID | Yang dicek | Langkah singkat | Hasil yang diharapkan | Status | Sumber |
 | --- | --- | --- | --- | --- | --- |
-| B5-01 | Pembaruan di atas data lama | Sebelum memasang, catat jadwal yang ada. `adb install -r`, buka app | Jadwal dan pengaturan tetap, izin tetap | belum | [rencana bagian 5](plans/2026-12-05-belajar-yuk-tahap1-bagian5-suara.md) Task 8 |
+| B5-01 | Pembaruan di atas data lama | Sebelum memasang, catat jadwal yang ada. `adb install -r`, buka app | Jadwal dan pengaturan tetap, izin tetap | lulus | [rencana bagian 5](plans/2026-12-05-belajar-yuk-tahap1-bagian5-suara.md) Task 8, [uji HP asli tahap 2](notes/2026-12-uji-hp-asli-tahap2.md) |
 | B5-02 | Memilih file dan folder sendiri | Di luar sesi, pilih file dan folder lewat pemilih sistem. Saat sesi: Putar, Berikutnya, Ulang, Jeda | Nama tampil, file terputar, pilihan masih bisa dibaca di sesi berikutnya | belum | [rencana bagian 5](plans/2026-12-05-belajar-yuk-tahap1-bagian5-suara.md) Task 8 |
 | B5-03 | Suara terdengar dan seimbang | Putar file dan tiap warna noise, geser slider, gabungkan (juga dengan ambience bila A-01 sudah jalan) | Semua terdengar; keras pelan tiga warna terasa setara; slider mengubah volume; gabungan tidak pecah | belum | [uji bagian 5](notes/2026-12-uji-bagian5.md) |
 | B5-04 | Layar mati 10 menit tanpa charger | Putar file dan noise, matikan layar | Suara tidak terputus. Catat penurunan baterai (noise menahan CPU) | belum | [uji bagian 5](notes/2026-12-uji-bagian5.md), [spec §4.6](specs/2026-12-03-belajar-yuk-android-tahap1-design.md) |
