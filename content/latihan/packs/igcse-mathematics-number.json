@@ -132,15 +132,15 @@
     {
       "id": "q10",
       "kind": "mcq",
-      "text": "A rectangle has length 8.4 cm and width 5.2 cm, each measured to 1 decimal place. What is the upper bound of its area, in cm², to 2 decimal places?",
+      "text": "The attendance at a match is given as 4,350, correct to the nearest 10. What is the lower bound of the attendance?",
       "options": [
-        "43.68",
-        "43.00",
-        "44.63",
-        "44.36"
+        "4,340",
+        "4,349",
+        "4,355",
+        "4,345"
       ],
       "key": 3,
-      "explanation": "The upper bounds are 8.45 cm and 5.25 cm. Area = 8.45 × 5.25 = 44.3625, which is 44.36 to 2 decimal places. (43.68 uses the measured values; 43.00 uses the lower bounds.)",
+      "explanation": "Rounding to the nearest 10 means the true value is within 5 of 4,350, so the lower bound is 4,350 − 5 = 4,345. (4,355 is the upper bound.)",
       "ditinjau_guru": false
     }
   ]

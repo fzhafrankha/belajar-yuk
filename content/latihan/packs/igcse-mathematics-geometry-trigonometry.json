@@ -104,15 +104,15 @@
     {
       "id": "q8",
       "kind": "mcq",
-      "text": "Two similar solids have corresponding lengths in the ratio 2 : 3. The surface area of the smaller solid is 40 cm². What is the surface area of the larger solid?",
+      "text": "Two triangles are similar. A side of 6 cm in the smaller triangle matches a side of 15 cm in the larger triangle. Another side of the smaller triangle is 8 cm. How long is the matching side in the larger triangle?",
       "options": [
-        "60 cm²",
-        "135 cm²",
-        "90 cm²",
-        "120 cm²"
+        "17 cm",
+        "12 cm",
+        "3.2 cm",
+        "20 cm"
       ],
-      "key": 2,
-      "explanation": "Areas scale by the square of the length ratio: (3/2)² = 9/4, so 40 × 9/4 = 90 cm². (135 would be the volume factor applied.)",
+      "key": 3,
+      "explanation": "The scale factor is 15 ÷ 6 = 2.5, so the matching side is 8 × 2.5 = 20 cm. Adding the 9 cm difference to 8 (17 cm) is wrong, because similar shapes scale by multiplying.",
       "ditinjau_guru": false
     },
     {
@@ -132,15 +132,15 @@
     {
       "id": "q10",
       "kind": "mcq",
-      "text": "In a triangle two sides are 7 cm and 8 cm and the angle between them is 60°. Use cos 60° = 0.5 to find the length of the third side, to 1 decimal place.",
+      "text": "A ladder leans against a vertical wall. Its foot is 6 m from the wall and it makes an angle of 60° with the ground. Use tan 60° = 1.732 to find how high up the wall the ladder reaches, to 1 decimal place.",
       "options": [
-        "10.6 cm",
-        "15 cm",
-        "7.5 cm",
-        "57 cm"
+        "5.2 m",
+        "3.5 m",
+        "10.4 m",
+        "12.0 m"
       ],
       "key": 2,
-      "explanation": "Cosine rule: c² = 7² + 8² − 2 × 7 × 8 × 0.5 = 113 − 56 = 57, so c = √57 ≈ 7.5 cm. (57 is c² before the square root.)",
+      "explanation": "tan 60° = height ÷ 6, so height = 6 × 1.732 = 10.392, which is 10.4 m to 1 decimal place. Dividing 6 by 1.732 gives 3.5, which is the wrong way round.",
       "ditinjau_guru": false
     }
   ]

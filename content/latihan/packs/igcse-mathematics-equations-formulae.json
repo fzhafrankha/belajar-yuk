@@ -118,29 +118,29 @@
     {
       "id": "q9",
       "kind": "mcq",
-      "text": "The equation kx² + 6x + 3 = 0 has exactly one repeated solution. What is the value of k?",
+      "text": "The formula C = 5(F − 32) ÷ 9 changes a temperature F in degrees Fahrenheit into C in degrees Celsius. Find F when C = 20.",
       "options": [
-        "9",
-        "3",
-        "12",
-        "6"
+        "4",
+        "36",
+        "68",
+        "43.11"
       ],
-      "key": 1,
-      "explanation": "A repeated root needs b² − 4ac = 0: 36 − 4 × k × 3 = 0, so 36 = 12k and k = 3.",
+      "key": 2,
+      "explanation": "Multiply both sides by 9: 180 = 5(F − 32). Divide by 5: 36 = F − 32, so F = 68. Check: 5 × 36 ÷ 9 = 20.",
       "ditinjau_guru": false
     },
     {
       "id": "q10",
       "kind": "mcq",
-      "text": "The quadratic equation 2x² + 5x − 3 = 0 has two solutions. What is their sum?",
+      "text": "The equation x² + x − 12 = 0 has two solutions. What is their sum?",
       "options": [
-        "5/2",
-        "−5/2",
-        "−7/2",
-        "7/2"
+        "−1",
+        "1",
+        "7",
+        "−12"
       ],
-      "key": 1,
-      "explanation": "Factorise: (2x − 1)(x + 3) = 0, so x = 1/2 or x = −3. The sum is 1/2 + (−3) = −5/2.",
+      "key": 0,
+      "explanation": "Factorise: (x + 4)(x − 3) = 0, so x = −4 or x = 3. The sum is −4 + 3 = −1. (−12 is the product of the solutions.)",
       "ditinjau_guru": false
     }
   ]

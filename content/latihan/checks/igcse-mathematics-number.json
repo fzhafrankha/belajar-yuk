@@ -37,6 +37,6 @@
   },
   {
     "id": "q10",
-    "expr": "Fraction(845,100)*Fraction(525,100)"
+    "expr": "4350-Fraction(10,2)"
   }
 ]
