@@ -49,9 +49,11 @@
     <plurals name="form_error_name_long">
         <item quantity="other">Nama paling banyak %1$d huruf.</item>
     </plurals>
+    <string name="form_error_name_taken">Nama ini sudah dipakai pelajaran lain.</string>
     <string name="form_error_period">Periode tidak boleh berakhir sebelum mulai.</string>
     <string name="form_error_exam">Tanggal harus di dalam periode.</string>
     <string name="form_error_number">Isi angka dari 0 sampai 100.</string>
     <string name="form_error_grade">Pilih nilainya.</string>
     <string name="form_error_future">Tanggal tidak boleh di masa depan.</string>
+    <string name="form_error_score_period">Tanggal harus di dalam periode pelajaran.</string>
 </resources>

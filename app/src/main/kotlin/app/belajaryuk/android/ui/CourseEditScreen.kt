@@ -63,16 +63,24 @@ internal fun trackNameRes(track: Track): Int = when (track) {
 internal fun formErrorText(error: FormError, track: Track): String = when (error) {
     FormError.NameBlank -> stringResource(R.string.form_error_name_blank)
     FormError.NameTooLong -> pluralStringResource(R.plurals.form_error_name_long, CoreConfig.MAX_COURSE_NAME, CoreConfig.MAX_COURSE_NAME)
+    FormError.NameTaken -> stringResource(R.string.form_error_name_taken)
     FormError.PeriodEndsBeforeStart -> stringResource(R.string.form_error_period)
     FormError.ExamOutsidePeriod -> stringResource(R.string.form_error_exam)
     FormError.TargetOutOfScale, FormError.ScoreOutOfScale ->
         stringResource(if (GradeScale.labels(track).isEmpty()) R.string.form_error_number else R.string.form_error_grade)
     FormError.DateInFuture -> stringResource(R.string.form_error_future)
+    FormError.ScoreOutsidePeriod -> stringResource(R.string.form_error_score_period)
 }
 
-/** A date shown on a button that opens the system date picker; [latest] limits what can be picked. */
+/** A date shown on a button that opens the system date picker; [earliest] and [latest] limit what can be picked. */
 @Composable
-internal fun DateField(label: String, date: LocalDate?, onDate: (LocalDate) -> Unit, latest: LocalDate? = null) {
+internal fun DateField(
+    label: String,
+    date: LocalDate?,
+    onDate: (LocalDate) -> Unit,
+    earliest: LocalDate? = null,
+    latest: LocalDate? = null,
+) {
     val context = LocalContext.current
     var picking by rememberSaveable { mutableStateOf(false) }
     val shown = date?.let(context::formatDate).orEmpty()
@@ -91,6 +99,7 @@ internal fun DateField(label: String, date: LocalDate?, onDate: (LocalDate) -> U
                 start.monthValue - 1,
                 start.dayOfMonth,
             )
+            earliest?.let { dialog.datePicker.minDate = it.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() }
             latest?.let { dialog.datePicker.maxDate = it.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() - 1 }
             dialog.setOnDismissListener { picking = false }
             dialog.show()
@@ -155,10 +164,13 @@ fun CourseEditScreen(courseId: String?, onDone: () -> Unit) {
     var confirmingDelete by rememberSaveable { mutableStateOf(false) }
     val track = Track.valueOf(trackName)
     val periodStart = LocalDate.parse(start)
+    val otherNames = remember { Store(context).courses.filter { it.id != id }.map { it.name } }
     val result = validateCourse(
         id, name, track, grade.takeIf { it != 0 }, periodStart, LocalDate.parse(end),
-        exam.takeIf { it.isNotEmpty() }?.let(LocalDate::parse), target,
+        exam.takeIf { it.isNotEmpty() }?.let(LocalDate::parse), target, otherNames,
     )
+    val nameError = (result as? Checked.Invalid)?.error
+        ?.takeIf { it == FormError.NameBlank || it == FormError.NameTooLong || it == FormError.NameTaken }
     BackHandler(onBack = onDone)
 
     Column(
@@ -175,6 +187,8 @@ fun CourseEditScreen(courseId: String?, onDone: () -> Unit) {
             { name = it },
             Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.start_now_subject)) },
+            isError = nameError != null,
+            supportingText = nameError?.let { { Text(formErrorText(it, track)) } },
             singleLine = true,
             keyboardOptions = KeyboardOptions(KeyboardCapitalization.Words, imeAction = ImeAction.Next),
         )
@@ -218,7 +232,8 @@ fun CourseEditScreen(courseId: String?, onDone: () -> Unit) {
         if (exam.isNotEmpty()) TextButton({ exam = "" }) { Text(stringResource(R.string.course_clear_date)) }
         val targetError = (result as? Checked.Invalid)?.error == FormError.TargetOutOfScale
         ScaleField(stringResource(R.string.course_target), track, target, { target = it }, targetError)
-        (result as? Checked.Invalid)?.let {
+        // A name error is shown on the name field.
+        (result as? Checked.Invalid)?.takeIf { it.error != nameError }?.let {
             Text(formErrorText(it.error, track), color = MaterialTheme.colorScheme.error)
         }
         Button(

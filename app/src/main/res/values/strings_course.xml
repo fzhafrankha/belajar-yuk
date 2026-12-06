@@ -51,9 +51,11 @@
         <item quantity="one">The name can be at most %1$d character.</item>
         <item quantity="other">The name can be at most %1$d characters.</item>
     </plurals>
+    <string name="form_error_name_taken">The name is already used by another subject.</string>
     <string name="form_error_period">The period cannot end before it starts.</string>
     <string name="form_error_exam">The date must be inside the period.</string>
     <string name="form_error_number">Enter a number from 0 to 100.</string>
     <string name="form_error_grade">Choose a grade.</string>
     <string name="form_error_future">The date cannot be in the future.</string>
+    <string name="form_error_score_period">The date must be within the subject\'s period.</string>
 </resources>

@@ -25,7 +25,8 @@ class CourseFormTest {
         periodEnd: LocalDate = end,
         examDate: LocalDate? = null,
         target: String = "",
-    ) = validateCourse("c", name, track, grade, periodStart, periodEnd, examDate, target)
+        otherNames: List<String> = emptyList(),
+    ) = validateCourse("c", name, track, grade, periodStart, periodEnd, examDate, target, otherNames)
 
     private fun errorOf(result: Checked<*>) = (result as Checked.Invalid).error
 
@@ -72,18 +73,18 @@ class CourseFormTest {
     @Test
     fun scoreInputUsesTheTrackScale() {
         val today = LocalDate.of(2026, 9, 1)
-        assertEquals(Checked.Valid(85.5), validateScore(Track.MERDEKA, "85,5", today, today))
-        assertEquals(FormError.ScoreOutOfScale, errorOf(validateScore(Track.MERDEKA, "abc", today, today)))
-        assertEquals(Checked.Valid(95.0), validateScore(Track.IGCSE, "9", today, today))
-        assertEquals(FormError.ScoreOutOfScale, errorOf(validateScore(Track.IGCSE, "", today, today)))
-        assertEquals(Checked.Valid(70.0), validateScore(Track.OTHER, "70", today, today))
+        assertEquals(Checked.Valid(85.5), validateScore(Track.MERDEKA, "85,5", today, today, start, end))
+        assertEquals(FormError.ScoreOutOfScale, errorOf(validateScore(Track.MERDEKA, "abc", today, today, start, end)))
+        assertEquals(Checked.Valid(95.0), validateScore(Track.IGCSE, "9", today, today, start, end))
+        assertEquals(FormError.ScoreOutOfScale, errorOf(validateScore(Track.IGCSE, "", today, today, start, end)))
+        assertEquals(Checked.Valid(70.0), validateScore(Track.OTHER, "70", today, today, start, end))
     }
 
     @Test
     fun futureScoreDateIsRejected() {
         val today = LocalDate.of(2026, 9, 1)
-        assertEquals(FormError.DateInFuture, errorOf(validateScore(Track.MERDEKA, "80", today.plusDays(1), today)))
-        assertEquals(Checked.Valid(80.0), validateScore(Track.MERDEKA, "80", today, today))
+        assertEquals(FormError.DateInFuture, errorOf(validateScore(Track.MERDEKA, "80", today.plusDays(1), today, start, end)))
+        assertEquals(Checked.Valid(80.0), validateScore(Track.MERDEKA, "80", today, today, start, end))
     }
 
     @Test
@@ -91,6 +92,41 @@ class CourseFormTest {
         assertEquals("7", scaleText(Track.IGCSE, 75.0))
         assertEquals("85", scaleText(Track.MERDEKA, 85.0))
         assertEquals("85.5", scaleText(Track.OTHER, 85.5))
+    }
+
+    @Test
+    fun aNameAnotherSubjectHasIsRejected() {
+        val taken = listOf("Fisika", "Matematika")
+        assertEquals(FormError.NameTaken, errorOf(check(name = "fisika", otherNames = taken)))
+        assertEquals(FormError.NameTaken, errorOf(check(name = "  MATEMATIKA ", otherNames = taken)))
+        // The subject's own name is not in the list, so keeping it on edit is fine.
+        assertIs<Checked.Valid<Course>>(check(name = "Kimia", otherNames = taken))
+        // Blank is reported as blank, even next to a blank stored name.
+        assertEquals(FormError.NameBlank, errorOf(check(name = " ", otherNames = listOf(" ", ""))))
+    }
+
+    @Test
+    fun scoreDateOutsideThePeriodIsRejected() {
+        val today = LocalDate.of(2026, 12, 31)
+        fun check(date: LocalDate, now: LocalDate = today) = validateScore(Track.MERDEKA, "80", date, now, start, LocalDate.of(2026, 9, 30))
+        assertEquals(FormError.ScoreOutsidePeriod, errorOf(check(start.minusDays(1))))
+        assertEquals(FormError.ScoreOutsidePeriod, errorOf(check(LocalDate.of(2026, 10, 1))))
+        assertEquals(Checked.Valid(80.0), check(start))
+        assertEquals(Checked.Valid(80.0), check(LocalDate.of(2026, 9, 30)))
+        // After today stays the future error, inside or outside the period.
+        assertEquals(FormError.DateInFuture, errorOf(check(LocalDate.of(2026, 9, 1), now = LocalDate.of(2026, 8, 1))))
+        assertEquals(FormError.DateInFuture, errorOf(check(LocalDate.of(2027, 1, 1))))
+    }
+
+    @Test
+    fun scoresPastTheLimitDropTheOldest() {
+        fun score(i: Int) = SchoolScore("s$i", "c", ScoreKind.UH, 50.0, start)
+        val full = (1..CoreConfig.SCORE_LIMIT).map(::score)
+        val after = withScore(full, score(0))
+        assertEquals(CoreConfig.SCORE_LIMIT, after.size)
+        assertEquals("s2", after.first().id)
+        assertEquals("s0", after.last().id)
+        assertEquals(listOf("s1"), withScore(emptyList(), score(1)).map { it.id })
     }
 
     @Test

@@ -76,5 +76,5 @@ object CoreConfig {
     const val MAX_COURSE_NAME = 60
     const val PRACTICE_LIMIT = 2000
     const val DEFAULT_PERIOD_MONTHS = 6 // a new subject's period runs from today this many months
-    const val SCORE_LIMIT = 2000 // reserved for a later task that writes scores; nothing enforces it yet
+    const val SCORE_LIMIT = 2000 // the oldest added are dropped past this, as with PRACTICE_LIMIT
 }

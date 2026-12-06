@@ -64,10 +64,10 @@ fun ScoreEntryScreen(courseId: String, onDone: () -> Unit) {
     val track = course.track
     var kindName by rememberSaveable { mutableStateOf(ScoreKind.UH.name) }
     var input by rememberSaveable { mutableStateOf("") }
-    var date by rememberSaveable { mutableStateOf(today.toString()) }
+    var date by rememberSaveable { mutableStateOf(minOf(today, course.periodEnd).toString()) }
     var deleting by rememberSaveable { mutableStateOf<String?>(null) }
     var scores by remember { mutableStateOf(Store(context).scores.filter { it.courseId == courseId }.sortedByDescending(SchoolScore::date)) }
-    val result = validateScore(track, input, LocalDate.parse(date), today)
+    val result = validateScore(track, input, LocalDate.parse(date), today, course.periodStart, course.periodEnd)
     BackHandler(onBack = onDone)
 
     Column(
@@ -99,15 +99,18 @@ fun ScoreEntryScreen(courseId: String, onDone: () -> Unit) {
             stringResource(if (track == Track.IGCSE || track == Track.ALEVEL) R.string.score_value_grade else R.string.score_value_number),
             track, input, { input = it }, inputError,
         )
-        DateField(stringResource(R.string.score_date), LocalDate.parse(date), { date = it.toString() }, latest = today)
+        DateField(stringResource(R.string.score_date), LocalDate.parse(date), { date = it.toString() },
+            earliest = course.periodStart, latest = minOf(today, course.periodEnd))
         if (error != null && (error != FormError.ScoreOutOfScale || inputError)) {
             Text(formErrorText(error, track), color = MaterialTheme.colorScheme.error)
         }
         Button(
             {
                 val store = Store(context)
-                store.scores = store.scores +
-                    SchoolScore(UUID.randomUUID().toString(), courseId, ScoreKind.valueOf(kindName), (result as Checked.Valid).value, LocalDate.parse(date))
+                store.scores = withScore(
+                    store.scores,
+                    SchoolScore(UUID.randomUUID().toString(), courseId, ScoreKind.valueOf(kindName), (result as Checked.Valid).value, LocalDate.parse(date)),
+                )
                 onDone()
             },
             Modifier.fillMaxWidth(),
