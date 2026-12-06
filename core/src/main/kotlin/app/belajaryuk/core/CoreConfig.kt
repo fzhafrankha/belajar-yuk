@@ -83,4 +83,20 @@ object CoreConfig {
     const val SEMESTER_MONTHS = 6
     const val SCORE_DECIMALS = 2 // typed scores and targets keep this many decimals, the same as they are shown
     const val SCORE_LIMIT = 2000 // the oldest added are dropped past this, as with PRACTICE_LIMIT
+
+    // Practice question packs, downloaded from GitHub releases. Proposals, not yet confirmed by the spec.
+    const val PRACTICE_INDEX_URL = "https://github.com/fzhafrankha/belajar-yuk/releases/download/latihan-index/index.json"
+    const val PRACTICE_URL_PREFIX = "https://github.com/fzhafrankha/belajar-yuk/releases/download/"
+    // Where GitHub redirects release assets; confirmed 2026-12-06 with curl -sI on the ambience-v1 asset.
+    val PRACTICE_REDIRECT_HOSTS = setOf("release-assets.githubusercontent.com")
+    const val PRACTICE_INDEX_MAX_BYTES = 256 * 1024
+    const val PRACTICE_PACK_MAX_BYTES = 256 * 1024
+    const val PRACTICE_MAX_REDIRECTS = 3
+    const val PRACTICE_MIN_QUESTIONS = 5
+    const val PRACTICE_MAX_QUESTIONS = 60
+    const val PRACTICE_MIN_OPTIONS = 2
+    const val PRACTICE_MAX_OPTIONS = 6
+    const val PRACTICE_MAX_TEXT = 1500
+    const val PRACTICE_CONNECT_TIMEOUT_MS = 10_000
+    const val PRACTICE_READ_TIMEOUT_MS = 20_000
 }
