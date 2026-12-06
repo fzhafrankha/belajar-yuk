@@ -4,7 +4,6 @@ import java.net.URI
 
 private const val MAX_PERCENT = 100.0
 private const val HTTPS = "https"
-private const val PACK_HOST = "github.com"
 private val CHAPTER_ID = Regex("[a-z0-9-]{3,60}")
 private val SHA256 = Regex("[0-9a-f]{64}")
 private val LANGUAGES = setOf("id", "en")
@@ -71,12 +70,12 @@ fun indexProblems(index: PracticeIndex): List<String> = buildList {
     }
 }
 
-/** Only the project's own GitHub release assets: https, no credentials, host github.com, under [CoreConfig.PRACTICE_URL_PREFIX]. */
-fun isAllowedPackUrl(url: String): Boolean {
-    if (!url.startsWith(CoreConfig.PRACTICE_URL_PREFIX) || url.contains("..")) return false
-    val uri = parseHttps(url) ?: return false
-    return uri.host == PACK_HOST && uri.port == -1
-}
+/**
+ * Only the project's own GitHub release assets, under [CoreConfig.PRACTICE_URL_PREFIX] (which fixes https, host and port).
+ * "%" is refused so encoded dot segments (%2e%2e) cannot climb out of the prefix; pack file names never need it.
+ */
+fun isAllowedPackUrl(url: String): Boolean =
+    url.startsWith(CoreConfig.PRACTICE_URL_PREFIX) && !url.contains("..") && !url.contains('%') && parseHttps(url) != null
 
 /** A pack URL, or the host GitHub moves release assets to. */
 fun isAllowedRedirect(url: String): Boolean {

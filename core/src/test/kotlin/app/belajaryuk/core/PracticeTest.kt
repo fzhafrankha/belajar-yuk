@@ -129,8 +129,13 @@ class PracticeTest {
             "https://github.com@evil.com/fzhafrankha/belajar-yuk/releases/download/x/a.json",
             "https://user@github.com/fzhafrankha/belajar-yuk/releases/download/x/a.json",
             "https://github.com/fzhafrankha/belajar-yuk/releases/download/../../../a.json",
+            "https://github.com/fzhafrankha/belajar-yuk/releases/download/%2e%2e/%2e%2e/lain/a.json",
+            "https://github.com/fzhafrankha/belajar-yuk/releases/download/%2E%2E/%2E%2E/lain/a.json",
+            "https://github.com/fzhafrankha/belajar-yuk/releases/download/.%2e/lain/a.json",
+            "https://github.com:8443/fzhafrankha/belajar-yuk/releases/download/x/a",
             "",
         )) assertFalse(isAllowedPackUrl(bad), bad)
+        assertTrue(isAllowedPackUrl("https://github.com/fzhafrankha/belajar-yuk/releases/download/latihan-v1/bab-1.1b2c3d4.json"))
     }
 
     @Test
@@ -142,6 +147,8 @@ class PracticeTest {
             "https://githubusercontent.com/apa-saja",
             "https://release-assets.githubusercontent.com.evil.com/apa-saja",
             "https://user@release-assets.githubusercontent.com/apa-saja",
+            "https://release-assets.githubusercontent.com:8443/x",
+            "https://github.com:8443/fzhafrankha/belajar-yuk/releases/download/x/a",
             "https://github.com/lain/repo/releases/download/x/a.json",
             "",
         )) assertFalse(isAllowedRedirect(bad), bad)
