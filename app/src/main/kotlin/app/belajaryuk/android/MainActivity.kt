@@ -211,7 +211,11 @@ class MainActivity : ComponentActivity() {
                                         ?.let(Screen::Course) ?: Screen.Home
                                 },
                             )
-                            is Screen.ScoreEntry -> ScoreEntryScreen(current.courseId, onDone = { screen = Screen.Course(current.courseId) })
+                            is Screen.ScoreEntry -> ScoreEntryScreen(
+                                current.courseId,
+                                onDone = { screen = Screen.Course(current.courseId) },
+                                onEditCourse = { screen = Screen.CourseEdit(current.courseId) },
+                            )
                             is Screen.Course -> CourseScreen(
                                 current.courseId,
                                 onBack = { screen = Screen.Home },

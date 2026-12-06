@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -52,7 +53,7 @@ internal fun kindLabel(kind: ScoreKind, track: Track): String = stringResource(
 
 /** Adds a school score to the subject [courseId], and lists its scores so one can be deleted. */
 @Composable
-fun ScoreEntryScreen(courseId: String, onDone: () -> Unit) {
+fun ScoreEntryScreen(courseId: String, onDone: () -> Unit, onEditCourse: () -> Unit) {
     val context = LocalContext.current
     val course = remember { Store(context).courses.firstOrNull { it.id == courseId } }
     if (course == null) {
@@ -62,6 +63,11 @@ fun ScoreEntryScreen(courseId: String, onDone: () -> Unit) {
     }
     val today = remember { LocalDate.now() }
     val track = course.track
+    val locale = LocalLocale.current.platformLocale
+    // Fixed for the life of the screen, so saving twice cannot add two scores.
+    val scoreId = rememberSaveable { UUID.randomUUID().toString() }
+    val latestDate = minOf(today, course.periodEnd)
+    val canPick = canPickDate(course.periodStart, latestDate)
     var kindName by rememberSaveable { mutableStateOf(ScoreKind.UH.name) }
     var input by rememberSaveable { mutableStateOf("") }
     var date by rememberSaveable { mutableStateOf(minOf(today, course.periodEnd).toString()) }
@@ -99,9 +105,21 @@ fun ScoreEntryScreen(courseId: String, onDone: () -> Unit) {
             stringResource(if (track == Track.IGCSE || track == Track.ALEVEL) R.string.score_value_grade else R.string.score_value_number),
             track, input, { input = it }, inputError,
         )
-        DateField(stringResource(R.string.score_date), LocalDate.parse(date), { date = it.toString() },
-            earliest = course.periodStart, latest = minOf(today, course.periodEnd))
-        if (error != null && (error != FormError.ScoreOutOfScale || inputError)) {
+        Text(
+            stringResource(R.string.score_period, context.formatDate(course.periodStart), context.formatDate(course.periodEnd)),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(onEditCourse) { Text(stringResource(R.string.score_edit_period)) }
+        if (canPick) {
+            DateField(stringResource(R.string.score_date), LocalDate.parse(date), { date = it.toString() },
+                earliest = course.periodStart, latest = latestDate)
+        } else {
+            Text(
+                stringResource(R.string.score_period_not_started, context.formatDate(course.periodStart)),
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+        if (canPick && error != null && (error != FormError.ScoreOutOfScale || inputError)) {
             Text(formErrorText(error, track), color = MaterialTheme.colorScheme.error)
         }
         Button(
@@ -109,12 +127,12 @@ fun ScoreEntryScreen(courseId: String, onDone: () -> Unit) {
                 val store = Store(context)
                 store.scores = withScore(
                     store.scores,
-                    SchoolScore(UUID.randomUUID().toString(), courseId, ScoreKind.valueOf(kindName), (result as Checked.Valid).value, LocalDate.parse(date)),
+                    SchoolScore(scoreId, courseId, ScoreKind.valueOf(kindName), (result as Checked.Valid).value, LocalDate.parse(date)),
                 )
                 onDone()
             },
             Modifier.fillMaxWidth(),
-            enabled = result is Checked.Valid,
+            enabled = canPick && result is Checked.Valid,
         ) { Text(stringResource(R.string.score_save)) }
         OutlinedButton(onDone, Modifier.fillMaxWidth()) { Text(stringResource(R.string.start_now_cancel)) }
         if (scores.isNotEmpty()) {
@@ -126,7 +144,7 @@ fun ScoreEntryScreen(courseId: String, onDone: () -> Unit) {
             for (score in scores) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "${kindLabel(score.kind, track)} · ${scaleText(track, score.percent)} · ${context.formatDate(score.date)}",
+                        "${kindLabel(score.kind, track)} · ${scaleText(track, score.percent, locale)} · ${context.formatDate(score.date)}",
                         Modifier.weight(1f),
                     )
                     TextButton({ deleting = score.id }) { Text(stringResource(R.string.score_delete)) }

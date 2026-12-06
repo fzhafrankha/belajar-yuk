@@ -34,6 +34,10 @@
     <string name="score_value_number">Nilai (0 sampai 100, misalnya 85,5)</string>
     <string name="score_value_grade">Nilai huruf atau angka</string>
     <string name="score_date">Tanggal</string>
+    <string name="score_period">Periode: %1$s – %2$s</string>
+    <string name="score_edit_period">Ubah pelajaran</string>
+    <string name="score_period_not_started">Periode pelajaran ini belum dimulai. Kamu bisa menambah nilai mulai %1$s. Untuk mengubah periode, ubah pelajarannya.</string>
+    <string name="date_pick_action">pilih tanggal</string>
     <string name="score_save">Simpan nilai</string>
     <string name="score_list_heading">Nilai yang sudah ada</string>
     <string name="score_delete">Hapus</string>

@@ -30,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -85,7 +86,10 @@ internal fun DateField(
     var picking by rememberSaveable { mutableStateOf(false) }
     val shown = date?.let(context::formatDate).orEmpty()
     Text(label, style = MaterialTheme.typography.titleMedium)
-    OutlinedButton({ picking = true }, Modifier.semantics { contentDescription = "$label, $shown" }) {
+    // The label is read from the text above the button, so the button itself carries the value and its action.
+    val action = stringResource(R.string.date_pick_action)
+    val description = if (shown.isEmpty()) action else "$shown, $action"
+    OutlinedButton({ picking = canPickDate(earliest, latest) }, Modifier.semantics { contentDescription = description }) {
         Text(shown.ifEmpty { "–" })
     }
     if (picking) {
@@ -152,15 +156,17 @@ fun CourseEditScreen(courseId: String?, onDone: () -> Unit) {
         return
     }
     val today = remember { LocalDate.now() }
+    val locale = LocalLocale.current.platformLocale
     // Fixed for the life of the screen, so saving twice cannot add two subjects.
     val id = rememberSaveable { courseId ?: UUID.randomUUID().toString() }
     var name by rememberSaveable { mutableStateOf(old?.name.orEmpty()) }
     var trackName by rememberSaveable { mutableStateOf((old?.track ?: Track.MERDEKA).name) }
     var grade by rememberSaveable { mutableIntStateOf(old?.grade ?: 0) }
-    var start by rememberSaveable { mutableStateOf((old?.periodStart ?: today).toString()) }
-    var end by rememberSaveable { mutableStateOf((old?.periodEnd ?: defaultPeriodEnd(today)).toString()) }
+    val semester = remember { defaultPeriod(today) }
+    var start by rememberSaveable { mutableStateOf((old?.periodStart ?: semester.first).toString()) }
+    var end by rememberSaveable { mutableStateOf((old?.periodEnd ?: semester.second).toString()) }
     var exam by rememberSaveable { mutableStateOf(old?.examDate?.toString().orEmpty()) }
-    var target by rememberSaveable { mutableStateOf(old?.let { c -> c.target?.let { scaleText(c.track, it) } }.orEmpty()) }
+    var target by rememberSaveable { mutableStateOf(old?.let { c -> c.target?.let { scaleText(c.track, it, locale) } }.orEmpty()) }
     var confirmingDelete by rememberSaveable { mutableStateOf(false) }
     val track = Track.valueOf(trackName)
     val periodStart = LocalDate.parse(start)

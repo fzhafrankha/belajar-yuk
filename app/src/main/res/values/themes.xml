@@ -3,6 +3,8 @@
     <!-- Only the window before Compose draws, and platform dialogs. Colours live in ui/Theme.kt. -->
     <style name="Theme.BelajarYuk" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/window_background</item>
+        <!-- The platform date picker takes its accent from here (the palette indigo, not the default teal). -->
+        <item name="android:colorAccent">#3B3E9E</item>
     </style>
     <!-- The lock screen is always dark, whatever the app or phone theme. -->
     <style name="Theme.BelajarYuk.Lock" parent="android:Theme.Material.NoActionBar">

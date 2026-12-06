@@ -20,7 +20,7 @@
     <string name="course_new_title">New subject</string>
     <string name="course_edit_title">Edit subject</string>
     <string name="course_track">Curriculum</string>
-    <string name="course_grade">Grade</string>
+    <string name="course_grade">School year</string>
     <string name="course_period_start">Period starts</string>
     <string name="course_period_end">Period ends</string>
     <string name="course_exam_date_sas">SAS date (optional)</string>
@@ -35,6 +35,10 @@
     <string name="score_value_number">Score (0 to 100, for example 85,5)</string>
     <string name="score_value_grade">Grade</string>
     <string name="score_date">Date</string>
+    <string name="score_period">Period: %1$s – %2$s</string>
+    <string name="score_edit_period">Edit subject</string>
+    <string name="score_period_not_started">This subject\'s period has not started yet. You can add scores from %1$s. To change the period, edit the subject.</string>
+    <string name="date_pick_action">pick a date</string>
     <string name="score_save">Save score</string>
     <string name="score_list_heading">Scores so far</string>
     <string name="score_delete">Delete</string>
