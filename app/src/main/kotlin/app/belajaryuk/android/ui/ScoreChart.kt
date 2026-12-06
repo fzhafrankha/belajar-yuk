@@ -14,10 +14,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -99,6 +102,7 @@ fun ScoreChart(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val locale = LocalLocale.current.platformLocale
     val lineColor = MaterialTheme.colorScheme.primary
     val amber = markerAmber
     val gridColor = MaterialTheme.colorScheme.outline
@@ -118,6 +122,9 @@ fun ScoreChart(
             val bottom = size.height - radius
             val width = size.width - 2 * inset
             val dashed = PathEffect.dashPathEffect(floatArrayOf(DASH_ON_DP.dp.toPx(), DASH_OFF_DP.dp.toPx()))
+            // drawPath, not drawLine: a dash effect on drawLine is ignored on API 26-27.
+            fun dashedLine(color: Color, from: Offset, to: Offset) =
+                drawPath(Path().apply { moveTo(from.x, from.y); lineTo(to.x, to.y) }, color, style = Stroke(stroke, pathEffect = dashed))
             fun x(day: LocalDate) = inset + width * xFraction(day, periodStart, periodEnd)
             fun y(percent: Double) = top + (bottom - top) * (1f - yFraction(percent))
 
@@ -135,7 +142,7 @@ fun ScoreChart(
                 drawLine(gridColor, Offset(inset, y(percent)), Offset(inset + width, y(percent)), GRID_STROKE_DP.dp.toPx())
             }
             target?.let {
-                drawLine(amber, Offset(inset, y(it)), Offset(inset + width, y(it)), stroke, pathEffect = dashed)
+                dashedLine(amber, Offset(inset, y(it)), Offset(inset + width, y(it)))
             }
 
             val xs = scores.map { x(it.date) }
@@ -151,7 +158,7 @@ fun ScoreChart(
                     Size(2 * band, y(it.low) - y(it.high)),
                 )
                 points.lastOrNull()?.let { last ->
-                    drawLine(amber, last, Offset(forecastX, y(it.point)), stroke, pathEffect = dashed)
+                    dashedLine(amber, last, Offset(forecastX, y(it.point)))
                 }
                 drawCircle(amber, radius, Offset(forecastX, y(it.point)))
             }
@@ -161,7 +168,7 @@ fun ScoreChart(
             val shown = labelledIndices(xs + listOfNotNull(forecast?.let { forecastX }), LABEL_MIN_GAP_DP.dp.toPx())
             for (i in shown) {
                 if (i < scores.size) {
-                    label(scaleText(track, scores[i].percent), xs[i], points[i].y - radius)
+                    label(scaleText(track, scores[i].percent, locale), xs[i], points[i].y - radius)
                 } else if (forecast != null) {
                     label(scoreText(track, forecast.point), forecastX, y(forecast.point) - radius)
                 }

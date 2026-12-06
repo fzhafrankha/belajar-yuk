@@ -174,7 +174,7 @@ Rekaman ada di rilis `ambience-v1` dan `ambience.json` berisi daftarnya. Di emul
 
 ## Tahap 2: nilai dan dashboard
 
-Pemeriksaan untuk nilai, target, grafik, dan perkiraan SAS (tahap 2 bagian 1). Di emulator semuanya sudah [dijalankan](notes/2026-12-uji-tahap2-bagian1.md), tetapi tanpa jari, layar nyata, dan pembaca layar. Ekspor PDF dan latihan soal (sub-proyek 2) bukan bagian dari daftar ini. Siapkan beberapa pelajaran dengan nilai, ada yang sudah mencapai target dan ada yang belum.
+Pemeriksaan untuk nilai, target, grafik, dan perkiraan SAS (tahap 2 bagian 1). Di emulator semuanya sudah [dijalankan](notes/2026-12-uji-tahap2-bagian1.md), tetapi tanpa jari, layar nyata, dan pembaca layar. Latihan soal (sub-proyek 2) bukan bagian dari daftar ini. Siapkan beberapa pelajaran dengan nilai, ada yang sudah mencapai target dan ada yang belum.
 
 | ID | Yang dicek | Langkah singkat | Hasil yang diharapkan | Status | Sumber |
 | --- | --- | --- | --- | --- | --- |
