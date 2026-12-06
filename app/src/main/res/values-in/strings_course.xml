@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="course_content_language">id</string>
+
+    <string name="track_merdeka">Kurikulum Merdeka</string>
+    <string name="track_igcse">Edexcel IGCSE</string>
+    <string name="track_alevel">Edexcel A Level</string>
+    <string name="track_other">Lainnya</string>
+
+    <string name="course_add_title">Tambah pelajaran</string>
+    <string name="course_pick_curriculum">Pelajaran ini ada di kurikulum mana?</string>
+    <string name="course_pick_subjects">Pilih pelajaran yang mau diikuti</string>
+    <string name="course_added">sudah ditambahkan</string>
+    <string name="course_other_subject">Pelajaran lain</string>
+    <string name="course_subject_name">Nama pelajaran</string>
+    <string name="course_create">Tambah</string>
+    <string name="course_back">Kembali</string>
+
+    <string name="course_new_title">Pelajaran baru</string>
+    <string name="course_edit_title">Ubah pelajaran</string>
+    <string name="course_track">Kurikulum</string>
+    <string name="course_grade">Kelas</string>
+    <string name="course_period_start">Periode mulai</string>
+    <string name="course_period_end">Periode berakhir</string>
+    <string name="course_exam_date_sas">Tanggal SAS (boleh kosong)</string>
+    <string name="course_exam_date_exam">Tanggal ujian akhir (boleh kosong)</string>
+    <string name="course_clear_date">Tanpa tanggal</string>
+    <string name="course_target">Target (boleh kosong)</string>
+    <string name="course_delete">Hapus pelajaran</string>
+    <string name="course_delete_confirm">Hapus pelajaran ini? Nilai dan hasil latihannya ikut terhapus.</string>
+
+    <string name="score_title">Tambah nilai</string>
+    <string name="score_kind">Jenis</string>
+    <string name="score_value_number">Nilai (0 sampai 100, misalnya 85,5)</string>
+    <string name="score_value_grade">Nilai huruf atau angka</string>
+    <string name="score_date">Tanggal</string>
+    <string name="score_save">Simpan nilai</string>
+    <string name="score_list_heading">Nilai yang sudah ada</string>
+    <string name="score_delete">Hapus</string>
+    <string name="score_delete_confirm">Hapus nilai ini?</string>
+
+    <string name="kind_uh">UH (ulangan harian)</string>
+    <string name="kind_task">Tugas</string>
+    <string name="kind_pts">PTS (tengah semester)</string>
+    <string name="kind_sas">SAS (akhir semester)</string>
+    <string name="kind_exam">Ujian akhir</string>
+
+    <string name="form_error_name_blank">Isi nama pelajaran.</string>
+    <plurals name="form_error_name_long">
+        <item quantity="other">Nama paling banyak %1$d huruf.</item>
+    </plurals>
+    <string name="form_error_period">Periode tidak boleh berakhir sebelum mulai.</string>
+    <string name="form_error_exam">Tanggal harus di dalam periode.</string>
+    <string name="form_error_number">Isi angka dari 0 sampai 100.</string>
+    <string name="form_error_grade">Pilih nilainya.</string>
+    <string name="form_error_future">Tanggal tidak boleh di masa depan.</string>
+</resources>

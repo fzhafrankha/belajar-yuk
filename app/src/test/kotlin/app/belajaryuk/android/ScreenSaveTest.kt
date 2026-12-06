@@ -17,6 +17,14 @@ class ScreenSaveTest {
         for (screen in screens) assertEquals(screen, restored(screen))
     }
 
+    @Test fun courseScreensSurviveRecreation() {
+        val screens = listOf(
+            Screen.Course("x"), Screen.CourseEdit(null), Screen.CourseEdit("x"), Screen.ScoreEntry("x"), Screen.AddCourse,
+            Screen.Course("a:b"), Screen.CourseEdit("a:b"), Screen.ScoreEntry("a:b"),
+        )
+        for (screen in screens) assertEquals(screen, restored(screen))
+    }
+
     @Test fun doneComesBackAsHome() {
         val entry = HistoryEntry("Nahwu", Instant.EPOCH, Instant.EPOCH.plusSeconds(60), Outcome.COMPLETED)
         assertEquals(Screen.Home, restored(Screen.Done(entry)))

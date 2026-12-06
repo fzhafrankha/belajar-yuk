@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Which text of assets/subjects.json to show: "en" here, "id" in values-in. -->
+    <string name="course_content_language">en</string>
+
+    <string name="track_merdeka">Merdeka Curriculum</string>
+    <string name="track_igcse">Edexcel IGCSE</string>
+    <string name="track_alevel">Edexcel A Level</string>
+    <string name="track_other">Other</string>
+
+    <string name="course_add_title">Add subjects</string>
+    <string name="course_pick_curriculum">Which curriculum is the subject in?</string>
+    <string name="course_pick_subjects">Choose the subjects to follow</string>
+    <string name="course_added">already added</string>
+    <string name="course_other_subject">Other subject</string>
+    <string name="course_subject_name">Subject name</string>
+    <string name="course_create">Add</string>
+    <string name="course_back">Back</string>
+
+    <string name="course_new_title">New subject</string>
+    <string name="course_edit_title">Edit subject</string>
+    <string name="course_track">Curriculum</string>
+    <string name="course_grade">Grade</string>
+    <string name="course_period_start">Period starts</string>
+    <string name="course_period_end">Period ends</string>
+    <string name="course_exam_date_sas">SAS date (optional)</string>
+    <string name="course_exam_date_exam">Exam date (optional)</string>
+    <string name="course_clear_date">No date</string>
+    <string name="course_target">Target (optional)</string>
+    <string name="course_delete">Delete subject</string>
+    <string name="course_delete_confirm">Delete this subject? Its scores and practice results are deleted too.</string>
+
+    <string name="score_title">Add a score</string>
+    <string name="score_kind">Type</string>
+    <string name="score_value_number">Score (0 to 100, for example 85,5)</string>
+    <string name="score_value_grade">Grade</string>
+    <string name="score_date">Date</string>
+    <string name="score_save">Save score</string>
+    <string name="score_list_heading">Scores so far</string>
+    <string name="score_delete">Delete</string>
+    <string name="score_delete_confirm">Delete this score?</string>
+
+    <string name="kind_uh">UH (daily test)</string>
+    <string name="kind_task">Assignment</string>
+    <string name="kind_pts">PTS (mid-semester)</string>
+    <string name="kind_sas">SAS (end of semester)</string>
+    <string name="kind_exam">Exam</string>
+
+    <string name="form_error_name_blank">Enter a name.</string>
+    <plurals name="form_error_name_long">
+        <item quantity="one">The name can be at most %1$d character.</item>
+        <item quantity="other">The name can be at most %1$d characters.</item>
+    </plurals>
+    <string name="form_error_period">The period cannot end before it starts.</string>
+    <string name="form_error_exam">The date must be inside the period.</string>
+    <string name="form_error_number">Enter a number from 0 to 100.</string>
+    <string name="form_error_grade">Choose a grade.</string>
+    <string name="form_error_future">The date cannot be in the future.</string>
+</resources>
