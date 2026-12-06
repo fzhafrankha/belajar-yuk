@@ -110,6 +110,7 @@ fun StartNowScreen(
             singleLine = true,
             keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
         )
+        CourseNameChips(subject, enabled = true) { subject = it }
         OutlinedTextField(
             intention,
             { intention = it },
