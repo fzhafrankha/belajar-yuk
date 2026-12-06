@@ -197,12 +197,21 @@ class CourseFormTest {
     }
 
     @Test
+    fun pickedCoursesKeepTheCatalogIdAndTypedOnesHaveNone() {
+        val made = pickedCourses(
+            listOf(PickedSubject("Matematika", "mathematics"), PickedSubject("Seni Rupa", null)),
+            Track.MERDEKA, emptyList(), LocalDate.of(2026, 7, 15),
+        ) { "id" }
+        assertEquals(listOf("mathematics", null), made.map { it.catalogId })
+    }
+
+    @Test
     fun pickedSubjectsBecomeCoursesInTheCurrentSemester() {
         val today = LocalDate.of(2026, 7, 15)
         var next = 0
         val existing = listOf(Course("old", "Fisika", Track.MERDEKA, null, start, end, null, null))
         val made = pickedCourses(
-            listOf(" Matematika ", "", "matematika", "Fisika", "Kimia"), Track.IGCSE, existing, today,
+            listOf(" Matematika ", "", "matematika", "Fisika", "Kimia").map { PickedSubject(it, null) }, Track.IGCSE, existing, today,
         ) { "id${next++}" }
         assertEquals(listOf("Matematika", "Kimia"), made.map { it.name })
         assertEquals(listOf("id0", "id1"), made.map { it.id })
@@ -216,7 +225,7 @@ class CourseFormTest {
     @Test
     fun overlongPickedNamesAreLeftOut() {
         val long = "x".repeat(CoreConfig.MAX_COURSE_NAME + 1)
-        assertEquals(emptyList(), pickedCourses(listOf(long), Track.OTHER, emptyList(), start) { "i" })
+        assertEquals(emptyList(), pickedCourses(listOf(PickedSubject(long, null)), Track.OTHER, emptyList(), start) { "i" })
     }
 
     @Test

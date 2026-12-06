@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import app.belajaryuk.android.R
 import app.belajaryuk.android.data.SCHOOL_GRADES
 import app.belajaryuk.android.data.Store
+import app.belajaryuk.android.data.loadSubjects
 import app.belajaryuk.core.CoreConfig
 import app.belajaryuk.core.GradeScale
 import app.belajaryuk.core.Track
@@ -171,9 +172,12 @@ fun CourseEditScreen(courseId: String?, onDone: () -> Unit) {
     val track = Track.valueOf(trackName)
     val periodStart = LocalDate.parse(start)
     val otherNames = remember { Store(context).courses.filter { it.id != id }.map { it.name } }
+    // The name does not change the link; a track that does not list the subject drops it.
+    val curricula = remember { loadSubjects(context) }
+    val catalogId = old?.catalogId?.takeIf { linked -> curricula.firstOrNull { it.track == track }?.subjects.orEmpty().any { it.id == linked } }
     val result = validateCourse(
         id, name, track, grade.takeIf { it != 0 }, periodStart, LocalDate.parse(end),
-        exam.takeIf { it.isNotEmpty() }?.let(LocalDate::parse), target, otherNames,
+        exam.takeIf { it.isNotEmpty() }?.let(LocalDate::parse), target, otherNames, catalogId,
     )
     val nameError = (result as? Checked.Invalid)?.error
         ?.takeIf { it == FormError.NameBlank || it == FormError.NameTooLong || it == FormError.NameTaken }

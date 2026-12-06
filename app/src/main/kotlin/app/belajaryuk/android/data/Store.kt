@@ -12,7 +12,7 @@ internal fun withPractice(list: List<PracticeResult>, new: PracticeResult): List
  * the Do-Not-Disturb snapshot and the pending done screen use commit(), so they are on disk if the
  * process dies next.
  */
-class Store(context: Context) {
+class Store(private val context: Context) {
     private val prefs = context.getSharedPreferences("belajaryuk", Context.MODE_PRIVATE)
 
     var schedules: List<Schedule>
@@ -58,7 +58,7 @@ class Store(context: Context) {
     }
 
     var courses: List<Course>
-        get() = Codec.decodeCourses(prefs.getString(COURSES, null))
+        get() = Codec.decodeCourses(prefs.getString(COURSES, null), loadSubjects(context))
         set(value) = prefs.edit().putString(COURSES, Codec.encodeCourses(value)).apply()
 
     var scores: List<SchoolScore>

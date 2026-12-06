@@ -68,7 +68,7 @@ enum class ScoreKind { UH, TUGAS, PTS, SAS }
 
 enum class PracticeSource { APP, MANUAL }
 
-/** [grade] is the school year; [examDate] and [target] (a percent) are optional. */
+/** [grade] is the school year; [examDate] and [target] (a percent) are optional. [catalogId] is the shipped subject it was picked from. */
 data class Course(
     val id: String,
     val name: String,
@@ -78,6 +78,7 @@ data class Course(
     val periodEnd: LocalDate,
     val examDate: LocalDate?,
     val target: Double?,
+    val catalogId: String? = null,
 )
 
 /** A school score as a percent, 0..100. */

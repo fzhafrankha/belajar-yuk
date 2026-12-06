@@ -113,12 +113,12 @@ fun AddCourseScreen(onBack: () -> Unit, onCreated: (List<String>) -> Unit) {
             singleLine = true,
             keyboardOptions = KeyboardOptions(KeyboardCapitalization.Words, imeAction = ImeAction.Done),
         )
-        val names = subjects.filter { it.id in picked }.map { it.name.pick(language) } + typed
-        val addable = pickedCourses(names, track, existing, today) { "" }.isNotEmpty()
+        val picks = subjects.filter { it.id in picked }.map { PickedSubject(it.name.pick(language), it.id) } + PickedSubject(typed, null)
+        val addable = pickedCourses(picks, track, existing, today) { "" }.isNotEmpty()
         Button(
             {
                 val store = Store(context)
-                val made = pickedCourses(names, track, store.courses, today) { UUID.randomUUID().toString() }
+                val made = pickedCourses(picks, track, store.courses, today) { UUID.randomUUID().toString() }
                 store.courses = store.courses + made
                 onCreated(made.map { it.id })
             },
