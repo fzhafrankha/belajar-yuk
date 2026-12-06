@@ -466,6 +466,29 @@ class CodecTest {
     }
 
     @Test
+    fun gradeThatOnlyFitsAfterWrappingIsDropped() {
+        // 4294967306 is 2^32 + 10: toInt() would wrap it to a valid grade 10.
+        for (grade in listOf(4294967306L, 4294967297L, 9L, 13L)) {
+            val json = JSONArray().put(rawCourse(track = "MERDEKA").put("grade", grade)).toString()
+            assertNull(Codec.decodeCourses(json).single().grade, grade.toString())
+        }
+        val ok = JSONArray().put(rawCourse(track = "MERDEKA").put("grade", 12)).toString()
+        assertEquals(12, Codec.decodeCourses(ok).single().grade)
+    }
+
+    @Test
+    fun encodingNeverThrowsOnNonFinitePercents() {
+        val bad = listOf(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY)
+        val scores = bad.mapIndexed { i, p -> SchoolScore("b$i", "a", ScoreKind.UH, p, start) } + SchoolScore("ok", "a", ScoreKind.UH, 70.0, start)
+        val practice = bad.map { PracticeResult("a", "Bab 1", it, now, PracticeSource.APP) } + PracticeResult("a", "Bab 2", 40.0, now, PracticeSource.APP)
+        val courses = bad.mapIndexed { i, t -> course("t$i").copy(target = t) }
+
+        assertEquals(listOf("ok"), Codec.decodeScores(Codec.encodeScores(scores)).map { it.id })
+        assertEquals(listOf(40.0), Codec.decodePractice(Codec.encodePractice(practice)).map { it.percent })
+        assertEquals(List(3) { null }, Codec.decodeCourses(Codec.encodeCourses(courses)).map { it.target })
+    }
+
+    @Test
     fun unknownTrackOrKindIsSkipped() {
         val courses = JSONArray().put(rawCourse(track = "SMP")).put(rawCourse(track = "MERDEKA")).toString()
         val scores = JSONArray().put(rawScore(50, kind = "QUIZ")).put(rawScore(50, kind = "PTS")).toString()

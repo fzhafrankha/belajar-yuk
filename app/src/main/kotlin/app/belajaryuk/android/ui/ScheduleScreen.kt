@@ -90,11 +90,14 @@ internal fun CourseNameChips(subject: String, enabled: Boolean, onPick: (String)
     if (names.isEmpty()) return
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (name in names) {
+            val selected = sameSubject(subject, name)
             FilterChip(
-                selected = sameSubject(subject, name),
+                selected = selected,
                 onClick = { onPick(name) },
                 label = { Text(name) },
                 enabled = enabled,
+                // The mark keeps the choice visible without relying on the soft fill alone.
+                leadingIcon = if (selected) { { Text("✓") } } else null,
             )
         }
     }

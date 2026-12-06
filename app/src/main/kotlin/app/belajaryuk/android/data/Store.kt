@@ -3,6 +3,10 @@ package app.belajaryuk.android.data
 import android.content.Context
 import app.belajaryuk.core.CoreConfig
 
+/** [new] added at the end; past [CoreConfig.PRACTICE_LIMIT] the oldest are dropped. */
+internal fun withPractice(list: List<PracticeResult>, new: PracticeResult): List<PracticeResult> =
+    (list + new).takeLast(CoreConfig.PRACTICE_LIMIT)
+
 /**
  * Keeps no copy in memory: activity, service and receivers each make their own Store. The session,
  * the Do-Not-Disturb snapshot and the pending done screen use commit(), so they are on disk if the
@@ -66,7 +70,7 @@ class Store(context: Context) {
         set(value) = prefs.edit().putString(PRACTICE, Codec.encodePractice(value)).apply()
 
     fun addPractice(r: PracticeResult) {
-        practice = (practice + r).takeLast(CoreConfig.PRACTICE_LIMIT)
+        practice = withPractice(practice, r)
     }
 
     /** A null [value] removes the key. */

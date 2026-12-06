@@ -209,7 +209,7 @@ object Codec {
             .put("periodStart", c.periodStart.toString())
             .put("periodEnd", c.periodEnd.toString())
             .put("examDate", c.examDate?.toString())
-            .put("target", c.target)
+            .put("target", c.target?.takeIf { it.isFinite() })
     }.toString()
 
     /**
@@ -224,7 +224,7 @@ object Codec {
             id = string(o, "id"),
             name = name,
             track = Track.valueOf(string(o, "track")),
-            grade = (o.opt("grade") as? Number)?.toLong()?.toInt()?.takeIf { it in SCHOOL_GRADES },
+            grade = (o.opt("grade") as? Number)?.toLong()?.takeIf { it in SCHOOL_GRADES.first.toLong()..SCHOOL_GRADES.last.toLong() }?.toInt(),
             periodStart = periodStart,
             periodEnd = periodEnd,
             examDate = (o.opt("examDate") as? String)?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
@@ -232,7 +232,8 @@ object Codec {
         ).takeIf { name.isNotBlank() && name.length <= CoreConfig.MAX_COURSE_NAME && !periodEnd.isBefore(periodStart) }
     }.distinctBy { it.id }
 
-    fun encodeScores(list: List<SchoolScore>): String = array(list) { s ->
+    /** A score or practice result with a NaN or infinite percent is left out: org.json would throw, and decoding skips it anyway. */
+    fun encodeScores(list: List<SchoolScore>): String = array(list.filter { it.percent.isFinite() }) { s ->
         JSONObject()
             .put("id", s.id)
             .put("courseId", s.courseId)
@@ -252,7 +253,7 @@ object Codec {
         )
     }.distinctBy { it.id }
 
-    fun encodePractice(list: List<PracticeResult>): String = array(list) { r ->
+    fun encodePractice(list: List<PracticeResult>): String = array(list.filter { it.percent.isFinite() }) { r ->
         JSONObject()
             .put("courseId", r.courseId)
             .put("chapter", r.chapter)
