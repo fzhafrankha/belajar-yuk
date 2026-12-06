@@ -9,13 +9,14 @@ import hashlib
 import json
 import os
 import re
-import shutil
 import sys
 
 # Keep in step with CoreConfig.PRACTICE_URL_PREFIX and the release tag the pack files are uploaded to.
 URL_PREFIX = "https://github.com/fzhafrankha/belajar-yuk/releases/download/"
 RELEASE_TAG = "latihan-v1"
 MAX_PACK_BYTES = 256 * 1024  # CoreConfig.PRACTICE_PACK_MAX_BYTES
+MIN_QUESTIONS, MAX_QUESTIONS = 5, 60  # CoreConfig.PRACTICE_MIN/MAX_QUESTIONS
+MIN_OPTIONS, MAX_OPTIONS = 2, 6  # CoreConfig.PRACTICE_MIN/MAX_OPTIONS
 CHAPTER_ID = re.compile(r"[a-z0-9-]{3,60}")
 TRACKS = {"MERDEKA", "IGCSE", "ALEVEL"}
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -47,6 +48,43 @@ def chapter_problems(c):
     return problems
 
 
+def pack_problems(pack, chapter):
+    """Basic structure the app needs; the app's own parser stays the final check."""
+    if not isinstance(pack, dict):
+        return ["pack is not an object"]
+    problems = []
+    if type(pack.get("version")) is not int or pack["version"] != 1:
+        problems.append("version must be 1")
+    if pack.get("chapter") != chapter["id"]:
+        problems.append(f"chapter is {pack.get('chapter')!r}, not '{chapter['id']}'")
+    language = "id" if chapter["track"] == "MERDEKA" else "en"
+    if pack.get("language") != language:
+        problems.append(f"language is {pack.get('language')!r}, track {chapter['track']} needs '{language}'")
+    questions = pack.get("questions")
+    if not isinstance(questions, list) or not MIN_QUESTIONS <= len(questions) <= MAX_QUESTIONS:
+        problems.append(f"questions must be a list of {MIN_QUESTIONS} to {MAX_QUESTIONS}")
+        return problems
+    for i, q in enumerate(questions):
+        where = f"questions[{i}]"
+        if not isinstance(q, dict):
+            problems.append(f"{where} is not an object")
+            continue
+        options = q.get("options")
+        if not isinstance(q.get("id"), str) or not q["id"].strip():
+            problems.append(f"{where} has no id")
+        if q.get("kind") != "mcq":
+            problems.append(f"{where} kind must be mcq")
+        if not isinstance(q.get("text"), str) or not q["text"].strip():
+            problems.append(f"{where} has no text")
+        if not isinstance(options, list) or not MIN_OPTIONS <= len(options) <= MAX_OPTIONS or not all(isinstance(o, str) for o in options):
+            problems.append(f"{where} needs {MIN_OPTIONS} to {MAX_OPTIONS} string options")
+        elif type(q.get("key")) is not int or not 0 <= q["key"] < len(options):
+            problems.append(f"{where} key must be an index into the options")
+        if type(q.get("ditinjau_guru")) is not bool:
+            problems.append(f"{where} ditinjau_guru must be true or false")
+    return problems
+
+
 def main(argv):
     content = argv[0] if len(argv) > 0 else os.path.join(ROOT, "content", "latihan")
     out = argv[1] if len(argv) > 1 else os.path.join(ROOT, "build", "latihan")
@@ -66,10 +104,7 @@ def main(argv):
         print("\n".join(problems), file=sys.stderr)
         return 1
 
-    release = os.path.join(out, "release")
-    shutil.rmtree(out, ignore_errors=True)
-    os.makedirs(release)
-    entries = []
+    packs = []
     for c in chapters:
         source = os.path.join(content, "packs", c["id"] + ".json")
         if not os.path.isfile(source):
@@ -80,6 +115,27 @@ def main(argv):
         if not 0 < len(data) <= MAX_PACK_BYTES:
             print(f"pack '{c['id']}' is {len(data)} bytes", file=sys.stderr)
             return 1
+        try:
+            errs = pack_problems(json.loads(data.decode("utf-8")), c)
+        except ValueError as e:  # bad UTF-8 and bad JSON
+            errs = [f"not valid JSON ({e})"]
+        if errs:
+            print("\n".join(f"pack '{c['id']}': {e}" for e in errs), file=sys.stderr)
+            return 1
+        packs.append((c, data))
+
+    # Only our own outputs are removed: <out>/index.json and the .json files in <out>/release. <out> itself stays.
+    release = os.path.join(out, "release")
+    index_path = os.path.join(out, "index.json")
+    if os.path.isdir(release):
+        for old in os.listdir(release):
+            if old.endswith(".json"):
+                os.remove(os.path.join(release, old))
+    if os.path.isfile(index_path):
+        os.remove(index_path)
+    os.makedirs(release, exist_ok=True)
+    entries = []
+    for c, data in packs:
         sha = hashlib.sha256(data).hexdigest()
         name = f"{c['id']}.{sha[:8]}.json"
         with open(os.path.join(release, name), "wb") as f:
@@ -87,7 +143,7 @@ def main(argv):
         entries.append({"id": c["id"], "track": c["track"], "subject": c["subject"], "grade": c.get("grade"),
                         "title": {"id": c["title"]["id"], "en": c["title"]["en"]},
                         "url": URL_PREFIX + RELEASE_TAG + "/" + name, "bytes": len(data), "sha256": sha})
-    with open(os.path.join(out, "index.json"), "w", encoding="utf-8") as f:
+    with open(index_path, "w", encoding="utf-8") as f:
         json.dump({"version": 1, "chapters": entries}, f, ensure_ascii=False, indent=2)
         f.write("\n")
     print(f"{len(entries)} chapter(s) written to {out}")
