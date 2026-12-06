@@ -10,7 +10,12 @@ import kotlin.test.assertTrue
  * scores, targets, the forecast, the dashboard and earlier practice results stay outside the session.
  */
 class LockIsolationTest {
-    private val sources = File("src/main/kotlin/app/belajaryuk/android/lock").listFiles { f -> f.extension == "kt" }.orEmpty()
+    private val lockDir = File("src/main/kotlin/app/belajaryuk/android/lock")
+
+    // Recursive, and loud: a moved folder or an empty scan must not pass as "nothing found".
+    private val sources = lockDir.also { check(it.isDirectory) { "missing folder $it" } }
+        .walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
+        .also { check(it.isNotEmpty()) { "no .kt file scanned under $lockDir" } }
 
     // Package and import lines name packages (app.belajaryuk.android.practice), not reads.
     private fun code(file: File) = file.readLines().filterNot { it.startsWith("package ") || it.startsWith("import ") }.joinToString("\n")
@@ -22,19 +27,40 @@ class LockIsolationTest {
         Regex("buildDashboard"),
         Regex("""\.practice\b"""),
         Regex("SchoolScore"),
+        Regex("rawKey"),
+        Regex("decodeScores"),
+        Regex("decodePractice"),
+        Regex("""::scores\b"""),
+        Regex("""::practice\b"""),
+        Regex("""::target\b"""),
     )
 
     // Plain text only, and no way out of the lock from the practice screens.
     private val forbiddenInPractice = listOf(
         "AndroidView", "WebView", "ClickableText", "AnnotatedString", "LinkAnnotation", "LocalUriHandler",
         "Intent", "startActivity", "autoLink", "Linkify",
+        "SelectionContainer", "TextField", "openUri", "Uri.parse",
     )
 
     private fun hits(text: String) = forbiddenReads.filter { it.containsMatchIn(text) }.map { it.pattern }
 
+    private fun practiceHits(text: String) = forbiddenInPractice.filter { it in text }
+
     @Test fun theDetectorCatchesReadsAndAllowsTheWrite() {
-        assertEquals(5, listOf("store.scores", "course.target", "forecastSas(x)", "buildDashboard(a)", "store.practice.last()").count { hits(it).isNotEmpty() })
+        val bad = listOf(
+            "store.scores", "course.target", "forecastSas(x)", "buildDashboard(a)", "store.practice.last()", "SchoolScore(1)",
+            "store.rawKey(x)", "decodeScores(t)", "decodePractice(t)", "val f = store::scores", "val f = store::practice", "val f = course::target",
+        )
+        for (snippet in bad) assertTrue(hits(snippet).isNotEmpty(), snippet)
         assertEquals(emptyList(), hits("store.addPractice(PracticeResult(course.id, chapter.id, practicePercent(pack, c), now, s))"))
+        assertEquals(emptyList(), hits("onSave = store::addPractice"))
+    }
+
+    @Test fun thePracticeDetectorCatchesWaysOutAndAllowsPlainText() {
+        for (snippet in listOf("SelectionContainer {", "TextField(value", "uriHandler.openUri(u)", "Uri.parse(u)", "LocalUriHandler.current", "WebView(ctx)")) {
+            assertTrue(practiceHits(snippet).isNotEmpty(), snippet)
+        }
+        assertEquals(emptyList(), practiceHits("Text(q.text, style = MaterialTheme.typography.titleLarge)"))
     }
 
     @Test fun lockFilesReadNoScoresTargetsForecastOrEarlierPractice() {
@@ -46,8 +72,8 @@ class LockIsolationTest {
     @Test fun practiceScreensShowPlainTextAndOpenNothing() {
         for (name in listOf("PracticeScreen.kt", "PracticeFlow.kt")) {
             // Imports included: importing a WebView is already a way out.
-            val text = File("src/main/kotlin/app/belajaryuk/android/lock/$name").readText()
-            assertEquals(emptyList(), forbiddenInPractice.filter { it in text }, name)
+            val text = File(lockDir, name).readText()
+            assertEquals(emptyList(), practiceHits(text), name)
         }
     }
 }

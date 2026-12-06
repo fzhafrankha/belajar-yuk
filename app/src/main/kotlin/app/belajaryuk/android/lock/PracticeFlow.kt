@@ -10,6 +10,9 @@ fun practiceCourses(courses: List<Course>, curricula: List<Curriculum>): List<Co
     course.catalogId != null && subjects.any { it.id == course.catalogId && it.hasPractice }
 }
 
+/** A result is stored only while the session practice was opened in still runs: both are session windows (start, in millis). */
+fun canSavePractice(sessionWindow: Long?, practicingWindow: Long?): Boolean = sessionWindow != null && sessionWindow == practicingWindow
+
 /**
  * One chapter's practice: [choices] maps question id to the chosen option. Answers are frozen once [finished], and
  * [saved] turns true only after a finished practice was stored, so the result is stored once.

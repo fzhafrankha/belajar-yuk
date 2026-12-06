@@ -272,7 +272,10 @@ private fun LockScreen(
             practiceList,
             remember { practiceRepository(context) },
             left,
-            onSave = store::addPractice,
+            // The session may have ended since the screen was drawn: then nothing is saved.
+            onSave = { result ->
+                if (canSavePractice(store.session?.running?.window?.start?.toEpochMilli(), practicing)) store.addPractice(result)
+            },
             onClose = { practicing = null },
         )
         return

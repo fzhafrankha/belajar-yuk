@@ -78,4 +78,12 @@ class PracticeFlowTest {
             assertEquals(empty, practiceProgressFromSaved(text), text)
         }
     }
+
+    @Test fun practiceIsSavedOnlyWhileItsOwnSessionStillRuns() {
+        assertTrue(canSavePractice(sessionWindow = 100L, practicingWindow = 100L))
+        assertFalse(canSavePractice(sessionWindow = null, practicingWindow = 100L))
+        assertFalse(canSavePractice(sessionWindow = 200L, practicingWindow = 100L))
+        assertFalse(canSavePractice(sessionWindow = 100L, practicingWindow = null))
+        assertFalse(canSavePractice(sessionWindow = null, practicingWindow = null))
+    }
 }

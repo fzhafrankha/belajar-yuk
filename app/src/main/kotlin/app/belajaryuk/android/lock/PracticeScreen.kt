@@ -3,6 +3,7 @@ package app.belajaryuk.android.lock
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -246,7 +247,8 @@ private fun Question(
             RadioOption(option, progress.choices[q.id] == i, enabled = true) { onAnswer(q.id, i) }
         }
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // Wraps at the largest font size.
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (shown > 0) OutlinedButton(onClick = { onPage(shown - 1) }) { Text(stringResource(R.string.practice_previous)) }
         if (shown < last) {
             Button(onClick = { onPage(shown + 1) }) { Text(stringResource(R.string.practice_next)) }
