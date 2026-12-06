@@ -7,6 +7,7 @@ import app.belajaryuk.android.data.PracticeSource
 import app.belajaryuk.android.data.SchoolScore
 import app.belajaryuk.android.data.ScoreKind
 import app.belajaryuk.core.CoreConfig
+import app.belajaryuk.core.Mastery
 import app.belajaryuk.core.Outcome
 import app.belajaryuk.core.Track
 import java.time.DayOfWeek
@@ -51,8 +52,12 @@ class DashboardTest {
         history: List<HistoryEntry> = emptyList(),
     ) = buildDashboard(courses, scores, practice, history, today, zone)
 
+    /** [at] seconds after the start of the second day of the period, so the result is in-period. */
     private fun practice(chapter: String, percent: Double, at: Long) =
-        PracticeResult("c1", chapter, percent, Instant.ofEpochSecond(at), PracticeSource.APP)
+        practiceAt(chapter, percent, start.plusDays(1).atStartOfDay(zone).toInstant().plusSeconds(at))
+
+    private fun practiceAt(chapter: String, percent: Double, at: Instant) =
+        PracticeResult("c1", chapter, percent, at, PracticeSource.APP)
 
     private fun session(subject: String, day: LocalDate, minutes: Long) =
         day.atTime(10, 0).toInstant(zone).let { HistoryEntry(subject, it, it.plusSeconds(minutes * 60), Outcome.COMPLETED) }
@@ -176,6 +181,33 @@ class DashboardTest {
         assertEquals(70.0, mastery.percent, 1e-9)
         assertEquals(2, mastery.chapters)
         assertNull(build(listOf(course())).rows.single().mastery)
+    }
+
+    @Test fun practiceOutsideThePeriodDoesNotCount() {
+        val before = practiceAt("ch1", 10.0, start.minusDays(1).atTime(23, 59).toInstant(zone))
+        val after = practiceAt("ch2", 10.0, end.plusDays(1).atStartOfDay(zone).toInstant())
+        val inside = practiceAt("ch3", 90.0, end.atTime(23, 59).toInstant(zone))
+        val mastery = build(listOf(course()), practice = listOf(before, after, inside)).rows.single().mastery!!
+        assertEquals(Mastery(90.0, 1), mastery)
+        assertNull(build(listOf(course()), practice = listOf(before, after)).rows.single().mastery)
+    }
+
+    @Test fun periodEdgesUseTheGivenZone() {
+        val jakarta = ZoneId.of("Asia/Jakarta")
+        // 17:30 UTC on 30 June is 00:30 on 1 July in Jakarta: past the period end there.
+        val late = practiceAt("ch1", 50.0, end.atTime(17, 30).toInstant(ZoneOffset.UTC))
+        assertNull(buildDashboard(listOf(course()), emptyList(), listOf(late), emptyList(), today, jakarta).rows.single().mastery)
+    }
+
+    @Test fun twoResultsForOneStableChapterIdUseTheNewestOnly() {
+        val id = "merdeka-mathematics-10-eksponen"
+        val results = listOf(practice(id, 90.0, 10), practice(id, 30.0, 20))
+        assertEquals(Mastery(30.0, 1), build(listOf(course()), practice = results).rows.single().mastery)
+    }
+
+    @Test fun chaptersOfDifferentCatalogsCountSeparately() {
+        val results = listOf(practice("pearson:ial-maths-p1", 80.0, 1), practice("merdeka-mathematics-10-eksponen", 60.0, 1))
+        assertEquals(Mastery(70.0, 2), build(listOf(course()), practice = results).rows.single().mastery)
     }
 
     @Test fun practiceMovesTheForecastByThe15PercentBlend() {

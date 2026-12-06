@@ -73,6 +73,9 @@ class Store(private val context: Context) {
         practice = withPractice(practice, r)
     }
 
+    /** The raw stored strings of courses, scores, practice and history, unparsed: equal lists mean the dashboard input is unchanged. */
+    fun rawKey(): List<String?> = listOf(COURSES, SCORES, PRACTICE, HISTORY).map { prefs.getString(it, null) }
+
     /** A null [value] removes the key. */
     private fun commit(key: String, value: String?) {
         prefs.edit().putString(key, value).commit()

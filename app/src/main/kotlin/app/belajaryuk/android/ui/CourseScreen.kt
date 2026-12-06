@@ -76,13 +76,16 @@ internal fun hoursText(minutes: Int, locale: Locale): String =
 @Composable
 fun CourseScreen(courseId: String, onBack: () -> Unit, onEditCourse: () -> Unit, onAddScore: () -> Unit) {
     val context = LocalContext.current
-    val row = remember(courseId) {
-        val store = Store(context)
-        buildDashboard(
-            store.courses.filter { it.id == courseId }, store.scores, store.practice, store.history,
-            LocalDate.now(), ZoneId.systemDefault(),
-        ).rows.singleOrNull()
+    val rowFor = remember(courseId) {
+        memoizeLast<List<Any?>, CourseRow?> {
+            val store = Store(context)
+            buildDashboard(
+                store.courses.filter { it.id == courseId }, store.scores, store.practice, store.history,
+                LocalDate.now(), ZoneId.systemDefault(),
+            ).rows.singleOrNull()
+        }
     }
+    val row = rowFor(dashboardKey(Store(context), LocalDate.now(), ZoneId.systemDefault()))
     BackHandler(onBack = onBack)
     if (row == null) {
         // Deleted since this screen was saved.
