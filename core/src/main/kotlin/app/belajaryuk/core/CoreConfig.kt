@@ -71,4 +71,9 @@ object CoreConfig {
     const val PRACTICE_MIN_CHAPTERS = 2 // chapters of practice before it counts
     const val FORECAST_MIN_HALF_WIDTH = 3.0 // percent, so a perfect line still shows a range
     const val FORECAST_SIGMAS = 2.0 // range half width in standard errors
+
+    // School scores and practice. Proposals, not yet confirmed by the spec.
+    const val MAX_COURSE_NAME = 60
+    const val PRACTICE_LIMIT = 2000
+    const val SCORE_LIMIT = 2000
 }

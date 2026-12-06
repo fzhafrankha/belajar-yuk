@@ -11,6 +11,7 @@ import app.belajaryuk.core.RunningSession
 import app.belajaryuk.core.ScheduleState
 import app.belajaryuk.core.ScheduleTime
 import app.belajaryuk.core.SessionTiming
+import app.belajaryuk.core.Track
 import app.belajaryuk.core.WebAllow
 import app.belajaryuk.core.Window
 import app.belajaryuk.core.YouTubeItem
@@ -23,6 +24,7 @@ import org.json.JSONObject
 import java.time.DayOfWeek
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
@@ -198,6 +200,75 @@ object Codec {
         HistoryEntry(string(o, "subject"), window.start, window.end, Outcome.valueOf(string(o, "outcome")))
     }
 
+    fun encodeCourses(list: List<Course>): String = array(list) { c ->
+        JSONObject()
+            .put("id", c.id)
+            .put("name", c.name)
+            .put("track", c.track.name)
+            .put("grade", c.grade)
+            .put("periodStart", c.periodStart.toString())
+            .put("periodEnd", c.periodEnd.toString())
+            .put("examDate", c.examDate?.toString())
+            .put("target", c.target)
+    }.toString()
+
+    /** A broken entry, one with a bad name or period, or an unknown track is skipped. */
+    fun decodeCourses(json: String?): List<Course> = list(json) { o ->
+        val name = string(o, "name")
+        val periodStart = date(o, "periodStart")
+        val periodEnd = date(o, "periodEnd")
+        Course(
+            id = string(o, "id"),
+            name = name,
+            track = Track.valueOf(string(o, "track")),
+            grade = (o.opt("grade") as? Number)?.toInt(),
+            periodStart = periodStart,
+            periodEnd = periodEnd,
+            examDate = (o.opt("examDate") as? String)?.let(LocalDate::parse),
+            target = (o.opt("target") as? Number)?.toDouble()?.takeIf { it.isFinite() },
+        ).takeIf { name.isNotBlank() && name.length <= CoreConfig.MAX_COURSE_NAME && !periodEnd.isBefore(periodStart) }
+    }
+
+    fun encodeScores(list: List<SchoolScore>): String = array(list) { s ->
+        JSONObject()
+            .put("id", s.id)
+            .put("courseId", s.courseId)
+            .put("kind", s.kind.name)
+            .put("percent", s.percent)
+            .put("date", s.date.toString())
+    }.toString()
+
+    /** A broken entry, an unknown kind, or a percent outside 0..100 is skipped. */
+    fun decodeScores(json: String?): List<SchoolScore> = list(json) { o ->
+        SchoolScore(
+            id = string(o, "id"),
+            courseId = string(o, "courseId"),
+            kind = ScoreKind.valueOf(string(o, "kind")),
+            percent = percent(o),
+            date = date(o, "date"),
+        )
+    }
+
+    fun encodePractice(list: List<PracticeResult>): String = array(list) { r ->
+        JSONObject()
+            .put("courseId", r.courseId)
+            .put("chapter", r.chapter)
+            .put("percent", r.percent)
+            .put("at", r.at.toEpochMilli())
+            .put("source", r.source.name)
+    }.toString()
+
+    /** A broken entry, an unknown source, or a percent outside 0..100 is skipped. */
+    fun decodePractice(json: String?): List<PracticeResult> = list(json) { o ->
+        PracticeResult(
+            courseId = string(o, "courseId"),
+            chapter = string(o, "chapter"),
+            percent = percent(o),
+            at = instant(o, "at"),
+            source = PracticeSource.valueOf(string(o, "source")),
+        )
+    }
+
     private fun <T> array(items: List<T>, encode: (T) -> JSONObject): JSONArray =
         JSONArray().also { array -> items.forEach { array.put(encode(it)) } }
 
@@ -255,6 +326,12 @@ object Codec {
         o.put("start", w.start.toEpochMilli()).put("end", w.end.toEpochMilli())
 
     private fun window(o: JSONObject) = Window(instant(o, "start"), instant(o, "end"))
+
+    private fun date(o: JSONObject, key: String): LocalDate = LocalDate.parse(string(o, key))
+
+    /** Throws, so the entry is skipped, unless the percent is finite and within 0..100. */
+    private fun percent(o: JSONObject): Double =
+        number(o, "percent").toDouble().also { if (!it.isFinite() || it !in 0.0..100.0) throw JSONException("Percent out of range") }
 
     private fun instant(o: JSONObject, key: String): Instant = Instant.ofEpochMilli(number(o, key).toLong())
 

@@ -53,6 +53,22 @@ class Store(context: Context) {
         prefs.edit().putString(HISTORY, Codec.encodeHistory(kept)).apply()
     }
 
+    var courses: List<Course>
+        get() = Codec.decodeCourses(prefs.getString(COURSES, null))
+        set(value) = prefs.edit().putString(COURSES, Codec.encodeCourses(value)).apply()
+
+    var scores: List<SchoolScore>
+        get() = Codec.decodeScores(prefs.getString(SCORES, null))
+        set(value) = prefs.edit().putString(SCORES, Codec.encodeScores(value)).apply()
+
+    var practice: List<PracticeResult>
+        get() = Codec.decodePractice(prefs.getString(PRACTICE, null))
+        set(value) = prefs.edit().putString(PRACTICE, Codec.encodePractice(value)).apply()
+
+    fun addPractice(r: PracticeResult) {
+        practice = (practice + r).takeLast(CoreConfig.PRACTICE_LIMIT)
+    }
+
     /** A null [value] removes the key. */
     private fun commit(key: String, value: String?) {
         prefs.edit().putString(key, value).commit()
@@ -68,5 +84,8 @@ class Store(context: Context) {
         const val WARNED = "warned"
         const val QUIZ_ANSWERS = "quizAnswers"
         const val SOUND = "sound"
+        const val COURSES = "courses"
+        const val SCORES = "scores"
+        const val PRACTICE = "practice"
     }
 }
