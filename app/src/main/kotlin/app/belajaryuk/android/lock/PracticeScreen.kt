@@ -129,7 +129,7 @@ fun PracticeScreen(
                         if (!progress.saved) {
                             val done = progress.finish().markSaved()
                             progress = done
-                            onSave(PracticeResult(course.id, chapter.id, practicePercent(pack, done.choices), Instant.now(), PracticeSource.APP))
+                            if (done.hasAnswers) onSave(PracticeResult(course.id, chapter.id, practicePercent(pack, done.choices), Instant.now(), PracticeSource.APP))
                         }
                     },
                     onLeave = leaveChapter,

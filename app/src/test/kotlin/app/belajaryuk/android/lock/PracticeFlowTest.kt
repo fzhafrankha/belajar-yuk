@@ -86,4 +86,12 @@ class PracticeFlowTest {
         assertFalse(canSavePractice(sessionWindow = 100L, practicingWindow = null))
         assertFalse(canSavePractice(sessionWindow = null, practicingWindow = null))
     }
+
+    @Test fun aPracticeWithoutAnyAnswerHasNothingToSave() {
+        val opened = empty.copy(chapterId = "bab")
+
+        assertFalse(opened.hasAnswers)
+        assertFalse(opened.finish().markSaved().hasAnswers)
+        assertTrue(opened.answer("q1", 0).hasAnswers)
+    }
 }

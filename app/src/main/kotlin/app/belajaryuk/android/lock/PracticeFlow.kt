@@ -20,6 +20,9 @@ fun canSavePractice(sessionWindow: Long?, practicingWindow: Long?): Boolean = se
 data class PracticeProgress(val chapterId: String?, val choices: Map<String, Int>, val finished: Boolean, val saved: Boolean) {
     fun answer(questionId: String, option: Int): PracticeProgress = if (finished) this else copy(choices = choices + (questionId to option))
 
+    /** False when nothing was answered: a 0% from no attempt must not be stored. Skipped questions after an answer still count as wrong. */
+    val hasAnswers: Boolean get() = choices.isNotEmpty()
+
     fun finish(): PracticeProgress = copy(finished = true)
 
     fun markSaved(): PracticeProgress = if (finished) copy(saved = true) else this
