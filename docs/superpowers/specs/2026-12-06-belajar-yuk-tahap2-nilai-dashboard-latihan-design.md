@@ -66,7 +66,7 @@ Pengguna: pelajar SMA, kelas 10, 11, 12. Dua kurikulum jalan berdampingan: **Kur
 
 ### 5.1 Data
 
-- **Pelajaran** milik pengguna: nama, **jalur** (`merdeka` | `igcse` | `alevel`), kelas (untuk Merdeka: 10/11/12). Dipilih pengguna; app tidak menebak.
+- **Pelajaran** milik pengguna: nama, **jalur** (`merdeka` | `igcse` | `alevel` | `other`), kelas (untuk Merdeka: 10/11/12). Dipilih pengguna; app tidak menebak.
 - **Nilai sekolah**: pelajaran, jenis (`UH`, `Tugas`, `PTS`, `SAS`), nilai, tanggal, semester.
 - **Target**: satu per pelajaran per semester.
 - **Hasil latihan** (diisi sub-proyek 2): pelajaran, bab, persen benar, tanggal, sumber (`app` atau `manual`).
@@ -92,6 +92,15 @@ Gabungan tiga tata letak yang dibahas: lapis 1 dari "ringkasan lalu yang paling 
 - Bobot 15% disimpan sebagai satu konstanta bernama dan bisa diubah (pengaturan 0–40% adalah usulan Claude, boleh ditunda).
 - Jam belajar (dari `HistoryEntry`, sudah ada subjek dan waktu) hanya ditampilkan, tidak masuk rumus.
 - Perkiraan selalu berlabel "perkiraan" dan menampilkan rentang.
+
+### 5.4 Memilih kurikulum dan pelajaran (tambahan pemilik, 2026-12-06)
+
+Saat pengguna menambah pelajaran (pertama kali dari Beranda yang kosong, dan seterusnya dari tombol "Tambah pelajaran"), alurnya dua langkah:
+
+1. **Pilih kurikulum:** Kurikulum Merdeka, Edexcel IGCSE, Edexcel A Level, atau **Lainnya** bila tidak ada yang cocok. "Lainnya" memakai skala 0–100 seperti Merdeka dan tidak punya katalog bab (jalur `other`).
+2. **Pilih mata pelajaran** dari daftar kurikulum itu, boleh lebih dari satu. Daftar awal (usulan Claude, mudah diubah di berkas data): **Merdeka** (SMA): Matematika, Fisika, Kimia, Biologi, Geografi, Sejarah, Ekonomi, Sosiologi, Informatika, Bahasa Indonesia, Bahasa Inggris, PPKn, Pendidikan Agama. **IGCSE dan A Level**: Mathematics, Physics, Chemistry, Biology, Geography, History, Economics, Business, Computer Science, English Language, English Literature. Hanya Matematika, Fisika, Kimia, dan Biologi (dan padanannya di Edexcel) yang kelak punya paket latihan; yang lain hanya untuk nilai dan dashboard, dan ditandai di data (`punyaLatihan`), ditambah kolom "Pelajaran lain" untuk mengetik sendiri. Untuk "Lainnya" hanya ada kolom ketik sendiri.
+
+Tiap pelajaran yang dipilih menjadi satu pelajaran dengan periode bawaan; target, tanggal, dan kelas diisi atau diubah di formulir pelajaran sesudahnya. Nama disimpan sebagai teks dalam bahasa antarmuka saat dibuat. Daftar pelajaran per kurikulum ada di satu tempat (data, bukan tersebar di kode) supaya mudah ditambah.
 
 ## 6. Sub-proyek 2: latihan soal
 
