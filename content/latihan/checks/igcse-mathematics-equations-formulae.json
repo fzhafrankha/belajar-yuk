@@ -1,0 +1,43 @@
+[
+  {
+    "id": "q1",
+    "expr": "(11+7)/3"
+  },
+  {
+    "id": "q2",
+    "expr": "3*4+2*1"
+  },
+  {
+    "id": "q3",
+    "expr": null,
+    "note": "Options contain several numbers, so no machine check. Checked by hand: (x-2)(x-4) = x^2 - 6x + 8; the other three expand to x^2+6x+8, x^2-9x+8 and x^2-2x-8."
+  },
+  {
+    "id": "q4",
+    "expr": "(5+sqrt(25+56))/2"
+  },
+  {
+    "id": "q5",
+    "expr": "((11+1)/3)*((11+1)/3-1)"
+  },
+  {
+    "id": "q6",
+    "expr": "-(11-5)/2-1"
+  },
+  {
+    "id": "q7",
+    "expr": "3*4+Fraction(1,2)*2*4**2"
+  },
+  {
+    "id": "q8",
+    "expr": "Fraction(410-250,200)"
+  },
+  {
+    "id": "q9",
+    "expr": "Fraction(20*9,5)+32"
+  },
+  {
+    "id": "q10",
+    "expr": "-4+3"
+  }
+]

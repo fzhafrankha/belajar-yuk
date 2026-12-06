@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "chapter": "igcse-mathematics-statistics-probability",
+  "language": "en",
+  "questions": [
+    {
+      "id": "q1",
+      "kind": "mcq",
+      "text": "The numbers 3, 7, 8, 12 and 15 are the scores of five players. What is the mean score?",
+      "options": [
+        "9",
+        "8",
+        "12",
+        "45"
+      ],
+      "key": 0,
+      "explanation": "Total = 3 + 7 + 8 + 12 + 15 = 45. Mean = 45 ÷ 5 = 9. (8 is the median, 12 the range.)",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q2",
+      "kind": "mcq",
+      "text": "Find the median of 12, 5, 9, 14, 7, 11.",
+      "options": [
+        "9",
+        "11",
+        "10",
+        "9.7"
+      ],
+      "key": 2,
+      "explanation": "In order: 5, 7, 9, 11, 12, 14. With six values the median is halfway between the 3rd and 4th: (9 + 11) ÷ 2 = 10.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q3",
+      "kind": "mcq",
+      "text": "A bag holds 5 red, 3 blue and 2 green counters. One counter is taken at random. What is the probability that it is not blue?",
+      "options": [
+        "3/10",
+        "1/2",
+        "7/3",
+        "7/10"
+      ],
+      "key": 3,
+      "explanation": "There are 10 counters and 5 + 2 = 7 are not blue, so the probability is 7/10. (3/10 is the probability of blue.)",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q4",
+      "kind": "mcq",
+      "text": "The probability that a train is late is 0.35. Out of 200 journeys, how many would you expect to be late?",
+      "options": [
+        "35",
+        "70",
+        "130",
+        "65"
+      ],
+      "key": 1,
+      "explanation": "Expected number = probability × number of journeys = 0.35 × 200 = 70. (130 is the number expected to be on time.)",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q5",
+      "kind": "mcq",
+      "text": "A grouped table has classes 0 to 10, 10 to 20 and 20 to 30 with frequencies 4, 6 and 10. Using the class midpoints, estimate the mean.",
+      "options": [
+        "18",
+        "15",
+        "25",
+        "360"
+      ],
+      "key": 0,
+      "explanation": "Midpoints are 5, 15, 25. Sum of f × midpoint = 20 + 90 + 250 = 360. Total frequency = 20. Mean = 360 ÷ 20 = 18.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q6",
+      "kind": "mcq",
+      "text": "Class A has 20 students with a mean mark of 60. Class B has 30 students with a mean mark of 70. What is the mean mark of all 50 students?",
+      "options": [
+        "65",
+        "64",
+        "130",
+        "66"
+      ],
+      "key": 3,
+      "explanation": "Total marks = 20 × 60 + 30 × 70 = 1200 + 2100 = 3300. Mean = 3300 ÷ 50 = 66. (65 averages the two means without weighting.)",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q7",
+      "kind": "mcq",
+      "text": "In a survey of 40 people, 18 like tea (A), 14 like coffee (B) and 5 like both. How many like neither?",
+      "options": [
+        "8",
+        "27",
+        "13",
+        "22"
+      ],
+      "key": 2,
+      "explanation": "Union = 18 + 14 − 5 = 27. Neither = 40 − 27 = 13.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q8",
+      "kind": "mcq",
+      "text": "A spinner has four colours: red, blue, green and yellow. The probabilities of red, blue and green are 0.4, 0.25 and 0.15. What is the probability of yellow?",
+      "options": [
+        "0.8",
+        "0.2",
+        "0.6",
+        "0.4"
+      ],
+      "key": 1,
+      "explanation": "The probabilities of all outcomes add up to 1. Red, blue and green total 0.4 + 0.25 + 0.15 = 0.8, so yellow is 1 − 0.8 = 0.2.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q9",
+      "kind": "mcq",
+      "text": "A pie chart shows how 120 students travel to school. The sector for the bus has an angle of 75°. How many students travel by bus?",
+      "options": [
+        "75",
+        "15",
+        "45",
+        "25"
+      ],
+      "key": 3,
+      "explanation": "The full circle is 360° and stands for 120 students. The bus sector is 75/360 of the circle: 75 ÷ 360 × 120 = 25 students.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q10",
+      "kind": "mcq",
+      "text": "The number of goals scored in 20 matches is: 1 goal in 3 matches, 2 goals in 5 matches, 3 goals in 6 matches and 4 goals in 6 matches. What is the mean number of goals per match?",
+      "options": [
+        "2.5",
+        "6",
+        "2.75",
+        "55"
+      ],
+      "key": 2,
+      "explanation": "Total goals = 1 × 3 + 2 × 5 + 3 × 6 + 4 × 6 = 3 + 10 + 18 + 24 = 55. Mean = 55 ÷ 20 = 2.75. (2.5 is the mean of 1, 2, 3 and 4 without using the frequencies.)",
+      "ditinjau_guru": false
+    }
+  ]
+}

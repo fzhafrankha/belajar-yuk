@@ -115,9 +115,6 @@ private fun chosenOptions(quiz: Quiz, answers: Map<String, String>): List<QuizOp
         quiz.questions.firstOrNull { it.id == questionId }?.options?.firstOrNull { it.id == optionId }
     }
 
-private fun duplicates(ids: List<String>): Set<String> =
-    ids.groupingBy { it }.eachCount().filterValues { it > 1 }.keys
-
 private fun textProblems(where: String, text: Bilingual): List<String> = buildList {
     if (text.indonesian.isBlank() || text.english.isBlank()) add("$where has an empty text")
     for (placeholder in listOf(STUDY_PLACEHOLDER, BREAK_PLACEHOLDER)) {

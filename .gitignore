@@ -2,6 +2,7 @@
 local.properties
 .gradle/
 build/
+__pycache__/
 .kotlin/
 *.apk
 *.aab

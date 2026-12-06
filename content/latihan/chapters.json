@@ -1,0 +1,90 @@
+[
+  {
+    "id": "merdeka-mathematics-10-eksponen",
+    "track": "MERDEKA",
+    "subject": "mathematics",
+    "grade": 10,
+    "title": {
+      "id": "Eksponen",
+      "en": "Exponents"
+    },
+    "syllabus": "Capaian Pembelajaran Matematika Fase E, Kurikulum Merdeka, SK Kepala BSKAP 046/H/KR/2025; dicek ke teks resmi pada 6 Desember 2026 (bagian Fase E saja). Elemen Bilangan (sifat-sifat bilangan berpangkat, termasuk pangkat pecahan) dan Aljabar dan Fungsi (persamaan eksponensial berbasis sama dan fungsi eksponensial). Soal bentuk akar adalah bahan ulang dari Fase D. Logaritma tidak termasuk dalam bab ini karena tidak tercantum di CP Fase E. Belum dicek: Alur Tujuan Pembelajaran (ATP) dan buku teks kelas X; kesesuaian tiap soal dengan ATP; soal belum ditinjau guru."
+  },
+  {
+    "id": "merdeka-mathematics-10-fungsi-kuadrat",
+    "track": "MERDEKA",
+    "subject": "mathematics",
+    "grade": 10,
+    "title": {
+      "id": "Fungsi dan Persamaan Kuadrat",
+      "en": "Quadratic Functions and Equations"
+    },
+    "syllabus": "Capaian Pembelajaran Matematika Fase E, Kurikulum Merdeka, SK Kepala BSKAP 046/H/KR/2025; dicek ke teks resmi pada 6 Desember 2026 (bagian Fase E saja). Elemen Aljabar dan Fungsi: persamaan dan fungsi kuadrat (termasuk akar imajiner). Belum dicek: Alur Tujuan Pembelajaran (ATP) dan buku teks kelas X; kesesuaian tiap soal dengan ATP; soal belum ditinjau guru."
+  },
+  {
+    "id": "merdeka-mathematics-10-statistika",
+    "track": "MERDEKA",
+    "subject": "mathematics",
+    "grade": 10,
+    "title": {
+      "id": "Statistika: Kuartil dan Diagram",
+      "en": "Statistics: Quartiles and Charts"
+    },
+    "syllabus": "Capaian Pembelajaran Matematika Fase E, Kurikulum Merdeka, SK Kepala BSKAP 046/H/KR/2025; dicek ke teks resmi pada 6 Desember 2026 (bagian Fase E saja). Elemen Analisis Data dan Peluang: jangkauan, kuartil dan jangkauan interkuartil, box plot, histogram, dot plot, diagram pencar, membandingkan dua himpunan data. Kuartil dihitung dengan median separuh data bawah dan atas (tanpa median bila banyak data ganjil). Belum dicek: Alur Tujuan Pembelajaran (ATP) dan buku teks kelas X; kesesuaian tiap soal dengan ATP; soal belum ditinjau guru."
+  },
+  {
+    "id": "merdeka-mathematics-10-trigonometri",
+    "track": "MERDEKA",
+    "subject": "mathematics",
+    "grade": 10,
+    "title": {
+      "id": "Trigonometri pada Segitiga Siku-siku",
+      "en": "Right-Triangle Trigonometry"
+    },
+    "syllabus": "Capaian Pembelajaran Matematika Fase E, Kurikulum Merdeka, SK Kepala BSKAP 046/H/KR/2025; dicek ke teks resmi pada 6 Desember 2026 (bagian Fase E saja). Elemen Geometri: perbandingan trigonometri (sinus, cosinus, tangen) dari sudut lancip. Soal teorema Pythagoras adalah bahan ulang dari Fase D. Belum dicek: Alur Tujuan Pembelajaran (ATP) dan buku teks kelas X; kesesuaian tiap soal dengan ATP; soal belum ditinjau guru."
+  },
+  {
+    "id": "igcse-mathematics-number",
+    "track": "IGCSE",
+    "subject": "mathematics",
+    "grade": null,
+    "title": {
+      "id": "Bilangan dan sistem bilangan",
+      "en": "Numbers and the number system"
+    },
+    "syllabus": "Pearson Edexcel International GCSE Mathematics A (4MA1). Specification read: Issue 2, November 2017 (full PDF opened and read on 6 December 2026). The chapter matches content area 1 (Numbers and the number system) of that specification. Every question was written to use content that is common to the Foundation and Higher tiers; the Foundation content statements were compared with the specification text. Not checked: Pearson mark schemes and past papers, so the real exam difficulty was not assessed. Content areas 3 (Sequences, functions and graphs) and 5 (Vectors and transformation geometry) have no chapter yet."
+  },
+  {
+    "id": "igcse-mathematics-equations-formulae",
+    "track": "IGCSE",
+    "subject": "mathematics",
+    "grade": null,
+    "title": {
+      "id": "Persamaan, rumus, dan identitas",
+      "en": "Equations, formulae and identities"
+    },
+    "syllabus": "Pearson Edexcel International GCSE Mathematics A (4MA1). Specification read: Issue 2, November 2017 (full PDF opened and read on 6 December 2026). The chapter matches content area 2 (Equations, formulae and identities) of that specification. Every question was written to use content that is common to the Foundation and Higher tiers; the Foundation content statements were compared with the specification text. Not checked: Pearson mark schemes and past papers, so the real exam difficulty was not assessed. Content areas 3 (Sequences, functions and graphs) and 5 (Vectors and transformation geometry) have no chapter yet."
+  },
+  {
+    "id": "igcse-mathematics-geometry-trigonometry",
+    "track": "IGCSE",
+    "subject": "mathematics",
+    "grade": null,
+    "title": {
+      "id": "Geometri dan trigonometri",
+      "en": "Geometry and trigonometry"
+    },
+    "syllabus": "Pearson Edexcel International GCSE Mathematics A (4MA1). Specification read: Issue 2, November 2017 (full PDF opened and read on 6 December 2026). The chapter matches content area 4 (Geometry and trigonometry) of that specification. Every question was written to use content that is common to the Foundation and Higher tiers; the Foundation content statements were compared with the specification text. Not checked: Pearson mark schemes and past papers, so the real exam difficulty was not assessed. Content areas 3 (Sequences, functions and graphs) and 5 (Vectors and transformation geometry) have no chapter yet."
+  },
+  {
+    "id": "igcse-mathematics-statistics-probability",
+    "track": "IGCSE",
+    "subject": "mathematics",
+    "grade": null,
+    "title": {
+      "id": "Statistika dan peluang",
+      "en": "Statistics and probability"
+    },
+    "syllabus": "Pearson Edexcel International GCSE Mathematics A (4MA1). Specification read: Issue 2, November 2017 (full PDF opened and read on 6 December 2026). The chapter matches content area 6 (Statistics and probability) of that specification. Every question was written to use content that is common to the Foundation and Higher tiers; the Foundation content statements were compared with the specification text. Not checked: Pearson mark schemes and past papers, so the real exam difficulty was not assessed. Content areas 3 (Sequences, functions and graphs) and 5 (Vectors and transformation geometry) have no chapter yet."
+  }
+]

@@ -32,7 +32,7 @@
 
     <string name="score_title">Add a score</string>
     <string name="score_kind">Type</string>
-    <string name="score_value_number">Score (0 to 100, for example 85,5)</string>
+    <string name="score_value_number">Score (0 to 100, for example 85.5)</string>
     <string name="score_value_grade">Grade</string>
     <string name="score_date">Date</string>
     <string name="score_period">Period: %1$s – %2$s</string>

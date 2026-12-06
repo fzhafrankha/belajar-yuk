@@ -35,9 +35,10 @@ fun forecastAt(
     val slope = if (sxx == 0.0) 0.0 else sxy / sxx
     val point = meanY + slope * x0
     val sse = scores.sumOf { val r = it.percent - (meanY + slope * (it.epochDay - meanX)); r * r }
-    val s = sqrt(sse / (if (sxx == 0.0) n - 1 else n - 2))
+    val df = if (sxx == 0.0) n - 1 else n - 2 // the mean alone, or mean and slope, were fitted
+    val s = sqrt(sse / df)
     val leverage = if (sxx == 0.0) 0.0 else x0 * x0 / sxx
-    val halfWidth = max(minHalfWidth, CoreConfig.FORECAST_SIGMAS * s * sqrt(1.0 + 1.0 / n + leverage))
+    val halfWidth = max(minHalfWidth, TQuantiles.twoSided95(df) * s * sqrt(1.0 + 1.0 / n + leverage))
 
     val trend = Forecast(clampPercent(point), clampPercent(point - halfWidth), clampPercent(point + halfWidth))
     if (mastery == null || mastery.chapters < CoreConfig.PRACTICE_MIN_CHAPTERS) return trend

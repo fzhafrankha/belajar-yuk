@@ -71,7 +71,6 @@ object CoreConfig {
     const val PRACTICE_MIN_CHAPTERS = 2 // chapters of practice before it counts
     const val FORECAST_MIN_HALF_WIDTH = 3.0 // percent, so a perfect line still shows a range
     const val GRADE_HALF_BAND = 5.0 // percent, half a grade band: the narrowest range on the grade tracks
-    const val FORECAST_SIGMAS = 2.0 // range half width in standard errors
 
     // School scores and practice. Proposals, not yet confirmed by the spec.
     const val MAX_COURSE_NAME = 60
@@ -83,4 +82,53 @@ object CoreConfig {
     const val SEMESTER_MONTHS = 6
     const val SCORE_DECIMALS = 2 // typed scores and targets keep this many decimals, the same as they are shown
     const val SCORE_LIMIT = 2000 // the oldest added are dropped past this, as with PRACTICE_LIMIT
+
+    // Practice question packs, downloaded from GitHub releases. Proposals, not yet confirmed by the spec.
+    const val PRACTICE_INDEX_URL = "https://github.com/fzhafrankha/belajar-yuk/releases/download/latihan-index/index.json"
+    const val PRACTICE_URL_PREFIX = "https://github.com/fzhafrankha/belajar-yuk/releases/download/"
+    // Where GitHub redirects release assets; confirmed 2026-12-06 with curl -sI on the ambience-v1 asset.
+    val PRACTICE_REDIRECT_HOSTS = setOf("release-assets.githubusercontent.com")
+    const val PRACTICE_INDEX_MAX_BYTES = 256 * 1024
+    const val PRACTICE_PACK_MAX_BYTES = 256 * 1024
+    const val PRACTICE_MAX_REDIRECTS = 3
+    const val PRACTICE_MIN_QUESTIONS = 5
+    const val PRACTICE_MAX_QUESTIONS = 60
+    const val PRACTICE_MIN_OPTIONS = 2
+    const val PRACTICE_MAX_OPTIONS = 6
+    const val PRACTICE_MAX_TEXT = 1500
+    const val PRACTICE_CONNECT_TIMEOUT_MS = 10_000
+    const val PRACTICE_READ_TIMEOUT_MS = 20_000
+
+    // Official Pearson past papers, shown as pictures inside the lock. Proposals, not yet confirmed by the spec.
+    // Fixes https, host, no port and no userinfo; every shipped link must also equal an entry of pearson.json.
+    const val PEARSON_URL_PREFIX = "https://qualifications.pearson.com/content/dam/pdf/"
+    const val PEARSON_PDF_MAX_BYTES = 8 * 1024 * 1024 // the 2024-2025 4MA1 papers are 0.6-1.3 MB
+    const val PEARSON_MAX_PAGES = 100 // a paper has about 24-32 pages
+    const val PEARSON_MAX_TITLE = 80
+    const val PEARSON_RENDER_MAX_WIDTH_PX = 1080 // a page bitmap is at most 1080 x 1620 x 4 bytes, about 7 MB
+    const val PEARSON_PAGE_MAX_ASPECT = 1.5 // height / width; taller pages are drawn squeezed rather than in a huge bitmap
+    const val PEARSON_PLACEHOLDER_ASPECT = 1.414 // A4, until the page is drawn
+    const val PEARSON_CACHED_PAGES = 4 // page bitmaps kept at once: those on screen and the next one
+}
+
+/** Two-sided 95% Student-t critical values (97.5th percentile) from the standard t table, for the forecast range. */
+object TQuantiles {
+    private const val LARGE_DF_VALUE = 1.96 // normal quantile, used past the last table entry
+    private val TWO_SIDED_95 = doubleArrayOf(
+        12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, // df 1..10
+        2.201, 2.179, 2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086, // df 11..20
+        2.080, 2.074, 2.069, 2.064, 2.060, 2.056, 2.052, 2.048, 2.045, 2.042, // df 21..30
+    )
+
+    private const val FIRST_TABLE_LAST_DF = 30
+
+    /** Coarser table for df 31..120 as (df, value); a df between entries takes the next entry up, never too narrow. */
+    private val COARSE_TWO_SIDED_95 = listOf(40 to 2.021, 60 to 2.000, 120 to 1.980)
+
+    /** Critical value for [df] degrees of freedom, which must be at least 1. */
+    fun twoSided95(df: Int): Double {
+        require(df >= 1) { "df must be at least 1, was $df" }
+        if (df <= FIRST_TABLE_LAST_DF) return TWO_SIDED_95[df - 1]
+        return COARSE_TWO_SIDED_95.firstOrNull { it.first >= df }?.second ?: LARGE_DF_VALUE
+    }
 }

@@ -1,6 +1,7 @@
 package app.belajaryuk.android.sound
 
 import android.content.Context
+import app.belajaryuk.android.data.typed
 import app.belajaryuk.core.Bilingual
 import org.json.JSONException
 import org.json.JSONObject
@@ -71,7 +72,3 @@ private fun itemProblems(item: Ambience): List<String> = buildList {
 // URI throws on text it cannot read, "https://" included.
 private fun isHttps(address: String): Boolean =
     address.startsWith("https://") && !runCatching { URI(address).host }.getOrNull().isNullOrEmpty()
-
-// Read with get and type-checked, as in Codec: getString and getInt coerce.
-private inline fun <reified T> typed(o: JSONObject, key: String): T =
-    o.get(key) as? T ?: throw JSONException("$key must be ${T::class.simpleName}")

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="practice_open">Practice</string>
+    <string name="practice_subject">Subject</string>
+    <string name="practice_chapters">Chapters</string>
+    <string name="practice_loading">Loading…</string>
+    <string name="practice_index_offline">Connect to the internet once to load the chapter list.</string>
+    <string name="practice_index_failed">The chapter list could not be loaded. Try again later.</string>
+    <string name="practice_index_stored">The newest chapter list could not be fetched; showing the saved one.</string>
+    <string name="practice_no_chapters">There are no practice chapters for this subject and grade yet.</string>
+    <string name="practice_chapter_offline">This chapter is not downloaded yet. Connect to the internet, then tap the chapter again.</string>
+    <string name="practice_chapter_failed">This chapter could not be loaded. Try again later.</string>
+    <string name="practice_back_to_chapters">Back to chapters</string>
+    <string name="practice_progress">Question %1$d of %2$d</string>
+    <string name="practice_not_reviewed">Not yet reviewed by a teacher</string>
+    <string name="practice_previous">Previous</string>
+    <string name="practice_next">Next</string>
+    <string name="practice_finish">Finish</string>
+    <string name="practice_unanswered_wrong">Unanswered questions count as wrong.</string>
+    <string name="practice_result">%1$s%% correct</string>
+    <string name="practice_all_correct">All answers are correct.</string>
+    <string name="practice_review">Review of wrong answers</string>
+    <string name="practice_your_answer">Your answer: %1$s</string>
+    <string name="practice_no_answer">Your answer: none</string>
+    <string name="practice_correct_answer">Correct answer: %1$s</string>
+</resources>

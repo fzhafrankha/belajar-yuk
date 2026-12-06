@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "chapter": "merdeka-mathematics-10-eksponen",
+  "language": "id",
+  "questions": [
+    {
+      "id": "q1",
+      "kind": "mcq",
+      "text": "Nilai dari 2⁵ × 2³ ÷ 2⁶ adalah",
+      "options": [
+        "8",
+        "4",
+        "2",
+        "16"
+      ],
+      "key": 1,
+      "explanation": "Pangkat dijumlahkan saat dikali dan dikurangkan saat dibagi: 2^(5+3−6) = 2² = 4.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q2",
+      "kind": "mcq",
+      "text": "Bentuk 3⁻² sama dengan",
+      "options": [
+        "−9",
+        "−1/9",
+        "1/6",
+        "1/9"
+      ],
+      "key": 3,
+      "explanation": "Pangkat negatif berarti kebalikan: 3⁻² = 1/3² = 1/9.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q3",
+      "kind": "mcq",
+      "text": "Nilai dari 27^(2/3) adalah",
+      "options": [
+        "9",
+        "3",
+        "18",
+        "729"
+      ],
+      "key": 0,
+      "explanation": "Pangkat pecahan 2/3 berarti akar pangkat tiga lalu dikuadratkan: 27^(2/3) = (∛27)² = 3² = 9.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q4",
+      "kind": "mcq",
+      "text": "Hasil dari √12 × √3 adalah",
+      "options": [
+        "8",
+        "12",
+        "6",
+        "36"
+      ],
+      "key": 2,
+      "explanation": "√12 × √3 = √(12 × 3) = √36 = 6.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q5",
+      "kind": "mcq",
+      "text": "Jika 4ˣ = 64, maka nilai x adalah",
+      "options": [
+        "4",
+        "3",
+        "6",
+        "16"
+      ],
+      "key": 1,
+      "explanation": "64 = 4³, jadi x = 3.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q6",
+      "kind": "mcq",
+      "text": "Jika 5ˣ⁺¹ = 125, maka nilai x adalah",
+      "options": [
+        "2",
+        "1",
+        "3",
+        "4"
+      ],
+      "key": 0,
+      "explanation": "125 = 5³, sehingga x + 1 = 3 dan x = 2.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q7",
+      "kind": "mcq",
+      "text": "Jika 4^(x+1) = 8^(x−1), maka nilai x adalah",
+      "options": [
+        "4",
+        "3",
+        "5",
+        "−1"
+      ],
+      "key": 2,
+      "explanation": "Samakan basis menjadi 2: 4^(x+1) = 2^(2x+2) dan 8^(x−1) = 2^(3x−3). Pangkatnya sama, jadi 2x + 2 = 3x − 3 dan x = 5.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q8",
+      "kind": "mcq",
+      "text": "Diketahui fungsi eksponensial f(x) = 3 · 2ˣ. Nilai f(5) − f(2) adalah",
+      "options": [
+        "24",
+        "90",
+        "18",
+        "84"
+      ],
+      "key": 3,
+      "explanation": "f(5) = 3 · 32 = 96 dan f(2) = 3 · 4 = 12, sehingga selisihnya 96 − 12 = 84.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q9",
+      "kind": "mcq",
+      "text": "Sebuah koloni bakteri berjumlah 500 sel dan jumlahnya menjadi dua kali lipat setiap 3 jam. Berapa sel bakteri setelah 12 jam?",
+      "options": [
+        "16.000",
+        "8.000",
+        "2.000",
+        "6.000"
+      ],
+      "key": 1,
+      "explanation": "Dalam 12 jam ada 12 ÷ 3 = 4 kali penggandaan, sehingga jumlahnya 500 × 2⁴ = 500 × 16 = 8.000.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q10",
+      "kind": "mcq",
+      "text": "Nilai dari (2⁻¹ + 4⁻¹)⁻¹ adalah",
+      "options": [
+        "3/4",
+        "3",
+        "1/6",
+        "4/3"
+      ],
+      "key": 3,
+      "explanation": "2⁻¹ + 4⁻¹ = 1/2 + 1/4 = 3/4. Kebalikannya adalah 4/3.",
+      "ditinjau_guru": false
+    }
+  ]
+}

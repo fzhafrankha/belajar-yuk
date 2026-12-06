@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,12 +18,19 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -38,7 +46,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.belajaryuk.android.R
 import app.belajaryuk.android.data.Store
+import app.belajaryuk.android.practice.loadPearson
+import app.belajaryuk.core.GradeScale
 import app.belajaryuk.core.Mastery
+import app.belajaryuk.core.PearsonLink
+import app.belajaryuk.core.Track
+import app.belajaryuk.core.pearsonLinksFor
+import app.belajaryuk.core.scorablePearsonLinks
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
@@ -76,13 +91,18 @@ internal fun hoursText(minutes: Int, locale: Locale): String =
 @Composable
 fun CourseScreen(courseId: String, onBack: () -> Unit, onEditCourse: () -> Unit, onAddScore: () -> Unit) {
     val context = LocalContext.current
-    val row = remember(courseId) {
-        val store = Store(context)
-        buildDashboard(
-            store.courses.filter { it.id == courseId }, store.scores, store.practice, store.history,
-            LocalDate.now(), ZoneId.systemDefault(),
-        ).rows.singleOrNull()
+    val rowFor = remember(courseId) {
+        memoizeLast<List<Any?>, CourseRow?> {
+            val store = Store(context)
+            buildDashboard(
+                store.courses.filter { it.id == courseId }, store.scores, store.practice, store.history,
+                LocalDate.now(), ZoneId.systemDefault(),
+            ).rows.singleOrNull()
+        }
     }
+    // Read here so a saved past-paper score redraws this screen, and with it the mastery line.
+    var pearsonSaves by remember { mutableIntStateOf(0) }
+    val row = rowFor(dashboardKey(Store(context), LocalDate.now(), ZoneId.systemDefault()) + pearsonSaves)
     BackHandler(onBack = onBack)
     if (row == null) {
         // Deleted since this screen was saved.
@@ -141,6 +161,10 @@ fun CourseScreen(courseId: String, onBack: () -> Unit, onEditCourse: () -> Unit,
             style = MaterialTheme.typography.titleMedium,
         )
         MasteryText(row.mastery)
+        val papers = remember(course.track, course.catalogId) {
+            course.catalogId?.let { scorablePearsonLinks(pearsonLinksFor(loadPearson(context), course.track, it)) }.orEmpty()
+        }
+        if (papers.isNotEmpty()) PearsonScoreRow(course.id, papers) { pearsonSaves++ }
 
         if (row.scores.isNotEmpty()) {
             Text(
@@ -173,6 +197,61 @@ fun CourseScreen(courseId: String, onBack: () -> Unit, onEditCourse: () -> Unit,
         OutlinedButton(onEditCourse, Modifier.fillMaxWidth()) { Text(stringResource(R.string.course_edit_title)) }
         OutlinedButton(onBack, Modifier.fillMaxWidth()) { Text(stringResource(R.string.course_back)) }
     }
+}
+
+/**
+ * A past-paper score, typed outside the session after the paper was done inside it: a percent (also on the Edexcel
+ * tracks), saved as a manual practice result of that paper.
+ */
+@Composable
+private fun PearsonScoreRow(courseId: String, papers: List<PearsonLink>, onSaved: () -> Unit) {
+    val context = LocalContext.current
+    val locale = LocalLocale.current.platformLocale
+    val language = stringResource(R.string.quiz_content_language)
+    var paperId by rememberSaveable { mutableStateOf(papers.first().id) }
+    var input by rememberSaveable { mutableStateOf("") }
+    var saved by rememberSaveable { mutableStateOf<String?>(null) }
+    val paper = papers.firstOrNull { it.id == paperId } ?: papers.first()
+    val valid = GradeScale.parsePercent(input) != null
+    Text(
+        stringResource(R.string.pearson_score_heading),
+        Modifier.padding(top = 8.dp).semantics { heading() },
+        style = MaterialTheme.typography.titleMedium,
+    )
+    Text(stringResource(R.string.pearson_score_hint), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (p in papers) {
+            val on = p.id == paper.id
+            FilterChip(
+                selected = on,
+                onClick = {
+                    paperId = p.id
+                    saved = null
+                },
+                label = { Text(p.title.pick(language)) },
+            )
+        }
+    }
+    val invalid = input.isNotBlank() && !valid
+    // Track.OTHER: the plain 0..100 number field, whatever this course's own scale.
+    ScaleField(stringResource(R.string.pearson_score_value), Track.OTHER, input, {
+        input = it
+        saved = null
+    }, invalid)
+    if (invalid) Text(stringResource(R.string.pearson_score_invalid), color = MaterialTheme.colorScheme.error)
+    FilledTonalButton(
+        {
+            pearsonScore(courseId, paper, input, Instant.now())?.let {
+                Store(context).addPractice(it)
+                saved = formatNumber(it.percent, locale)
+                input = ""
+                onSaved()
+            }
+        },
+        Modifier.fillMaxWidth(),
+        enabled = valid,
+    ) { Text(stringResource(R.string.pearson_score_save)) }
+    saved?.let { Text(stringResource(R.string.pearson_score_saved, it), color = MaterialTheme.colorScheme.onSurfaceVariant) }
 }
 
 @Composable

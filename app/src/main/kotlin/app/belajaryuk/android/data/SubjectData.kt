@@ -80,7 +80,3 @@ private fun subjectProblems(s: Subject): List<String> = buildList {
         if (text.isBlank() || text.length > CoreConfig.MAX_COURSE_NAME) add("name must be 1..${CoreConfig.MAX_COURSE_NAME} characters")
     }
 }
-
-// Read with get and type-checked, as in Codec: getString and getBoolean coerce.
-private inline fun <reified T> typed(o: JSONObject, key: String): T =
-    o.get(key) as? T ?: throw JSONException("$key must be ${T::class.simpleName}")

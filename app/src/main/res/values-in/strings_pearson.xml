@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pearson_title">Past paper Pearson</string>
+    <string name="pearson_open">Buka past paper</string>
+    <string name="pearson_source">Sumber: Pearson Edexcel (tautan resmi)</string>
+    <string name="pearson_list_note">Past paper diunduh hanya saat kamu mengetuknya, dan tidak disimpan setelah ditutup.</string>
+    <string name="pearson_loading">Mengunduh past paper…</string>
+    <string name="pearson_offline">Tidak bisa terhubung ke Pearson. Periksa koneksi, lalu coba lagi.</string>
+    <string name="pearson_failed">Past paper ini tidak bisa dibuka.</string>
+    <string name="pearson_retry">Coba lagi</string>
+    <string name="pearson_back_to_list">Kembali ke daftar past paper</string>
+    <string name="pearson_page_of">Halaman %1$d dari %2$d</string>
+    <string name="pearson_page_loading">Menyiapkan halaman…</string>
+    <string name="pearson_page_failed">Halaman ini tidak bisa ditampilkan.</string>
+    <string name="pearson_score_heading">Skor past paper Pearson</string>
+    <string name="pearson_score_hint">Setelah mencocokkan jawaban dengan skema penilaian di sesi, ketik persen benarmu di sini.</string>
+    <string name="pearson_score_value" formatted="false">Skor (%)</string>
+    <string name="pearson_score_invalid">Ketik angka 0 sampai 100.</string>
+    <string name="pearson_score_save">Simpan skor</string>
+    <string name="pearson_score_saved">Tersimpan: %1$s%%</string>
+</resources>

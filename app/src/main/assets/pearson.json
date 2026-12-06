@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "links": [
+    {
+      "id": "igcse-4ma1-1h-2024-06-que",
+      "track": "IGCSE",
+      "subject": "mathematics",
+      "kind": "que",
+      "title": {"id": "Paper 1H Juni 2024 – soal", "en": "Paper 1H June 2024 – question paper"},
+      "url": "https://qualifications.pearson.com/content/dam/pdf/International-GCSE/Mathematics-A/2016/Exam-materials/4ma1-1h-que-20240517.pdf"
+    },
+    {
+      "id": "igcse-4ma1-1h-2024-06-rms",
+      "track": "IGCSE",
+      "subject": "mathematics",
+      "kind": "rms",
+      "title": {"id": "Paper 1H Juni 2024 – skema penilaian", "en": "Paper 1H June 2024 – mark scheme"},
+      "url": "https://qualifications.pearson.com/content/dam/pdf/International-GCSE/Mathematics-A/2016/Exam-materials/4ma1-1h-rms-20240822.pdf"
+    },
+    {
+      "id": "igcse-4ma1-2h-2024-06-que",
+      "track": "IGCSE",
+      "subject": "mathematics",
+      "kind": "que",
+      "title": {"id": "Paper 2H Juni 2024 – soal", "en": "Paper 2H June 2024 – question paper"},
+      "url": "https://qualifications.pearson.com/content/dam/pdf/International-GCSE/Mathematics-A/2016/Exam-materials/4ma1-2h-que-20240604.pdf"
+    },
+    {
+      "id": "igcse-4ma1-2h-2024-06-rms",
+      "track": "IGCSE",
+      "subject": "mathematics",
+      "kind": "rms",
+      "title": {"id": "Paper 2H Juni 2024 – skema penilaian", "en": "Paper 2H June 2024 – mark scheme"},
+      "url": "https://qualifications.pearson.com/content/dam/pdf/International-GCSE/Mathematics-A/2016/Exam-materials/4ma1-2h-rms-20240822.pdf"
+    }
+  ]
+}
