@@ -9,7 +9,7 @@
     <string name="welcome_intro">Mengunci HP selama jam belajar, supaya kamu fokus pada yang memang ingin kamu pelajari.</string>
     <string name="welcome_start">Mulai</string>
 
-    <string name="home_title">Jadwal belajar</string>
+    <string name="home_title">Beranda</string>
     <string name="home_empty">Belum ada jadwal.</string>
     <string name="home_start_now">Mulai sekarang</string>
     <string name="home_settings">Pengaturan</string>
@@ -192,6 +192,8 @@
     <string name="dash_short_by">kurang %1$d</string>
     <string name="dash_on_track">di jalur</string>
     <string name="dash_may_fall_short">bisa kurang</string>
+    <string name="dash_below_target">di bawah target</string>
+    <string name="dash_no_scores">Belum ada nilai</string>
     <plurals name="dash_not_enough">
         <item quantity="other">baru %1$d nilai</item>
     </plurals>

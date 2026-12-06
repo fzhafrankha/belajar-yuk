@@ -28,7 +28,7 @@ import app.belajaryuk.android.R
 import app.belajaryuk.core.Forecast
 import app.belajaryuk.core.GradeScale
 import app.belajaryuk.core.Track
-import kotlin.math.roundToInt
+import java.util.Locale
 
 private const val LINE_HEIGHT_DP = 40
 private const val LINE_STROKE_DP = 2f
@@ -59,6 +59,9 @@ internal sealed interface TargetStatus {
     /** [by] is points for the 0-100 tracks, grades for IGCSE and A Level; never below 1. */
     data class Short(val by: Int) : TargetStatus
 
+    /** A real result under the target that rounds to it, so the exact value is shown. */
+    data object Below : TargetStatus
+
     /** Below the target by the number, but not by a whole shown grade, or the low end of the range is under it. */
     data object MayFall : TargetStatus
 }
@@ -75,17 +78,28 @@ internal fun targetStatus(row: CourseRow): TargetStatus? {
     return when (row.reaches) {
         null -> null
         true -> if (outlook is Outlook.Actual) TargetStatus.Reached else TargetStatus.OnTrack
-        false -> shortBy(row.course.track, target, value)?.let { TargetStatus.Short(it) } ?: TargetStatus.MayFall
+        false -> shortBy(row.course.track, target, value)?.let { TargetStatus.Short(it) }
+            ?: if (outlook is Outlook.Actual) TargetStatus.Below else TargetStatus.MayFall
     }
 }
 
-/** Points for the 0-100 tracks, whole grades for the others (by the shown labels); null when there is no real shortfall. */
+/** Points for the 0-100 tracks, whole grades for the others, both from the shown values; null when they do not differ. */
 private fun shortBy(track: Track, target: Double, value: Double): Int? {
     val labels = GradeScale.labels(track)
-    if (labels.isEmpty()) return (target - value).takeIf { it > 0 }?.roundToInt()?.coerceAtLeast(1)
-    val grades = labels.indexOf(scoreText(track, value)) - labels.indexOf(scoreText(track, target))
-    return grades.takeIf { it > 0 }
+    val shown = if (labels.isEmpty()) {
+        scoreText(track, target).toInt() - scoreText(track, value).toInt()
+    } else {
+        labels.indexOf(scoreText(track, value)) - labels.indexOf(scoreText(track, target))
+    }
+    return shown.takeIf { it > 0 }
 }
+
+/** A real result as shown: rounded, except under its target while the rounded number would equal the target. */
+internal fun actualText(track: Track, percent: Double, status: TargetStatus?, locale: Locale): String =
+    if (status == TargetStatus.Below) formatNumber(percent, locale) else scoreText(track, percent)
+
+/** No score at all: the card says so and draws no line. */
+internal fun hasNoScores(row: CourseRow): Boolean = row.outlook == Outlook.NotEnough && row.scores.isEmpty()
 
 internal fun tabular(style: TextStyle) = style.copy(fontFeatureSettings = "tnum")
 
@@ -136,9 +150,14 @@ fun SummaryCard(dashboard: Dashboard) {
 /** "Result: 83", "Estimate: 78 (72–84)" or how few scores there are; the same words on the card and the detail. */
 @Composable
 internal fun resultText(row: CourseRow): String = when (val outlook = row.outlook) {
-    is Outlook.Actual -> stringResource(R.string.dash_result, scoreText(row.course.track, outlook.percent))
+    is Outlook.Actual -> stringResource(
+        R.string.dash_result,
+        actualText(row.course.track, outlook.percent, targetStatus(row), LocalLocale.current.platformLocale),
+    )
     is Outlook.Estimate -> stringResource(R.string.dash_estimate, rangeText(row.course.track, outlook.forecast))
-    Outlook.NotEnough -> pluralStringResource(R.plurals.dash_not_enough, row.scores.size, row.scores.size)
+    Outlook.NotEnough ->
+        if (hasNoScores(row)) stringResource(R.string.dash_no_scores)
+        else pluralStringResource(R.plurals.dash_not_enough, row.scores.size, row.scores.size)
 }
 
 /** "target 80" and, when it can be judged, "reached", "on track", "short by 3" or "may fall short". */
@@ -150,16 +169,16 @@ internal fun targetParts(row: CourseRow, status: TargetStatus?): List<String> {
         TargetStatus.OnTrack -> stringResource(R.string.dash_on_track)
         is TargetStatus.Short -> stringResource(R.string.dash_short_by, status.by)
         TargetStatus.MayFall -> stringResource(R.string.dash_may_fall_short)
+        TargetStatus.Below -> stringResource(R.string.dash_below_target)
         null -> null
     }
     return listOfNotNull(target, statusText)
 }
 
-/** Green only for a real reached result. */
+/** Green only for a real reached result; indigo is for buttons and links, so the rest is muted text. */
 @Composable
 internal fun targetColor(status: TargetStatus?): Color = when (status) {
     TargetStatus.Reached -> doneGreen
-    TargetStatus.OnTrack -> MaterialTheme.colorScheme.primary
     else -> MaterialTheme.colorScheme.onSurfaceVariant
 }
 
@@ -179,7 +198,7 @@ fun CourseCard(row: CourseRow, onClick: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(row.course.name, style = MaterialTheme.typography.titleMedium)
-            ScoreLine(row)
+            if (row.scores.isNotEmpty()) ScoreLine(row)
             Text(result, style = tabular(MaterialTheme.typography.bodyMedium))
             if (targetLine.isNotEmpty()) {
                 Text(targetLine, color = targetColor(status), style = tabular(MaterialTheme.typography.bodyMedium))

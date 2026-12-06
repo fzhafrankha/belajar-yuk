@@ -15,8 +15,13 @@ data class Forecast(val point: Double, val low: Double, val high: Double)
 
 private fun clampPercent(value: Double) = min(100.0, max(0.0, value))
 
-/** Forecast for [targetDay] from a least squares line, or null with too few scores. */
-fun forecastAt(scores: List<ScorePoint>, targetDay: Long, mastery: Mastery? = null): Forecast? {
+/** Forecast for [targetDay] from a least squares line, or null with too few scores. [minHalfWidth] is the narrowest range shown. */
+fun forecastAt(
+    scores: List<ScorePoint>,
+    targetDay: Long,
+    mastery: Mastery? = null,
+    minHalfWidth: Double = CoreConfig.FORECAST_MIN_HALF_WIDTH,
+): Forecast? {
     val n = scores.size
     if (n < CoreConfig.FORECAST_MIN_SCORES) return null
 
@@ -32,7 +37,7 @@ fun forecastAt(scores: List<ScorePoint>, targetDay: Long, mastery: Mastery? = nu
     val sse = scores.sumOf { val r = it.percent - (meanY + slope * (it.epochDay - meanX)); r * r }
     val s = sqrt(sse / (if (sxx == 0.0) n - 1 else n - 2))
     val leverage = if (sxx == 0.0) 0.0 else x0 * x0 / sxx
-    val halfWidth = max(CoreConfig.FORECAST_MIN_HALF_WIDTH, CoreConfig.FORECAST_SIGMAS * s * sqrt(1.0 + 1.0 / n + leverage))
+    val halfWidth = max(minHalfWidth, CoreConfig.FORECAST_SIGMAS * s * sqrt(1.0 + 1.0 / n + leverage))
 
     val trend = Forecast(clampPercent(point), clampPercent(point - halfWidth), clampPercent(point + halfWidth))
     if (mastery == null || mastery.chapters < CoreConfig.PRACTICE_MIN_CHAPTERS) return trend

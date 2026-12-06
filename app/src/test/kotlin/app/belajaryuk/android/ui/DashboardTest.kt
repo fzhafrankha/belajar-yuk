@@ -6,6 +6,7 @@ import app.belajaryuk.android.data.PracticeResult
 import app.belajaryuk.android.data.PracticeSource
 import app.belajaryuk.android.data.SchoolScore
 import app.belajaryuk.android.data.ScoreKind
+import app.belajaryuk.core.CoreConfig
 import app.belajaryuk.core.Outcome
 import app.belajaryuk.core.Track
 import java.time.DayOfWeek
@@ -206,13 +207,31 @@ class DashboardTest {
         val courses = listOf(
             course("n", "None"),
             course("o", "Over", target = 60.0),
-            course("b", "beta", target = 80.0),
-            course("a", "Alpha", target = 80.0),
+            course("b", "Beta", target = 80.0),
+            course("a", "alpha", target = 80.0),
             course("z", "Zed", target = 90.0),
         )
         val sas = courses.map { score(70.0, start.plusDays(40), ScoreKind.SAS, it.id) }
-        // Gaps: Zed 20, Alpha and beta 10 (tie, by name ignoring case), Over -10, None has no target.
-        assertEquals(listOf("Zed", "Alpha", "beta", "Over", "None"), build(courses, sas).rows.map { it.course.name })
+        // Gaps: Zed 20, alpha and Beta 10 (tie, by name ignoring case: a case-sensitive sort would put Beta first), Over -10, None has no target.
+        assertEquals(listOf("Zed", "alpha", "Beta", "Over", "None"), build(courses, sas).rows.map { it.course.name })
+    }
+
+    @Test fun anEdexcelCourseSteadyOnItsTargetGradeReaches() {
+        val igcse = Course("c1", "Math", Track.IGCSE, null, start, end, null, 75.0)
+        val steady = listOf(10L, 20L, 30L).map { score(75.0, start.plusDays(it)) }
+        val dashboard = build(listOf(igcse), steady)
+        val row = dashboard.rows.single()
+        assertEquals(true, row.reaches)
+        assertEquals(1, dashboard.reaching)
+        // The range is at least half a grade band each way, so the shown grades differ.
+        val forecast = assertIs<Outlook.Estimate>(row.outlook).forecast
+        assertEquals(CoreConfig.GRADE_HALF_BAND, (forecast.high - forecast.low) / 2, 1e-9)
+        // A grade below the target still does not reach it.
+        val under = build(listOf(igcse.copy(target = 85.0)), steady).rows.single()
+        assertEquals(false, under.reaches)
+        // The 0-100 tracks keep the narrower minimum.
+        val merdeka = assertIs<Outlook.Estimate>(build(listOf(course()), steady).rows.single().outlook).forecast
+        assertEquals(CoreConfig.FORECAST_MIN_HALF_WIDTH, (merdeka.high - merdeka.low) / 2, 1e-9)
     }
 
     @Test fun blankSubjectsNeverMatch() {

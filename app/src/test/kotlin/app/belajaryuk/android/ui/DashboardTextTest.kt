@@ -1,9 +1,12 @@
 package app.belajaryuk.android.ui
 
 import app.belajaryuk.android.data.Course
+import app.belajaryuk.android.data.SchoolScore
+import app.belajaryuk.android.data.ScoreKind
 import app.belajaryuk.core.Forecast
 import app.belajaryuk.core.Track
 import java.time.LocalDate
+import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -34,7 +37,16 @@ class DashboardTextTest {
     fun rangeShowsPointAndBounds() {
         assertEquals("78 (72–84)", rangeText(Track.MERDEKA, Forecast(78.0, 72.0, 84.0)))
         assertEquals("7 (6–8)", rangeText(Track.IGCSE, Forecast(75.0, 65.0, 85.0)))
+        // Inside one grade the grade is shown once; a steady line on the minimum width spans two.
         assertEquals("7", rangeText(Track.IGCSE, Forecast(75.0, 72.0, 78.0)))
+        assertEquals("7 (7–8)", rangeText(Track.IGCSE, Forecast(75.0, 70.0, 80.0)))
+        assertEquals("B (B–A)", rangeText(Track.ALEVEL, Forecast(75.0, 70.0, 80.0)))
+    }
+
+    @Test
+    fun steadyTargetGradeShowsOnTrack() {
+        val steady = Outlook.Estimate(Forecast(75.0, 70.0, 80.0), 3)
+        assertEquals(TargetStatus.OnTrack, targetStatus(row(Track.IGCSE, 75.0, steady, true)))
     }
 
     @Test
@@ -47,8 +59,42 @@ class DashboardTextTest {
     @Test
     fun merdekaShortfallIsInPoints() {
         assertEquals(TargetStatus.Short(8), targetStatus(row(Track.MERDEKA, 80.0, estimate(72.4), false)))
-        assertEquals(TargetStatus.Short(1), targetStatus(row(Track.MERDEKA, 80.0, Outlook.Actual(79.8), false)))
         assertEquals(TargetStatus.MayFall, targetStatus(row(Track.MERDEKA, 80.0, estimate(82.0), false)))
+    }
+
+    @Test
+    fun shortfallComesFromTheShownRoundedNumbers() {
+        // Shown "79" next to target 80 is short by 1, not 2.
+        assertEquals(TargetStatus.Short(1), targetStatus(row(Track.MERDEKA, 80.0, Outlook.Actual(78.5), false)))
+        assertEquals(TargetStatus.Short(1), targetStatus(row(Track.MERDEKA, 80.0, estimate(78.5), false)))
+        assertEquals(TargetStatus.Short(2), targetStatus(row(Track.MERDEKA, 80.0, Outlook.Actual(78.4), false)))
+    }
+
+    @Test
+    fun equalShownNumbersBelowTheTargetNeverSayShort() {
+        // An estimate that rounds to the target may fall short.
+        assertEquals(TargetStatus.MayFall, targetStatus(row(Track.MERDEKA, 80.0, estimate(79.6), false)))
+        // A real result under the target shows its exact value next to "below target".
+        assertEquals(TargetStatus.Below, targetStatus(row(Track.MERDEKA, 80.0, Outlook.Actual(79.8), false)))
+        assertEquals(TargetStatus.Below, targetStatus(row(Track.OTHER, 80.0, Outlook.Actual(79.6), false)))
+    }
+
+    @Test
+    fun aRealResultBelowTheTargetShowsItsExactValue() {
+        val indonesian = Locale.forLanguageTag("id-ID")
+        assertEquals("79,8", actualText(Track.MERDEKA, 79.8, TargetStatus.Below, indonesian))
+        assertEquals("79.8", actualText(Track.MERDEKA, 79.8, TargetStatus.Below, Locale.US))
+        assertEquals("80", actualText(Track.MERDEKA, 79.8, null, Locale.US))
+        assertEquals("78", actualText(Track.MERDEKA, 78.4, TargetStatus.Short(2), Locale.US))
+        assertEquals("7", actualText(Track.IGCSE, 75.0, TargetStatus.Reached, Locale.US))
+    }
+
+    @Test
+    fun aSubjectWithoutScoresSaysSo() {
+        assertEquals(true, hasNoScores(row(Track.MERDEKA, 80.0, Outlook.NotEnough, null)))
+        val one = row(Track.MERDEKA, 80.0, Outlook.NotEnough, null)
+            .copy(scores = listOf(SchoolScore("s", "c", ScoreKind.UH, 70.0, LocalDate.of(2026, 2, 1))))
+        assertEquals(false, hasNoScores(one))
     }
 
     @Test

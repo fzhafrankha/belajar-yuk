@@ -1,5 +1,6 @@
 package app.belajaryuk.core
 
+import kotlin.math.sqrt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -27,6 +28,27 @@ class ForecastTest {
         assertEquals(90.0, forecast.point, tolerance)
         assertTrue(forecast.low <= forecast.point && forecast.point <= forecast.high)
         assertEquals(CoreConfig.FORECAST_MIN_HALF_WIDTH, (forecast.high - forecast.low) / 2, tolerance)
+    }
+
+    @Test
+    fun aWiderMinimumHalfWidthWidensAPerfectLine() {
+        val forecast = forecastAt(risingTo90, 30, minHalfWidth = CoreConfig.GRADE_HALF_BAND)!!
+
+        assertEquals(CoreConfig.GRADE_HALF_BAND, (forecast.high - forecast.low) / 2, tolerance)
+        assertEquals(CoreConfig.FORECAST_MIN_HALF_WIDTH, (forecastAt(risingTo90, 30)!!.high - forecastAt(risingTo90, 30)!!.low) / 2, tolerance)
+    }
+
+    @Test
+    fun rangeWidthFollowsThePredictionIntervalFormula() {
+        // Scores 60, 72, 78 on days 0, 10, 20: line 70 + 0.9 * (day - 10); residuals -1, 2, -1.
+        val forecast = forecastAt(line(0L to 60.0, 10L to 72.0, 20L to 78.0), 30)!!
+        val s = sqrt(6.0 / (3 - 2))
+        val sxx = 200.0
+        val expected = CoreConfig.FORECAST_SIGMAS * s * sqrt(1.0 + 1.0 / 3 + (30 - 10) * (30 - 10) / sxx)
+
+        assertEquals(88.0, forecast.point, tolerance)
+        assertEquals(expected, (forecast.high - forecast.low) / 2, tolerance)
+        assertEquals(8.944, expected, 0.001)
     }
 
     @Test

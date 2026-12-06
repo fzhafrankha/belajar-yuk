@@ -10,7 +10,7 @@
     <string name="welcome_intro">Locks your phone during study time, so you can focus on what you meant to learn.</string>
     <string name="welcome_start">Start</string>
 
-    <string name="home_title">Study schedules</string>
+    <string name="home_title">Home</string>
     <string name="home_empty">No schedules yet.</string>
     <string name="home_start_now">Start now</string>
     <string name="home_settings">Settings</string>
@@ -199,6 +199,8 @@
     <string name="dash_short_by">short by %1$d</string>
     <string name="dash_on_track">on track</string>
     <string name="dash_may_fall_short">may fall short</string>
+    <string name="dash_below_target">below target</string>
+    <string name="dash_no_scores">No scores yet</string>
     <plurals name="dash_not_enough">
         <item quantity="one">only %1$d score so far</item>
         <item quantity="other">only %1$d scores so far</item>

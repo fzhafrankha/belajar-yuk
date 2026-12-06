@@ -9,9 +9,12 @@ import app.belajaryuk.core.CoreConfig
 import app.belajaryuk.core.Track
 import java.time.Instant
 import java.time.LocalDate
+import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
 
 class CourseFormTest {
     private val start = LocalDate.of(2026, 7, 1)
@@ -97,11 +100,65 @@ class CourseFormTest {
         assertEquals(Checked.Valid(80.0), validateScore(Track.MERDEKA, "80", today, today, start, end))
     }
 
+    private val indonesian = Locale.forLanguageTag("id-ID")
+
     @Test
     fun scaleTextShowsAGradeOrACleanNumber() {
-        assertEquals("7", scaleText(Track.IGCSE, 75.0))
-        assertEquals("85", scaleText(Track.MERDEKA, 85.0))
-        assertEquals("85.5", scaleText(Track.OTHER, 85.5))
+        assertEquals("7", scaleText(Track.IGCSE, 75.0, Locale.US))
+        assertEquals("85", scaleText(Track.MERDEKA, 85.0, Locale.US))
+        assertEquals("85.5", scaleText(Track.OTHER, 85.5, Locale.US))
+    }
+
+    @Test
+    fun numbersUseTheLocaleSeparatorWithAtMostTwoDecimals() {
+        assertEquals("78,5", scaleText(Track.MERDEKA, 78.5, indonesian))
+        assertEquals("78.5", scaleText(Track.MERDEKA, 78.5, Locale.US))
+        assertEquals("85,26", formatNumber(85.256, indonesian))
+        assertEquals("0", formatNumber(0.0001, indonesian))
+        assertEquals("0", formatNumber(0.0001, Locale.US)) // never "1.0E-4"
+        assertEquals("100", formatNumber(100.0, Locale.US))
+        assertEquals("1234567.5", formatNumber(1_234_567.5, Locale.US))
+    }
+
+    @Test
+    fun aTypedScoreWithEitherSeparatorStillParses() {
+        // What the field shows in Indonesian is accepted back as typed.
+        val shown = scaleText(Track.MERDEKA, 78.5, indonesian)
+        assertEquals(Checked.Valid(78.5), validateScore(Track.MERDEKA, shown, start, start, start, end))
+        assertEquals(Checked.Valid(78.5), validateScore(Track.MERDEKA, "78.5", start, start, start, end))
+    }
+
+    @Test
+    fun savingTheSameScoreTwiceKeepsOne() {
+        val score = SchoolScore("s", "c", ScoreKind.UH, 80.0, start)
+        val other = SchoolScore("t", "c", ScoreKind.UH, 70.0, start)
+        assertEquals(listOf("t", "s"), withScore(withScore(listOf(other), score), score).map { it.id })
+        assertEquals(listOf("s"), withScore(withScore(emptyList(), score), score.copy(percent = 81.0)).map { it.id })
+        assertEquals(81.0, withScore(withScore(emptyList(), score), score.copy(percent = 81.0)).single().percent)
+    }
+
+    @Test
+    fun defaultPeriodIsTheCurrentSemester() {
+        val first = LocalDate.of(2026, 7, 1) to LocalDate.of(2026, 12, 31)
+        val second = LocalDate.of(2026, 1, 1) to LocalDate.of(2026, 6, 30)
+        assertEquals(first, defaultPeriod(LocalDate.of(2026, 7, 1)))
+        assertEquals(first, defaultPeriod(LocalDate.of(2026, 12, 6)))
+        assertEquals(first, defaultPeriod(LocalDate.of(2026, 12, 31)))
+        assertEquals(second, defaultPeriod(LocalDate.of(2026, 1, 1)))
+        assertEquals(second, defaultPeriod(LocalDate.of(2026, 3, 15)))
+        assertEquals(second, defaultPeriod(LocalDate.of(2026, 6, 30)))
+        assertEquals(LocalDate.of(2027, 1, 1) to LocalDate.of(2027, 6, 30), defaultPeriod(LocalDate.of(2027, 1, 1)))
+    }
+
+    @Test
+    fun theScoreDateCanBePickedOnlyOnceThePeriodHasStarted() {
+        val today = LocalDate.of(2026, 12, 6)
+        fun can(periodStart: LocalDate, periodEnd: LocalDate) = canPickDate(periodStart, minOf(today, periodEnd))
+        assertTrue(can(today, end))
+        assertTrue(can(today.minusDays(1), end))
+        assertTrue(can(LocalDate.of(2026, 7, 1), LocalDate.of(2026, 9, 30)))
+        assertFalse(can(today.plusDays(1), LocalDate.of(2027, 6, 30)))
+        assertTrue(canPickDate(null, null))
     }
 
     @Test
@@ -140,13 +197,7 @@ class CourseFormTest {
     }
 
     @Test
-    fun defaultPeriodRunsSixMonths() {
-        assertEquals(LocalDate.of(2027, 1, 15), defaultPeriodEnd(LocalDate.of(2026, 7, 15)))
-        assertEquals(LocalDate.of(2027, 2, 28), defaultPeriodEnd(LocalDate.of(2026, 8, 31)))
-    }
-
-    @Test
-    fun pickedSubjectsBecomeCoursesWithTheDefaultPeriod() {
+    fun pickedSubjectsBecomeCoursesInTheCurrentSemester() {
         val today = LocalDate.of(2026, 7, 15)
         var next = 0
         val existing = listOf(Course("old", "Fisika", Track.MERDEKA, null, start, end, null, null))
@@ -157,8 +208,8 @@ class CourseFormTest {
         assertEquals(listOf("id0", "id1"), made.map { it.id })
         val first = made.first()
         assertEquals(Track.IGCSE, first.track)
-        assertEquals(today, first.periodStart)
-        assertEquals(LocalDate.of(2027, 1, 15), first.periodEnd)
+        assertEquals(LocalDate.of(2026, 7, 1), first.periodStart)
+        assertEquals(LocalDate.of(2026, 12, 31), first.periodEnd)
         assertEquals(null, first.target)
     }
 

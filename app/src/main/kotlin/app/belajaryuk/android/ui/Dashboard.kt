@@ -5,12 +5,14 @@ import app.belajaryuk.android.data.HistoryEntry
 import app.belajaryuk.android.data.PracticeResult
 import app.belajaryuk.android.data.SchoolScore
 import app.belajaryuk.android.data.ScoreKind
+import app.belajaryuk.core.CoreConfig
 import app.belajaryuk.core.Forecast
+import app.belajaryuk.core.GradeScale
 import app.belajaryuk.core.Mastery
 import app.belajaryuk.core.ScorePoint
 import app.belajaryuk.core.forecastAt
 import app.belajaryuk.core.gainSinceStart
-import app.belajaryuk.core.reaches
+import app.belajaryuk.core.Track
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneId
@@ -78,7 +80,9 @@ private fun buildRow(
         ?.let { Mastery(it.average(), it.size) }
 
     val sas = scores.lastOrNull { it.kind == ScoreKind.SAS }
-    val forecast = forecastAt(points, (course.examDate ?: course.periodEnd).toEpochDay(), mastery)
+    // The grade tracks map to coarse bands, so their range is never narrower than half a band.
+    val minHalfWidth = if (GradeScale.labels(course.track).isEmpty()) CoreConfig.FORECAST_MIN_HALF_WIDTH else CoreConfig.GRADE_HALF_BAND
+    val forecast = forecastAt(points, (course.examDate ?: course.periodEnd).toEpochDay(), mastery, minHalfWidth)
     val outlook = when {
         sas != null -> Outlook.Actual(sas.percent)
         forecast != null -> Outlook.Estimate(forecast, scores.size)
@@ -93,8 +97,8 @@ private fun buildRow(
     }
     val reaches = when {
         target == null -> null
-        outlook is Outlook.Estimate -> outlook.forecast.reaches(target)
-        outlook is Outlook.Actual -> outlook.percent >= target
+        outlook is Outlook.Estimate -> meetsTarget(course.track, outlook.forecast.low, target)
+        outlook is Outlook.Actual -> meetsTarget(course.track, outlook.percent, target)
         else -> null
     }
     return CourseRow(
@@ -102,6 +106,13 @@ private fun buildRow(
         gap = if (target != null && value != null) target - value else null,
         reaches, weeklyMinutes(course, history, today, zone), mastery, scores,
     )
+}
+
+/** The 0-100 tracks compare the numbers; IGCSE and A Level compare the grades shown, so a score inside the target's band reaches it. */
+internal fun meetsTarget(track: Track, value: Double, target: Double): Boolean {
+    val labels = GradeScale.labels(track)
+    if (labels.isEmpty()) return value >= target
+    return labels.indexOf(GradeScale.toLabel(track, value)) <= labels.indexOf(GradeScale.toLabel(track, target))
 }
 
 private fun weeklyMinutes(course: Course, history: List<HistoryEntry>, today: LocalDate, zone: ZoneId): List<Int> {

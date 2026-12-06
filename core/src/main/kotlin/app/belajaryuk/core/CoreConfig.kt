@@ -70,11 +70,16 @@ object CoreConfig {
     const val PRACTICE_WEIGHT = 0.15 // share of practice mastery in a forecast
     const val PRACTICE_MIN_CHAPTERS = 2 // chapters of practice before it counts
     const val FORECAST_MIN_HALF_WIDTH = 3.0 // percent, so a perfect line still shows a range
+    const val GRADE_HALF_BAND = 5.0 // percent, half a grade band: the narrowest range on the grade tracks
     const val FORECAST_SIGMAS = 2.0 // range half width in standard errors
 
     // School scores and practice. Proposals, not yet confirmed by the spec.
     const val MAX_COURSE_NAME = 60
     const val PRACTICE_LIMIT = 2000
-    const val DEFAULT_PERIOD_MONTHS = 6 // a new subject's period runs from today this many months
+    // A new subject's period is the current semester: July-December, or January-June.
+    const val FIRST_SEMESTER_START_MONTH = 7
+    const val SECOND_SEMESTER_START_MONTH = 1
+    const val SEMESTER_START_DAY = 1
+    const val SEMESTER_MONTHS = 6
     const val SCORE_LIMIT = 2000 // the oldest added are dropped past this, as with PRACTICE_LIMIT
 }

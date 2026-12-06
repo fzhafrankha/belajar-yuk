@@ -7,7 +7,11 @@ import app.belajaryuk.android.data.SchoolScore
 import app.belajaryuk.core.CoreConfig
 import app.belajaryuk.core.GradeScale
 import app.belajaryuk.core.Track
+import java.math.RoundingMode
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
 import java.time.LocalDate
+import java.util.Locale
 
 /** What is wrong with a form; one at a time, the first found. */
 sealed interface FormError {
@@ -75,21 +79,39 @@ fun validateScore(
     return Checked.Valid(percent)
 }
 
-fun defaultPeriodEnd(start: LocalDate): LocalDate = start.plusMonths(CoreConfig.DEFAULT_PERIOD_MONTHS.toLong())
+/** The semester [today] is in, as first and last day: July-December or January-June. */
+fun defaultPeriod(today: LocalDate): Pair<LocalDate, LocalDate> {
+    val startMonth = if (today.monthValue >= CoreConfig.FIRST_SEMESTER_START_MONTH) {
+        CoreConfig.FIRST_SEMESTER_START_MONTH
+    } else {
+        CoreConfig.SECOND_SEMESTER_START_MONTH
+    }
+    val start = LocalDate.of(today.year, startMonth, CoreConfig.SEMESTER_START_DAY)
+    return start to start.plusMonths(CoreConfig.SEMESTER_MONTHS.toLong()).minusDays(1)
+}
+
+/** False when the earliest day is after the latest (a period that has not started), so a picker would be empty or inverted. */
+fun canPickDate(earliest: LocalDate?, latest: LocalDate?): Boolean =
+    earliest == null || latest == null || !earliest.isAfter(latest)
 
 /**
- * One course per name, with the default period. Blank, overlong and repeated names are left out,
+ * One course per name, with the current semester as its period. Blank, overlong and repeated names are left out,
  * and so are names [existing] already has: history hours are matched by name, so two would count twice.
  */
 fun pickedCourses(names: List<String>, track: Track, existing: List<Course>, today: LocalDate, newId: () -> String): List<Course> {
     val taken = existing.map { it.name.trim().lowercase() }.toMutableSet()
+    val (periodStart, periodEnd) = defaultPeriod(today)
     return names.map(String::trim)
         .filter { it.isNotEmpty() && it.length <= CoreConfig.MAX_COURSE_NAME && taken.add(it.lowercase()) }
-        .map { Course(newId(), it, track, null, today, defaultPeriodEnd(today), null, null) }
+        .map { Course(newId(), it, track, null, periodStart, periodEnd, null, null) }
 }
 
-/** [new] added at the end; past [CoreConfig.SCORE_LIMIT] the oldest added are dropped, as with practice results. */
-fun withScore(scores: List<SchoolScore>, new: SchoolScore): List<SchoolScore> = (scores + new).takeLast(CoreConfig.SCORE_LIMIT)
+/**
+ * [new] added at the end, replacing a score with the same id so saving twice adds one;
+ * past [CoreConfig.SCORE_LIMIT] the oldest added are dropped, as with practice results.
+ */
+fun withScore(scores: List<SchoolScore>, new: SchoolScore): List<SchoolScore> =
+    (scores.filterNot { it.id == new.id } + new).takeLast(CoreConfig.SCORE_LIMIT)
 
 /** Everything stored per course, so a delete cannot leave scores or practice behind. */
 data class Records(val courses: List<Course>, val scores: List<SchoolScore>, val practice: List<PracticeResult>) {
@@ -100,6 +122,12 @@ data class Records(val courses: List<Course>, val scores: List<SchoolScore>, val
     )
 }
 
-/** [percent] as the user types it in the track's scale: a grade for IGCSE and A Level, else a number without a trailing ".0". */
-fun scaleText(track: Track, percent: Double): String =
-    if (GradeScale.labels(track).isEmpty()) percent.toString().removeSuffix(".0") else GradeScale.toLabel(track, percent)
+/** [value] with the [locale]'s decimal separator, at most two decimals, no exponent and no trailing zeros. */
+fun formatNumber(value: Double, locale: Locale): String =
+    DecimalFormat(NUMBER_PATTERN, DecimalFormatSymbols(locale)).apply { roundingMode = RoundingMode.HALF_UP }.format(value)
+
+private const val NUMBER_PATTERN = "0.##"
+
+/** [percent] as the user types it in the track's scale: a grade for IGCSE and A Level, else a number without a trailing zero. */
+fun scaleText(track: Track, percent: Double, locale: Locale): String =
+    if (GradeScale.labels(track).isEmpty()) formatNumber(percent, locale) else GradeScale.toLabel(track, percent)

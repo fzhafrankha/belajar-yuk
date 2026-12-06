@@ -95,7 +95,8 @@ fun CourseScreen(courseId: String, onBack: () -> Unit, onEditCourse: () -> Unit,
     val result = resultText(row)
     val targetParts = targetParts(row, status)
     val chartHeading = stringResource(R.string.detail_chart_heading)
-    val latest = row.scores.lastOrNull()?.let { stringResource(R.string.detail_cd_latest, scaleText(track, it.percent)) }
+    val locale = LocalLocale.current.platformLocale
+    val latest = row.scores.lastOrNull()?.let { stringResource(R.string.detail_cd_latest, scaleText(track, it.percent, locale)) }
     val chartDescription = (listOfNotNull(chartHeading, latest, result) + targetParts).joinToString(", ")
 
     Column(
@@ -161,7 +162,7 @@ fun CourseScreen(courseId: String, onBack: () -> Unit, onEditCourse: () -> Unit,
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     Text(
-                        "${kindLabel(score.kind, track)} · ${scaleText(track, score.percent)} · ${context.formatDate(score.date)}",
+                        "${kindLabel(score.kind, track)} · ${scaleText(track, score.percent, locale)} · ${context.formatDate(score.date)}",
                         style = tabular(MaterialTheme.typography.bodyMedium),
                     )
                 }
