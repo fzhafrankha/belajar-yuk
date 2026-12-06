@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "chapter": "igcse-mathematics-geometry-trigonometry",
+  "language": "en",
+  "questions": [
+    {
+      "id": "q1",
+      "kind": "mcq",
+      "text": "What is the sum of the interior angles of a hexagon?",
+      "options": [
+        "540°",
+        "720°",
+        "1080°",
+        "360°"
+      ],
+      "key": 1,
+      "explanation": "Sum = (n − 2) × 180° = 4 × 180° = 720°.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q2",
+      "kind": "mcq",
+      "text": "A trapezium has parallel sides of length 7 cm and 13 cm. The distance between them is 6 cm. What is its area?",
+      "options": [
+        "60 cm²",
+        "120 cm²",
+        "91 cm²",
+        "78 cm²"
+      ],
+      "key": 0,
+      "explanation": "Area = ½ × (7 + 13) × 6 = 60 cm². Forgetting the ½ gives 120.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q3",
+      "kind": "mcq",
+      "text": "A right-angled triangle has a hypotenuse of 26 cm and one other side of 10 cm. How long is the third side?",
+      "options": [
+        "16 cm",
+        "27.9 cm",
+        "24 cm",
+        "36 cm"
+      ],
+      "key": 2,
+      "explanation": "Third side² = 26² − 10² = 676 − 100 = 576, so the side is 24 cm. (Adding the squares, 27.9, is for finding a hypotenuse.)",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q4",
+      "kind": "mcq",
+      "text": "A circle has radius 5 cm. What is its area, to 1 decimal place?",
+      "options": [
+        "31.4 cm²",
+        "157.1 cm²",
+        "15.7 cm²",
+        "78.5 cm²"
+      ],
+      "key": 3,
+      "explanation": "Area = πr² = π × 5² = 78.54... ≈ 78.5 cm². (31.4 is the circumference.)",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q5",
+      "kind": "mcq",
+      "text": "In a right-angled triangle the hypotenuse is 14 cm and one angle is 30°. The opposite side to the 30° angle is found using sin 30° = 0.5. How long is that side?",
+      "options": [
+        "28 cm",
+        "7 cm",
+        "12.1 cm",
+        "8.1 cm"
+      ],
+      "key": 1,
+      "explanation": "opposite = hypotenuse × sin 30° = 14 × 0.5 = 7 cm.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q6",
+      "kind": "mcq",
+      "text": "A cylinder has radius 3 cm and height 10 cm. What is its volume, to 1 decimal place?",
+      "options": [
+        "282.7 cm³",
+        "94.2 cm³",
+        "942.5 cm³",
+        "188.5 cm³"
+      ],
+      "key": 0,
+      "explanation": "Volume = πr²h = π × 3² × 10 = 90π ≈ 282.7 cm³. (188.5 is the curved surface area 2πrh.)",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q7",
+      "kind": "mcq",
+      "text": "The bearing of ship B from ship A is 070°. What is the bearing of A from B?",
+      "options": [
+        "110°",
+        "160°",
+        "290°",
+        "250°"
+      ],
+      "key": 3,
+      "explanation": "The back bearing differs by 180°: 070° + 180° = 250°.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q8",
+      "kind": "mcq",
+      "text": "Two similar solids have corresponding lengths in the ratio 2 : 3. The surface area of the smaller solid is 40 cm². What is the surface area of the larger solid?",
+      "options": [
+        "60 cm²",
+        "135 cm²",
+        "90 cm²",
+        "120 cm²"
+      ],
+      "key": 2,
+      "explanation": "Areas scale by the square of the length ratio: (3/2)² = 9/4, so 40 × 9/4 = 90 cm². (135 would be the volume factor applied.)",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q9",
+      "kind": "mcq",
+      "text": "O is the centre of a circle. A and B are points on the circle and angle AOB = 100°. The line through A is a tangent to the circle. What is the angle between this tangent and the chord AB?",
+      "options": [
+        "40°",
+        "50°",
+        "100°",
+        "80°"
+      ],
+      "key": 1,
+      "explanation": "Triangle OAB is isosceles, so angle OAB = (180° − 100°) ÷ 2 = 40°. The tangent meets the radius at 90°, so the tangent-chord angle is 90° − 40° = 50°.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q10",
+      "kind": "mcq",
+      "text": "In a triangle two sides are 7 cm and 8 cm and the angle between them is 60°. Use cos 60° = 0.5 to find the length of the third side, to 1 decimal place.",
+      "options": [
+        "10.6 cm",
+        "15 cm",
+        "7.5 cm",
+        "57 cm"
+      ],
+      "key": 2,
+      "explanation": "Cosine rule: c² = 7² + 8² − 2 × 7 × 8 × 0.5 = 113 − 56 = 57, so c = √57 ≈ 7.5 cm. (57 is c² before the square root.)",
+      "ditinjau_guru": false
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+[
+  {
+    "id": "igcse-mathematics-number",
+    "track": "IGCSE",
+    "subject": "mathematics",
+    "grade": null,
+    "title": {
+      "id": "Bilangan dan sistem bilangan",
+      "en": "Numbers and the number system"
+    },
+    "syllabus": "Pearson Edexcel International GCSE Mathematics A (4MA1). Chapter follows the 4MA1 content area headings (Numbers and the number system; Equations, formulae and identities; Sequences, functions and graphs; Geometry and trigonometry; Vectors and transformation geometry; Statistics and probability) as listed in search summaries of Pearson's specification and the Pearson qualification page. The specification PDF itself was not opened or checked, and tier (Foundation/Higher) boundaries were not verified."
+  },
+  {
+    "id": "igcse-mathematics-equations-formulae",
+    "track": "IGCSE",
+    "subject": "mathematics",
+    "grade": null,
+    "title": {
+      "id": "Persamaan, rumus, dan identitas",
+      "en": "Equations, formulae and identities"
+    },
+    "syllabus": "Pearson Edexcel International GCSE Mathematics A (4MA1). Chapter follows the 4MA1 content area headings (Numbers and the number system; Equations, formulae and identities; Sequences, functions and graphs; Geometry and trigonometry; Vectors and transformation geometry; Statistics and probability) as listed in search summaries of Pearson's specification and the Pearson qualification page. The specification PDF itself was not opened or checked, and tier (Foundation/Higher) boundaries were not verified."
+  },
+  {
+    "id": "igcse-mathematics-geometry-trigonometry",
+    "track": "IGCSE",
+    "subject": "mathematics",
+    "grade": null,
+    "title": {
+      "id": "Geometri dan trigonometri",
+      "en": "Geometry and trigonometry"
+    },
+    "syllabus": "Pearson Edexcel International GCSE Mathematics A (4MA1). Chapter follows the 4MA1 content area headings (Numbers and the number system; Equations, formulae and identities; Sequences, functions and graphs; Geometry and trigonometry; Vectors and transformation geometry; Statistics and probability) as listed in search summaries of Pearson's specification and the Pearson qualification page. The specification PDF itself was not opened or checked, and tier (Foundation/Higher) boundaries were not verified."
+  },
+  {
+    "id": "igcse-mathematics-statistics-probability",
+    "track": "IGCSE",
+    "subject": "mathematics",
+    "grade": null,
+    "title": {
+      "id": "Statistika dan peluang",
+      "en": "Statistics and probability"
+    },
+    "syllabus": "Pearson Edexcel International GCSE Mathematics A (4MA1). Chapter follows the 4MA1 content area headings (Numbers and the number system; Equations, formulae and identities; Sequences, functions and graphs; Geometry and trigonometry; Vectors and transformation geometry; Statistics and probability) as listed in search summaries of Pearson's specification and the Pearson qualification page. The specification PDF itself was not opened or checked, and tier (Foundation/Higher) boundaries were not verified."
+  }
+]

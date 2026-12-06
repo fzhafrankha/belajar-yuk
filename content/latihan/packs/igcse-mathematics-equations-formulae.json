@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "chapter": "igcse-mathematics-equations-formulae",
+  "language": "en",
+  "questions": [
+    {
+      "id": "q1",
+      "kind": "mcq",
+      "text": "Solve 3x − 7 = 11.",
+      "options": [
+        "6",
+        "4",
+        "18",
+        "−6"
+      ],
+      "key": 0,
+      "explanation": "Add 7 to both sides: 3x = 18. Divide by 3: x = 6.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q2",
+      "kind": "mcq",
+      "text": "3(x + 4) − 2(x − 1) can be written as x + k. What is k?",
+      "options": [
+        "10",
+        "12",
+        "14",
+        "−14"
+      ],
+      "key": 2,
+      "explanation": "Expand: 3x + 12 − 2x + 2 = x + 14. Note −2 × −1 = +2, so k = 14.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q3",
+      "kind": "mcq",
+      "text": "Which of these is the factorised form of x² − 6x + 8?",
+      "options": [
+        "(x + 2)(x + 4)",
+        "(x − 2)(x − 4)",
+        "(x − 1)(x − 8)",
+        "(x + 2)(x − 4)"
+      ],
+      "key": 1,
+      "explanation": "Find two numbers with product +8 and sum −6: they are −2 and −4, so x² − 6x + 8 = (x − 2)(x − 4). Expanding checks it.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q4",
+      "kind": "mcq",
+      "text": "Solve x² − 5x − 14 = 0. What is the positive solution?",
+      "options": [
+        "2",
+        "14",
+        "5",
+        "7"
+      ],
+      "key": 3,
+      "explanation": "Factorise: (x − 7)(x + 2) = 0, so x = 7 or x = −2. The positive solution is 7.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q5",
+      "kind": "mcq",
+      "text": "The simultaneous equations 2x + y = 11 and x − y = 1 have a solution (x, y). What is the value of x × y?",
+      "options": [
+        "7",
+        "12",
+        "9",
+        "16"
+      ],
+      "key": 1,
+      "explanation": "Add the equations: 3x = 12, so x = 4. Then y = x − 1 = 3. So x × y = 12. (7 is x + y.)",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q6",
+      "kind": "mcq",
+      "text": "What is the largest integer x that satisfies 5 − 2x > 11?",
+      "options": [
+        "−4",
+        "−3",
+        "3",
+        "4"
+      ],
+      "key": 0,
+      "explanation": "Subtract 5: −2x > 6. Dividing by −2 reverses the sign: x < −3. The largest integer below −3 is −4.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q7",
+      "kind": "mcq",
+      "text": "The formula s = ut + ½at² is used with u = 3, t = 4 and a = 2. Find s.",
+      "options": [
+        "44",
+        "20",
+        "28",
+        "16"
+      ],
+      "key": 2,
+      "explanation": "s = 3 × 4 + ½ × 2 × 4² = 12 + 16 = 28.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q8",
+      "kind": "mcq",
+      "text": "3 pens and 2 pencils cost £4.10. 1 pen and 2 pencils cost £2.50. How much does one pen cost?",
+      "options": [
+        "£1.60",
+        "£0.85",
+        "£0.65",
+        "£0.80"
+      ],
+      "key": 3,
+      "explanation": "Subtract the second equation from the first: 2 pens cost £4.10 − £2.50 = £1.60, so one pen costs £0.80.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q9",
+      "kind": "mcq",
+      "text": "The equation kx² + 6x + 3 = 0 has exactly one repeated solution. What is the value of k?",
+      "options": [
+        "9",
+        "3",
+        "12",
+        "6"
+      ],
+      "key": 1,
+      "explanation": "A repeated root needs b² − 4ac = 0: 36 − 4 × k × 3 = 0, so 36 = 12k and k = 3.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q10",
+      "kind": "mcq",
+      "text": "The quadratic equation 2x² + 5x − 3 = 0 has two solutions. What is their sum?",
+      "options": [
+        "5/2",
+        "−5/2",
+        "−7/2",
+        "7/2"
+      ],
+      "key": 1,
+      "explanation": "Factorise: (2x − 1)(x + 3) = 0, so x = 1/2 or x = −3. The sum is 1/2 + (−3) = −5/2.",
+      "ditinjau_guru": false
+    }
+  ]
+}
