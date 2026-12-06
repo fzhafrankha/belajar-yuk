@@ -22,16 +22,18 @@ private fun writeSynced(file: File, bytes: ByteArray) {
     }
 }
 
-private fun sha256Hex(bytes: ByteArray): String =
+internal fun sha256Hex(bytes: ByteArray): String =
     MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
 /**
  * Downloaded packs in [dir]. File names come only from `<chapter id>.<first 8 hex of sha256>.json`, and only after the
  * id and hash have been checked against their patterns, so hostile index text can never choose a path. Every read
  * checks size and SHA-256 again, so a damaged or swapped file reads as missing.
- * [writeTemp] is a test seam for a write that fails halfway.
+ * The internal constructor's [writeTemp] is a test seam for a write that fails halfway.
  */
-class PackStore(private val dir: File, private val writeTemp: (File, ByteArray) -> Unit = ::writeSynced) {
+class PackStore internal constructor(private val dir: File, private val writeTemp: (File, ByteArray) -> Unit) {
+    constructor(dir: File) : this(dir, ::writeSynced)
+
     fun readIndex(): ByteArray? {
         val file = File(dir, INDEX_FILE)
         if (!file.isFile || file.length() > CoreConfig.PRACTICE_INDEX_MAX_BYTES) return null
@@ -61,6 +63,7 @@ class PackStore(private val dir: File, private val writeTemp: (File, ByteArray) 
     @Throws(IOException::class)
     fun writePack(chapter: PracticeChapter, bytes: ByteArray): Boolean {
         val name = fileName(chapter) ?: return false
+        if (chapter.bytes !in 1..CoreConfig.PRACTICE_PACK_MAX_BYTES) return false
         if (bytes.size != chapter.bytes || sha256Hex(bytes) != chapter.sha256) return false
         replaceAtomically(File(dir, name), bytes)
         val old = Regex("${Regex.escape(chapter.id)}\\.${SHA_PART.pattern}\\.json")

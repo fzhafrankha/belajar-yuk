@@ -44,7 +44,7 @@ class UrlTransport : PackTransport {
                 }
             }
             return TransportResponse(code, null, body)
-        } catch (e: IOException) {
+        } catch (e: Exception) {
             conn.disconnect()
             throw e
         }

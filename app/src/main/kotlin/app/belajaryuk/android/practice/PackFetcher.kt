@@ -28,14 +28,18 @@ class PackFetcher(private val transport: PackTransport) {
      * has stopped listening, and nothing is kept.
      */
     fun fetch(url: String, maxBytes: Int, isFirstHopAllowed: (String) -> Boolean, cancelled: () -> Boolean): FetchResult {
+        require(maxBytes > 0) { "maxBytes must be positive" }
         if (!isFirstHopAllowed(url)) return FetchResult.Failed(FetchFailure.BLOCKED_HOST)
         var current = url
         var redirects = 0
         while (true) {
+            if (cancelled()) return FetchResult.Offline
             val response = try {
                 transport.get(current)
             } catch (_: IOException) {
                 return FetchResult.Offline
+            } catch (_: RuntimeException) {
+                return FetchResult.Failed(FetchFailure.HTTP_ERROR)
             }
             val body = response.body
             try {
@@ -71,6 +75,8 @@ class PackFetcher(private val transport: PackTransport) {
             }
         } catch (_: IOException) {
             return FetchResult.Offline
+        } catch (_: RuntimeException) {
+            return FetchResult.Failed(FetchFailure.HTTP_ERROR)
         }
         return FetchResult.Ok(out.toByteArray())
     }

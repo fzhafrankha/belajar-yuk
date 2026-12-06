@@ -1,6 +1,7 @@
 package app.belajaryuk.android.practice
 
 import app.belajaryuk.core.Bilingual
+import app.belajaryuk.core.CoreConfig
 import app.belajaryuk.core.PracticeChapter
 import app.belajaryuk.core.Track
 import java.io.File
@@ -179,5 +180,15 @@ class PackStoreTest {
         File(dir, "pack123.tmp").writeText("half")
         store.clearTemp()
         assertEquals(listOf("index.json", "math-ch1.${c.sha256.take(8)}.json"), names())
+    }
+
+    @Test
+    fun aChapterSizeOutsideTheLimitIsNotStored() {
+        val store = PackStore(dir)
+        val empty = ByteArray(0)
+        assertFalse(store.writePack(chapterFor(empty), empty))
+        val huge = ByteArray(CoreConfig.PRACTICE_PACK_MAX_BYTES + 1)
+        assertFalse(store.writePack(chapterFor(huge), huge))
+        assertEquals(emptyList(), names())
     }
 }

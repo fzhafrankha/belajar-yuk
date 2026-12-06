@@ -10,6 +10,7 @@ import java.net.UnknownHostException
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
@@ -192,9 +193,46 @@ class PackFetcherTest {
         val body = TrackedBody(ByteArray(10 * CHUNK))
         var polls = 0
         val r = fetch(FakeTransport(mapOf(PACK to ok(body))), cancelled = { polls++ >= 1 })
-        assertTrue(r !is FetchResult.Ok)
+        assertEquals(FetchResult.Offline, r)
         assertEquals(2, polls)
         assertTrue(body.available() >= 8 * CHUNK, "read only about one chunk")
         assertTrue(body.closed)
+    }
+
+    @Test
+    fun cancelledBeforeAnyHopMakesNoRequest() {
+        val t = FakeTransport(emptyMap())
+        assertEquals(FetchResult.Offline, fetch(t, cancelled = { true }))
+        assertTrue(t.requested.isEmpty())
+    }
+
+    @Test
+    fun cancelledBetweenHopsStopsBeforeTheNextRequest() {
+        val t = FakeTransport(mapOf(PACK to redirect(ASSET)))
+        assertEquals(FetchResult.Offline, fetch(t, cancelled = { t.requested.isNotEmpty() }))
+        assertEquals(listOf(PACK), t.requested)
+    }
+
+    @Test
+    fun aLimitOfZeroOrLessIsRefused() {
+        for (max in listOf(0, -1)) assertFailsWith<IllegalArgumentException> { fetch(FakeTransport(emptyMap()), max = max) }
+    }
+
+    @Test
+    fun aRuntimeErrorFromTheTransportIsAFailureNotACrash() {
+        val t = FakeTransport(mapOf(PACK to { throw IllegalStateException("bug") }))
+        assertEquals(FetchFailure.HTTP_ERROR, assertIs<FetchResult.Failed>(fetch(t)).reason)
+    }
+
+    @Test
+    fun aRuntimeErrorWhileReadingFailsAndClosesTheBody() {
+        var closed = false
+        val broken = object : InputStream() {
+            override fun read(): Int = throw IllegalStateException("bug")
+            override fun read(b: ByteArray, off: Int, len: Int): Int = throw IllegalStateException("bug")
+            override fun close() { closed = true }
+        }
+        assertEquals(FetchFailure.HTTP_ERROR, assertIs<FetchResult.Failed>(fetch(FakeTransport(mapOf(PACK to ok(broken))))).reason)
+        assertTrue(closed)
     }
 }
