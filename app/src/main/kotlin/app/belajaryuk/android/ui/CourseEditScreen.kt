@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
@@ -49,6 +50,7 @@ import app.belajaryuk.core.GradeScale
 import app.belajaryuk.core.Track
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.Locale
 import java.util.UUID
 
 private const val MAX_NUMBER_CHARS = 6
@@ -84,6 +86,7 @@ internal fun DateField(
     latest: LocalDate? = null,
 ) {
     val context = LocalContext.current
+    val appLocale = LocalConfiguration.current.locales[0]
     var picking by rememberSaveable { mutableStateOf(false) }
     val shown = date?.let(context::formatDate).orEmpty()
     Text(label, style = MaterialTheme.typography.titleMedium)
@@ -97,17 +100,25 @@ internal fun DateField(
         // Shown again after a rotation, and dismissed with the screen so no window leaks.
         DisposableEffect(Unit) {
             val start = date ?: LocalDate.now()
-            val dialog = DatePickerDialog(
-                context,
-                { _, year, month, day -> onDate(LocalDate.of(year, month + 1, day)) },
-                start.year,
-                start.monthValue - 1,
-                start.dayOfMonth,
-            )
-            earliest?.let { dialog.datePicker.minDate = it.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() }
-            latest?.let { dialog.datePicker.maxDate = it.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() - 1 }
-            dialog.setOnDismissListener { picking = false }
-            dialog.show()
+            // The dialog names months and weekdays from the JVM default locale, not from [context]: use the app's language while it is built and shown.
+            val phoneLocale = Locale.getDefault()
+            Locale.setDefault(appLocale)
+            val dialog = try {
+                DatePickerDialog(
+                    context,
+                    { _, year, month, day -> onDate(LocalDate.of(year, month + 1, day)) },
+                    start.year,
+                    start.monthValue - 1,
+                    start.dayOfMonth,
+                ).apply {
+                    earliest?.let { datePicker.minDate = it.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() }
+                    latest?.let { datePicker.maxDate = it.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() - 1 }
+                    setOnDismissListener { picking = false }
+                    show()
+                }
+            } finally {
+                Locale.setDefault(phoneLocale)
+            }
             onDispose {
                 dialog.setOnDismissListener(null)
                 dialog.dismiss()
