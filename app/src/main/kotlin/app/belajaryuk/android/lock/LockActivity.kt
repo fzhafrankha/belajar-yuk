@@ -52,6 +52,8 @@ import app.belajaryuk.android.R
 import app.belajaryuk.android.data.ActiveSession
 import app.belajaryuk.android.data.Store
 import app.belajaryuk.android.data.loadSubjects
+import app.belajaryuk.android.practice.loadPearson
+import app.belajaryuk.android.practice.pearsonPdfSource
 import app.belajaryuk.android.practice.practiceRepository
 import app.belajaryuk.android.session.SessionController
 import app.belajaryuk.android.system.AppEntry
@@ -271,6 +273,8 @@ private fun LockScreen(
         PracticeScreen(
             practiceList,
             remember { practiceRepository(context) },
+            remember { loadPearson(context) },
+            remember { pearsonPdfSource(context) },
             left,
             // The session may have ended since the screen was drawn: then nothing is saved.
             onSave = { result ->

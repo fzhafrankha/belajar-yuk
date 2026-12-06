@@ -11,7 +11,7 @@ private const val HTTP_OK = 200
 private const val USER_AGENT = "BelajarYuk"
 
 /** Never follows a redirect: [PackFetcher] checks every hop itself. [body] is null unless the status is 200. */
-class TransportResponse(val code: Int, val location: String?, val body: InputStream?)
+class TransportResponse(val code: Int, val location: String?, val body: InputStream?, val contentType: String? = null)
 
 interface PackTransport {
     @Throws(IOException::class)
@@ -43,7 +43,7 @@ class UrlTransport : PackTransport {
                     try { super.close() } finally { conn.disconnect() }
                 }
             }
-            return TransportResponse(code, null, body)
+            return TransportResponse(code, null, body, conn.contentType)
         } catch (e: Exception) {
             conn.disconnect()
             throw e

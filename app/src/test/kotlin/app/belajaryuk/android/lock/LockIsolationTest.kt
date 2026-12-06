@@ -65,12 +65,15 @@ class LockIsolationTest {
 
     @Test fun lockFilesReadNoScoresTargetsForecastOrEarlierPractice() {
         val names = sources.map { it.name }
-        assertTrue("PracticeScreen.kt" in names && "PracticeFlow.kt" in names && "LockActivity.kt" in names, names.toString())
+        for (name in practiceFiles + "LockActivity.kt") assertTrue(name in names, "$name missing from $names")
         for (file in sources) assertEquals(emptyList(), hits(code(file)), file.name)
     }
 
+    // The past-paper viewer shows pages as pictures: nothing in it can be tapped to go anywhere.
+    private val practiceFiles = listOf("PracticeScreen.kt", "PracticeFlow.kt", "PearsonScreen.kt", "PearsonFlow.kt")
+
     @Test fun practiceScreensShowPlainTextAndOpenNothing() {
-        for (name in listOf("PracticeScreen.kt", "PracticeFlow.kt")) {
+        for (name in practiceFiles) {
             // Imports included: importing a WebView is already a way out.
             val text = File(lockDir, name).readText()
             assertEquals(emptyList(), practiceHits(text), name)

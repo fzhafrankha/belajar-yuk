@@ -16,13 +16,19 @@ sealed interface FetchResult {
     class Failed(val reason: FetchFailure) : FetchResult
 }
 
-enum class FetchFailure { BLOCKED_HOST, TOO_LARGE, TOO_MANY_REDIRECTS, HTTP_ERROR }
+enum class FetchFailure { BLOCKED_HOST, TOO_LARGE, TOO_MANY_REDIRECTS, HTTP_ERROR, WRONG_TYPE }
 
 /**
  * Downloads one file, treating the server, every redirect and the body as hostile: each hop is checked before it is
  * requested, and the body is counted as it is read (a Content-Length is never trusted).
+ * [isRedirectAllowed] checks every hop after the first (`{ false }` refuses all redirects), and [isContentTypeAllowed]
+ * is asked before the body is read, so a refused type is never downloaded.
  */
-class PackFetcher(private val transport: PackTransport) {
+class PackFetcher(
+    private val transport: PackTransport,
+    private val isRedirectAllowed: (String) -> Boolean = ::isAllowedRedirect,
+    private val isContentTypeAllowed: (String?) -> Boolean = { true },
+) {
     /**
      * Runs on the caller's thread. A cancelled download returns [FetchResult.Offline]: the caller that cancelled it
      * has stopped listening, and nothing is kept.
@@ -44,11 +50,15 @@ class PackFetcher(private val transport: PackTransport) {
             val body = response.body
             try {
                 when (response.code) {
-                    HTTP_OK -> return if (body == null) FetchResult.Failed(FetchFailure.HTTP_ERROR) else readBody(body, maxBytes, cancelled)
+                    HTTP_OK -> return when {
+                        body == null -> FetchResult.Failed(FetchFailure.HTTP_ERROR)
+                        !isContentTypeAllowed(response.contentType) -> FetchResult.Failed(FetchFailure.WRONG_TYPE)
+                        else -> readBody(body, maxBytes, cancelled)
+                    }
                     in REDIRECT_CODES -> {
                         val next = response.location ?: return FetchResult.Failed(FetchFailure.HTTP_ERROR)
                         if (redirects >= CoreConfig.PRACTICE_MAX_REDIRECTS) return FetchResult.Failed(FetchFailure.TOO_MANY_REDIRECTS)
-                        if (!isAllowedRedirect(next)) return FetchResult.Failed(FetchFailure.BLOCKED_HOST)
+                        if (!isRedirectAllowed(next)) return FetchResult.Failed(FetchFailure.BLOCKED_HOST)
                         redirects++
                         current = next
                     }
