@@ -66,7 +66,7 @@ fun BrowserScreen(
     val webView = remember {
         // Process-wide: set again whenever a browser opens, so it always holds this session's lists.
         ServiceWorkerController.getInstance().setServiceWorkerClient(gate.serviceWorkerClient)
-        WebView(context).apply {
+        LockWebView(context).apply {
             // Hidden until the first page shows, so the dark lock and not a white page is seen; the gate shows it.
             alpha = 0f
             applyStudySettings()

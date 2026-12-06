@@ -2,7 +2,9 @@ package app.belajaryuk.android.lock
 
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
+import android.content.Context
 import android.net.Uri
+import android.view.ActionMode
 import android.webkit.CookieManager
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.ServiceWorkerClient
@@ -118,6 +120,15 @@ class WebGate(
         val uri = Uri.parse(unwrapGoogleRedirect(url))
         return uri.host?.takeIf { uri.scheme == "http" || uri.scheme == "https" } ?: uri.scheme ?: url
     }
+}
+
+/**
+ * A WebView that never starts a text-selection menu: its Web search and Share items start other apps,
+ * and the lock must not be left that way (B3-08). Every WebView the lock creates is one of these.
+ */
+class LockWebView(context: Context) : WebView(context) {
+    override fun startActionMode(callback: ActionMode.Callback?): ActionMode? = null
+    override fun startActionMode(callback: ActionMode.Callback?, type: Int): ActionMode? = null
 }
 
 /** JavaScript on; files, content, location, pop-up windows, third-party cookies and downloads off. */

@@ -95,7 +95,7 @@ fun PlayerScreen(play: YouTubeDecision, remaining: Duration, onClose: () -> Unit
     val chrome = remember { PlayerChrome(activity) }
     val webView = remember {
         if (!supported) return@remember null
-        WebView(context).apply {
+        LockWebView(context).apply {
             layoutParams = ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT)
             // The player page is black too, so nothing flashes white before it shows.
             setBackgroundColor(Color.BLACK)
@@ -262,7 +262,7 @@ private class PlayerChrome(private val activity: Activity) : WebChromeClient() {
     override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message): Boolean {
         val transport = resultMsg.obj as? WebView.WebViewTransport ?: return false
         popup?.destroy()
-        val window = WebView(view.context).apply {
+        val window = LockWebView(view.context).apply {
             settings.allowFileAccess = false
             settings.allowContentAccess = false
             webViewClient = PopupClient()

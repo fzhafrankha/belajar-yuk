@@ -79,4 +79,14 @@ class LockIsolationTest {
             assertEquals(emptyList(), practiceHits(text), name)
         }
     }
+
+    // B3-08: a selection menu on a page offers Web search and Share, which start other apps.
+    @Test fun everyWebViewTheLockCreatesIsOneThatStartsNoSelectionMenu() {
+        // Only LockWebView itself extends WebView; the screens build LockWebView.
+        val creators = sources.filter { Regex("""\bWebView\(""").containsMatchIn(code(it)) }.map { it.name }
+        assertEquals(listOf("WebGate.kt"), creators)
+        val gate = code(File(lockDir, "WebGate.kt"))
+        assertEquals(2, Regex("""override fun startActionMode\([^)]*\): ActionMode\? = null""").findAll(gate).count())
+        for (name in listOf("BrowserScreen.kt", "PlayerScreen.kt")) assertTrue("LockWebView(" in code(File(lockDir, name)), name)
+    }
 }
