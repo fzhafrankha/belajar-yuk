@@ -113,13 +113,22 @@ object CoreConfig {
 
 /** Two-sided 95% Student-t critical values (97.5th percentile) from the standard t table, for the forecast range. */
 object TQuantiles {
-    private const val LARGE_DF_VALUE = 1.96 // normal quantile, used past the table
+    private const val LARGE_DF_VALUE = 1.96 // normal quantile, used past the last table entry
     private val TWO_SIDED_95 = doubleArrayOf(
         12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, // df 1..10
         2.201, 2.179, 2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086, // df 11..20
         2.080, 2.074, 2.069, 2.064, 2.060, 2.056, 2.052, 2.048, 2.045, 2.042, // df 21..30
     )
 
-    /** Critical value for [df] degrees of freedom, at least 1. */
-    fun twoSided95(df: Int): Double = TWO_SIDED_95.getOrNull(df - 1) ?: LARGE_DF_VALUE
+    private const val FIRST_TABLE_LAST_DF = 30
+
+    /** Coarser table for df 31..120 as (df, value); a df between entries takes the next entry up, never too narrow. */
+    private val COARSE_TWO_SIDED_95 = listOf(40 to 2.021, 60 to 2.000, 120 to 1.980)
+
+    /** Critical value for [df] degrees of freedom, which must be at least 1. */
+    fun twoSided95(df: Int): Double {
+        require(df >= 1) { "df must be at least 1, was $df" }
+        if (df <= FIRST_TABLE_LAST_DF) return TWO_SIDED_95[df - 1]
+        return COARSE_TWO_SIDED_95.firstOrNull { it.first >= df }?.second ?: LARGE_DF_VALUE
+    }
 }

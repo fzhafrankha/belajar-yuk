@@ -3,6 +3,7 @@ package app.belajaryuk.core
 import kotlin.math.sqrt
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -60,8 +61,8 @@ class ForecastTest {
 
     @Test
     fun manyScoresApproachTheOldTwoSigmaBand() {
-        // 40 scores: 38 degrees of freedom, past the table, so the multiplier is the normal 1.96, within 3% of 2.
-        assertEquals(1.96, TQuantiles.twoSided95(40 - 2), 0.0)
+        // 40 scores: 38 degrees of freedom, taken from the df 40 entry, within 3% of 2.
+        assertEquals(2.021, TQuantiles.twoSided95(40 - 2), 0.0)
         assertTrue(kotlin.math.abs(TQuantiles.twoSided95(40 - 2) - 2.0) / 2.0 < 0.03)
         val scores = (0 until 40).map { ScorePoint(it.toLong(), 50.0 + 0.5 * it + if (it % 2 == 0) 2.0 else -2.0) }
         val forecast = forecastAt(scores, 20, minHalfWidth = 0.0)!!
@@ -71,16 +72,36 @@ class ForecastTest {
 
     @Test
     fun tableMatchesTheStandardTTable() {
-        val expected = mapOf(1 to 12.706, 2 to 4.303, 3 to 3.182, 5 to 2.571, 10 to 2.228, 30 to 2.042)
+        val firstTable = listOf(
+            12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228,
+            2.201, 2.179, 2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086,
+            2.080, 2.074, 2.069, 2.064, 2.060, 2.056, 2.052, 2.048, 2.045, 2.042,
+        )
 
-        for ((df, value) in expected) assertEquals(value, TQuantiles.twoSided95(df), 0.0, "df $df")
-        assertEquals(1.96, TQuantiles.twoSided95(31), 0.0)
+        firstTable.forEachIndexed { index, value -> assertEquals(value, TQuantiles.twoSided95(index + 1), 0.0, "df ${index + 1}") }
+    }
+
+    @Test
+    fun dfBetweenThirtyAndOneTwentyTakesTheNextTableEntryUp() {
+        assertEquals(2.021, TQuantiles.twoSided95(31), 0.0)
+        assertEquals(2.021, TQuantiles.twoSided95(40), 0.0)
+        assertEquals(2.000, TQuantiles.twoSided95(41), 0.0)
+        assertEquals(2.000, TQuantiles.twoSided95(60), 0.0)
+        assertEquals(1.980, TQuantiles.twoSided95(61), 0.0)
+        assertEquals(1.980, TQuantiles.twoSided95(120), 0.0)
+        assertEquals(1.96, TQuantiles.twoSided95(121), 0.0)
         assertEquals(1.96, TQuantiles.twoSided95(10_000), 0.0)
     }
 
     @Test
+    fun dfBelowOneIsRejected() {
+        assertFailsWith<IllegalArgumentException> { TQuantiles.twoSided95(0) }
+        assertFailsWith<IllegalArgumentException> { TQuantiles.twoSided95(-3) }
+    }
+
+    @Test
     fun multiplierNeverGrowsWithMoreDegreesOfFreedom() {
-        val values = (1..60).map { TQuantiles.twoSided95(it) }
+        val values = (1..130).map { TQuantiles.twoSided95(it) }
 
         assertTrue(values.zipWithNext().all { (a, b) -> a >= b }, values.toString())
         assertTrue(values.all { it >= 1.96 })
