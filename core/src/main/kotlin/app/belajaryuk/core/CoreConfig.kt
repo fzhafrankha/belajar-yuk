@@ -64,4 +64,11 @@ object CoreConfig {
     // Oldest WebView major version the YouTube player page is shown on.
     // shortcut: hanya 58 (gagal) dan 124 (jalan) yang diukur; turunkan bila versi di antaranya terbukti jalan
     const val MIN_WEBVIEW_MAJOR = 124
+
+    // Score forecast. Proposals, not yet measured on real scores.
+    const val FORECAST_MIN_SCORES = 3
+    const val PRACTICE_WEIGHT = 0.15 // share of practice mastery in a forecast
+    const val PRACTICE_MIN_CHAPTERS = 2 // chapters of practice before it counts
+    const val FORECAST_MIN_HALF_WIDTH = 3.0 // percent, so a perfect line still shows a range
+    const val FORECAST_SIGMAS = 2.0 // range half width in standard errors
 }
