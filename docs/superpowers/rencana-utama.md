@@ -4,7 +4,7 @@ Per 2026-12-06. Status bagian di berkas ini diperbarui manual.
 
 ## Posisi sekarang
 
-Tahap 1 bagian 1 sampai 5 sudah selesai dan digabung ke `main`. Isi kuisnya masih draf yang menunggu bacaan pemilik. Bagian 5 (suara) diverifikasi di emulator saja. Tahap 2 sub-proyek 1 (nilai, target, dashboard, perkiraan SAS) selesai di cabang `tahap2-bagian1` dan belum digabung; sub-proyek 2 (latihan soal) masih terbuka.
+Tahap 1 bagian 1 sampai 5 sudah selesai dan digabung ke `main`. Isi kuisnya masih draf yang menunggu bacaan pemilik. Bagian 5 (suara) diverifikasi di emulator saja. Tahap 2 sub-proyek 1 (nilai, target, dashboard, perkiraan SAS) sudah digabung lewat PR #8. Sub-proyek 2 (latihan soal) dibangun di cabang `tahap2-bagian2` (belum digabung): kode, alat konten, 8 bab soal asli (Matematika Merdeka kelas 10 dan IGCSE Mathematics) dan spike PDF Pearson sudah ada; paket belum terbit ke rilis GitHub dan uji emulator menunggu itu; tugas Pearson ditunda menunggu jawaban pemilik. Rencana: [latihan soal](plans/2026-12-06-belajar-yuk-tahap2-bagian2-latihan-soal.md).
 
 Belajar Yuk! adalah app yang mengunci HP selama sesi belajar, pada jadwal dan durasi yang ditentukan pengguna. App ini juga membantu memilih teknik belajar dan menyediakan suara untuk konsentrasi. Sasarannya pengguna umum di seluruh dunia, dalam bahasa Indonesia dan Inggris.
 
