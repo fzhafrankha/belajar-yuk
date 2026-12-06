@@ -35,6 +35,7 @@ import java.time.format.DateTimeFormatter
  */
 object Codec {
     private val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
+    private val SCHOOL_GRADES = 10..12
 
     fun encodeSchedules(list: List<Schedule>): String = array(list) { s ->
         val time = s.state.time
@@ -212,7 +213,10 @@ object Codec {
             .put("target", c.target)
     }.toString()
 
-    /** A broken entry, one with a bad name or period, or an unknown track is skipped. */
+    /**
+     * A broken entry, one with a bad name or period, an unknown track, or a repeated id is skipped.
+     * A bad optional field (exam date, grade, target) becomes null on its own.
+     */
     fun decodeCourses(json: String?): List<Course> = list(json) { o ->
         val name = string(o, "name")
         val periodStart = date(o, "periodStart")
@@ -221,13 +225,13 @@ object Codec {
             id = string(o, "id"),
             name = name,
             track = Track.valueOf(string(o, "track")),
-            grade = (o.opt("grade") as? Number)?.toInt(),
+            grade = (o.opt("grade") as? Number)?.toLong()?.toInt()?.takeIf { it in SCHOOL_GRADES },
             periodStart = periodStart,
             periodEnd = periodEnd,
-            examDate = (o.opt("examDate") as? String)?.let(LocalDate::parse),
-            target = (o.opt("target") as? Number)?.toDouble()?.takeIf { it.isFinite() },
+            examDate = (o.opt("examDate") as? String)?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
+            target = (o.opt("target") as? Number)?.toDouble()?.takeIf { it.isFinite() && it in 0.0..100.0 },
         ).takeIf { name.isNotBlank() && name.length <= CoreConfig.MAX_COURSE_NAME && !periodEnd.isBefore(periodStart) }
-    }
+    }.distinctBy { it.id }
 
     fun encodeScores(list: List<SchoolScore>): String = array(list) { s ->
         JSONObject()
@@ -238,7 +242,7 @@ object Codec {
             .put("date", s.date.toString())
     }.toString()
 
-    /** A broken entry, an unknown kind, or a percent outside 0..100 is skipped. */
+    /** A broken entry, an unknown kind, a percent outside 0..100, or a repeated id is skipped. */
     fun decodeScores(json: String?): List<SchoolScore> = list(json) { o ->
         SchoolScore(
             id = string(o, "id"),
@@ -247,7 +251,7 @@ object Codec {
             percent = percent(o),
             date = date(o, "date"),
         )
-    }
+    }.distinctBy { it.id }
 
     fun encodePractice(list: List<PracticeResult>): String = array(list) { r ->
         JSONObject()

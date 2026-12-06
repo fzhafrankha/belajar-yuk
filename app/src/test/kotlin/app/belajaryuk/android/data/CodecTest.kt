@@ -389,12 +389,14 @@ class CodecTest {
     private fun course(id: String, name: String = "Matematika", periodEnd: LocalDate = end) =
         Course(id, name, Track.MERDEKA, 10, start, periodEnd, LocalDate.of(2026, 12, 10), 85.5)
 
-    private fun rawCourse(name: Any? = "Fisika", track: String = "IGCSE", periodEnd: String = "2026-12-15"): JSONObject =
-        JSONObject().put("id", "x").put("track", track).put("periodStart", "2026-07-01").put("periodEnd", periodEnd)
+    private var nextId = 0
+
+    private fun rawCourse(name: Any? = "Fisika", track: String = "IGCSE", periodEnd: String = "2026-12-15", id: String = "c${nextId++}"): JSONObject =
+        JSONObject().put("id", id).put("track", track).put("periodStart", "2026-07-01").put("periodEnd", periodEnd)
             .also { if (name != null) it.put("name", name) }
 
-    private fun rawScore(percent: Any, kind: String = "UH"): JSONObject =
-        JSONObject().put("id", "x").put("courseId", "c").put("kind", kind).put("percent", percent).put("date", "2026-09-01")
+    private fun rawScore(percent: Any, kind: String = "UH", id: String = "s${nextId++}"): JSONObject =
+        JSONObject().put("id", id).put("courseId", "c").put("kind", kind).put("percent", percent).put("date", "2026-09-01")
 
     private fun rawPractice(percent: Any, source: String = "APP"): JSONObject =
         JSONObject().put("courseId", "c").put("chapter", "Bab 1").put("percent", percent).put("at", 1_000).put("source", source)
@@ -459,7 +461,7 @@ class CodecTest {
         assertEquals(listOf(100.0, 0.0), Codec.decodeScores(scores).map { it.percent })
         assertEquals(listOf(55.0), Codec.decodePractice(practice).map { it.percent })
         // org.json cannot put NaN, so it comes in as text; however the parser takes it, nothing is kept.
-        val nan = """[{"id":"x","courseId":"c","kind":"UH","percent":NaN,"date":"2026-09-01"}]"""
+        val nan = """[{"id":"n","courseId":"c","kind":"UH","percent":NaN,"date":"2026-09-01"}]"""
         assertEquals(emptyList(), Codec.decodeScores(nan))
     }
 
@@ -481,5 +483,41 @@ class CodecTest {
             assertEquals(emptyList(), Codec.decodeScores(json))
             assertEquals(emptyList(), Codec.decodePractice(json))
         }
+    }
+
+    @Test
+    fun courseTargetOutsideRangeBecomesNull() {
+        fun target(value: Any) = Codec.decodeCourses(JSONArray().put(rawCourse().put("target", value)).toString()).single().target
+
+        assertNull(target(150))
+        assertNull(target(-5))
+        assertEquals(0.0, target(0))
+        assertEquals(100.0, target(100))
+    }
+
+    @Test
+    fun badOptionalExamDateKeepsTheCourse() {
+        val course = Codec.decodeCourses(JSONArray().put(rawCourse().put("examDate", "bukan tanggal")).toString()).single()
+
+        assertNull(course.examDate)
+    }
+
+    @Test
+    fun gradeIsKeptOnlyFor10To12() {
+        fun grade(value: Any) = Codec.decodeCourses(JSONArray().put(rawCourse().put("grade", value)).toString()).single().grade
+
+        assertEquals(listOf(10, 11, 12), listOf(10, 11, 12).map { grade(it) })
+        assertNull(grade(9))
+        assertNull(grade(13))
+        assertNull(grade(1_000_000_000_000L))
+    }
+
+    @Test
+    fun duplicateIdsKeepTheFirst() {
+        val courses = JSONArray().put(rawCourse("Satu", id = "same")).put(rawCourse("Dua", id = "same")).toString()
+        val scores = JSONArray().put(rawScore(10, id = "same")).put(rawScore(20, id = "same")).toString()
+
+        assertEquals(listOf("Satu"), Codec.decodeCourses(courses).map { it.name })
+        assertEquals(listOf(10.0), Codec.decodeScores(scores).map { it.percent })
     }
 }
