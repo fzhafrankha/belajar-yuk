@@ -1,0 +1,39 @@
+[
+  {
+    "id": "q1",
+    "expr": "90-58"
+  },
+  {
+    "id": "q2",
+    "expr": "15"
+  },
+  {
+    "id": "q3",
+    "expr": "13-6"
+  },
+  {
+    "id": "q4",
+    "expr": "75-25"
+  },
+  {
+    "id": "q5",
+    "expr": null,
+    "note": "Options are statements, not numbers; the key follows from the smaller interquartile range."
+  },
+  {
+    "id": "q6",
+    "expr": "(2+3)/2"
+  },
+  {
+    "id": "q8",
+    "expr": "4+9"
+  },
+  {
+    "id": "q9",
+    "expr": "43"
+  },
+  {
+    "id": "q10",
+    "expr": "(85-55)-(78-60)"
+  }
+]

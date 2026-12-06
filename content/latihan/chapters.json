@@ -1,14 +1,14 @@
 [
   {
-    "id": "merdeka-mathematics-10-eksponen-logaritma",
+    "id": "merdeka-mathematics-10-eksponen",
     "track": "MERDEKA",
     "subject": "mathematics",
     "grade": 10,
     "title": {
-      "id": "Eksponen dan Logaritma",
-      "en": "Exponents and Logarithms"
+      "id": "Eksponen",
+      "en": "Exponents"
     },
-    "syllabus": "Capaian Pembelajaran Matematika Fase E, Kurikulum Merdeka (Kemendikdasmen); disusun dari struktur CP Fase E; belum dicek ke dokumen resmi (situs resmi tidak terjangkau, hanya ringkasan hasil pencarian web)"
+    "syllabus": "Capaian Pembelajaran Matematika Fase E, Kurikulum Merdeka, SK Kepala BSKAP 046/H/KR/2025; dicek ke teks resmi pada 6 Desember 2026 (bagian Fase E saja). Elemen Bilangan (sifat-sifat bilangan berpangkat, termasuk pangkat pecahan) dan Aljabar dan Fungsi (persamaan eksponensial berbasis sama dan fungsi eksponensial). Soal bentuk akar adalah bahan ulang dari Fase D. Logaritma tidak termasuk dalam bab ini karena tidak tercantum di CP Fase E. Belum dicek: Alur Tujuan Pembelajaran (ATP) dan buku teks kelas X; kesesuaian tiap soal dengan ATP; soal belum ditinjau guru."
   },
   {
     "id": "merdeka-mathematics-10-fungsi-kuadrat",
@@ -19,18 +19,18 @@
       "id": "Fungsi dan Persamaan Kuadrat",
       "en": "Quadratic Functions and Equations"
     },
-    "syllabus": "Capaian Pembelajaran Matematika Fase E, Kurikulum Merdeka (Kemendikdasmen); disusun dari struktur CP Fase E; belum dicek ke dokumen resmi (situs resmi tidak terjangkau, hanya ringkasan hasil pencarian web)"
+    "syllabus": "Capaian Pembelajaran Matematika Fase E, Kurikulum Merdeka, SK Kepala BSKAP 046/H/KR/2025; dicek ke teks resmi pada 6 Desember 2026 (bagian Fase E saja). Elemen Aljabar dan Fungsi: persamaan dan fungsi kuadrat (termasuk akar imajiner). Belum dicek: Alur Tujuan Pembelajaran (ATP) dan buku teks kelas X; kesesuaian tiap soal dengan ATP; soal belum ditinjau guru."
   },
   {
-    "id": "merdeka-mathematics-10-barisan-deret",
+    "id": "merdeka-mathematics-10-statistika",
     "track": "MERDEKA",
     "subject": "mathematics",
     "grade": 10,
     "title": {
-      "id": "Barisan dan Deret",
-      "en": "Sequences and Series"
+      "id": "Statistika: Kuartil dan Diagram",
+      "en": "Statistics: Quartiles and Charts"
     },
-    "syllabus": "Capaian Pembelajaran Matematika Fase E, Kurikulum Merdeka (Kemendikdasmen); disusun dari struktur CP Fase E; belum dicek ke dokumen resmi (situs resmi tidak terjangkau, hanya ringkasan hasil pencarian web)"
+    "syllabus": "Capaian Pembelajaran Matematika Fase E, Kurikulum Merdeka, SK Kepala BSKAP 046/H/KR/2025; dicek ke teks resmi pada 6 Desember 2026 (bagian Fase E saja). Elemen Analisis Data dan Peluang: jangkauan, kuartil dan jangkauan interkuartil, box plot, histogram, dot plot, diagram pencar, membandingkan dua himpunan data. Kuartil dihitung dengan median separuh data bawah dan atas (tanpa median bila banyak data ganjil). Belum dicek: Alur Tujuan Pembelajaran (ATP) dan buku teks kelas X; kesesuaian tiap soal dengan ATP; soal belum ditinjau guru."
   },
   {
     "id": "merdeka-mathematics-10-trigonometri",
@@ -41,7 +41,7 @@
       "id": "Trigonometri pada Segitiga Siku-siku",
       "en": "Right-Triangle Trigonometry"
     },
-    "syllabus": "Capaian Pembelajaran Matematika Fase E, Kurikulum Merdeka (Kemendikdasmen); disusun dari struktur CP Fase E; belum dicek ke dokumen resmi (situs resmi tidak terjangkau, hanya ringkasan hasil pencarian web)"
+    "syllabus": "Capaian Pembelajaran Matematika Fase E, Kurikulum Merdeka, SK Kepala BSKAP 046/H/KR/2025; dicek ke teks resmi pada 6 Desember 2026 (bagian Fase E saja). Elemen Geometri: perbandingan trigonometri (sinus, cosinus, tangen) dari sudut lancip. Soal teorema Pythagoras adalah bahan ulang dari Fase D. Belum dicek: Alur Tujuan Pembelajaran (ATP) dan buku teks kelas X; kesesuaian tiap soal dengan ATP; soal belum ditinjau guru."
   },
   {
     "id": "igcse-mathematics-number",

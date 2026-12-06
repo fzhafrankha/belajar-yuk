@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "chapter": "merdeka-mathematics-10-statistika",
+  "language": "id",
+  "questions": [
+    {
+      "id": "q1",
+      "kind": "mcq",
+      "text": "Nilai ulangan sembilan siswa adalah 62, 75, 58, 90, 71, 84, 66, 79, dan 88. Jangkauan (range) data tersebut adalah",
+      "options": [
+        "75",
+        "28",
+        "32",
+        "148"
+      ],
+      "key": 2,
+      "explanation": "Jangkauan = nilai terbesar − nilai terkecil = 90 − 58 = 32.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q2",
+      "kind": "mcq",
+      "text": "Tinggi sebelas tanaman (cm) yang sudah diurutkan: 12, 14, 15, 18, 20, 21, 23, 26, 28, 31, 35. Kuartil bawah (Q1) data tersebut (median tidak ikut dihitung saat mencari Q1) adalah",
+      "options": [
+        "14",
+        "15",
+        "16,5",
+        "18"
+      ],
+      "key": 1,
+      "explanation": "Median adalah data ke-6, yaitu 21. Q1 adalah median dari lima data di bawah median (12, 14, 15, 18, 20), yaitu 15.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q3",
+      "kind": "mcq",
+      "text": "Data yang sudah diurutkan: 4, 6, 7, 9, 12, 13, 17. Jangkauan interkuartil data tersebut (median tidak ikut dihitung saat mencari Q1 dan Q3) adalah",
+      "options": [
+        "13",
+        "9",
+        "6",
+        "7"
+      ],
+      "key": 3,
+      "explanation": "Median adalah 9. Q1 = median dari 4, 6, 7 = 6 dan Q3 = median dari 12, 13, 17 = 13. Jangkauan interkuartil = Q3 − Q1 = 13 − 6 = 7.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q4",
+      "kind": "mcq",
+      "text": "Sebuah box plot nilai tes menunjukkan nilai minimum 40, Q1 = 55, median = 65, Q3 = 80, dan maksimum 95. Sekitar berapa persen data yang berada di antara 55 dan 80?",
+      "options": [
+        "50%",
+        "25%",
+        "75%",
+        "100%"
+      ],
+      "key": 0,
+      "explanation": "Seperempat data berada di bawah Q1 dan seperempat lagi di atas Q3. Jadi data di antara Q1 dan Q3 adalah 75% − 25% = 50%.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q5",
+      "kind": "mcq",
+      "text": "Dua kelas mengerjakan tes yang sama. Kelas A: median 72 dan jangkauan interkuartil 10. Kelas B: median 72 dan jangkauan interkuartil 24. Pernyataan yang paling tepat adalah",
+      "options": [
+        "Kelas B lebih unggul karena jangkauan interkuartilnya lebih besar",
+        "Sebaran nilai kedua kelas sama karena mediannya sama",
+        "Nilai kelas A lebih seragam (kurang menyebar) daripada kelas B",
+        "Nilai tertinggi kelas A pasti lebih besar daripada kelas B"
+      ],
+      "key": 2,
+      "explanation": "Jangkauan interkuartil mengukur sebaran separuh data bagian tengah. Karena nilainya lebih kecil pada kelas A, nilai kelas A lebih mengumpul di sekitar median.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q6",
+      "kind": "mcq",
+      "text": "Banyak buku yang dibaca 10 siswa dalam sebulan ditampilkan pada dot plot: 1 buku (2 titik), 2 buku (3 titik), 3 buku (4 titik), 4 buku (1 titik). Median data tersebut adalah",
+      "options": [
+        "2",
+        "2,5",
+        "3",
+        "2,4"
+      ],
+      "key": 1,
+      "explanation": "Data terurut: 1, 1, 2, 2, 2, 3, 3, 3, 3, 4. Dengan 10 data, median adalah rata-rata data ke-5 dan ke-6: (2 + 3) ÷ 2 = 2,5.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q7",
+      "kind": "mcq",
+      "text": "Pada diagram pencar, titik-titik cenderung naik dari kiri bawah ke kanan atas. Sumbu-x menunjukkan lama belajar dan sumbu-y menunjukkan nilai tes. Hubungan kedua variabel paling tepat dinyatakan sebagai",
+      "options": [
+        "Hubungan positif: makin lama belajar, nilai cenderung makin tinggi",
+        "Hubungan negatif: makin lama belajar, nilai cenderung makin rendah",
+        "Tidak ada hubungan sama sekali antara lama belajar dan nilai",
+        "Belajar lebih lama pasti membuat setiap siswa mendapat nilai tertinggi"
+      ],
+      "key": 0,
+      "explanation": "Titik yang naik menandakan hubungan positif. Diagram pencar hanya menunjukkan kecenderungan, bukan kepastian untuk setiap siswa.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q8",
+      "kind": "mcq",
+      "text": "Histogram tinggi badan 30 siswa: 150–154 cm ada 4 siswa, 155–159 cm ada 9 siswa, 160–164 cm ada 12 siswa, dan 165–169 cm ada 5 siswa. Banyak siswa yang tingginya kurang dari 160 cm adalah",
+      "options": [
+        "12",
+        "21",
+        "17",
+        "13"
+      ],
+      "key": 3,
+      "explanation": "Kelas yang tingginya kurang dari 160 cm adalah 150–154 dan 155–159, sehingga 4 + 9 = 13 siswa.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q9",
+      "kind": "mcq",
+      "text": "Banyak pengunjung toko selama 15 hari, sudah diurutkan: 21, 24, 25, 28, 30, 31, 33, 35, 36, 38, 41, 43, 47, 50, 58. Kuartil atas (Q3) data tersebut (median tidak ikut dihitung saat mencari Q3) adalah",
+      "options": [
+        "41",
+        "43",
+        "47",
+        "35"
+      ],
+      "key": 1,
+      "explanation": "Median adalah data ke-8, yaitu 35. Q3 adalah median dari tujuh data di atas median (36, 38, 41, 43, 47, 50, 58), yaitu data ke-4 dari kelompok itu: 43.",
+      "ditinjau_guru": false
+    },
+    {
+      "id": "q10",
+      "kind": "mcq",
+      "text": "Kelas X memiliki Q1 = 60 dan Q3 = 78. Kelas Y memiliki Q1 = 55 dan Q3 = 85. Berapa selisih jangkauan interkuartil kelas Y dan kelas X?",
+      "options": [
+        "18",
+        "30",
+        "12",
+        "6"
+      ],
+      "key": 2,
+      "explanation": "Jangkauan interkuartil kelas Y = 85 − 55 = 30 dan kelas X = 78 − 60 = 18. Selisihnya 30 − 18 = 12.",
+      "ditinjau_guru": false
+    }
+  ]
+}

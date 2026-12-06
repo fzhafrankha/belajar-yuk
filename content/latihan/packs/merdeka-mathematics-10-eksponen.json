@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "chapter": "merdeka-mathematics-10-eksponen-logaritma",
+  "chapter": "merdeka-mathematics-10-eksponen",
   "language": "id",
   "questions": [
     {
@@ -34,15 +34,15 @@
     {
       "id": "q3",
       "kind": "mcq",
-      "text": "Nilai dari log₂ 32 adalah",
+      "text": "Nilai dari 27^(2/3) adalah",
       "options": [
-        "5",
-        "16",
-        "6",
-        "4"
+        "9",
+        "3",
+        "18",
+        "729"
       ],
       "key": 0,
-      "explanation": "Karena 2⁵ = 32, maka log₂ 32 = 5.",
+      "explanation": "Pangkat pecahan 2/3 berarti akar pangkat tiga lalu dikuadratkan: 27^(2/3) = (∛27)² = 3² = 9.",
       "ditinjau_guru": false
     },
     {
@@ -90,29 +90,29 @@
     {
       "id": "q7",
       "kind": "mcq",
-      "text": "Nilai dari log 4 + log 25 (basis 10) adalah",
+      "text": "Jika 4^(x+1) = 8^(x−1), maka nilai x adalah",
       "options": [
-        "20",
-        "29",
-        "100",
-        "2"
+        "4",
+        "3",
+        "5",
+        "−1"
       ],
-      "key": 3,
-      "explanation": "log 4 + log 25 = log (4 × 25) = log 100 = 2.",
+      "key": 2,
+      "explanation": "Samakan basis menjadi 2: 4^(x+1) = 2^(2x+2) dan 8^(x−1) = 2^(3x−3). Pangkatnya sama, jadi 2x + 2 = 3x − 3 dan x = 5.",
       "ditinjau_guru": false
     },
     {
       "id": "q8",
       "kind": "mcq",
-      "text": "Nilai dari log₂ 48 − log₂ 3 adalah",
+      "text": "Diketahui fungsi eksponensial f(x) = 3 · 2ˣ. Nilai f(5) − f(2) adalah",
       "options": [
-        "16",
-        "45",
-        "4",
-        "8"
+        "24",
+        "90",
+        "18",
+        "84"
       ],
-      "key": 2,
-      "explanation": "log₂ 48 − log₂ 3 = log₂ (48 ÷ 3) = log₂ 16 = 4.",
+      "key": 3,
+      "explanation": "f(5) = 3 · 32 = 96 dan f(2) = 3 · 4 = 12, sehingga selisihnya 96 − 12 = 84.",
       "ditinjau_guru": false
     },
     {
