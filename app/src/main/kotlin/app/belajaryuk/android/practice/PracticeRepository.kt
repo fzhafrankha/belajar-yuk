@@ -1,5 +1,6 @@
 package app.belajaryuk.android.practice
 
+import android.content.Context
 import app.belajaryuk.core.CoreConfig
 import app.belajaryuk.core.PracticeChapter
 import app.belajaryuk.core.PracticeIndex
@@ -12,8 +13,19 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.io.IOException
 import kotlin.coroutines.coroutineContext
+
+private const val PACK_DIR = "latihan"
+private var shared: PracticeRepository? = null
+
+/** One per process, as its lock is what serializes store access. Temp files left by a killed download go once, here. */
+@Synchronized
+fun practiceRepository(context: Context): PracticeRepository = shared ?: PackStore(File(context.applicationContext.filesDir, PACK_DIR))
+    .also { it.clearTemp() }
+    .let { PracticeRepository(PackFetcher(UrlTransport()), it) }
+    .also { shared = it }
 
 sealed interface IndexResult {
     /** Downloaded now and checked. */

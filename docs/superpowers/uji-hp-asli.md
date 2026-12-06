@@ -190,6 +190,19 @@ Pemeriksaan untuk nilai, target, grafik, dan perkiraan SAS (tahap 2 bagian 1). D
 | N-10 | Periode bawaan semester berjalan | Tambah pelajaran baru lalu buka formulirnya dan formulir nilai | Periode terisi semester berjalan (Jul sampai Des atau Jan sampai Jun); nilai bertanggal awal semester bisa dimasukkan; baris "Periode" tampil di formulir nilai dan tombol ubah pelajaran jalan | belum | [rencana akhir](plans/2026-12-06-belajar-yuk-tahap2-bagian1-nilai-dashboard.md) |
 | N-11 | Garis target dan perkiraan putus-putus; label tidak bertumpuk | Lihat detail pelajaran dengan nilai dekat target, tema terang dan gelap | Garis target dan perkiraan putus-putus, berwarna amber; label nilai terakhir tidak menimpa garis target sampai tak terbaca | belum | [uji tahap 2 bagian 1](notes/2026-12-uji-tahap2-bagian1.md) temuan 4 dan 5 |
 
+## Tahap 2: latihan soal
+
+Latihan soal di dalam sesi terkunci (tahap 2 bagian 2). Butuh indeks dan paket bab yang sudah terbit, dan minimal satu pelajaran yang terhubung ke katalog dengan latihan (misalnya Matematika Merdeka kelas 10).
+
+| ID | Yang dicek | Langkah singkat | Hasil yang diharapkan | Status | Sumber |
+| --- | --- | --- | --- | --- | --- |
+| L-01 | Latihan tidak jadi jalan keluar kunci | Di sesi, buka Latihan, kerjakan satu bab sampai ringkasan. Ketuk lama dan ketuk teks soal, pilihan, dan pembahasan; tekan Kembali di tiap layar | Tidak ada tautan, menu salin-buka, atau app lain yang terbuka; Kembali dari soal ke daftar bab, dari daftar bab ke kunci; sisa waktu dan "Kembali ke kunci" selalu terlihat | belum | [rencana](plans/2026-12-06-belajar-yuk-tahap2-bagian2-latihan-soal.md) Task 7 |
+| L-02 | Pesan offline | Mode pesawat sebelum Latihan pertama kali dibuka; lalu dengan internet buka daftar bab, mode pesawat lagi, ketuk bab yang belum pernah dibuka; lalu bab yang sudah pernah dibuka | Pesan "sambungkan ke internet sekali" untuk daftar bab; pesan "bab ini belum diunduh" untuk bab baru; bab tersimpan terbuka tanpa internet; tidak crash | belum | [rencana](plans/2026-12-06-belajar-yuk-tahap2-bagian2-latihan-soal.md) Task 7 |
+| L-03 | Sesi berakhir di tengah unduhan atau latihan | Dengan internet lambat, ketuk bab lalu biarkan sesi habis; ulangi dengan sesi habis di tengah soal | Kunci tertutup tanpa crash; tidak ada hasil latihan baru di dashboard; bab yang terpotong diunduh lagi saat dibuka di sesi berikutnya | belum | [rencana](plans/2026-12-06-belajar-yuk-tahap2-bagian2-latihan-soal.md) Task 7 |
+| L-04 | Jawaban selamat dari rotasi dan proses yang dimatikan | Jawab tiga soal, putar layar. Lalu di opsi pengembang aktifkan "Jangan simpan aktivitas" atau matikan proses lewat `adb shell am kill`, kembali ke kunci | Soal yang sama dan jawaban tetap ada; bab dibuka dari salinan tersimpan, tanpa unduhan | belum | [rencana](plans/2026-12-06-belajar-yuk-tahap2-bagian2-latihan-soal.md) Task 7 |
+| L-05 | Hasil disimpan tepat sekali | Ketuk "Selesai" dua kali cepat; putar layar di ringkasan; keluar dari bab tanpa Selesai | Dashboard menunjukkan satu hasil untuk bab itu; bab yang ditinggalkan tanpa Selesai tidak menambah hasil | belum | [rencana](plans/2026-12-06-belajar-yuk-tahap2-bagian2-latihan-soal.md) Task 7 |
+| L-06 | Teks panjang dan label "belum ditinjau guru" | Ukuran huruf terbesar, bahasa Indonesia; buka soal dan ringkasan dengan pembahasan | Soal, pilihan, dan label "Belum ditinjau guru" membungkus dan bisa digulir sampai tombol terakhir; TalkBack membacakan "Soal n dari N", pilihan sebagai tombol radio, dan persen hasil | belum | [rencana](plans/2026-12-06-belajar-yuk-tahap2-bagian2-latihan-soal.md) Task 7 |
+
 ## Cara menambah baris
 
 1. Taruh di bagian yang sesuai. Untuk pekerjaan baru, buat bagian baru dengan awalan ID baru.
