@@ -39,8 +39,15 @@ import app.belajaryuk.android.data.Store
 import app.belajaryuk.android.session.ScheduleChange
 import app.belajaryuk.android.session.SessionController
 import app.belajaryuk.android.system.permissionStatus
+import java.time.LocalDate
+import java.time.ZoneId
 
-private data class HomeState(val schedules: List<Schedule>, val frozen: Set<String>, val permitted: Boolean)
+private data class HomeState(
+    val schedules: List<Schedule>,
+    val frozen: Set<String>,
+    val permitted: Boolean,
+    val dashboard: Dashboard,
+)
 
 @Composable
 fun HomeScreen(
@@ -51,13 +58,19 @@ fun HomeScreen(
     onSettings: () -> Unit,
     onQuiz: () -> Unit,
     onSound: () -> Unit,
+    onCourse: (String) -> Unit,
+    onNewCourse: () -> Unit,
 ) {
     val context = LocalContext.current
-    fun read() = HomeState(
-        Store(context).schedules,
-        SessionController(context).frozenSchedules().toSet(),
-        permissionStatus(context).requiredGranted,
-    )
+    fun read(): HomeState {
+        val store = Store(context)
+        return HomeState(
+            store.schedules,
+            SessionController(context).frozenSchedules().toSet(),
+            permissionStatus(context).requiredGranted,
+            buildDashboard(store.courses, store.scores, store.practice, store.history, LocalDate.now(), ZoneId.systemDefault()),
+        )
+    }
     var state by rememberPolled(::read)
     var refused by remember { mutableStateOf<ScheduleChange?>(null) }
 
@@ -78,6 +91,12 @@ fun HomeScreen(
                 }
             }
         }
+        DashboardSection(state.dashboard, onCourse, onNewCourse)
+        Text(
+            stringResource(R.string.home_schedules_heading),
+            Modifier.padding(top = 8.dp).semantics { heading() },
+            style = MaterialTheme.typography.titleLarge,
+        )
         if (state.schedules.isEmpty()) {
             Text(stringResource(R.string.home_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }

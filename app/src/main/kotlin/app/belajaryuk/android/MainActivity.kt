@@ -201,6 +201,8 @@ class MainActivity : ComponentActivity() {
                                 onSettings = { screen = Screen.Settings },
                                 onQuiz = { screen = Screen.Quiz },
                                 onSound = { screen = Screen.Sound },
+                                onCourse = {}, // wired in Task 6
+                                onNewCourse = {}, // wired in Task 6
                             )
                         }
                     }

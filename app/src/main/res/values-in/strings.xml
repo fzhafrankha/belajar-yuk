@@ -177,4 +177,21 @@
     <string name="browser_open">Buka</string>
     <string name="browser_blocked">Diblokir: %1$s</string>
     <string name="browser_downloads_off">Unduhan dimatikan</string>
+    <string name="home_schedules_heading">Jadwal</string>
+    <string name="dash_title">Pelajaran</string>
+    <string name="dash_empty">Tambahkan pelajaran untuk mengikuti nilaimu dan melihat perkiraan hasil akhir.</string>
+    <string name="dash_add_course">Tambah pelajaran</string>
+    <plurals name="dash_summary">
+        <item quantity="other">%1$d dari %2$d pelajaran diperkirakan mencapai target</item>
+    </plurals>
+    <string name="dash_average_gain">Rata-rata kenaikan sejak awal periode: %1$s</string>
+    <string name="dash_result">Hasil: %1$s</string>
+    <string name="dash_estimate">Perkiraan: %1$s</string>
+    <string name="dash_target">target %1$s</string>
+    <string name="dash_reached">tercapai</string>
+    <string name="dash_short_by">kurang %1$d</string>
+    <string name="dash_may_fall_short">bisa kurang</string>
+    <plurals name="dash_not_enough">
+        <item quantity="other">baru %1$d nilai</item>
+    </plurals>
 </resources>
