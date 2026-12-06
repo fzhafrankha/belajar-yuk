@@ -81,6 +81,16 @@ class CourseFormTest {
     }
 
     @Test
+    fun sloppyNumberTextIsRejected() {
+        val today = LocalDate.of(2026, 9, 1)
+        for (text in listOf("85d", "1e2", "+85", "-0", "0x1p3")) {
+            assertEquals(FormError.ScoreOutOfScale, errorOf(validateScore(Track.MERDEKA, text, today, today, start, end)), text)
+            assertEquals(FormError.ScoreOutOfScale, errorOf(validateScore(Track.OTHER, text, today, today, start, end)), text)
+            assertEquals(FormError.TargetOutOfScale, errorOf(check(target = text)), text)
+        }
+    }
+
+    @Test
     fun futureScoreDateIsRejected() {
         val today = LocalDate.of(2026, 9, 1)
         assertEquals(FormError.DateInFuture, errorOf(validateScore(Track.MERDEKA, "80", today.plusDays(1), today, start, end)))

@@ -12,21 +12,26 @@ private val GRADE_BANDS: Map<Track, List<Pair<String, Double>>> = mapOf(
 
 private const val MAX_PERCENT = 100.0
 
+// Digits with an optional decimal part; no sign, exponent, suffix or hex, which toDoubleOrNull would take.
+private val PLAIN_NUMBER = Regex("""\d+([.,]\d+)?""")
+
 /** Scores are stored as percent 0..100; IGCSE and A Level letter/number grades map to band midpoints. */
 object GradeScale {
     /** Grades the user can pick, best first. Empty for Merdeka and Other, which take a typed number. */
     fun labels(track: Track): List<String> = GRADE_BANDS[track].orEmpty().map { it.first }
 
-    /** Null when [input] is not a valid score or grade for [track]. */
+    /** Null when [input] is not a valid score or grade for [track]; typed scores are plain digits, with a dot or comma decimal. */
     fun toPercent(track: Track, input: String): Double? {
         val text = input.trim()
-        val bands = GRADE_BANDS[track] ?: return text.replace(',', '.').toDoubleOrNull()
-            ?.takeIf { it.isFinite() && it in 0.0..MAX_PERCENT }
+        val bands = GRADE_BANDS[track] ?: return PLAIN_NUMBER.matchEntire(text)?.value?.replace(',', '.')?.toDoubleOrNull()
+            ?.takeIf { it in 0.0..MAX_PERCENT }
         return bands.firstOrNull { it.first == text }?.second
     }
 
+    /** [percent] is clamped to 0..100 and NaN counts as 0, so the result is always the lowest label or higher. */
     fun toLabel(track: Track, percent: Double): String {
-        val bands = GRADE_BANDS[track] ?: return Math.round(percent).toString()
-        return bands.minBy { Math.abs(it.second - percent) }.first
+        val clamped = if (percent.isNaN()) 0.0 else percent.coerceIn(0.0, MAX_PERCENT)
+        val bands = GRADE_BANDS[track] ?: return Math.round(clamped).toString()
+        return bands.minBy { Math.abs(it.second - clamped) }.first
     }
 }

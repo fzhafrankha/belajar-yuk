@@ -8,6 +8,7 @@ import kotlin.test.assertTrue
 
 class ForecastTest {
     private val tolerance = 1e-9
+    private val weight = CoreConfig.PRACTICE_WEIGHT
 
     private fun line(vararg points: Pair<Long, Double>) = points.map { ScorePoint(it.first, it.second) }
 
@@ -50,6 +51,8 @@ class ForecastTest {
         val forecast = forecastAt(line(5L to 60.0, 5L to 70.0, 5L to 80.0), 12)!!
 
         assertEquals(70.0, forecast.point, tolerance)
+        assertTrue(forecast.low.isFinite() && forecast.high.isFinite())
+        assertTrue(forecast.low <= forecast.point && forecast.point <= forecast.high)
     }
 
     @Test
@@ -57,8 +60,21 @@ class ForecastTest {
         val forecast = forecastAt(risingTo90, 30, Mastery(50.0, CoreConfig.PRACTICE_MIN_CHAPTERS))!!
 
         assertEquals(84.0, forecast.point, tolerance)
-        assertEquals(0.85 * 87.0 + 0.15 * 50.0, forecast.low, tolerance)
-        assertEquals(0.85 * 93.0 + 0.15 * 50.0, forecast.high, tolerance)
+        assertEquals((1 - weight) * 87.0 + weight * 50.0, forecast.low, tolerance)
+        assertEquals((1 - weight) * 93.0 + weight * 50.0, forecast.high, tolerance)
+    }
+
+    @Test
+    fun clampingAndPracticeBlendKeepTheOrder() {
+        val mastery = Mastery(0.0, CoreConfig.PRACTICE_MIN_CHAPTERS)
+        val rising = forecastAt(line(0L to 80.0, 10L to 90.0, 20L to 100.0), 40, mastery)!!
+        val falling = forecastAt(line(0L to 20.0, 10L to 10.0, 20L to 0.0), 40, Mastery(100.0, CoreConfig.PRACTICE_MIN_CHAPTERS))!!
+
+        for (forecast in listOf(rising, falling)) {
+            assertTrue(forecast.low <= forecast.point && forecast.point <= forecast.high, forecast.toString())
+        }
+        assertEquals((1 - weight) * 100.0, rising.high, tolerance)
+        assertEquals(weight * 100.0, falling.low, tolerance)
     }
 
     @Test
