@@ -52,4 +52,13 @@ class GradeScaleTest {
         assertEquals(listOf("A*", "A", "B", "C", "D", "E"), GradeScale.labels(Track.ALEVEL))
         assertEquals(emptyList(), GradeScale.labels(Track.MERDEKA))
     }
+
+    @Test
+    fun otherTrackIsZeroToHundredLikeMerdeka() {
+        assertEquals(85.5, GradeScale.toPercent(Track.OTHER, "85,5"))
+        assertNull(GradeScale.toPercent(Track.OTHER, "101"))
+        assertNull(GradeScale.toPercent(Track.OTHER, "A"))
+        assertEquals("85", GradeScale.toLabel(Track.OTHER, 84.6))
+        assertEquals(emptyList(), GradeScale.labels(Track.OTHER))
+    }
 }

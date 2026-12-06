@@ -61,6 +61,9 @@ data class QuizAnswers(val version: Int, val completedAt: Instant, val answers: 
 
 data class HistoryEntry(val subject: String, val start: Instant, val end: Instant, val outcome: Outcome)
 
+/** School years a Merdeka subject can be in. */
+val SCHOOL_GRADES = 10..12
+
 enum class ScoreKind { UH, TUGAS, PTS, SAS }
 
 enum class PracticeSource { APP, MANUAL }

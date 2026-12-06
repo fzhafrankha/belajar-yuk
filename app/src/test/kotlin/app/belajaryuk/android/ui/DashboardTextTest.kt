@@ -52,6 +52,13 @@ class DashboardTextTest {
     }
 
     @Test
+    fun otherTrackShortfallIsInPointsLikeMerdeka() {
+        assertEquals("78", scoreText(Track.OTHER, 78.4))
+        assertEquals(TargetStatus.Short(8), targetStatus(row(Track.OTHER, 80.0, estimate(72.4), false)))
+        assertEquals(TargetStatus.MayFall, targetStatus(row(Track.OTHER, 80.0, estimate(82.0), false)))
+    }
+
+    @Test
     fun gradeShortfallComesFromTheShownLabels() {
         // Target 85 is grade 8; point 81 is also grade 8, so never "short by 1" beside matching labels.
         assertEquals(TargetStatus.MayFall, targetStatus(row(Track.IGCSE, 85.0, estimate(81.0), false)))

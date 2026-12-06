@@ -38,7 +38,7 @@ private const val LINE_PERCENT_MAX = 100f
 // Where the school-score points end; the rest of the width is for the forecast dot.
 private const val SCORES_WIDTH_FRACTION = 0.85f
 
-/** Merdeka shows the 0-100 number, IGCSE and A Level show the grade. */
+/** Merdeka and Other show the 0-100 number, IGCSE and A Level show the grade. */
 internal fun scoreText(track: Track, percent: Double): String = GradeScale.toLabel(track, percent)
 
 /** "point (low–high)"; a range inside one grade shows the grade alone. */
@@ -56,7 +56,7 @@ internal sealed interface TargetStatus {
     /** A forecast whose low end is at or above the target. */
     data object OnTrack : TargetStatus
 
-    /** [by] is points for Merdeka, grades for IGCSE and A Level; never below 1. */
+    /** [by] is points for the 0-100 tracks, grades for IGCSE and A Level; never below 1. */
     data class Short(val by: Int) : TargetStatus
 
     /** Below the target by the number, but not by a whole shown grade, or the low end of the range is under it. */
@@ -79,10 +79,10 @@ internal fun targetStatus(row: CourseRow): TargetStatus? {
     }
 }
 
-/** Points for Merdeka, whole grades for the others (by the shown labels); null when there is no real shortfall. */
+/** Points for the 0-100 tracks, whole grades for the others (by the shown labels); null when there is no real shortfall. */
 private fun shortBy(track: Track, target: Double, value: Double): Int? {
-    if (track == Track.MERDEKA) return (target - value).takeIf { it > 0 }?.roundToInt()?.coerceAtLeast(1)
     val labels = GradeScale.labels(track)
+    if (labels.isEmpty()) return (target - value).takeIf { it > 0 }?.roundToInt()?.coerceAtLeast(1)
     val grades = labels.indexOf(scoreText(track, value)) - labels.indexOf(scoreText(track, target))
     return grades.takeIf { it > 0 }
 }

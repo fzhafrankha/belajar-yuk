@@ -35,7 +35,6 @@ import java.time.format.DateTimeFormatter
  */
 object Codec {
     private val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
-    private val SCHOOL_GRADES = 10..12
 
     fun encodeSchedules(list: List<Schedule>): String = array(list) { s ->
         val time = s.state.time

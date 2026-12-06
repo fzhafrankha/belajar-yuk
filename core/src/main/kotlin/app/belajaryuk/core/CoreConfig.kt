@@ -75,5 +75,6 @@ object CoreConfig {
     // School scores and practice. Proposals, not yet confirmed by the spec.
     const val MAX_COURSE_NAME = 60
     const val PRACTICE_LIMIT = 2000
+    const val DEFAULT_PERIOD_MONTHS = 6 // a new subject's period runs from today this many months
     const val SCORE_LIMIT = 2000 // reserved for a later task that writes scores; nothing enforces it yet
 }

@@ -1,6 +1,7 @@
 package app.belajaryuk.core
 
-enum class Track { MERDEKA, IGCSE, ALEVEL }
+/** [OTHER] is a curriculum the app has no catalogue for; it scores 0..100 like Merdeka. */
+enum class Track { MERDEKA, IGCSE, ALEVEL, OTHER }
 
 // A fixed approximation (each grade is the midpoint of a 10-point band), not the official Pearson
 // boundaries, which change per exam series. Best grade first: ties in toLabel go to the higher grade.
@@ -13,7 +14,7 @@ private const val MAX_PERCENT = 100.0
 
 /** Scores are stored as percent 0..100; IGCSE and A Level letter/number grades map to band midpoints. */
 object GradeScale {
-    /** Grades the user can pick, best first. Empty for Merdeka, which takes a typed number. */
+    /** Grades the user can pick, best first. Empty for Merdeka and Other, which take a typed number. */
     fun labels(track: Track): List<String> = GRADE_BANDS[track].orEmpty().map { it.first }
 
     /** Null when [input] is not a valid score or grade for [track]. */
