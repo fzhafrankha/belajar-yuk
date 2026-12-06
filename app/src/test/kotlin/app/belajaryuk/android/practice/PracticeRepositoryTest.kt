@@ -239,6 +239,14 @@ class PracticeRepositoryTest {
     }
 
     @Test
+    fun aChapterIdThatIsNotAFileNameFailsEvenWithAGoodPack() = blocking {
+        val bytes = packBytes(chapter = "../evil")
+        transport.serve(URL_A, bytes)
+        assertIs<ChapterResult.Failed>(repo.openChapter(chapterFor(bytes, id = "../evil")))
+        assertEquals(emptyList(), names())
+    }
+
+    @Test
     fun aUrlOutsideTheListIsBlockedWithoutARequest() = blocking {
         val c = chapterFor(packBytes(), url = "https://evil.example/bab-a.json")
         assertIs<ChapterResult.Blocked>(repo.openChapter(c))

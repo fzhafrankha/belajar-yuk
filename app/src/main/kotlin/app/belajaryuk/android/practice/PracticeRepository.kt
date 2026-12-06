@@ -81,9 +81,10 @@ class PracticeRepository(private val fetcher: PackFetcher, private val store: Pa
     private fun verified(chapter: PracticeChapter, bytes: ByteArray): PracticePack? {
         if (bytes.size != chapter.bytes || sha256Hex(bytes) != chapter.sha256) return null
         val pack = practicePackOrNull(bytes)?.takeIf { it.chapter == chapter.id } ?: return null
-        // A failed save still leaves a verified pack to practise with now.
-        try { store.writePack(chapter, bytes) } catch (_: IOException) { }
-        return pack
+        // False means the chapter id or hash is not a valid file name: hostile index, so refuse. A failed save
+        // (IOException) still leaves a verified pack to practise with now.
+        val saved = try { store.writePack(chapter, bytes) } catch (_: IOException) { true }
+        return pack.takeIf { saved }
     }
 
     /**
