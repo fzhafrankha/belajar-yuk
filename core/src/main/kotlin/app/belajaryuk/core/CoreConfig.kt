@@ -71,7 +71,6 @@ object CoreConfig {
     const val PRACTICE_MIN_CHAPTERS = 2 // chapters of practice before it counts
     const val FORECAST_MIN_HALF_WIDTH = 3.0 // percent, so a perfect line still shows a range
     const val GRADE_HALF_BAND = 5.0 // percent, half a grade band: the narrowest range on the grade tracks
-    const val FORECAST_SIGMAS = 2.0 // range half width in standard errors
 
     // School scores and practice. Proposals, not yet confirmed by the spec.
     const val MAX_COURSE_NAME = 60
@@ -110,4 +109,17 @@ object CoreConfig {
     const val PEARSON_PAGE_MAX_ASPECT = 1.5 // height / width; taller pages are drawn squeezed rather than in a huge bitmap
     const val PEARSON_PLACEHOLDER_ASPECT = 1.414 // A4, until the page is drawn
     const val PEARSON_CACHED_PAGES = 4 // page bitmaps kept at once: those on screen and the next one
+}
+
+/** Two-sided 95% Student-t critical values (97.5th percentile) from the standard t table, for the forecast range. */
+object TQuantiles {
+    private const val LARGE_DF_VALUE = 1.96 // normal quantile, used past the table
+    private val TWO_SIDED_95 = doubleArrayOf(
+        12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, // df 1..10
+        2.201, 2.179, 2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086, // df 11..20
+        2.080, 2.074, 2.069, 2.064, 2.060, 2.056, 2.052, 2.048, 2.045, 2.042, // df 21..30
+    )
+
+    /** Critical value for [df] degrees of freedom, at least 1. */
+    fun twoSided95(df: Int): Double = TWO_SIDED_95.getOrNull(df - 1) ?: LARGE_DF_VALUE
 }
