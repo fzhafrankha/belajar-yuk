@@ -6,23 +6,17 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -65,7 +59,6 @@ private const val BAR_MIN_HEIGHT_DP = 2
 private const val BAR_LABEL_HEIGHT_DP = 36
 private const val MUTED_BAR_ALPHA = 0.4f
 private const val MINUTES_PER_HOUR = 60
-private const val MIN_TOUCH_DP = 48
 
 internal enum class WeekLabel { THIS, LAST, NONE }
 
@@ -119,26 +112,40 @@ fun CourseScreen(courseId: String, onBack: () -> Unit, onEditCourse: () -> Unit,
     val latest = row.scores.lastOrNull()?.let { stringResource(R.string.detail_cd_latest, scaleText(track, it.percent, locale)) }
     val chartDescription = (listOfNotNull(chartHeading, latest, result) + targetParts).joinToString(", ")
 
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+    // The axis shows the result against the target: a dot for a real result, a band and dot for an estimate.
+    val forecast = (row.outlook as? Outlook.Estimate)?.forecast
+    val actual = when (val outlook = row.outlook) {
+        is Outlook.Actual -> outlook.percent
+        is Outlook.Estimate -> outlook.forecast.point
+        Outlook.NotEnough -> null
+    }
+    val mayFall = status == TargetStatus.MayFall || status is TargetStatus.Short || status == TargetStatus.Below
+    ScreenWithBottomBar(
+        bottomBar = {
+            Button(onAddScore, Modifier.fillMaxWidth()) { Text(stringResource(R.string.detail_add_score), style = PrimaryLabel) }
+        },
     ) {
         Text(course.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
         Text(stringResource(trackNameRes(track)), color = MaterialTheme.colorScheme.onSurfaceVariant)
 
-        Text(chartHeading, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
-        if (row.scores.isEmpty()) {
-            Text(stringResource(R.string.detail_chart_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        } else {
-            ScoreChart(
-                row.scores, row.outlook, course.target, track, course.periodStart, course.periodEnd,
-                course.examDate ?: course.periodEnd, status,
-                Modifier.clearAndSetSemantics { contentDescription = chartDescription },
-            )
-        }
-        Text(result, style = tabular(MaterialTheme.typography.bodyLarge))
-        if (targetParts.isNotEmpty()) {
-            Text(targetParts.joinToString(" · "), color = targetColor(status), style = tabular(MaterialTheme.typography.bodyLarge))
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(chartHeading, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+            if (row.scores.isEmpty()) {
+                Text(stringResource(R.string.detail_chart_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                RuleAxis(
+                    Modifier.clearAndSetSemantics { contentDescription = chartDescription },
+                    target = course.target?.toFloat(),
+                    low = forecast?.low?.toFloat(),
+                    high = forecast?.high?.toFloat(),
+                    actual = actual?.toFloat(),
+                    band = if (mayFall) markerAmber else MaterialTheme.colorScheme.primary,
+                )
+            }
+            Text(result, style = tabular(MaterialTheme.typography.bodyLarge))
+            if (targetParts.isNotEmpty()) {
+                Text(targetParts.joinToString(" · "), color = targetColor(status), style = tabular(MaterialTheme.typography.bodyLarge))
+            }
         }
         if (row.outlook is Outlook.Estimate) {
             Text(
@@ -167,35 +174,35 @@ fun CourseScreen(courseId: String, onBack: () -> Unit, onEditCourse: () -> Unit,
         if (papers.isNotEmpty()) PearsonScoreRow(course.id, papers) { pearsonSaves++ }
 
         if (row.scores.isNotEmpty()) {
-            Text(
-                stringResource(R.string.score_list_heading),
-                Modifier.padding(top = 8.dp).semantics { heading() },
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Text(
-                stringResource(R.string.detail_scores_hint),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
-            // Deleting lives on the score screen, so a row opens that.
-            val openLabel = stringResource(R.string.detail_score_open)
-            for (score in row.scores.asReversed()) {
-                Box(
-                    Modifier.fillMaxWidth().heightIn(min = MIN_TOUCH_DP.dp)
-                        .clickable(onClickLabel = openLabel, role = Role.Button, onClick = onAddScore),
-                    contentAlignment = Alignment.CenterStart,
-                ) {
-                    Text(
-                        "${kindLabel(score.kind, track)} · ${scaleText(track, score.percent, locale)} · ${context.formatDate(score.date)}",
-                        style = tabular(MaterialTheme.typography.bodyMedium),
-                    )
+            Column {
+                Text(
+                    stringResource(R.string.score_list_heading),
+                    Modifier.padding(top = 8.dp).semantics { heading() },
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    stringResource(R.string.detail_scores_hint),
+                    Modifier.padding(bottom = 4.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                // Deleting lives on the score screen, so a row opens that.
+                val openLabel = stringResource(R.string.detail_score_open)
+                for (score in row.scores.asReversed()) {
+                    HairlineRow(Modifier.clickable(onClickLabel = openLabel, role = Role.Button, onClick = onAddScore)) {
+                        Text(
+                            "${kindLabel(score.kind, track)} · ${scaleText(track, score.percent, locale)} · ${context.formatDate(score.date)}",
+                            style = tabular(MaterialTheme.typography.bodyMedium),
+                        )
+                    }
                 }
             }
         }
 
-        Button(onAddScore, Modifier.fillMaxWidth().padding(top = 8.dp)) { Text(stringResource(R.string.detail_add_score)) }
-        OutlinedButton(onEditCourse, Modifier.fillMaxWidth()) { Text(stringResource(R.string.course_edit_title)) }
-        OutlinedButton(onBack, Modifier.fillMaxWidth()) { Text(stringResource(R.string.course_back)) }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onEditCourse) { Text(stringResource(R.string.course_edit_title)) }
+            TextButton(onBack) { Text(stringResource(R.string.course_back)) }
+        }
     }
 }
 
@@ -219,17 +226,12 @@ private fun PearsonScoreRow(courseId: String, papers: List<PearsonLink>, onSaved
         style = MaterialTheme.typography.titleMedium,
     )
     Text(stringResource(R.string.pearson_score_hint), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.selectableGroup()) {
         for (p in papers) {
-            val on = p.id == paper.id
-            FilterChip(
-                selected = on,
-                onClick = {
-                    paperId = p.id
-                    saved = null
-                },
-                label = { Text(p.title.pick(language)) },
-            )
+            ChoiceRow(p.title.pick(language), p.id == paper.id, {
+                paperId = p.id
+                saved = null
+            })
         }
     }
     val invalid = input.isNotBlank() && !valid
@@ -239,7 +241,7 @@ private fun PearsonScoreRow(courseId: String, papers: List<PearsonLink>, onSaved
         saved = null
     }, invalid)
     if (invalid) Text(stringResource(R.string.pearson_score_invalid), color = MaterialTheme.colorScheme.error)
-    FilledTonalButton(
+    TextButton(
         {
             pearsonScore(courseId, paper, input, Instant.now())?.let {
                 Store(context).addPractice(it)
@@ -248,7 +250,6 @@ private fun PearsonScoreRow(courseId: String, papers: List<PearsonLink>, onSaved
                 onSaved()
             }
         },
-        Modifier.fillMaxWidth(),
         enabled = valid,
     ) { Text(stringResource(R.string.pearson_score_save)) }
     saved?.let { Text(stringResource(R.string.pearson_score_saved, it), color = MaterialTheme.colorScheme.onSurfaceVariant) }

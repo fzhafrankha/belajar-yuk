@@ -2,21 +2,30 @@ package app.belajaryuk.android.ui
 
 import android.app.DatePickerDialog
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -28,13 +37,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -54,6 +67,7 @@ import java.util.Locale
 import java.util.UUID
 
 private const val MAX_NUMBER_CHARS = 6
+private const val DISABLED_ALPHA = 0.38f
 
 internal fun trackNameRes(track: Track): Int = when (track) {
     Track.MERDEKA -> R.string.track_merdeka
@@ -76,7 +90,133 @@ internal fun formErrorText(error: FormError, track: Track): String = when (error
     FormError.ScoreOutsidePeriod -> stringResource(R.string.form_error_score_period)
 }
 
-/** A date shown on a button that opens the system date picker; [earliest] and [latest] limit what can be picked. */
+/**
+ * An underlined text field: the label above, the value under it, a line below (primary when focused). Hint and error text
+ * go under the line; [supportingText] and the value turn red with [isError], so an error needs no symbol.
+ */
+@Composable
+internal fun SoftTextField(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    isError: Boolean = false,
+    supportingText: String? = null,
+    singleLine: Boolean = true,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+) {
+    val source = remember { MutableInteractionSource() }
+    val focused by source.collectIsFocusedAsState()
+    val colors = MaterialTheme.colorScheme
+    val textColor = when {
+        isError -> colors.error
+        enabled -> colors.onSurface
+        else -> colors.onSurface.copy(alpha = DISABLED_ALPHA)
+    }
+    Column(modifier.fillMaxWidth()) {
+        BasicTextField(
+            value,
+            onValueChange,
+            // Merged so a screen reader reads the label with the value, as it does for a boxed field.
+            Modifier.fillMaxWidth().semantics(mergeDescendants = true) { if (isError && supportingText != null) error(supportingText) },
+            enabled = enabled,
+            textStyle = MaterialTheme.typography.bodyLarge.copy(color = textColor),
+            keyboardOptions = keyboardOptions,
+            keyboardActions = keyboardActions,
+            singleLine = singleLine,
+            interactionSource = source,
+            cursorBrush = SolidColor(colors.primary),
+            decorationBox = { inner -> UnderlinedFieldFrame(label, focused) { inner() } },
+        )
+        supportingText?.let {
+            Text(
+                it,
+                Modifier.padding(top = 4.dp),
+                color = if (isError) colors.error else colors.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
+}
+
+/** A field that opens a picker: label above, value under it, a line below. [description] is what a screen reader says in place of the visible text. */
+@Composable
+internal fun PickerField(
+    label: String,
+    value: String,
+    description: String,
+    enabled: Boolean = true,
+    onClickLabel: String? = null,
+    onClick: () -> Unit,
+) {
+    UnderlinedFieldFrame(
+        label, false,
+        Modifier.clickable(enabled = enabled, onClickLabel = onClickLabel, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
+    ) {
+        Text(
+            value,
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_ALPHA),
+        )
+    }
+}
+
+/**
+ * One choice as a hairline row: a radio button, or a check box when [multi]. The selected row has a primary line.
+ * Put radio rows in a [ChoiceGroup].
+ */
+@Composable
+internal fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit, enabled: Boolean = true, multi: Boolean = false) {
+    val line = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+    val click = if (multi) {
+        Modifier.toggleable(selected, enabled = enabled, role = Role.Checkbox, onValueChange = { onClick() })
+    } else {
+        Modifier.selectable(selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
+    }
+    Row(
+        Modifier.fillMaxWidth().then(click).heightIn(min = 56.dp).bottomHairline(line).padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        if (multi) Checkbox(selected, null, enabled = enabled) else RadioButton(selected, null, enabled = enabled)
+        Text(
+            label,
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** A title over a list of [ChoiceRow]s. */
+@Composable
+internal fun ChoiceGroup(title: String, content: @Composable ColumnScope.() -> Unit) {
+    Column {
+        Text(title, Modifier.padding(bottom = 4.dp), style = MaterialTheme.typography.titleMedium)
+        Column(Modifier.selectableGroup(), content = content)
+    }
+}
+
+/** A chip for a short choice; the selected one has a thicker primary border, so the choice does not rest on colour alone. */
+@Composable
+internal fun SoftChip(label: String, selected: Boolean, onClick: () -> Unit, enabled: Boolean = true, description: String? = null) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(label, Modifier.semantics { description?.let { contentDescription = it } }) },
+        enabled = enabled,
+        border = FilterChipDefaults.filterChipBorder(
+            enabled = enabled,
+            selected = selected,
+            selectedBorderColor = MaterialTheme.colorScheme.primary,
+            selectedBorderWidth = 2.dp,
+        ),
+    )
+}
+
+/** A date shown in a field that opens the system date picker; [earliest] and [latest] limit what can be picked. */
 @Composable
 internal fun DateField(
     label: String,
@@ -89,12 +229,10 @@ internal fun DateField(
     val appLocale = LocalConfiguration.current.locales[0]
     var picking by rememberSaveable { mutableStateOf(false) }
     val shown = date?.let(context::formatDate).orEmpty()
-    Text(label, style = MaterialTheme.typography.titleMedium)
-    // The label is read from the text above the button, so the button itself carries the value and its action.
+    // The field carries label, value and action itself.
     val action = stringResource(R.string.date_pick_action)
-    val description = if (shown.isEmpty()) action else "$shown, $action"
-    OutlinedButton({ picking = canPickDate(earliest, latest) }, Modifier.semantics { contentDescription = description }) {
-        Text(shown.ifEmpty { "–" })
+    PickerField(label, shown.ifEmpty { "–" }, if (shown.isEmpty()) "$label, $action" else "$label, $shown", onClickLabel = action) {
+        picking = canPickDate(earliest, latest)
     }
     if (picking) {
         // Shown again after a rotation, and dismissed with the screen so no window leaks.
@@ -132,26 +270,21 @@ internal fun DateField(
 internal fun ScaleField(label: String, track: Track, value: String, onValue: (String) -> Unit, isError: Boolean) {
     val labels = GradeScale.labels(track)
     if (labels.isEmpty()) {
-        OutlinedTextField(
+        SoftTextField(
+            label,
             value,
             { onValue(it.filter { c -> c.isDigit() || c == ',' || c == '.' }.take(MAX_NUMBER_CHARS)) },
-            Modifier.fillMaxWidth(),
-            label = { Text(label) },
             isError = isError,
-            singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
         )
     } else {
-        Text(label, style = MaterialTheme.typography.titleMedium)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (grade in labels) {
-                val on = grade == value
-                FilterChip(
-                    selected = on,
-                    onClick = { onValue(if (on) "" else grade) },
-                    label = { Text(grade) },
-                    leadingIcon = if (on) { { Text("✓") } } else null,
-                )
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(label, style = MaterialTheme.typography.titleMedium)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (grade in labels) {
+                    val on = grade == value
+                    SoftChip(grade, on, { onValue(if (on) "" else grade) })
+                }
             }
         }
     }
@@ -194,52 +327,52 @@ fun CourseEditScreen(courseId: String?, onDone: () -> Unit) {
         ?.takeIf { it == FormError.NameBlank || it == FormError.NameTooLong || it == FormError.NameTaken }
     BackHandler(onBack = onDone)
 
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ScreenWithBottomBar(
+        bottomBar = {
+            Button(
+                {
+                    val saved = (result as Checked.Valid).value
+                    val store = Store(context)
+                    store.courses = store.courses.let { list ->
+                        if (list.any { it.id == id }) list.map { if (it.id == id) saved else it } else list + saved
+                    }
+                    onDone()
+                },
+                Modifier.fillMaxWidth(),
+                enabled = result is Checked.Valid,
+            ) { Text(stringResource(R.string.schedule_save), style = PrimaryLabel) }
+        },
     ) {
         Text(
             stringResource(if (old == null) R.string.course_new_title else R.string.course_edit_title),
             Modifier.semantics { heading() },
             style = MaterialTheme.typography.headlineMedium,
         )
-        OutlinedTextField(
+        SoftTextField(
+            stringResource(R.string.start_now_subject),
             name,
             { name = it },
-            Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.start_now_subject)) },
             isError = nameError != null,
-            supportingText = nameError?.let { { Text(formErrorText(it, track)) } },
-            singleLine = true,
+            supportingText = nameError?.let { formErrorText(it, track) },
             keyboardOptions = KeyboardOptions(KeyboardCapitalization.Words, imeAction = ImeAction.Next),
         )
-        Text(stringResource(R.string.course_track), style = MaterialTheme.typography.titleMedium)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ChoiceGroup(stringResource(R.string.course_track)) {
             for (choice in Track.entries) {
-                val on = choice == track
-                FilterChip(
-                    selected = on,
-                    onClick = {
-                        // A grade means nothing on the other scale; Merdeka and Other share one, so keep the number.
-                        if (GradeScale.labels(choice) != GradeScale.labels(track)) target = ""
-                        trackName = choice.name
-                    },
-                    label = { Text(stringResource(trackNameRes(choice))) },
-                    leadingIcon = if (on) { { Text("✓") } } else null,
-                )
+                ChoiceRow(stringResource(trackNameRes(choice)), choice == track, {
+                    // A grade means nothing on the other scale; Merdeka and Other share one, so keep the number.
+                    if (GradeScale.labels(choice) != GradeScale.labels(track)) target = ""
+                    trackName = choice.name
+                })
             }
         }
         if (track == Track.MERDEKA) {
-            Text(stringResource(R.string.course_grade), style = MaterialTheme.typography.titleMedium)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (year in SCHOOL_GRADES) {
-                    val on = year == grade
-                    FilterChip(
-                        selected = on,
-                        onClick = { grade = if (on) 0 else year },
-                        label = { Text(year.toString()) },
-                        leadingIcon = if (on) { { Text("✓") } } else null,
-                    )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.course_grade), style = MaterialTheme.typography.titleMedium)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (year in SCHOOL_GRADES) {
+                        val on = year == grade
+                        SoftChip(year.toString(), on, { grade = if (on) 0 else year })
+                    }
                 }
             }
         }
@@ -257,20 +390,10 @@ fun CourseEditScreen(courseId: String?, onDone: () -> Unit) {
         (result as? Checked.Invalid)?.takeIf { it.error != nameError }?.let {
             Text(formErrorText(it.error, track), color = MaterialTheme.colorScheme.error)
         }
-        Button(
-            {
-                val saved = (result as Checked.Valid).value
-                val store = Store(context)
-                store.courses = store.courses.let { list ->
-                    if (list.any { it.id == id }) list.map { if (it.id == id) saved else it } else list + saved
-                }
-                onDone()
-            },
-            Modifier.fillMaxWidth(),
-            enabled = result is Checked.Valid,
-        ) { Text(stringResource(R.string.schedule_save)) }
-        OutlinedButton(onDone, Modifier.fillMaxWidth()) { Text(stringResource(R.string.start_now_cancel)) }
-        if (old != null) TextButton({ confirmingDelete = true }) { Text(stringResource(R.string.course_delete)) }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onDone) { Text(stringResource(R.string.start_now_cancel)) }
+            if (old != null) TextButton({ confirmingDelete = true }) { Text(stringResource(R.string.course_delete)) }
+        }
     }
 
     if (confirmingDelete) {

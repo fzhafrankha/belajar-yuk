@@ -7,18 +7,12 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -91,14 +84,7 @@ internal fun CourseNameChips(subject: String, enabled: Boolean, onPick: (String)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (name in names) {
             val selected = sameSubject(subject, name)
-            FilterChip(
-                selected = selected,
-                onClick = { onPick(name) },
-                label = { Text(name) },
-                enabled = enabled,
-                // The mark keeps the choice visible without relying on the soft fill alone.
-                leadingIcon = if (selected) { { Text("✓") } } else null,
-            )
+            SoftChip(name, selected, { onPick(name) }, enabled)
         }
     }
 }
@@ -213,9 +199,25 @@ fun ScheduleScreen(scheduleId: String?, onDone: () -> Unit, onSetup: () -> Unit)
         }
     }
 
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+    val minutes = minutesText.toIntOrNull()
+    ScreenWithBottomBar(
+        bottomBar = {
+            Button(
+                {
+                    val time = ScheduleTime(id, days.map(DayOfWeek::of).toSet(), start, minutes ?: 0)
+                    val draft = Schedule(
+                        ScheduleState(time, Instant.EPOCH, null),
+                        subject.trim(), intention.trim(), apps.toSet(), web, technique, breakPlan,
+                    )
+                    when (val change = SessionController(context).saveSchedule(draft)) {
+                        is ScheduleChange.Applied -> if (change.switchedOff) savedOff = true else onDone()
+                        else -> refused = change
+                    }
+                },
+                Modifier.fillMaxWidth(),
+                enabled = !frozen && planOk,
+            ) { Text(stringResource(R.string.schedule_save), style = PrimaryLabel) }
+        },
     ) {
         Text(
             stringResource(if (old == null) R.string.schedule_new else R.string.schedule_edit),
@@ -223,45 +225,36 @@ fun ScheduleScreen(scheduleId: String?, onDone: () -> Unit, onSetup: () -> Unit)
             style = MaterialTheme.typography.headlineMedium,
         )
         if (frozen) Text(frozenText())
-        OutlinedTextField(
+        SoftTextField(
+            stringResource(R.string.start_now_subject),
             subject,
             { subject = it },
-            Modifier.fillMaxWidth(),
             enabled = !frozen,
-            label = { Text(stringResource(R.string.start_now_subject)) },
-            singleLine = true,
             keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
         )
         CourseNameChips(subject, enabled = !frozen) { subject = it }
-        Text(stringResource(R.string.schedule_days), style = MaterialTheme.typography.titleMedium)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ChoiceGroup(stringResource(R.string.schedule_days)) {
             for (day in context.weekDays()) {
                 val on = day.value in days
-                val full = context.dayName(day, TextStyle.FULL)
-                FilterChip(
-                    selected = on,
-                    onClick = { days = ArrayList(if (on) days - day.value else days + day.value) },
-                    label = { Text(context.dayName(day, TextStyle.SHORT), Modifier.semantics { contentDescription = full }) },
+                ChoiceRow(
+                    context.dayName(day, TextStyle.FULL),
+                    on,
+                    { days = ArrayList(if (on) days - day.value else days + day.value) },
                     enabled = !frozen,
-                    // The mark keeps the choice visible without relying on the soft fill alone.
-                    leadingIcon = if (on) { { Text("✓") } } else null,
+                    multi = true,
                 )
             }
         }
-        Text(stringResource(R.string.schedule_start), style = MaterialTheme.typography.titleMedium)
-        OutlinedButton({ pickingTime = true }, enabled = !frozen) { Text(context.formatTime(start)) }
-        val minutes = minutesText.toIntOrNull()
-        OutlinedTextField(
+        val startText = context.formatTime(start)
+        val startLabel = stringResource(R.string.schedule_start)
+        PickerField(startLabel, startText, "$startLabel, $startText", enabled = !frozen) { pickingTime = true }
+        SoftTextField(
+            stringResource(R.string.start_now_minutes),
             minutesText,
             { minutesText = it.filter(Char::isDigit).take(4) },
-            Modifier.fillMaxWidth(),
             enabled = !frozen,
-            label = { Text(stringResource(R.string.start_now_minutes)) },
-            supportingText = {
-                Text(stringResource(R.string.start_now_minutes_range, CoreConfig.MIN_DURATION_MINUTES, CoreConfig.MAX_DURATION_MINUTES))
-            },
             isError = minutes == null || minutes !in CoreConfig.MIN_DURATION_MINUTES..CoreConfig.MAX_DURATION_MINUTES,
-            singleLine = true,
+            supportingText = stringResource(R.string.start_now_minutes_range, CoreConfig.MIN_DURATION_MINUTES, CoreConfig.MAX_DURATION_MINUTES),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
         )
         TechniqueField(
@@ -271,45 +264,30 @@ fun ScheduleScreen(scheduleId: String?, onDone: () -> Unit, onSetup: () -> Unit)
             onStudy = { studyText = it },
             onRest = { restText = it },
         )
-        OutlinedTextField(
+        SoftTextField(
+            stringResource(R.string.start_now_intention),
             intention,
             { intention = it },
-            Modifier.fillMaxWidth(),
             enabled = !frozen,
-            label = { Text(stringResource(R.string.start_now_intention)) },
-            supportingText = { Text(stringResource(R.string.start_now_intention_hint)) },
             isError = intention.isNotEmpty() && !intentionMatches(intention, intention),
+            supportingText = stringResource(R.string.start_now_intention_hint),
+            singleLine = false,
             keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
         )
-        Text(pluralStringResource(R.plurals.apps_allowed_count, apps.size, apps.size), style = MaterialTheme.typography.titleMedium)
-        OutlinedButton({ picking = true }, Modifier.fillMaxWidth(), enabled = !frozen) {
-            Text(stringResource(R.string.apps_choose))
-        }
-        Text(stringResource(R.string.apps_always), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        OutlinedButton({ editingWeb = true }, Modifier.fillMaxWidth(), enabled = !frozen) {
-            Text(stringResource(R.string.web_button, web.entryCount))
+        Column {
+            Text(pluralStringResource(R.plurals.apps_allowed_count, apps.size, apps.size), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.apps_always), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            TextButton({ picking = true }, enabled = !frozen) { Text(stringResource(R.string.apps_choose)) }
+            TextButton({ editingWeb = true }, enabled = !frozen) { Text(stringResource(R.string.web_button, web.entryCount)) }
         }
         refused?.let { change ->
             refusalText(change)?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         }
-        Button(
-            {
-                val time = ScheduleTime(id, days.map(DayOfWeek::of).toSet(), start, minutes ?: 0)
-                val draft = Schedule(
-                    ScheduleState(time, Instant.EPOCH, null),
-                    subject.trim(), intention.trim(), apps.toSet(), web, technique, breakPlan,
-                )
-                when (val change = SessionController(context).saveSchedule(draft)) {
-                    is ScheduleChange.Applied -> if (change.switchedOff) savedOff = true else onDone()
-                    else -> refused = change
-                }
-            },
-            Modifier.fillMaxWidth(),
-            enabled = !frozen && planOk,
-        ) { Text(stringResource(R.string.schedule_save)) }
-        OutlinedButton(onDone, Modifier.fillMaxWidth()) { Text(stringResource(R.string.start_now_cancel)) }
-        if (old != null) {
-            TextButton({ confirmingDelete = true }, enabled = !frozen) { Text(stringResource(R.string.schedule_delete)) }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onDone) { Text(stringResource(R.string.start_now_cancel)) }
+            if (old != null) {
+                TextButton({ confirmingDelete = true }, enabled = !frozen) { Text(stringResource(R.string.schedule_delete)) }
+            }
         }
     }
 
