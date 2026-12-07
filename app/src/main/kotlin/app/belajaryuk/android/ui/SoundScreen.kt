@@ -9,15 +9,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -94,8 +92,12 @@ fun SoundScreen(onBack: () -> Unit) {
     }
     BackHandler(onBack = onBack)
 
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+    ScreenWithBottomBar(
+        bottomBar = {
+            Button(onBack, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.done_home), style = PrimaryLabel)
+            }
+        },
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
@@ -105,10 +107,10 @@ fun SoundScreen(onBack: () -> Unit) {
         )
         Text(stringResource(R.string.sound_files_intro))
         if (settled) Muted(R.string.sound_pick_locked)
-        OutlinedButton({ choose { files.launch(arrayOf("audio/*")) } }, Modifier.fillMaxWidth(), enabled = !settled) {
+        TextButton({ choose { files.launch(arrayOf("audio/*")) } }, Modifier.heightIn(min = 48.dp), enabled = !settled) {
             Text(stringResource(R.string.sound_pick_files))
         }
-        OutlinedButton({ choose { folder.launch(null) } }, Modifier.fillMaxWidth(), enabled = !settled) {
+        TextButton({ choose { folder.launch(null) } }, Modifier.heightIn(min = 48.dp), enabled = !settled) {
             Text(stringResource(R.string.sound_pick_folder))
         }
         if (refused > 0) {
@@ -133,7 +135,6 @@ fun SoundScreen(onBack: () -> Unit) {
                 }
             }
         }
-        Button(onBack, Modifier.fillMaxWidth().padding(top = 16.dp)) { Text(stringResource(R.string.done_home)) }
     }
 }
 
@@ -149,10 +150,20 @@ private fun PickRow(pick: AudioPick, onRemove: () -> Unit) {
         PickInfo(name, granted && name != null && (!pick.folder || folderEntries(context, pick.uri) != null))
     }
     val name = info?.name ?: Uri.parse(pick.uri).lastPathSegment ?: pick.uri
-    Entry(name, onRemove) {
-        Text(if (pick.folder) stringResource(R.string.sound_folder_named, name) else name)
-        if (info?.readable == false) {
-            Text("⚠ " + stringResource(R.string.sound_pick_unreadable), style = MaterialTheme.typography.bodySmall)
+    val removeLabel = stringResource(R.string.web_remove_named, name)
+    HairlineRow {
+        Column(Modifier.weight(1f)) {
+            Text(if (pick.folder) stringResource(R.string.sound_folder_named, name) else name)
+            if (info?.readable == false) {
+                Text(
+                    stringResource(R.string.sound_pick_unreadable),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        }
+        TextButton(onRemove, Modifier.heightIn(min = 48.dp).semantics { contentDescription = removeLabel }) {
+            Text(stringResource(R.string.web_remove))
         }
     }
 }

@@ -9,21 +9,16 @@ import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -32,7 +27,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -83,8 +77,13 @@ fun SetupScreen(
     BackHandler(onBack = onBack)
 
     val ownPackage = Uri.fromParts("package", context.packageName, null)
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+    ScreenWithBottomBar(
+        bottomBar = {
+            if (!status.requiredGranted) Muted(R.string.setup_incomplete)
+            Button(onDone, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.setup_continue), style = PrimaryLabel)
+            }
+        },
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
@@ -95,22 +94,22 @@ fun SetupScreen(
         Text(stringResource(R.string.setup_intro), color = MaterialTheme.colorScheme.onSurfaceVariant)
 
         SectionTitle(R.string.setup_required)
-        PermissionCard(R.string.permission_usage, R.string.permission_usage_reason, status.usage) {
+        PermissionRow(R.string.permission_usage, R.string.permission_usage_reason, status.usage) {
             context.openSettings(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
         }
-        PermissionCard(R.string.permission_overlay, R.string.permission_overlay_reason, status.overlay) {
+        PermissionRow(R.string.permission_overlay, R.string.permission_overlay_reason, status.overlay) {
             context.openSettings(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, ownPackage))
         }
-        PermissionCard(R.string.permission_dnd, R.string.permission_dnd_reason, status.dnd) {
+        PermissionRow(R.string.permission_dnd, R.string.permission_dnd_reason, status.dnd) {
             context.openSettings(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
         }
         // Below Android 12 there is nothing to allow and no page to open.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            PermissionCard(R.string.permission_alarm, R.string.permission_alarm_reason, status.exactAlarm) {
+            PermissionRow(R.string.permission_alarm, R.string.permission_alarm_reason, status.exactAlarm) {
                 context.openSettings(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, ownPackage))
             }
         }
-        PermissionCard(R.string.permission_notifications, R.string.permission_notifications_reason, status.notifications) {
+        PermissionRow(R.string.permission_notifications, R.string.permission_notifications_reason, status.notifications) {
             context.openSettings(
                 Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                     .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
@@ -121,23 +120,22 @@ fun SetupScreen(
         val xiaomi = isXiaomi(Build.MANUFACTURER)
         val batteryReason =
             if (xiaomi) R.string.permission_battery_reason_xiaomi else R.string.permission_battery_reason
-        PermissionCard(R.string.permission_battery, batteryReason, status.batteryUnrestricted) {
+        PermissionRow(R.string.permission_battery, batteryReason, status.batteryUnrestricted) {
             if (xiaomi) {
                 context.openAppInfo()
             } else {
                 context.openSettings(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
             }
         }
-        InfoCard {
-            Text(stringResource(R.string.autostart_title), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(autostartHint(Build.MANUFACTURER)))
-            Muted(if (xiaomi) R.string.autostart_names_vary else R.string.autostart_untested)
+        HairlineRow {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.autostart_title), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(autostartHint(Build.MANUFACTURER)), style = MaterialTheme.typography.bodyMedium)
+                Muted(if (xiaomi) R.string.autostart_names_vary else R.string.autostart_untested)
+            }
         }
 
         MessengerChoice(chosen, messengerLocked) { chosen = onMessenger(it) }
-
-        if (!status.requiredGranted) Muted(R.string.setup_incomplete)
-        Button(onDone, Modifier.fillMaxWidth()) { Text(stringResource(R.string.setup_continue)) }
     }
 }
 
@@ -146,7 +144,7 @@ internal fun SectionTitle(title: Int) {
     Text(
         stringResource(title),
         Modifier.padding(top = 16.dp).semantics { heading() },
-        style = MaterialTheme.typography.titleLarge,
+        style = MaterialTheme.typography.titleMedium,
     )
 }
 
@@ -191,30 +189,24 @@ internal fun MessengerChoice(chosen: String?, locked: Boolean, onChoose: (String
 /** One group of [RadioOption]s. */
 @Composable
 internal fun RadioCard(options: @Composable () -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.selectableGroup()) { options() }
-    }
+    Column(Modifier.fillMaxWidth().selectableGroup()) { options() }
 }
 
+/** Name, reason and state on one hairline row; the action is a text button, shown only while the permission is off. */
 @Composable
-private fun InfoCard(content: @Composable () -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
-    }
-}
-
-@Composable
-private fun PermissionCard(name: Int, reason: Int, granted: Boolean, onAllow: () -> Unit) {
-    InfoCard {
-        Text(stringResource(name), style = MaterialTheme.typography.titleMedium)
-        Muted(reason)
+private fun PermissionRow(name: Int, reason: Int, granted: Boolean, onAllow: () -> Unit) {
+    HairlineRow {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(name), style = MaterialTheme.typography.titleMedium)
+            Muted(reason)
+        }
         if (granted) {
             // Not green: that colour is kept for finished sessions.
-            Text("✓ " + stringResource(R.string.permission_granted), color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(R.string.permission_granted), color = MaterialTheme.colorScheme.primary)
         } else {
-            // Every card has the same button text, so a screen reader also needs the permission name.
+            // Every row has the same button text, so a screen reader also needs the permission name.
             val description = stringResource(R.string.permission_allow_named, stringResource(name))
-            OutlinedButton(onAllow, Modifier.semantics { contentDescription = description }) {
+            TextButton(onAllow, Modifier.heightIn(min = 48.dp).semantics { contentDescription = description }) {
                 Text(stringResource(R.string.permission_allow))
             }
         }
@@ -223,17 +215,9 @@ private fun PermissionCard(name: Int, reason: Int, granted: Boolean, onAllow: ()
 
 @Composable
 internal fun RadioOption(label: String, isSelected: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .selectable(isSelected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
-            .heightIn(min = 48.dp)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    HairlineRow(Modifier.selectable(isSelected, enabled = enabled, role = Role.RadioButton, onClick = onClick)) {
         RadioButton(isSelected, onClick = null, enabled = enabled)
-        Text(label)
+        Text(label, color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

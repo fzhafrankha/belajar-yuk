@@ -4,20 +4,16 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,9 +21,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -93,8 +92,21 @@ fun StartNowScreen(
         return
     }
     BackHandler(onBack = onBack)
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+    ScreenWithBottomBar(
+        bottomBar = {
+            failure?.let {
+                Text(stringResource(it), color = MaterialTheme.colorScheme.error)
+                if (it == R.string.start_now_failed) {
+                    TextButton(onSetup, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.start_now_open_setup)) }
+                }
+            }
+            Button(
+                { failure = onStart(subject, intention, checkNotNull(minutes), apps.toSet(), web, breakPlan) },
+                Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                enabled = intentionOk && minutes != null && planOk,
+            ) { Text(stringResource(R.string.start_now_start), style = PrimaryLabel) }
+            TextButton(onBack, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.start_now_cancel)) }
+        },
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
@@ -102,32 +114,27 @@ fun StartNowScreen(
             Modifier.semantics { heading() },
             style = MaterialTheme.typography.headlineMedium,
         )
-        OutlinedTextField(
+        UnderlinedTextField(
+            stringResource(R.string.start_now_subject),
             subject,
             { subject = it },
-            Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.start_now_subject)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
         )
         CourseNameChips(subject, enabled = true) { subject = it }
-        OutlinedTextField(
+        UnderlinedTextField(
+            stringResource(R.string.start_now_intention),
             intention,
             { intention = it },
-            Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.start_now_intention)) },
-            supportingText = { Text(stringResource(R.string.start_now_intention_hint)) },
+            supporting = stringResource(R.string.start_now_intention_hint),
             isError = intention.isNotEmpty() && !intentionOk,
             keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
         )
-        OutlinedTextField(
+        UnderlinedTextField(
+            stringResource(R.string.start_now_minutes),
             minutesText,
             { minutesText = it.filter(Char::isDigit).take(4) },
-            Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.start_now_minutes)) },
-            supportingText = {
-                Text(stringResource(R.string.start_now_minutes_range, CoreConfig.MIN_DURATION_MINUTES, CoreConfig.MAX_DURATION_MINUTES))
-            },
+            supporting = stringResource(R.string.start_now_minutes_range, CoreConfig.MIN_DURATION_MINUTES, CoreConfig.MAX_DURATION_MINUTES),
             isError = minutes == null,
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
@@ -139,7 +146,6 @@ fun StartNowScreen(
             onStudy = { studyText = it },
             onRest = { restText = it },
         )
-        Text(pluralStringResource(R.plurals.apps_allowed_count, apps.size, apps.size), style = MaterialTheme.typography.titleMedium)
         if (schedules.isNotEmpty()) {
             Text(stringResource(R.string.start_now_copy), color = MaterialTheme.colorScheme.onSurfaceVariant)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -160,23 +166,53 @@ fun StartNowScreen(
                 }
             }
         }
-        OutlinedButton({ picking = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.apps_choose)) }
-        Text(stringResource(R.string.apps_always), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        OutlinedButton({ editingWeb = true }, Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.web_button, web.entryCount))
+        HairlineRow {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(pluralStringResource(R.plurals.apps_allowed_count, apps.size, apps.size), style = MaterialTheme.typography.titleMedium)
+                Muted(R.string.apps_always)
+            }
+            TextButton({ picking = true }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.apps_choose)) }
         }
-        failure?.let {
-            Text(stringResource(it), color = MaterialTheme.colorScheme.error)
-            if (it == R.string.start_now_failed) {
-                OutlinedButton(onSetup, Modifier.fillMaxWidth()) { Text(stringResource(R.string.start_now_open_setup)) }
+        HairlineRow {
+            TextButton({ editingWeb = true }, Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.web_button, web.entryCount))
             }
         }
-        Spacer(Modifier.height(4.dp))
-        Button(
-            { failure = onStart(subject, intention, checkNotNull(minutes), apps.toSet(), web, breakPlan) },
-            Modifier.fillMaxWidth(),
-            enabled = intentionOk && minutes != null && planOk,
-        ) { Text(stringResource(R.string.start_now_start)) }
-        OutlinedButton(onBack, Modifier.fillMaxWidth()) { Text(stringResource(R.string.start_now_cancel)) }
+    }
+}
+
+/** A labelled field with a line under it instead of a box; [supporting] turns the error colour when [isError]. */
+@Composable
+private fun UnderlinedTextField(
+    label: String,
+    value: String,
+    onChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    supporting: String? = null,
+    isError: Boolean = false,
+    singleLine: Boolean = false,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+) {
+    var focused by remember { mutableStateOf(false) }
+    Column(modifier) {
+        UnderlinedFieldFrame(label, focused) {
+            BasicTextField(
+                value,
+                onChange,
+                Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused }.semantics { contentDescription = label },
+                textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+                singleLine = singleLine,
+                keyboardOptions = keyboardOptions,
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+            )
+        }
+        supporting?.let {
+            Text(
+                it,
+                Modifier.padding(top = 4.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
