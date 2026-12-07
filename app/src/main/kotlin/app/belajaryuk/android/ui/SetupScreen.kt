@@ -201,8 +201,12 @@ private fun PermissionRow(name: Int, reason: Int, granted: Boolean, onAllow: () 
             Muted(reason)
         }
         if (granted) {
-            // Not green: that colour is kept for finished sessions.
-            Text(stringResource(R.string.permission_granted), color = MaterialTheme.colorScheme.primary)
+            // Muted, so a status never reads as the button next to it; not green, which is kept for finished sessions.
+            Text(
+                stringResource(R.string.permission_granted),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
         } else {
             // Every row has the same button text, so a screen reader also needs the permission name.
             val description = stringResource(R.string.permission_allow_named, stringResource(name))

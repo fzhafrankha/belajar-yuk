@@ -15,7 +15,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -63,7 +62,6 @@ import app.belajaryuk.android.ui.BelajarTheme
 import app.belajaryuk.android.ui.CappedFontScale
 import app.belajaryuk.android.ui.DarkAmber
 import app.belajaryuk.android.ui.HairlineRow
-import app.belajaryuk.android.ui.PrimaryLabel
 import app.belajaryuk.android.ui.ScreenWithBottomBar
 import app.belajaryuk.android.ui.tabular
 import app.belajaryuk.android.ui.formatTime
@@ -302,8 +300,9 @@ private fun LockScreen(
     ScreenWithBottomBar(
         modifier = Modifier.safeDrawingPadding(),
         bottomBar = {
-            Button(onClick = onEmergency, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.lock_emergency_call), style = PrimaryLabel)
+            // No filled button here: the lock has no primary action, and a red or loud one would push people to leave early.
+            TextButton(onClick = onEmergency, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.lock_emergency_call), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge)
             }
             TextButton(onClick = { onExiting(s.running.window) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Text(
@@ -342,14 +341,12 @@ private fun LockScreen(
         AppRow(stringResource(R.string.lock_session_apps), sessionApps, open)
         WebRow(s.web) { browsing = s.running.window to it }
         YouTubeRow(s.web.youtube, startVideo)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = { sounding = s.running.window }, Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.sound_panel_open))
-            }
-            if (practiceList.isNotEmpty()) {
-                TextButton(onClick = { practicing = s.running.window.start.toEpochMilli() }, Modifier.heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.practice_open))
-                }
+        HairlineRow(Modifier.clickable(role = Role.Button) { sounding = s.running.window }) {
+            Text(stringResource(R.string.sound_panel_open), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        }
+        if (practiceList.isNotEmpty()) {
+            HairlineRow(Modifier.clickable(role = Role.Button) { practicing = s.running.window.start.toEpochMilli() }) {
+                Text(stringResource(R.string.practice_open), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
             }
         }
     }
