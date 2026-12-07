@@ -7,16 +7,16 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -44,8 +45,12 @@ import app.belajaryuk.android.practice.IndexResult
 import app.belajaryuk.android.practice.PearsonPdfSource
 import app.belajaryuk.android.practice.PracticeRepository
 import app.belajaryuk.android.ui.DarkAmber
+import app.belajaryuk.android.ui.HairlineRow
+import app.belajaryuk.android.ui.PrimaryLabel
 import app.belajaryuk.android.ui.RadioOption
+import app.belajaryuk.android.ui.bottomHairline
 import app.belajaryuk.android.ui.formatNumber
+import app.belajaryuk.android.ui.tabular
 import app.belajaryuk.core.PearsonLink
 import app.belajaryuk.core.PracticeChapter
 import app.belajaryuk.core.PracticePack
@@ -188,13 +193,13 @@ private fun ChapterList(
         Text(stringResource(R.string.practice_no_chapters))
     }
     val language = stringResource(R.string.quiz_content_language)
-    for (c in chapters) {
-        FilledTonalButton(onClick = { onChapter(c) }, Modifier.fillMaxWidth()) { Text(c.title.pick(language)) }
+    Column(Modifier.fillMaxWidth()) {
+        for (c in chapters) PracticeRow(c.title.pick(language)) { onChapter(c) }
     }
     if (papers.isNotEmpty()) {
         PracticeTitle(stringResource(R.string.pearson_title))
         PracticeMuted(stringResource(R.string.pearson_source))
-        FilledTonalButton(onClick = onPapers, Modifier.fillMaxWidth()) { Text(stringResource(R.string.pearson_open)) }
+        PracticeRow(stringResource(R.string.pearson_open), onPapers)
     }
 }
 
@@ -217,11 +222,11 @@ private fun ChapterRun(
         null -> Text(stringResource(R.string.practice_loading))
         ChapterResult.Offline -> {
             Text(stringResource(R.string.practice_chapter_offline))
-            OutlinedButton(onClick = onLeave) { Text(stringResource(R.string.practice_back_to_chapters)) }
+            TextButton(onClick = onLeave, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.practice_back_to_chapters)) }
         }
         ChapterResult.Failed, ChapterResult.Blocked -> {
             Text(stringResource(R.string.practice_chapter_failed), color = MaterialTheme.colorScheme.error)
-            OutlinedButton(onClick = onLeave) { Text(stringResource(R.string.practice_back_to_chapters)) }
+            TextButton(onClick = onLeave, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.practice_back_to_chapters)) }
         }
         is ChapterResult.Ready -> if (progress.finished) {
             Summary(r.pack, progress, onLeave, onClose)
@@ -246,7 +251,7 @@ private fun Question(
     Text(
         stringResource(R.string.practice_progress, shown + 1, pack.questions.size),
         color = DarkAmber,
-        style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+        style = tabular(MaterialTheme.typography.labelLarge),
     )
     if (!q.reviewed) PracticeMuted(stringResource(R.string.practice_not_reviewed))
     Text(q.text, style = MaterialTheme.typography.titleLarge)
@@ -257,11 +262,11 @@ private fun Question(
     }
     // Wraps at the largest font size.
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (shown > 0) OutlinedButton(onClick = { onPage(shown - 1) }) { Text(stringResource(R.string.practice_previous)) }
+        if (shown > 0) TextButton(onClick = { onPage(shown - 1) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.practice_previous)) }
         if (shown < last) {
-            Button(onClick = { onPage(shown + 1) }) { Text(stringResource(R.string.practice_next)) }
+            Button(onClick = { onPage(shown + 1) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.practice_next), style = PrimaryLabel) }
         } else {
-            Button(onClick = { onFinish(pack) }) { Text(stringResource(R.string.practice_finish)) }
+            Button(onClick = { onFinish(pack) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.practice_finish), style = PrimaryLabel) }
         }
     }
     if (shown == last) PracticeMuted(stringResource(R.string.practice_unanswered_wrong))
@@ -274,7 +279,7 @@ private fun Summary(pack: PracticePack, progress: PracticeProgress, onLeave: () 
     Text(
         stringResource(R.string.practice_result, percent),
         Modifier.semantics { heading() },
-        style = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum"),
+        style = tabular(MaterialTheme.typography.displayMedium),
     )
     val wrong = pack.questions.filter { progress.choices[it.id] != it.key }
     if (wrong.isEmpty()) {
@@ -282,20 +287,18 @@ private fun Summary(pack: PracticePack, progress: PracticeProgress, onLeave: () 
     } else {
         PracticeTitle(stringResource(R.string.practice_review))
         for (q in wrong) {
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (!q.reviewed) PracticeMuted(stringResource(R.string.practice_not_reviewed))
-                    Text(q.text, style = MaterialTheme.typography.titleMedium)
-                    val chosen = progress.choices[q.id]?.let(q.options::getOrNull)
-                    Text(if (chosen == null) stringResource(R.string.practice_no_answer) else stringResource(R.string.practice_your_answer, chosen))
-                    Text(stringResource(R.string.practice_correct_answer, q.options[q.key]))
-                    if (q.explanation.isNotBlank()) Text(q.explanation)
-                }
+            Column(Modifier.fillMaxWidth().bottomHairline().padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (!q.reviewed) PracticeMuted(stringResource(R.string.practice_not_reviewed))
+                Text(q.text, style = MaterialTheme.typography.titleMedium)
+                val chosen = progress.choices[q.id]?.let(q.options::getOrNull)
+                PracticeMuted(if (chosen == null) stringResource(R.string.practice_no_answer) else stringResource(R.string.practice_your_answer, chosen))
+                Text(stringResource(R.string.practice_correct_answer, q.options[q.key]))
+                if (q.explanation.isNotBlank()) PracticeMuted(q.explanation)
             }
         }
     }
-    OutlinedButton(onClick = onLeave, Modifier.fillMaxWidth()) { Text(stringResource(R.string.practice_back_to_chapters)) }
-    Button(onClick = onClose, Modifier.fillMaxWidth()) { Text(stringResource(R.string.browser_back_to_lock)) }
+    TextButton(onClick = onLeave, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.practice_back_to_chapters)) }
+    Button(onClick = onClose, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.browser_back_to_lock), style = PrimaryLabel) }
 }
 
 /** Outside any scroll: the way back to the lock, and so to the emergency call, stays on screen. */
@@ -312,9 +315,17 @@ internal fun SessionTopRow(remaining: Duration, onClose: () -> Unit) {
             time,
             Modifier.weight(1f).semantics { contentDescription = "$timeLeft $time" },
             color = DarkAmber,
-            style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
+            style = tabular(MaterialTheme.typography.titleLarge),
         )
-        Button(onClick = onClose) { Text(stringResource(R.string.browser_back_to_lock)) }
+        TextButton(onClick = onClose, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.browser_back_to_lock)) }
+    }
+}
+
+/** A tappable list row, no card; plain text inside. */
+@Composable
+internal fun PracticeRow(label: String, onClick: () -> Unit) {
+    HairlineRow(Modifier.clickable(role = Role.Button, onClick = onClick)) {
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
     }
 }
 
