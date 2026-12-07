@@ -87,7 +87,7 @@ private fun AppOption(app: AppEntry, checked: Boolean, onChecked: (Boolean) -> U
                 else -> null
             }
             if (warning != null) {
-                Text("⚠ " + stringResource(warning), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(warning), color = markerAmber, style = MaterialTheme.typography.bodySmall)
             }
         }
     }
