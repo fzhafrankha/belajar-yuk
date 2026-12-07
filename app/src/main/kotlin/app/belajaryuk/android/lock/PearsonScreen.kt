@@ -11,16 +11,17 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -46,6 +47,8 @@ import app.belajaryuk.android.practice.PdfOpen
 import app.belajaryuk.android.practice.PearsonDocument
 import app.belajaryuk.android.practice.PearsonPdfSource
 import app.belajaryuk.android.ui.DarkAmber
+import app.belajaryuk.android.ui.PrimaryLabel
+import app.belajaryuk.android.ui.tabular
 import app.belajaryuk.core.CoreConfig
 import app.belajaryuk.core.PearsonLink
 import kotlinx.coroutines.flow.collectLatest
@@ -93,10 +96,10 @@ private fun PaperList(links: List<PearsonLink>, onOpen: (PearsonLink) -> Unit, o
         PracticeTitle(stringResource(R.string.pearson_title))
         PracticeMuted(stringResource(R.string.pearson_source))
         PracticeMuted(stringResource(R.string.pearson_list_note))
-        for (l in links) {
-            FilledTonalButton(onClick = { onOpen(l) }, Modifier.fillMaxWidth()) { Text(l.title.pick(language)) }
+        Column(Modifier.fillMaxWidth()) {
+            for (l in links) PracticeRow(l.title.pick(language)) { onOpen(l) }
         }
-        OutlinedButton(onClick = onLeave, Modifier.fillMaxWidth()) { Text(stringResource(R.string.practice_back_to_chapters)) }
+        TextButton(onClick = onLeave, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.practice_back_to_chapters)) }
     }
 }
 
@@ -125,8 +128,8 @@ private fun Paper(link: PearsonLink, source: PearsonPdfSource, attempt: Int, onR
                 else -> Text(stringResource(R.string.pearson_failed), color = MaterialTheme.colorScheme.error)
             }
             // One request per tap: there is no automatic retry.
-            if (r != null) FilledTonalButton(onClick = onRetry, Modifier.fillMaxWidth()) { Text(stringResource(R.string.pearson_retry)) }
-            OutlinedButton(onClick = onBack, Modifier.fillMaxWidth()) { Text(stringResource(R.string.pearson_back_to_list)) }
+            if (r != null) Button(onClick = onRetry, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.pearson_retry), style = PrimaryLabel) }
+            TextButton(onClick = onBack, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.pearson_back_to_list)) }
         }
     }
 }
@@ -146,7 +149,7 @@ private fun Pages(document: PearsonDocument) {
         stringResource(R.string.pearson_page_of, current, document.pageCount),
         Modifier.padding(horizontal = 24.dp),
         color = DarkAmber,
-        style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+        style = tabular(MaterialTheme.typography.labelLarge),
     )
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val widthPx = constraints.maxWidth

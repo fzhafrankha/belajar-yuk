@@ -9,14 +9,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -28,6 +28,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -42,6 +44,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import app.belajaryuk.android.R
 import app.belajaryuk.android.ui.DarkAmber
+import app.belajaryuk.android.ui.PrimaryLabel
+import app.belajaryuk.android.ui.UnderlinedFieldFrame
+import app.belajaryuk.android.ui.tabular
 import app.belajaryuk.core.WebAllow
 import app.belajaryuk.core.YouTubeDecision
 import app.belajaryuk.core.typedAddress
@@ -101,32 +106,37 @@ fun BrowserScreen(
                 time,
                 Modifier.weight(1f).semantics { contentDescription = "$timeLeft $time" },
                 color = DarkAmber,
-                style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
+                style = tabular(MaterialTheme.typography.titleLarge),
             )
-            TextButton(onClick = { webView.reload() }) { Text(stringResource(R.string.browser_reload)) }
-            Button(onClick = onClose) { Text(stringResource(R.string.browser_back_to_lock)) }
+            TextButton(onClick = { webView.reload() }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.browser_reload)) }
+            TextButton(onClick = onClose, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.browser_back_to_lock)) }
         }
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            OutlinedTextField(
-                address,
-                { address = it },
-                Modifier.weight(1f),
-                label = { Text(stringResource(R.string.browser_address)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
-                keyboardActions = KeyboardActions(onGo = { go() }),
-            )
-            FilledTonalButton(onClick = ::go) { Text(stringResource(R.string.browser_open)) }
+            var focused by remember { mutableStateOf(false) }
+            UnderlinedFieldFrame(stringResource(R.string.browser_address), focused, Modifier.weight(1f)) {
+                BasicTextField(
+                    address,
+                    { address = it },
+                    Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+                    singleLine = true,
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
+                    keyboardActions = KeyboardActions(onGo = { go() }),
+                )
+            }
+            Button(onClick = ::go, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.browser_open), style = PrimaryLabel) }
         }
         blocked?.let {
             Text(
                 stringResource(R.string.browser_blocked, it),
                 Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                 color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
             )
         }
         // Clipped: a WebView with nothing loaded yet fills its whole canvas, which covered the toolbar.

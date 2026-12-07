@@ -2,6 +2,10 @@
 
 App Android pengunci waktu belajar. Tahap 1 masih dikerjakan.
 
+## Font
+
+Instrument Sans, SIL Open Font License 1.1 (`licenses/InstrumentSans-OFL.txt`).
+
 ## Lisensi
 
 Copyright (C) 2026 fzhafrankha
