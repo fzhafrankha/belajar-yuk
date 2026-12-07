@@ -7,6 +7,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -113,6 +119,7 @@ internal val markerAmber: Color
 @Composable
 fun DashboardSection(dashboard: Dashboard, onCourse: (String) -> Unit, onNewCourse: () -> Unit) {
     Column {
+        WeeklyBars(dashboard)
         Text(
             stringResource(R.string.dash_title),
             Modifier.padding(bottom = 4.dp).semantics { heading() },
@@ -227,7 +234,63 @@ private fun SubjectRow(row: CourseRow, onClick: () -> Unit) {
                 band = accent,
             )
         }
+        if (row.scores.size >= 2) ScoreLine(row, accent)
         Text(mutedLine, color = MaterialTheme.colorScheme.onSurfaceVariant, style = tabular(MaterialTheme.typography.bodyMedium))
+    }
+}
+
+private const val LINE_HEIGHT_DP = 40
+private const val LINE_STROKE_DP = 2f
+private const val DOT_RADIUS_DP = 3f
+private const val LINE_MIN_SPAN = 20f
+
+/** School scores as a small trend line, scaled to the scores and target with a minimum span so small moves stay readable; the forecast is the band on the axis above. */
+@Composable
+private fun ScoreLine(row: CourseRow, accent: Color) {
+    val lineColor = MaterialTheme.colorScheme.primary
+    val targetColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+    val target = row.course.target
+    val values = row.scores.map { it.percent.toFloat() }
+    val shown = values + listOfNotNull(target?.toFloat())
+    val mid = (shown.min() + shown.max()) / 2f
+    val half = maxOf(shown.max() - shown.min(), LINE_MIN_SPAN) / 2f
+    Canvas(Modifier.fillMaxWidth().padding(bottom = 4.dp).height(LINE_HEIGHT_DP.dp)) {
+        val stroke = LINE_STROKE_DP.dp.toPx()
+        val radius = DOT_RADIUS_DP.dp.toPx()
+        fun y(percent: Float) = radius + (size.height - 2 * radius) * (1f - (percent - (mid - half)) / (2 * half))
+        target?.let { drawLine(targetColor, Offset(0f, y(it.toFloat())), Offset(size.width, y(it.toFloat())), 1.dp.toPx()) }
+        val xs = values.indices.map { radius + (size.width - 2 * radius) * it / (values.size - 1) }
+        for (i in 1 until values.size) {
+            drawLine(lineColor, Offset(xs[i - 1], y(values[i - 1])), Offset(xs[i], y(values[i])), stroke, StrokeCap.Round)
+        }
+        values.forEachIndexed { i, value -> drawCircle(if (i == values.lastIndex) accent else lineColor, radius, Offset(xs[i], y(value))) }
+    }
+}
+
+/** Study hours per week across every subject: one bar per week, the latest in the primary colour, the rest muted. */
+@Composable
+fun WeeklyBars(dashboard: Dashboard) {
+    val weeks = dashboard.rows.maxOfOrNull { it.weeklyMinutes.size } ?: 0
+    if (weeks == 0) return
+    val totals = List(weeks) { week -> dashboard.rows.sumOf { it.weeklyMinutes.getOrElse(week) { 0 } } }
+    if (totals.all { it == 0 }) return
+    val peak = totals.max().toFloat()
+    val heading = stringResource(R.string.detail_study_heading)
+    val bar = MaterialTheme.colorScheme.outline
+    val latest = MaterialTheme.colorScheme.primary
+    Column(
+        Modifier.fillMaxWidth().padding(top = 8.dp).clearAndSetSemantics { contentDescription = heading },
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(heading, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        Canvas(Modifier.fillMaxWidth().height(48.dp)) {
+            val gap = 8.dp.toPx()
+            val width = (size.width - gap * (totals.size - 1)) / totals.size
+            totals.forEachIndexed { i, minutes ->
+                val h = (size.height * minutes / peak).coerceAtLeast(2.dp.toPx())
+                drawRoundRect(if (i == totals.lastIndex) latest else bar, Offset(i * (width + gap), size.height - h), Size(width, h), CornerRadius(1.dp.toPx()))
+            }
+        }
     }
 }
 

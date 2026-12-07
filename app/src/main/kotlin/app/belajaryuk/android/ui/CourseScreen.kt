@@ -133,13 +133,19 @@ fun CourseScreen(courseId: String, onBack: () -> Unit, onEditCourse: () -> Unit,
             if (row.scores.isEmpty()) {
                 Text(stringResource(R.string.detail_chart_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
+                // The ruler is decoration over the same facts the chart's description already speaks.
                 RuleAxis(
-                    Modifier.clearAndSetSemantics { contentDescription = chartDescription },
+                    Modifier.clearAndSetSemantics { },
                     target = course.target?.toFloat(),
                     low = forecast?.low?.toFloat(),
                     high = forecast?.high?.toFloat(),
                     actual = actual?.toFloat(),
                     band = if (mayFall) markerAmber else MaterialTheme.colorScheme.primary,
+                )
+                ScoreChart(
+                    row.scores, row.outlook, course.target, track, course.periodStart, course.periodEnd,
+                    course.examDate ?: course.periodEnd, status,
+                    Modifier.clearAndSetSemantics { contentDescription = chartDescription },
                 )
             }
             Text(result, style = tabular(MaterialTheme.typography.bodyLarge))

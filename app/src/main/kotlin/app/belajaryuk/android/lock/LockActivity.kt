@@ -62,6 +62,7 @@ import app.belajaryuk.android.ui.BelajarTheme
 import app.belajaryuk.android.ui.CappedFontScale
 import app.belajaryuk.android.ui.DarkAmber
 import app.belajaryuk.android.ui.HairlineRow
+import app.belajaryuk.android.ui.PrimaryLabel
 import app.belajaryuk.android.ui.ScreenWithBottomBar
 import app.belajaryuk.android.ui.tabular
 import app.belajaryuk.android.ui.formatTime
@@ -300,9 +301,9 @@ private fun LockScreen(
     ScreenWithBottomBar(
         modifier = Modifier.safeDrawingPadding(),
         bottomBar = {
-            // No filled button here: the lock has no primary action, and a red or loud one would push people to leave early.
-            TextButton(onClick = onEmergency, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.lock_emergency_call), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge)
+            // The way to an emergency call stays the one prominent control, as before the redesign.
+            Button(onClick = onEmergency, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.lock_emergency_call), style = PrimaryLabel)
             }
             TextButton(onClick = { onExiting(s.running.window) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Text(
