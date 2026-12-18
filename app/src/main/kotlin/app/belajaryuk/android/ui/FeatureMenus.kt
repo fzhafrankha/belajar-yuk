@@ -1,0 +1,21 @@
+package app.belajaryuk.android.ui
+
+import app.belajaryuk.core.FeatureFlags
+
+enum class HomeMenuItem { Quiz, Sound, PictureNote, Settings }
+
+/** Items of the Home overflow menu, in fixed order; features switched off are left out. */
+fun homeMenuItems(flags: FeatureFlags): List<HomeMenuItem> = listOfNotNull(
+    HomeMenuItem.Quiz,
+    HomeMenuItem.Sound.takeIf { flags.sound },
+    HomeMenuItem.PictureNote.takeIf { flags.pictureNote },
+    HomeMenuItem.Settings,
+)
+
+enum class LockShortcut { Sound, Practice }
+
+/** Shortcuts on the lock screen; practice also needs a subject that has questions. */
+fun lockShortcuts(flags: FeatureFlags, hasPracticeCourses: Boolean): List<LockShortcut> = listOfNotNull(
+    LockShortcut.Sound.takeIf { flags.sound },
+    LockShortcut.Practice.takeIf { flags.practiceQuestions && hasPracticeCourses },
+)

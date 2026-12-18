@@ -64,6 +64,7 @@ sealed interface Screen {
     data object Settings : Screen
     data object Quiz : Screen
     data object Sound : Screen
+    data object CapturePhoto : Screen
     data class Done(val entry: HistoryEntry) : Screen
 }
 
@@ -84,7 +85,7 @@ fun screenFromSaved(saved: String): Screen = when {
     saved.startsWith("CourseEdit:") -> Screen.CourseEdit(saved.removePrefix("CourseEdit:"))
     saved.startsWith("Course:") -> Screen.Course(saved.removePrefix("Course:"))
     saved.startsWith("ScoreEntry:") -> Screen.ScoreEntry(saved.removePrefix("ScoreEntry:"))
-    else -> listOf(Screen.Welcome, Screen.Setup, Screen.StartNow, Screen.Settings, Screen.Quiz, Screen.Sound, Screen.AddCourse)
+    else -> listOf(Screen.Welcome, Screen.Setup, Screen.StartNow, Screen.Settings, Screen.Quiz, Screen.Sound, Screen.CapturePhoto, Screen.AddCourse)
         .firstOrNull { it.toString() == saved } ?: Screen.Home
 }
 
@@ -232,6 +233,7 @@ class MainActivity : ComponentActivity() {
                             )
                             Screen.Quiz -> QuizScreen(onDone = { screen = Screen.Home })
                             Screen.Sound -> SoundScreen(onBack = { screen = Screen.Home })
+                            Screen.CapturePhoto -> Box { } // replaced by PhotoCaptureScreen in Task 6
                             Screen.Home -> HomeScreen(
                                 onNew = { screen = Screen.Edit(null) },
                                 onEdit = { screen = Screen.Edit(it) },
@@ -240,6 +242,7 @@ class MainActivity : ComponentActivity() {
                                 onSettings = { screen = Screen.Settings },
                                 onQuiz = { screen = Screen.Quiz },
                                 onSound = { screen = Screen.Sound },
+                                onPictureNote = { screen = Screen.CapturePhoto },
                                 onCourse = { screen = Screen.Course(it) },
                                 onNewCourse = { screen = Screen.AddCourse },
                             )
