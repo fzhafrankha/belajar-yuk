@@ -40,6 +40,7 @@ import app.belajaryuk.android.ui.DarkColors
 import app.belajaryuk.android.ui.DoneScreen
 import app.belajaryuk.android.ui.HomeScreen
 import app.belajaryuk.android.ui.LightColors
+import app.belajaryuk.android.ui.PhotoCaptureScreen
 import app.belajaryuk.android.ui.QuizScreen
 import app.belajaryuk.android.ui.ScoreEntryScreen
 import app.belajaryuk.android.ui.ScheduleScreen
@@ -233,7 +234,7 @@ class MainActivity : ComponentActivity() {
                             )
                             Screen.Quiz -> QuizScreen(onDone = { screen = Screen.Home })
                             Screen.Sound -> SoundScreen(onBack = { screen = Screen.Home })
-                            Screen.CapturePhoto -> Box { } // replaced by PhotoCaptureScreen in Task 6
+                            Screen.CapturePhoto -> PhotoCaptureScreen(onSaved = { screen = Screen.Home }, onBack = { screen = Screen.Home })
                             Screen.Home -> HomeScreen(
                                 onNew = { screen = Screen.Edit(null) },
                                 onEdit = { screen = Screen.Edit(it) },
