@@ -113,12 +113,12 @@
 
 - [ ] **Step 1: Tulis uji yang gagal** (`LockFlagsTest`, membaca `src/main/kotlin/app/belajaryuk/android/lock/LockActivity.kt` seperti pola `LockIsolationTest`):
   - `soundPanelIsOnlyComposedBehindTheSoundFlag`: setiap kemunculan `SoundPanel(` di berkas berada tepat setelah `if (FeatureFlags.CURRENT.sound && `.
-  - `practiceScreenIsOnlyComposedBehindThePracticeFlag`: sama untuk `PracticeScreen(` dengan `if (FeatureFlags.CURRENT.practice && `. Uji ini menjaga Review Focus 5 (keadaan `practicing` yang tersimpan tidak membuka layar saat saklar mati).
+  - `practiceScreenIsOnlyComposedBehindThePracticeFlag`: sama untuk `PracticeScreen(` dengan `if (FeatureFlags.CURRENT.practiceQuestions && `. Uji ini menjaga Review Focus 5 (keadaan `practicing` yang tersimpan tidak membuka layar saat saklar mati).
   - `shortcutsComeFromLockShortcuts`: berkas memuat `lockShortcuts(` dan tidak lagi memuat baris `if (practiceList.isNotEmpty())` yang lama.
 - [ ] **Step 2: Jalankan dan lihat gagal**
   Run: `./gradlew :app:testDebugUnitTest --tests '*LockFlagsTest' -q`
   Expected: FAIL.
-- [ ] **Step 3: Implementasi.** Di `LockActivity`: bungkus pemanggilan `SoundPanel` dan `PracticeScreen` dengan kondisi flag di atas; bangun baris Sound dan Latihan dari `lockShortcuts(FeatureFlags.CURRENT, practiceList.isNotEmpty())`; hitung `practiceList` hanya bila `FeatureFlags.CURRENT.practice` (tidak memuat mata pelajaran dan katalog saat mati). Di `CourseScreen`: tampilkan judul "Chapter mastery", `MasteryText`, dan `PearsonScoreRow` hanya bila `FeatureFlags.CURRENT.practice`.
+- [ ] **Step 3: Implementasi.** Di `LockActivity`: bungkus pemanggilan `SoundPanel` dan `PracticeScreen` dengan kondisi flag di atas; bangun baris Sound dan Latihan dari `lockShortcuts(FeatureFlags.CURRENT, practiceList.isNotEmpty())`; hitung `practiceList` hanya bila `FeatureFlags.CURRENT.practiceQuestions` (tidak memuat mata pelajaran dan katalog saat mati). Di `CourseScreen`: tampilkan judul "Chapter mastery", `MasteryText`, dan `PearsonScoreRow` hanya bila `FeatureFlags.CURRENT.practiceQuestions`.
 - [ ] **Step 4: Jalankan dan lihat lulus**
   Run: `./gradlew :app:testDebugUnitTest -q`
   Expected: exit 0 (termasuk `LockIsolationTest`, `PracticeFlowTest`, `PearsonFlowTest`).
