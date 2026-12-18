@@ -230,6 +230,19 @@ Tampilan baru: palet soft, font Instrument Sans (satu file variabel), baris berg
 | R-06 | Panggilan darurat tetap mudah dijangkau di kunci | Di sesi, ketuk "Emergency call" dan "Stop early" | Tombol teks bisa diketuk di semua ukuran huruf; panggilan darurat membuka penelepon | belum | LockActivity |
 | R-07 | Pemilih tanggal dan kolom isian bergaris bawah | Buka Tambah pelajaran, Tambah nilai, Jadwal baru; isi tiap kolom dengan papan ketik layar | Papan ketik tidak menutup kolom yang sedang diisi; pesan galat terbaca | belum | CourseEditScreen |
 
+## Foto ke catatan, bagian 1 (cabang `picture-to-note-bagian1`)
+
+Saklar fitur dan layar tangkap foto ([spek](specs/2026-12-18-foto-ke-catatan-design.md), [rencana](plans/2026-12-18-foto-ke-catatan-bagian1-saklar-kamera.md)). Pemilik sedang tidak memegang HP asli, jadi semua baris di bagian ini `belum`. Hasil emulator tidak boleh mengubah status menjadi `lulus`.
+
+| ID | Yang dicek | Langkah singkat | Hasil yang diharapkan | Status | Sumber |
+| --- | --- | --- | --- | --- | --- |
+| F-01 | Izin kamera dan penolakan permanen di HyperOS | Pasang app baru, buka menu "Foto ke catatan", ketuk "Izinkan kamera" lalu Tolak; ulangi sampai penolakan permanen; ketuk "Buka pengaturan", beri izin, kembali | Penjelasan izin tampil sebelum dialog sistem; sesudah penolakan permanen muncul "Buka pengaturan"; sesudah izin diberikan pratinjau kamera tampil tanpa crash | belum | [rencana](plans/2026-12-18-foto-ke-catatan-bagian1-saklar-kamera.md) Task 6 |
+| F-02 | Kamera belakang di Redmi Note 11: arah dan ukuran | Ambil foto papan tulis dalam posisi tegak dan mendatar, lihat Pratinjau, ketuk "Pakai foto"; periksa berkas hasil di penyimpanan app | Pratinjau kamera tidak terbalik; foto tegak sesudah `downscaleJpeg` (EXIF dibaca); ukuran berkas wajar | belum | [rencana](plans/2026-12-18-foto-ke-catatan-bagian1-saklar-kamera.md) Task 6 |
+| F-03 | Foto tidak hilang bila app dimatikan | Ambil foto, ketuk "Pakai foto", segera matikan app dari Recents, buka lagi | Berkas foto masih ada di penyimpanan app; tidak crash | belum | [rencana](plans/2026-12-18-foto-ke-catatan-bagian1-saklar-kamera.md) Task 6 |
+| F-04 | Beranda, kunci, dan detail pelajaran tanpa Suara dan Latihan | Buka Beranda, menu ⋮, layar kunci saat sesi, dan detail satu pelajaran | Menu hanya Kuis, Foto ke catatan, Pengaturan; layar kunci tanpa baris Suara dan Latihan; detail pelajaran tanpa "Chapter mastery" dan Pearson | belum | [rencana](plans/2026-12-18-foto-ke-catatan-bagian1-saklar-kamera.md) Task 2-3 |
+| F-05 | Foto yang belum dikonfirmasi tertinggal | Ambil foto, di Pratinjau tekan Kembali (bukan "Pakai foto"), buka layar tangkap lagi; periksa penyimpanan app | Tidak crash; catat perilakunya: apakah berkas foto itu tertinggal, dan apakah dipakai ulang atau dihapus | belum | [rencana](plans/2026-12-18-foto-ke-catatan-bagian1-saklar-kamera.md) Task 6 |
+| F-06 | Kamera gagal start | Buka layar tangkap di HP tanpa kamera belakang, atau saat kamera dipakai app lain | Pesan "Kamera tidak ditemukan di perangkat ini" tampil; tidak crash | belum | [rencana](plans/2026-12-18-foto-ke-catatan-bagian1-saklar-kamera.md) Task 6 |
+
 ## Cara menambah baris
 
 1. Taruh di bagian yang sesuai. Untuk pekerjaan baru, buat bagian baru dengan awalan ID baru.

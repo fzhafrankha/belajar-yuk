@@ -53,6 +53,15 @@ Rincian perilaku tiap fitur ada di [spec tahap 1](specs/2026-12-03-belajar-yuk-a
 
 Semua pemeriksaan yang butuh HP asli, dari semua bagian, ada di satu tempat: [daftar gabungan uji HP asli](uji-hp-asli.md).
 
+## Foto ke catatan
+
+Fitur baru: foto papan tulis jadi catatan. Desain: [spek](specs/2026-12-18-foto-ke-catatan-design.md). Bagian 1 (saklar fitur dan layar tangkap foto): [rencana](plans/2026-12-18-foto-ke-catatan-bagian1-saklar-kamera.md), dikerjakan di cabang `picture-to-note-bagian1` dan belum digabung ke `main`.
+
+- Suara dan Latihan dimatikan lewat `FeatureFlags` (`FeatureFlags.CURRENT`: `sound = false`, `practiceQuestions = false`, `pictureNote = true`). Kodenya tetap ada, tidak dihapus.
+- Versi pertama dibagikan sebagai APK dari GitHub Releases. Belum ada unggahan foto; bagian 1 hanya mengambil dan menyimpan foto di app.
+- Terbuka: layar tangkap belum dicek di emulator. AVD `BelajarYuk_API_35` hilang saat akan dipakai, jadi pemeriksaan itu belum jalan.
+- Terbuka: pemilik tidak memegang HP asli untuk sementara. Semua baris `F-` di [daftar uji HP asli](uji-hp-asli.md#foto-ke-catatan-bagian-1-cabang-picture-to-note-bagian1) tetap `belum`.
+
 ## Yang masih terbuka dari bagian 5
 
 Diverifikasi di emulator saja pada `bbc7e43`, dengan uji ulang sebagian pada `05cb6d9`; pemilik memilih melewati uji HP asli untuk sekarang. Rincian ada di [hasil uji](notes/2026-12-uji-bagian5.md): 38 LULUS, 0 GAGAL, 9 TIDAK DIUJI (baris 39: file saja). Yang ditinggalkan, termasuk hasil dua syarat daftar ambience, ada di [catatan bawaan](notes/2026-12-bawaan-bagian-5.md).
