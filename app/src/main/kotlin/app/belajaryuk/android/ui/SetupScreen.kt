@@ -236,7 +236,7 @@ private fun Context.openSettings(page: Intent) {
     }
 }
 
-private fun Context.openAppInfo() {
+internal fun Context.openAppInfo() {
     val own = Uri.fromParts("package", packageName, null)
     // Nothing is left to try if this page fails too, and a button that does nothing beats a crash.
     runCatching { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, own)) }

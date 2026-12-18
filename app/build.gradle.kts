@@ -45,6 +45,9 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.activity.compose)
     implementation(libs.media3.exoplayer)
+    implementation(libs.camera.camera2)
+    implementation(libs.camera.lifecycle)
+    implementation(libs.camera.compose)
     testImplementation(libs.kotlin.test.junit)
     // Unit tests only: Android ships its own org.json.
     testImplementation(libs.org.json)

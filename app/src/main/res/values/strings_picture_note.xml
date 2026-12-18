@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="picture_note_menu">Picture to note</string>
+    <string name="capture_title">Photograph the board</string>
+    <string name="capture_shoot">Take photo</string>
+    <string name="capture_retake">Retake</string>
+    <string name="capture_use">Use photo</string>
+    <string name="capture_ask_permission">Allow camera</string>
+    <string name="capture_explain_permission">The camera is only used to photograph your board. Photos are not taken any other time.</string>
+    <string name="capture_open_settings">Open settings</string>
+    <string name="capture_no_camera">No camera found on this device</string>
+    <string name="capture_failed">Photo could not be saved, try again</string>
+    <string name="capture_photo_description">Photo of the board</string>
+</resources>

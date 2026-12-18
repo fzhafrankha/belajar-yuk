@@ -41,6 +41,7 @@ import app.belajaryuk.android.data.Store
 import app.belajaryuk.android.session.ScheduleChange
 import app.belajaryuk.android.session.SessionController
 import app.belajaryuk.android.system.permissionStatus
+import app.belajaryuk.core.FeatureFlags
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -63,6 +64,7 @@ fun HomeScreen(
     onSettings: () -> Unit,
     onQuiz: () -> Unit,
     onSound: () -> Unit,
+    onPictureNote: () -> Unit,
     onCourse: (String) -> Unit,
     onNewCourse: () -> Unit,
 ) {
@@ -100,7 +102,7 @@ fun HomeScreen(
                 Modifier.weight(1f).semantics { heading() },
                 style = MaterialTheme.typography.titleLarge,
             )
-            OverflowMenu(onQuiz, onSound, onSettings)
+            OverflowMenu(onQuiz, onSound, onPictureNote, onSettings)
         }
         StatusSentence(state.dashboard)
         if (!state.permitted) {
@@ -171,9 +173,9 @@ private fun ScheduleRow(schedule: Schedule, frozen: Boolean, onOpen: () -> Unit,
     }
 }
 
-/** The three-dot menu in the title row: Quiz, Sound and Settings. */
+/** The three-dot menu in the title row; which items show follows [FeatureFlags.CURRENT]. */
 @Composable
-private fun OverflowMenu(onQuiz: () -> Unit, onSound: () -> Unit, onSettings: () -> Unit) {
+private fun OverflowMenu(onQuiz: () -> Unit, onSound: () -> Unit, onPictureNote: () -> Unit, onSettings: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     val label = stringResource(R.string.home_menu)
     val dots = MaterialTheme.colorScheme.onSurface
@@ -185,7 +187,13 @@ private fun OverflowMenu(onQuiz: () -> Unit, onSound: () -> Unit, onSettings: ()
             }
         }
         DropdownMenu(open, { open = false }) {
-            for ((text, action) in listOf(R.string.quiz_title to onQuiz, R.string.sound_files_title to onSound, R.string.home_settings to onSettings)) {
+            for (item in homeMenuItems(FeatureFlags.CURRENT)) {
+                val (text, action) = when (item) {
+                    HomeMenuItem.Quiz -> R.string.quiz_title to onQuiz
+                    HomeMenuItem.Sound -> R.string.sound_files_title to onSound
+                    HomeMenuItem.PictureNote -> R.string.picture_note_menu to onPictureNote
+                    HomeMenuItem.Settings -> R.string.home_settings to onSettings
+                }
                 DropdownMenuItem(
                     text = { Text(stringResource(text)) },
                     onClick = { open = false; action() },

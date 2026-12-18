@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="picture_note_menu">Foto ke catatan</string>
+    <string name="capture_title">Foto papan tulis</string>
+    <string name="capture_shoot">Ambil foto</string>
+    <string name="capture_retake">Ulangi</string>
+    <string name="capture_use">Pakai foto</string>
+    <string name="capture_ask_permission">Izinkan kamera</string>
+    <string name="capture_explain_permission">Kamera hanya dipakai untuk memotret papan tulismu. Foto tidak diambil di waktu lain.</string>
+    <string name="capture_open_settings">Buka pengaturan</string>
+    <string name="capture_no_camera">Kamera tidak ditemukan di perangkat ini</string>
+    <string name="capture_failed">Foto gagal disimpan, coba lagi</string>
+    <string name="capture_photo_description">Foto papan tulis</string>
+</resources>

@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import app.belajaryuk.android.R
 import app.belajaryuk.android.data.Store
 import app.belajaryuk.android.practice.loadPearson
+import app.belajaryuk.core.FeatureFlags
 import app.belajaryuk.core.GradeScale
 import app.belajaryuk.core.Mastery
 import app.belajaryuk.core.PearsonLink
@@ -168,16 +169,18 @@ fun CourseScreen(courseId: String, onBack: () -> Unit, onEditCourse: () -> Unit,
         )
         StudyBars(row.weeklyMinutes)
 
-        Text(
-            stringResource(R.string.detail_mastery_heading),
-            Modifier.padding(top = 8.dp).semantics { heading() },
-            style = MaterialTheme.typography.titleMedium,
-        )
-        MasteryText(row.mastery)
-        val papers = remember(course.track, course.catalogId) {
-            course.catalogId?.let { scorablePearsonLinks(pearsonLinksFor(loadPearson(context), course.track, it)) }.orEmpty()
+        if (FeatureFlags.CURRENT.practiceQuestions) {
+            Text(
+                stringResource(R.string.detail_mastery_heading),
+                Modifier.padding(top = 8.dp).semantics { heading() },
+                style = MaterialTheme.typography.titleMedium,
+            )
+            MasteryText(row.mastery)
+            val papers = remember(course.track, course.catalogId) {
+                course.catalogId?.let { scorablePearsonLinks(pearsonLinksFor(loadPearson(context), course.track, it)) }.orEmpty()
+            }
+            if (papers.isNotEmpty()) PearsonScoreRow(course.id, papers) { pearsonSaves++ }
         }
-        if (papers.isNotEmpty()) PearsonScoreRow(course.id, papers) { pearsonSaves++ }
 
         if (row.scores.isNotEmpty()) {
             Column {
