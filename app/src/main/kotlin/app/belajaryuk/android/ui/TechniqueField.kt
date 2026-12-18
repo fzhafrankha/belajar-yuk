@@ -2,10 +2,8 @@ package app.belajaryuk.android.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -68,8 +66,10 @@ fun TechniqueField(
         }
         if (chosen?.breakPlan != null) {
             val invalid = breakPlanFrom(chosen, study, rest) == null
-            PhaseMinutes(R.string.technique_study_minutes, study, invalid, enabled, ImeAction.Next, onStudy)
-            PhaseMinutes(R.string.technique_break_minutes, rest, invalid, enabled, ImeAction.Done, onRest)
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                PhaseMinutes(R.string.technique_study_minutes, study, invalid, enabled, ImeAction.Next, onStudy, Modifier.weight(1f))
+                PhaseMinutes(R.string.technique_break_minutes, rest, invalid, enabled, ImeAction.Done, onRest, Modifier.weight(1f))
+            }
             Muted(R.string.technique_break_note)
         }
     }
@@ -83,18 +83,16 @@ private fun PhaseMinutes(
     enabled: Boolean,
     imeAction: ImeAction,
     onChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    OutlinedTextField(
+    SoftTextField(
+        stringResource(label),
         value,
         { onChange(it.filter(Char::isDigit).take(4)) },
-        Modifier.fillMaxWidth(),
+        modifier,
         enabled = enabled,
-        label = { Text(stringResource(label)) },
-        supportingText = {
-            Text(stringResource(R.string.start_now_minutes_range, PHASE_BOUNDS.first, PHASE_BOUNDS.last))
-        },
         isError = invalid,
-        singleLine = true,
+        supportingText = stringResource(R.string.start_now_minutes_range, PHASE_BOUNDS.first, PHASE_BOUNDS.last),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = imeAction),
     )
 }

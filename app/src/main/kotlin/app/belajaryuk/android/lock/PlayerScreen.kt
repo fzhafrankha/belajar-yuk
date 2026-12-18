@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Button
@@ -54,6 +55,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import app.belajaryuk.android.R
 import app.belajaryuk.android.ui.DarkAmber
+import app.belajaryuk.android.ui.PrimaryLabel
+import app.belajaryuk.android.ui.tabular
 import app.belajaryuk.android.ui.webViewVersion
 import app.belajaryuk.core.YouTubeDecision
 import app.belajaryuk.core.playerHtml
@@ -131,9 +134,9 @@ fun PlayerScreen(play: YouTubeDecision, remaining: Duration, onClose: () -> Unit
                 time,
                 Modifier.weight(1f).semantics { contentDescription = "$timeLeft $time" },
                 color = DarkAmber,
-                style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
+                style = tabular(MaterialTheme.typography.titleLarge),
             )
-            Button(onClick = onClose) { Text(stringResource(R.string.browser_back_to_lock)) }
+            Button(onClick = onClose, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.browser_back_to_lock), style = PrimaryLabel) }
         }
         if (webView == null) {
             Text(stringResource(R.string.web_youtube_update_webview), Modifier.padding(24.dp))

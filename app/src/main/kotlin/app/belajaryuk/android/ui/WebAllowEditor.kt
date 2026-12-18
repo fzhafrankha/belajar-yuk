@@ -7,20 +7,12 @@ import android.webkit.WebView
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,7 +23,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -122,21 +113,18 @@ fun WebAllowEditor(web: WebAllow, onChange: (WebAllow) -> Unit, onDone: () -> Un
         if (result.siteRefusal == null && result.linkRefusal == null) onDone()
     }
     BackHandler(onBack = ::done)
-    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
-        Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(
-                stringResource(R.string.web_title),
-                Modifier.semantics { heading() },
-                style = MaterialTheme.typography.headlineMedium,
-            )
-            Sites(web, typed, onChange)
-            GoogleSwitch(web.google) { onChange(web.copy(google = it)) }
-            YouTube(web, typed, onChange)
-        }
-        Button(::done, Modifier.fillMaxWidth().padding(vertical = 16.dp)) { Text(stringResource(R.string.apps_done)) }
+    ScreenWithBottomBar(
+        bottomBar = { Button(::done, Modifier.fillMaxWidth()) { Text(stringResource(R.string.apps_done), style = PrimaryLabel) } },
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            stringResource(R.string.web_title),
+            Modifier.semantics { heading() },
+            style = MaterialTheme.typography.headlineMedium,
+        )
+        Sites(web, typed, onChange)
+        GoogleSwitch(web.google) { onChange(web.copy(google = it)) }
+        YouTube(web, typed, onChange)
     }
 }
 
@@ -166,29 +154,31 @@ private fun Sites(web: WebAllow, typed: Typed, onChange: (WebAllow) -> Unit) {
         }
     }
     SectionTitle(R.string.web_sites)
-    OutlinedTextField(
+    SoftTextField(
+        stringResource(R.string.web_site_address),
         typed.address,
         {
             typed.address = it
             typed.siteRefusal = null
         },
-        Modifier.fillMaxWidth(),
-        label = { Text(stringResource(R.string.web_site_address)) },
-        supportingText = { Text(stringResource(R.string.web_site_hint)) },
         isError = typed.siteRefusal != null,
-        singleLine = true,
+        supportingText = stringResource(R.string.web_site_hint),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { add() }),
     )
     Refusal(typed.siteRefusal)
-    OutlinedButton(::add, Modifier.fillMaxWidth(), enabled = typed.address.isNotBlank()) {
-        Text(stringResource(R.string.web_site_add))
-    }
-    for (site in web.sites) {
-        Entry(site, onRemove = { onChange(web.copy(sites = web.sites - site)) }) {
-            Text(site)
-            if (isBroadDomain(site)) {
-                Text("⚠ " + stringResource(R.string.web_site_broad, site), style = MaterialTheme.typography.bodySmall)
+    TextButton(::add, enabled = typed.address.isNotBlank()) { Text(stringResource(R.string.web_site_add)) }
+    Column {
+        for (site in web.sites) {
+            Entry(site, onRemove = { onChange(web.copy(sites = web.sites - site)) }) {
+                Text(site)
+                if (isBroadDomain(site)) {
+                    Text(
+                        stringResource(R.string.web_site_broad, site),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
             }
         }
     }
@@ -198,14 +188,7 @@ private fun Sites(web: WebAllow, typed: Typed, onChange: (WebAllow) -> Unit) {
 private fun GoogleSwitch(checked: Boolean, onChecked: (Boolean) -> Unit) {
     SectionTitle(R.string.web_google)
     // The whole row is the switch, so TalkBack reads the text as its label.
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .toggleable(checked, role = Role.Switch, onValueChange = onChecked)
-            .heightIn(min = 48.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    HairlineRow(Modifier.toggleable(checked, role = Role.Switch, onValueChange = onChecked)) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.web_google_switch))
             Muted(R.string.web_google_hint)
@@ -230,7 +213,7 @@ private fun YouTube(web: WebAllow, typed: Typed, onChange: (WebAllow) -> Unit) {
         }
     }
     SectionTitle(R.string.web_youtube)
-    if (!playerWorks) Text("⚠ " + stringResource(R.string.web_youtube_update_webview))
+    if (!playerWorks) Text(stringResource(R.string.web_youtube_update_webview), color = MaterialTheme.colorScheme.error)
     Muted(R.string.web_youtube_limit)
     Muted(R.string.web_youtube_terms)
     TextButton({
@@ -240,36 +223,32 @@ private fun YouTube(web: WebAllow, typed: Typed, onChange: (WebAllow) -> Unit) {
             // No browser on this phone: the button itself shows the address.
         }
     }) { Text(stringResource(R.string.web_youtube_terms_link)) }
-    OutlinedTextField(
+    SoftTextField(
+        stringResource(R.string.web_youtube_link),
         typed.link,
         {
             typed.link = it
             typed.linkRefusal = null
         },
-        Modifier.fillMaxWidth(),
-        label = { Text(stringResource(R.string.web_youtube_link)) },
         isError = typed.linkRefusal != null,
-        singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
     )
     Refusal(typed.linkRefusal)
-    OutlinedTextField(
+    SoftTextField(
+        stringResource(R.string.web_youtube_name),
         typed.name,
         { typed.name = it },
-        Modifier.fillMaxWidth(),
-        label = { Text(stringResource(R.string.web_youtube_name)) },
-        singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { add() }),
     )
-    OutlinedButton(::add, Modifier.fillMaxWidth(), enabled = typed.link.isNotBlank()) {
-        Text(stringResource(R.string.web_youtube_add))
-    }
-    for (item in web.youtube) {
-        val title = item.label.ifBlank { item.id }
-        Entry(title, onRemove = { onChange(web.copy(youtube = web.youtube - item)) }) {
-            Text(title)
-            Muted(if (item.isPlaylist) R.string.web_youtube_playlist else R.string.web_youtube_video)
+    TextButton(::add, enabled = typed.link.isNotBlank()) { Text(stringResource(R.string.web_youtube_add)) }
+    Column {
+        for (item in web.youtube) {
+            val title = item.label.ifBlank { item.id }
+            Entry(title, onRemove = { onChange(web.copy(youtube = web.youtube - item)) }) {
+                Text(title)
+                Muted(if (item.isPlaylist) R.string.web_youtube_playlist else R.string.web_youtube_video)
+            }
         }
     }
 }
@@ -290,11 +269,7 @@ private fun Refusal(text: Int?) {
 @Composable
 internal fun Entry(name: String, onRemove: () -> Unit, content: @Composable () -> Unit) {
     val removeLabel = stringResource(R.string.web_remove_named, name)
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    HairlineRow {
         Column(Modifier.weight(1f)) { content() }
         TextButton(onRemove, Modifier.semantics { contentDescription = removeLabel }) {
             Text(stringResource(R.string.web_remove))

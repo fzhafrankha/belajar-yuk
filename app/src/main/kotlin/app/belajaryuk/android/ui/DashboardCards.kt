@@ -1,26 +1,34 @@
 package app.belajaryuk.android.ui
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
@@ -30,13 +38,8 @@ import app.belajaryuk.core.GradeScale
 import app.belajaryuk.core.Track
 import java.util.Locale
 
-private const val LINE_HEIGHT_DP = 40
-private const val LINE_STROKE_DP = 2f
-private const val DOT_RADIUS_DP = 4f
-private const val LINE_PERCENT_MAX = 100f
-
-// Where the school-score points end; the rest of the width is for the forecast dot.
-private const val SCORES_WIDTH_FRACTION = 0.85f
+private const val CHIP_BACKGROUND_ALPHA = 0.14f
+private const val CHIP_CORNER_DP = 8
 
 /** Merdeka and Other show the 0-100 number, IGCSE and A Level show the grade. */
 internal fun scoreText(track: Track, percent: Double): String = GradeScale.toLabel(track, percent)
@@ -112,33 +115,31 @@ internal val markerAmber: Color
     @Composable get() =
         if (MaterialTheme.colorScheme.background == DarkColors.background) DarkAmber else AmberOnLight
 
-/** Layers 1 and 2 of the dashboard, or the empty state when there are no subjects. */
+/** The subjects as plain rows, then the add button; the status sentence above them is [StatusSentence]. */
 @Composable
 fun DashboardSection(dashboard: Dashboard, onCourse: (String) -> Unit, onNewCourse: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column {
+        WeeklyBars(dashboard)
         Text(
             stringResource(R.string.dash_title),
-            Modifier.semantics { heading() },
-            style = MaterialTheme.typography.titleLarge,
+            Modifier.padding(bottom = 4.dp).semantics { heading() },
+            style = MaterialTheme.typography.titleMedium,
         )
-        if (dashboard.rows.isEmpty()) {
-            Text(stringResource(R.string.dash_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        } else {
-            if (dashboard.withTarget > 0) SummaryCard(dashboard)
-            for (row in dashboard.rows) CourseCard(row) { onCourse(row.course.id) }
-        }
-        FilledTonalButton(onNewCourse, Modifier.fillMaxWidth()) { Text(stringResource(R.string.dash_add_course)) }
+        for (row in dashboard.rows) SubjectRow(row) { onCourse(row.course.id) }
+        TextButton(onNewCourse, Modifier.fillMaxWidth()) { Text(stringResource(R.string.dash_add_course)) }
     }
 }
 
-/** Layer 1; the caller hides it when no course has a target. */
+/** The one sentence under the title: how many subjects reach the target, or what to do first when there are none. */
 @Composable
-fun SummaryCard(dashboard: Dashboard) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+fun StatusSentence(dashboard: Dashboard) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (dashboard.rows.isEmpty()) {
+            Text(stringResource(R.string.dash_empty), style = MaterialTheme.typography.titleLarge)
+        } else if (dashboard.withTarget > 0) {
             Text(
                 pluralStringResource(R.plurals.dash_summary, dashboard.withTarget, dashboard.reaching, dashboard.withTarget),
-                style = tabular(MaterialTheme.typography.titleMedium),
+                style = tabular(MaterialTheme.typography.headlineLarge),
             )
             dashboard.averageGain?.let { gain ->
                 Text(
@@ -164,23 +165,28 @@ internal fun resultText(row: CourseRow): String = when (val outlook = row.outloo
         else pluralStringResource(R.plurals.dash_not_enough, row.scores.size, row.scores.size)
 }
 
-/** "target 80" and, when it can be judged, "reached", "on track", "short by 3" or "may fall short". */
+/** "target 80", or null when the subject has no target. */
 @Composable
-internal fun targetParts(row: CourseRow, status: TargetStatus?): List<String> {
-    val locale = LocalLocale.current.platformLocale
-    val target = row.course.target?.let {
-        stringResource(R.string.dash_target, targetValueText(row.course.track, it, status, locale))
+internal fun targetLabel(row: CourseRow, status: TargetStatus?): String? =
+    row.course.target?.let {
+        stringResource(R.string.dash_target, targetValueText(row.course.track, it, status, LocalLocale.current.platformLocale))
     }
-    val statusText = when (status) {
-        TargetStatus.Reached -> stringResource(R.string.dash_reached)
-        TargetStatus.OnTrack -> stringResource(R.string.dash_on_track)
-        is TargetStatus.Short -> stringResource(R.string.dash_short_by, status.by)
-        TargetStatus.MayFall -> stringResource(R.string.dash_may_fall_short)
-        TargetStatus.Below -> stringResource(R.string.dash_below_target)
-        null -> null
-    }
-    return listOfNotNull(target, statusText)
+
+/** "reached", "on track", "short by 3", "may fall short" or "below target"; null when it cannot be judged. */
+@Composable
+internal fun statusLabel(status: TargetStatus?): String? = when (status) {
+    TargetStatus.Reached -> stringResource(R.string.dash_reached)
+    TargetStatus.OnTrack -> stringResource(R.string.dash_on_track)
+    is TargetStatus.Short -> stringResource(R.string.dash_short_by, status.by)
+    TargetStatus.MayFall -> stringResource(R.string.dash_may_fall_short)
+    TargetStatus.Below -> stringResource(R.string.dash_below_target)
+    null -> null
 }
+
+/** "target 80" and, when it can be judged, its status. */
+@Composable
+internal fun targetParts(row: CourseRow, status: TargetStatus?): List<String> =
+    listOfNotNull(targetLabel(row, status), statusLabel(status))
 
 /** Green only for a real reached result; indigo is for buttons and links, so the rest is muted text. */
 @Composable
@@ -189,52 +195,113 @@ internal fun targetColor(status: TargetStatus?): Color = when (status) {
     else -> MaterialTheme.colorScheme.onSurfaceVariant
 }
 
-/** Layer 2: one subject. Tapping opens it. */
+/** Green for a reached result, indigo when on track, amber when it may fall short; no status, no accent. */
 @Composable
-fun CourseCard(row: CourseRow, onClick: () -> Unit) {
+private fun statusAccent(status: TargetStatus?): Color = when (status) {
+    TargetStatus.Reached -> doneGreen
+    TargetStatus.OnTrack, null -> MaterialTheme.colorScheme.primary
+    is TargetStatus.Short, TargetStatus.MayFall, TargetStatus.Below -> markerAmber
+}
+
+/** One subject as a plain row: name and status, the rule axis, then a muted line. Tapping opens it. */
+@Composable
+private fun SubjectRow(row: CourseRow, onClick: () -> Unit) {
     val result = resultText(row)
     val status = targetStatus(row)
     val targetParts = targetParts(row, status)
-    val targetLine = targetParts.joinToString(" · ")
+    val mutedLine = listOfNotNull(result, targetLabel(row, status)).joinToString(" · ")
     val description = (listOf(row.course.name, result) + targetParts).joinToString(", ")
+    val accent = statusAccent(status)
+    val outlook = row.outlook
+    val estimate = (outlook as? Outlook.Estimate)?.forecast
 
-    Card(onClick, Modifier.fillMaxWidth()) {
-        // One spoken summary instead of the pieces and the unlabelled line.
-        Column(
-            Modifier.padding(16.dp).clearAndSetSemantics { contentDescription = description },
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Text(row.course.name, style = MaterialTheme.typography.titleMedium)
-            if (row.scores.isNotEmpty()) ScoreLine(row)
-            Text(result, style = tabular(MaterialTheme.typography.bodyMedium))
-            if (targetLine.isNotEmpty()) {
-                Text(targetLine, color = targetColor(status), style = tabular(MaterialTheme.typography.bodyMedium))
+    // One spoken summary instead of the pieces and the unlabelled axis.
+    Column(
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).bottomHairline().padding(vertical = 12.dp)
+            .clearAndSetSemantics { contentDescription = description },
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Row(Modifier.heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(row.course.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            statusLabel(status)?.let { StatusChip(it, accent) }
+        }
+        if (row.course.target != null || outlook !is Outlook.NotEnough) {
+            RuleAxis(
+                target = row.course.target?.toFloat(),
+                low = estimate?.low?.toFloat(),
+                high = estimate?.high?.toFloat(),
+                actual = (outlook as? Outlook.Actual)?.percent?.toFloat(),
+                band = accent,
+            )
+        }
+        if (row.scores.size >= 2) ScoreLine(row, accent)
+        Text(mutedLine, color = MaterialTheme.colorScheme.onSurfaceVariant, style = tabular(MaterialTheme.typography.bodyMedium))
+    }
+}
+
+private const val LINE_HEIGHT_DP = 40
+private const val LINE_STROKE_DP = 2f
+private const val DOT_RADIUS_DP = 3f
+private const val LINE_MIN_SPAN = 20f
+
+/** School scores as a small trend line, scaled to the scores and target with a minimum span so small moves stay readable; the forecast is the band on the axis above. */
+@Composable
+private fun ScoreLine(row: CourseRow, accent: Color) {
+    val lineColor = MaterialTheme.colorScheme.primary
+    val targetColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+    val target = row.course.target
+    val values = row.scores.map { it.percent.toFloat() }
+    val shown = values + listOfNotNull(target?.toFloat())
+    val mid = (shown.min() + shown.max()) / 2f
+    val half = maxOf(shown.max() - shown.min(), LINE_MIN_SPAN) / 2f
+    Canvas(Modifier.fillMaxWidth().padding(bottom = 4.dp).height(LINE_HEIGHT_DP.dp)) {
+        val stroke = LINE_STROKE_DP.dp.toPx()
+        val radius = DOT_RADIUS_DP.dp.toPx()
+        fun y(percent: Float) = radius + (size.height - 2 * radius) * (1f - (percent - (mid - half)) / (2 * half))
+        target?.let { drawLine(targetColor, Offset(0f, y(it.toFloat())), Offset(size.width, y(it.toFloat())), 1.dp.toPx()) }
+        val xs = values.indices.map { radius + (size.width - 2 * radius) * it / (values.size - 1) }
+        for (i in 1 until values.size) {
+            drawLine(lineColor, Offset(xs[i - 1], y(values[i - 1])), Offset(xs[i], y(values[i])), stroke, StrokeCap.Round)
+        }
+        values.forEachIndexed { i, value -> drawCircle(if (i == values.lastIndex) accent else lineColor, radius, Offset(xs[i], y(value))) }
+    }
+}
+
+/** Study hours per week across every subject: one bar per week, the latest in the primary colour, the rest muted. */
+@Composable
+fun WeeklyBars(dashboard: Dashboard) {
+    val weeks = dashboard.rows.maxOfOrNull { it.weeklyMinutes.size } ?: 0
+    if (weeks == 0) return
+    val totals = List(weeks) { week -> dashboard.rows.sumOf { it.weeklyMinutes.getOrElse(week) { 0 } } }
+    if (totals.all { it == 0 }) return
+    val peak = totals.max().toFloat()
+    val heading = stringResource(R.string.detail_study_heading)
+    val bar = MaterialTheme.colorScheme.outline
+    val latest = MaterialTheme.colorScheme.primary
+    Column(
+        Modifier.fillMaxWidth().padding(top = 8.dp).clearAndSetSemantics { contentDescription = heading },
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(heading, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        Canvas(Modifier.fillMaxWidth().height(48.dp)) {
+            val gap = 8.dp.toPx()
+            val width = (size.width - gap * (totals.size - 1)) / totals.size
+            totals.forEachIndexed { i, minutes ->
+                val h = (size.height * minutes / peak).coerceAtLeast(2.dp.toPx())
+                drawRoundRect(if (i == totals.lastIndex) latest else bar, Offset(i * (width + gap), size.height - h), Size(width, h), CornerRadius(1.dp.toPx()))
             }
         }
     }
 }
 
-/** School scores as a small line on a fixed 0-100 scale, the target as an amber line, the forecast as an amber dot. */
 @Composable
-private fun ScoreLine(row: CourseRow) {
-    val lineColor = MaterialTheme.colorScheme.primary
-    val amber = markerAmber
-    val target = row.course.target
-    val forecast = (row.outlook as? Outlook.Estimate)?.forecast
-    val values = row.scores.map { it.percent.toFloat() }
-    Canvas(Modifier.fillMaxWidth().height(LINE_HEIGHT_DP.dp)) {
-        val stroke = LINE_STROKE_DP.dp.toPx()
-        val radius = DOT_RADIUS_DP.dp.toPx()
-        fun y(percent: Float) = radius + (size.height - 2 * radius) * (1f - percent / LINE_PERCENT_MAX)
-        target?.let { drawLine(amber, Offset(0f, y(it.toFloat())), Offset(size.width, y(it.toFloat())), stroke) }
-        // Start at the dot radius so a single dot is not clipped at the edge.
-        val xs = values.indices.map {
-            if (values.size == 1) radius else radius + (size.width * SCORES_WIDTH_FRACTION - radius) * it / (values.size - 1)
-        }
-        for (i in 1 until values.size) {
-            drawLine(lineColor, Offset(xs[i - 1], y(values[i - 1])), Offset(xs[i], y(values[i])), stroke, StrokeCap.Round)
-        }
-        values.forEachIndexed { i, value -> drawCircle(lineColor, radius, Offset(xs[i], y(value))) }
-        forecast?.let { drawCircle(amber, radius, Offset(size.width - radius, y(it.point.toFloat()))) }
-    }
+private fun StatusChip(text: String, accent: Color) {
+    Text(
+        text,
+        Modifier.background(accent.copy(alpha = CHIP_BACKGROUND_ALPHA), RoundedCornerShape(CHIP_CORNER_DP.dp))
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+        color = accent,
+        style = MaterialTheme.typography.labelMedium,
+    )
 }
+

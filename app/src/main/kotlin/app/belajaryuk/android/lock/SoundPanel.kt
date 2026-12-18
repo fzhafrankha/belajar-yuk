@@ -6,16 +6,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,7 +35,9 @@ import app.belajaryuk.android.sound.Sound
 import app.belajaryuk.android.sound.SoundTrouble
 import app.belajaryuk.android.sound.SoundView
 import app.belajaryuk.android.ui.Muted
+import app.belajaryuk.android.ui.PrimaryLabel
 import app.belajaryuk.android.ui.RadioOption
+import app.belajaryuk.android.ui.ScreenWithBottomBar
 import app.belajaryuk.android.ui.rememberPolled
 import app.belajaryuk.core.NoiseColor
 import app.belajaryuk.core.RepeatMode
@@ -61,23 +62,23 @@ fun SoundPanel(onClose: () -> Unit) {
     }
     BackHandler(onBack = onClose)
 
-    Column(Modifier.fillMaxSize().safeDrawingPadding()) {
-        // Outside the scroll: the way back to the lock, and so to the emergency call, stays on screen.
-        Button(onClick = onClose, Modifier.padding(start = 24.dp, top = 12.dp)) {
-            Text(stringResource(R.string.browser_back_to_lock))
-        }
-        Column(
-            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            val shown = view
-            if (shown == null) {
-                Text(stringResource(R.string.sound_panel_not_ready))
-            } else {
-                FilesSection(shown, act)
-                AmbienceSection(shown, act)
-                NoiseSection(shown, act)
+    // The sheet scrolls with its content at any font size; the way back to the lock (and so the emergency call) stays pinned.
+    ScreenWithBottomBar(
+        modifier = Modifier.safeDrawingPadding(),
+        bottomBar = {
+            Button(onClick = onClose, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.browser_back_to_lock), style = PrimaryLabel)
             }
+        },
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        val shown = view
+        if (shown == null) {
+            Text(stringResource(R.string.sound_panel_not_ready))
+        } else {
+            FilesSection(shown, act)
+            AmbienceSection(shown, act)
+            NoiseSection(shown, act)
         }
     }
 }
@@ -92,8 +93,8 @@ private fun FilesSection(view: SoundView, act: Act) {
         Text(stringResource(R.string.sound_panel_loading))
     }
     Controls(view, SoundSource.FILES, title, view.settings.fileVolume, act) {
-        FilledTonalButton(onClick = { act { next() } }) { Text(stringResource(R.string.sound_panel_next)) }
-        FilledTonalButton(onClick = { act { cycleRepeat() } }) {
+        TextButton(onClick = { act { next() } }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.sound_panel_next)) }
+        TextButton(onClick = { act { cycleRepeat() } }, Modifier.heightIn(min = 48.dp)) {
             Text(
                 stringResource(
                     when (view.settings.repeat) {
@@ -153,7 +154,7 @@ private fun SectionTitle(title: String) {
     Text(
         title,
         Modifier.padding(top = 16.dp).semantics { heading() },
-        style = MaterialTheme.typography.titleLarge,
+        style = MaterialTheme.typography.titleMedium,
     )
 }
 
@@ -171,9 +172,9 @@ private fun Controls(
     val playing = source in view.board.playing || source in view.board.resumeOnGain
     val described = stringResource(if (playing) R.string.sound_panel_pause_named else R.string.sound_panel_play_named, title)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(
+        TextButton(
             onClick = { act { if (playing) pause(source) else play(source) } },
-            modifier = Modifier.semantics { contentDescription = described },
+            modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = described },
         ) {
             Text(stringResource(if (playing) R.string.sound_panel_pause else R.string.sound_panel_play))
         }

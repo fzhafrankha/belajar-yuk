@@ -2,7 +2,7 @@
 <resources>
     <style name="Theme.BelajarYuk" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/window_background</item>
-        <item name="android:colorAccent">#9196FA</item>
+        <item name="android:colorAccent">#AAAEEC</item>
     </style>
-    <color name="window_background">#0D0F1F</color>
+    <color name="window_background">#181A24</color>
 </resources>

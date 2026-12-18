@@ -2,18 +2,13 @@ package app.belajaryuk.android.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -67,8 +62,12 @@ fun SettingsScreen(onRecreate: () -> Unit, onSetup: () -> Unit, onBack: () -> Un
     BackHandler(onBack = onBack)
     val (settings, running, settled) = state
 
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+    ScreenWithBottomBar(
+        bottomBar = {
+            Button(onBack, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.done_home), style = PrimaryLabel)
+            }
+        },
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
@@ -110,21 +109,15 @@ fun SettingsScreen(onRecreate: () -> Unit, onSetup: () -> Unit, onBack: () -> Un
         SectionTitle(R.string.settings_always)
         Muted(R.string.settings_always_intro)
         rememberLoaded(settings.messenger) { alwaysAllowedApps(context, settings.messenger) }?.let { apps ->
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    apps.forEach { Text(it.label) }
-                }
-            }
+            apps.forEach { HairlineRow { Text(it.label) } }
         }
 
         SectionTitle(R.string.setup_title)
-        OutlinedButton(
+        TextButton(
             { if (store.session == null) onSetup() },
-            Modifier.fillMaxWidth(),
+            Modifier.heightIn(min = 48.dp),
             enabled = !running,
         ) { Text(stringResource(R.string.start_now_open_setup)) }
-
-        Button(onBack, Modifier.fillMaxWidth().padding(top = 16.dp)) { Text(stringResource(R.string.done_home)) }
     }
 }
 
