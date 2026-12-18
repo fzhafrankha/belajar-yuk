@@ -41,14 +41,14 @@
 
 **Interfaces:**
 - Produces:
-  - `data class FeatureFlags(val sound: Boolean, val practice: Boolean, val pictureNote: Boolean)` dengan `companion object { val CURRENT: FeatureFlags }` bernilai `FeatureFlags(sound = false, practice = false, pictureNote = true)`
+  - `data class FeatureFlags(val sound: Boolean, val practiceQuestions: Boolean, val pictureNote: Boolean)` dengan `companion object { val CURRENT: FeatureFlags }` bernilai `FeatureFlags(sound = false, practice = false, pictureNote = true)`
   - `data class PhotoSize(val width: Int, val height: Int)`
   - `fun fitWithin(width: Int, height: Int, maxEdge: Int): PhotoSize`
   - `fun pendingPhotoName(takenAtMillis: Long, taken: Set<String>): String`
   - `CoreConfig.PHOTO_MAX_EDGE_PX = 2048` dan `CoreConfig.PHOTO_JPEG_QUALITY = 85` (usulan, belum dikonfirmasi pemilik; komentari sebagai usulan karena "batas ukuran foto" belum diputuskan)
 
 - [ ] **Step 1: Tulis uji yang gagal**
-  - `FeatureFlagsTest.currentTurnsSoundAndPracticeOff`: `FeatureFlags.CURRENT.sound == false`, `.practice == false`, `.pictureNote == true`.
+  - `FeatureFlagsTest.currentTurnsSoundAndPracticeOff`: `FeatureFlags.CURRENT.sound == false`, `.practiceQuestions == false`, `.pictureNote == true`.
   - `PhotoRulesTest`:
     - `fitWithinKeepsSmallPhotosAsIs`: `fitWithin(800, 600, 2048) == PhotoSize(800, 600)`.
     - `fitWithinScalesLongEdgeAndKeepsRatio`: `fitWithin(4000, 3000, 2048) == PhotoSize(2048, 1536)`; `fitWithin(3000, 4000, 2048) == PhotoSize(1536, 2048)`.
@@ -80,7 +80,7 @@
   - `enum class HomeMenuItem { Quiz, Sound, PictureNote, Settings }`
   - `fun homeMenuItems(flags: FeatureFlags): List<HomeMenuItem>`: urutan tetap Quiz, Sound, PictureNote, Settings; Sound hanya bila `flags.sound`, PictureNote hanya bila `flags.pictureNote`.
   - `enum class LockShortcut { Sound, Practice }`
-  - `fun lockShortcuts(flags: FeatureFlags, hasPracticeCourses: Boolean): List<LockShortcut>`: Sound bila `flags.sound`; Practice bila `flags.practice && hasPracticeCourses`.
+  - `fun lockShortcuts(flags: FeatureFlags, hasPracticeCourses: Boolean): List<LockShortcut>`: Sound bila `flags.sound`; Practice bila `flags.practiceQuestions && hasPracticeCourses`.
   - `Screen.CapturePhoto` (`data object`) di `MainActivity.kt`, termasuk dalam daftar `screenFromSaved`; `HomeScreen` mendapat parameter `onPictureNote: () -> Unit` dan tetap menerima `onSound`.
 
 - [ ] **Step 1: Tulis uji yang gagal** (`FeatureMenusTest`):
