@@ -11,7 +11,8 @@ class PendingPhotos(private val dir: File) {
         return File(dir, pendingPhotoName(nowMillis, taken))
     }
 
-    fun list(): List<File> = dir.listFiles()?.sortedBy { it.name }.orEmpty()
+    /** Only finished photos: a `.part` file is a write that may have been cut off. */
+    fun list(): List<File> = dir.listFiles { f -> f.name.endsWith(".jpg") }?.sortedBy { it.name }.orEmpty()
 
     fun delete(file: File): Boolean = file.delete()
 }

@@ -12,9 +12,10 @@ import java.io.IOException
 /**
  * Writes [source] to [target] upright and no larger than [CoreConfig.PHOTO_MAX_EDGE_PX], then deletes [source].
  * The pixels are rotated and the new JPEG carries no EXIF, so no orientation tag is left to misrender.
- * On failure [target] is removed, so a broken file never waits among the pending photos.
+ * It is written to a `.part` file first and renamed when complete, so a cut-off write never waits among the pending photos.
  */
 fun downscaleJpeg(source: File, target: File) {
+    val part = File(target.path + ".part")
     try {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(source.path, bounds)
@@ -44,14 +45,16 @@ fun downscaleJpeg(source: File, target: File) {
         }
         val upright = Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true)
         try {
-            target.outputStream().use { out ->
+            part.outputStream().use { out ->
                 if (!upright.compress(Bitmap.CompressFormat.JPEG, CoreConfig.PHOTO_JPEG_QUALITY, out)) throw IOException("Could not write ${target.name}")
             }
+            if (!part.renameTo(target)) throw IOException("Could not rename ${part.name}")
         } finally {
             if (upright !== decoded) upright.recycle()
             decoded.recycle()
         }
     } catch (e: Exception) {
+        part.delete()
         target.delete()
         throw e
     } finally {
