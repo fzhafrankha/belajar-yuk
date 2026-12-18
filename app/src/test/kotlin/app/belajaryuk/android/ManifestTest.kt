@@ -18,4 +18,11 @@ class ManifestTest {
             assertFalse(banned in manifest, banned)
         }
     }
+
+    @Test
+    fun cameraIsAnOptionalFeature() {
+        assertTrue("android.permission.CAMERA" in manifest)
+        val feature = Regex("""<uses-feature[^>]*android.hardware.camera"[^>]*/>""").find(manifest)?.value
+        assertTrue(feature != null && "android:required=\"false\"" in feature)
+    }
 }

@@ -15,6 +15,11 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Only while study sound plays; never for the phase tone. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Picture to note only; the app works without a camera. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
 
     <!-- One entry for every intent that system/AllowedApps.kt asks about. -->
     <queries>
