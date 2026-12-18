@@ -9,4 +9,6 @@
     <string name="capture_explain_permission">The camera is only used to photograph your board. Photos are not taken any other time.</string>
     <string name="capture_open_settings">Open settings</string>
     <string name="capture_no_camera">No camera found on this device</string>
+    <string name="capture_failed">Photo could not be saved, try again</string>
+    <string name="capture_photo_description">Photo of the board</string>
 </resources>

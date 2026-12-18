@@ -2,12 +2,11 @@ package app.belajaryuk.android.ui
 
 import android.Manifest
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
-import android.net.Uri
-import android.provider.Settings
 import android.util.Log
+import android.view.OrientationEventListener
+import android.view.Surface
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -70,28 +69,59 @@ private const val PHOTO_FRAME_RATIO = 3f / 4f
 
 private const val TAG = "PhotoCapture"
 
+/** Prefix of the camera's full-size temp file in cacheDir; leftovers are removed when the screen opens. */
+private const val TEMP_PREFIX = "capture"
+private const val TEMP_SUFFIX = ".jpg"
+
 internal fun pendingPhotos(context: Context) = PendingPhotos(File(context.filesDir, PENDING_PHOTOS_DIR))
 
 /** Photographs a board and keeps the downscaled photo in [PendingPhotos] until it is used. */
 @Composable
 fun PhotoCaptureScreen(onSaved: () -> Unit, onBack: () -> Unit) {
-    BackHandler(onBack = onBack)
     val context = LocalContext.current
     val activity = LocalActivity.current
     val pending = remember(context) { pendingPhotos(context) }
     fun isGranted() = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+    fun readRationale() = activity?.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA) == true
 
     var granted by remember { mutableStateOf(isGranted()) }
+    // Held as state: a second denial changes only this, and it must still move the screen on to OpenSettings.
+    var rationale by remember { mutableStateOf(readRationale()) }
     var requestedBefore by rememberSaveable { mutableStateOf(false) }
     var photoPath by rememberSaveable { mutableStateOf<String?>(null) }
+    var cleaned by rememberSaveable { mutableStateOf(false) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         requestedBefore = true
         granted = it
+        rationale = readRationale()
+    }
+    fun discardPhoto() {
+        photoPath?.let { pending.delete(File(it)) }
+        photoPath = null
+    }
+    // Leaving without "Use photo" drops the unconfirmed photo, as Retake does.
+    BackHandler {
+        discardPhoto()
+        onBack()
+    }
+    // Once per visit (not per rotation): leftovers from a capture that was cut off.
+    LaunchedEffect(Unit) {
+        if (cleaned) return@LaunchedEffect
+        cleaned = true
+        withContext(Dispatchers.IO) {
+            context.cacheDir.listFiles { f -> f.name.startsWith(TEMP_PREFIX) && f.name.endsWith(TEMP_SUFFIX) }?.forEach { it.delete() }
+            pending.clearUnfinished()
+        }
     }
     // Back from the app's settings page: the permission may have changed there.
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) {
-        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) granted = isGranted() }
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                granted = isGranted()
+                rationale = readRationale()
+            }
+        }
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
@@ -100,7 +130,7 @@ fun PhotoCaptureScreen(onSaved: () -> Unit, onBack: () -> Unit) {
         hasCamera = context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY),
         granted = granted,
         requestedBefore = requestedBefore,
-        shouldShowRationale = activity?.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA) == true,
+        shouldShowRationale = rationale,
         hasPhoto = photoPath?.let { File(it).exists() } == true,
     )
     val imageCapture = remember {
@@ -108,6 +138,7 @@ fun PhotoCaptureScreen(onSaved: () -> Unit, onBack: () -> Unit) {
     }
     var cameraFailed by remember { mutableStateOf(false) }
     var shooting by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     ScreenWithBottomBar(
@@ -118,18 +149,18 @@ fun PhotoCaptureScreen(onSaved: () -> Unit, onBack: () -> Unit) {
                     launcher.launch(Manifest.permission.CAMERA)
                 }
                 CaptureStep.OpenSettings -> PrimaryButton(R.string.capture_open_settings) {
-                    context.startActivity(
-                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
-                    )
+                    context.openAppInfo()
                 }
                 CaptureStep.Live -> if (cameraFailed) {
                     TextButton(onBack, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.course_back)) }
                 } else {
                     PrimaryButton(R.string.capture_shoot, enabled = !shooting) {
+                        failed = false
                         val temp = try {
-                            File.createTempFile("capture", ".jpg", context.cacheDir)
+                            File.createTempFile(TEMP_PREFIX, TEMP_SUFFIX, context.cacheDir)
                         } catch (e: IOException) {
                             Log.w(TAG, "No room for a photo", e)
+                            failed = true
                             return@PrimaryButton
                         }
                         shooting = true
@@ -147,6 +178,10 @@ fun PhotoCaptureScreen(onSaved: () -> Unit, onBack: () -> Unit) {
                                             throw e
                                         } catch (e: Exception) {
                                             Log.w(TAG, "Downscale failed", e)
+                                            failed = true
+                                        } catch (e: OutOfMemoryError) {
+                                            Log.w(TAG, "Downscale ran out of memory", e)
+                                            failed = true
                                         } finally {
                                             shooting = false
                                         }
@@ -156,6 +191,7 @@ fun PhotoCaptureScreen(onSaved: () -> Unit, onBack: () -> Unit) {
                                 override fun onError(exception: ImageCaptureException) {
                                     Log.w(TAG, "Capture failed", exception)
                                     temp.delete()
+                                    failed = true
                                     shooting = false
                                 }
                             },
@@ -165,10 +201,7 @@ fun PhotoCaptureScreen(onSaved: () -> Unit, onBack: () -> Unit) {
                 CaptureStep.Review -> {
                     PrimaryButton(R.string.capture_use, onClick = onSaved)
                     TextButton(
-                        onClick = {
-                            photoPath?.let { pending.delete(File(it)) }
-                            photoPath = null
-                        },
+                        onClick = ::discardPhoto,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     ) { Text(stringResource(R.string.capture_retake)) }
                 }
@@ -182,9 +215,13 @@ fun PhotoCaptureScreen(onSaved: () -> Unit, onBack: () -> Unit) {
         )
         when (step) {
             CaptureStep.NoCamera -> BodyText(R.string.capture_no_camera)
-            CaptureStep.AskPermission -> Unit
-            CaptureStep.Explain, CaptureStep.OpenSettings -> BodyText(R.string.capture_explain_permission)
-            CaptureStep.Live -> if (cameraFailed) BodyText(R.string.capture_no_camera) else LiveCamera(imageCapture) { cameraFailed = true }
+            CaptureStep.AskPermission, CaptureStep.Explain, CaptureStep.OpenSettings -> BodyText(R.string.capture_explain_permission)
+            CaptureStep.Live -> if (cameraFailed) {
+                BodyText(R.string.capture_no_camera)
+            } else {
+                LiveCamera(imageCapture) { cameraFailed = true }
+                if (failed) Text(stringResource(R.string.capture_failed), color = MaterialTheme.colorScheme.error)
+            }
             CaptureStep.Review -> photoPath?.let { ReviewPhoto(it) }
         }
     }
@@ -196,6 +233,22 @@ private fun LiveCamera(imageCapture: ImageCapture, onFailed: () -> Unit) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     var surfaceRequest by remember { mutableStateOf<SurfaceRequest?>(null) }
+    // With rotation lock on, the activity never turns; the photo follows how the phone is held.
+    DisposableEffect(imageCapture) {
+        val listener = object : OrientationEventListener(context) {
+            override fun onOrientationChanged(orientation: Int) {
+                if (orientation == ORIENTATION_UNKNOWN) return
+                imageCapture.targetRotation = when (orientation) {
+                    in 45 until 135 -> Surface.ROTATION_270
+                    in 135 until 225 -> Surface.ROTATION_180
+                    in 225 until 315 -> Surface.ROTATION_90
+                    else -> Surface.ROTATION_0
+                }
+            }
+        }
+        listener.enable()
+        onDispose { listener.disable() }
+    }
     LaunchedEffect(owner) {
         val provider: ProcessCameraProvider
         val preview: Preview
@@ -230,7 +283,7 @@ private fun ReviewPhoto(path: String) {
         value = withContext(Dispatchers.IO) { BitmapFactory.decodeFile(path)?.asImageBitmap() }
     }
     bitmap?.let {
-        Image(it, contentDescription = null, modifier = Modifier.fillMaxWidth().aspectRatio(PHOTO_FRAME_RATIO), contentScale = ContentScale.Fit)
+        Image(it, contentDescription = stringResource(R.string.capture_photo_description), modifier = Modifier.fillMaxWidth().aspectRatio(PHOTO_FRAME_RATIO), contentScale = ContentScale.Fit)
     }
 }
 

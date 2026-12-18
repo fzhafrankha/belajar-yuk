@@ -1,6 +1,6 @@
 # Foto ke catatan (picture to note): desain
 
-Tanggal: 2026-12-18. Status: draf, menunggu persetujuan pemilik. Belum ada kode.
+Tanggal: 2026-12-18. Status: disetujui pemilik 2026-12-18. Bagian 1 diimplementasi di cabang `picture-to-note-bagian1` (belum digabung); bagian 2 sampai 4 belum dikerjakan.
 
 ## Maksud dan alasan
 

@@ -41,7 +41,7 @@
 
 **Interfaces:**
 - Produces:
-  - `data class FeatureFlags(val sound: Boolean, val practiceQuestions: Boolean, val pictureNote: Boolean)` dengan `companion object { val CURRENT: FeatureFlags }` bernilai `FeatureFlags(sound = false, practice = false, pictureNote = true)`
+  - `data class FeatureFlags(val sound: Boolean, val practiceQuestions: Boolean, val pictureNote: Boolean)` dengan `companion object { val CURRENT: FeatureFlags }` bernilai `FeatureFlags(sound = false, practiceQuestions = false, pictureNote = true)`
   - `data class PhotoSize(val width: Int, val height: Int)`
   - `fun fitWithin(width: Int, height: Int, maxEdge: Int): PhotoSize`
   - `fun pendingPhotoName(takenAtMillis: Long, taken: Set<String>): String`

@@ -15,7 +15,7 @@ import java.io.IOException
  * It is written to a `.part` file first and renamed when complete, so a cut-off write never waits among the pending photos.
  */
 fun downscaleJpeg(source: File, target: File) {
-    val part = File(target.path + ".part")
+    val part = File(target.path + UNFINISHED_SUFFIX)
     try {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(source.path, bounds)
@@ -53,7 +53,8 @@ fun downscaleJpeg(source: File, target: File) {
             if (upright !== decoded) upright.recycle()
             decoded.recycle()
         }
-    } catch (e: Exception) {
+    } catch (e: Throwable) {
+        // Also OutOfMemoryError: the caller reports it as a failed photo.
         part.delete()
         target.delete()
         throw e

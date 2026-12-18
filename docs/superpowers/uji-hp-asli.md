@@ -147,6 +147,8 @@ Pakai Pomodoro dengan fase pendek (misalnya 2 dan 1 menit) untuk memeriksa bunyi
 
 ## Bagian 5: suara belajar
 
+Baris di bagian ini butuh fitur Suara. Selama `FeatureFlags.CURRENT` mematikan fitur itu, baris ini dijeda; statusnya tidak diubah.
+
 | ID | Yang dicek | Langkah singkat | Hasil yang diharapkan | Status | Sumber |
 | --- | --- | --- | --- | --- | --- |
 | B5-01 | Pembaruan di atas data lama | Sebelum memasang, catat jadwal yang ada. `adb install -r`, buka app | Jadwal dan pengaturan tetap, izin tetap | ulang | [rencana bagian 5](plans/2026-12-05-belajar-yuk-tahap1-bagian5-suara.md) Task 8, [uji HP asli tahap 2](notes/2026-12-uji-hp-asli-tahap2.md) |
@@ -164,6 +166,8 @@ Pakai Pomodoro dengan fase pendek (misalnya 2 dan 1 menit) untuk memeriksa bunyi
 | B5-13 | Bunyi halaman situs menimpa suara belajar | Putar noise, lalu buka halaman bersuara di browser belajar | Catat apakah dua suara bertumpuk (diperkirakan bisa, dari pembacaan kode) | belum | [catatan bawaan](notes/2026-12-bawaan-bagian-5.md) |
 
 ## Ambience lewat internet
+
+Baris di bagian ini butuh fitur Suara. Selama `FeatureFlags.CURRENT` mematikan fitur itu, baris ini dijeda; statusnya tidak diubah.
 
 Rekaman ada di rilis `ambience-v1` dan `ambience.json` berisi daftarnya. Di emulator ketiganya [terputar](notes/2026-12-uji-bagian5.md#uji-tiga-rekaman-ogg-dari-rilis-ambience-v1-5-desember-2026), tetapi belum didengar di HP lewat app. Rekaman yang sudah diputar satu putaran penuh tersimpan di cache app dan tidak diunduh lagi ([uji di emulator](notes/2026-12-uji-bagian5.md#uji-cache-ambience-6-desember-2026)); baris yang menguji unduhan perlu rekaman yang belum pernah diputar, atau cache app dihapus dulu (di luar sesi).
 
@@ -199,6 +203,8 @@ Pemeriksaan untuk nilai, target, grafik, dan perkiraan SAS (tahap 2 bagian 1). D
 
 ## Tahap 2: latihan soal
 
+Baris di bagian ini (termasuk baris Pearson L-10 dan L-11) butuh fitur Latihan soal. Selama `FeatureFlags.CURRENT` mematikan fitur itu, baris ini dijeda; statusnya tidak diubah.
+
 Latihan soal di dalam sesi terkunci (tahap 2 bagian 2). Butuh indeks dan paket bab yang sudah terbit, dan minimal satu pelajaran yang terhubung ke katalog dengan latihan (misalnya Matematika Merdeka kelas 10).
 
 | ID | Yang dicek | Langkah singkat | Hasil yang diharapkan | Status | Sumber |
@@ -220,12 +226,14 @@ Latihan soal di dalam sesi terkunci (tahap 2 bagian 2). Butuh indeks dan paket b
 
 Tampilan baru: palet soft, font Instrument Sans (satu file variabel), baris bergaris, menu ⋮ di Beranda. Hanya HP asli (Redmi Note 11, HyperOS) yang bisa memastikan hal di bawah. Semua baris `lulus` di berkas ini diubah menjadi `ulang` karena layarnya digambar ulang.
 
+R-02 bagian "lembar Suara di kunci" butuh fitur Suara dan dijeda selama `FeatureFlags.CURRENT` mematikannya; sisa R-02 tetap berlaku dan statusnya tidak diubah.
+
 | ID | Yang dicek | Langkah singkat | Hasil yang diharapkan | Status | Sumber |
 | --- | --- | --- | --- | --- | --- |
 | R-01 | Font Instrument Sans dan bobot 400/500 tampil benar | Buka Beranda, Pengaturan, kunci; bandingkan judul dan isi | Judul terlihat sedikit lebih tebal dari isi; bukan font sistem; angka timer rata (tabular) | belum | [spesifikasi](specs/2026-12-soft-redesign.md) |
 | R-02 | Ukuran huruf 150% dan 200% | Setelan HP, ukuran huruf terbesar; buka Izin, Mulai sekarang, Kuis hasil, Ubah pelajaran, Pengaturan terkunci, lembar Suara di kunci | Isi bisa digulir; tombol utama tetap terpin di bawah; timer tidak melewati lebar layar | belum | [spesifikasi](specs/2026-12-soft-redesign.md) |
 | R-03 | TalkBack | Nyalakan TalkBack; jelajahi Beranda, satu pelajaran, Jadwal baru, Mulai sekarang, kunci | Tiap kolom dibaca dengan labelnya; sumbu pelajaran dibaca sebagai ringkasan, bukan potongan; menu ⋮ terbaca "Opsi lainnya" dan barisnya bisa dibuka | belum | [spesifikasi](specs/2026-12-soft-redesign.md) |
-| R-04 | Menu ⋮ di Beranda | Ketuk ⋮, pilih Kuis, Suara, Pengaturan; tekan Kembali | Tiap pilihan membuka layarnya; Kembali ke Beranda | belum | HomeScreen |
+| R-04 | Menu ⋮ di Beranda | Ketuk ⋮, pilih Kuis, Foto ke catatan, Pengaturan; tekan Kembali | Menu berisi tepat Kuis, Foto ke catatan, Pengaturan (Suara tidak ada); tiap pilihan membuka layarnya; Kembali ke Beranda | belum | HomeScreen |
 | R-05 | Gelap dan terang mengikuti HP | Ganti tema HP gelap dan terang saat app terbuka | Warna ganti tanpa kilatan warna lama; layar kunci tetap gelap | belum | [spesifikasi](specs/2026-12-soft-redesign.md) |
 | R-06 | Panggilan darurat tetap mudah dijangkau di kunci | Di sesi, ketuk "Emergency call" dan "Stop early" | Tombol teks bisa diketuk di semua ukuran huruf; panggilan darurat membuka penelepon | belum | LockActivity |
 | R-07 | Pemilih tanggal dan kolom isian bergaris bawah | Buka Tambah pelajaran, Tambah nilai, Jadwal baru; isi tiap kolom dengan papan ketik layar | Papan ketik tidak menutup kolom yang sedang diisi; pesan galat terbaca | belum | CourseEditScreen |
@@ -236,12 +244,15 @@ Saklar fitur dan layar tangkap foto ([spek](specs/2026-12-18-foto-ke-catatan-des
 
 | ID | Yang dicek | Langkah singkat | Hasil yang diharapkan | Status | Sumber |
 | --- | --- | --- | --- | --- | --- |
-| F-01 | Izin kamera dan penolakan permanen di HyperOS | Pasang app baru, buka menu "Foto ke catatan", ketuk "Izinkan kamera" lalu Tolak; ulangi sampai penolakan permanen; ketuk "Buka pengaturan", beri izin, kembali | Penjelasan izin tampil sebelum dialog sistem; sesudah penolakan permanen muncul "Buka pengaturan"; sesudah izin diberikan pratinjau kamera tampil tanpa crash | belum | [rencana](plans/2026-12-18-foto-ke-catatan-bagian1-saklar-kamera.md) Task 6 |
+| F-01 | Izin kamera dan penolakan permanen di HyperOS | Pasang app baru, buka menu "Foto ke catatan", ketuk "Izinkan kamera" lalu Tolak; ulangi sampai penolakan permanen; ketuk "Buka pengaturan", beri izin, kembali | Teks penjelasan izin tampil di layar pertama bersama tombol "Izinkan kamera" (sebelum dialog sistem) dan tetap tampil sesudah tiap penolakan; sesudah penolakan permanen tombol berganti menjadi "Buka pengaturan"; sesudah izin diberikan pratinjau kamera tampil tanpa crash | belum | [rencana](plans/2026-12-18-foto-ke-catatan-bagian1-saklar-kamera.md) Task 6 |
 | F-02 | Kamera belakang di Redmi Note 11: arah dan ukuran | Ambil foto papan tulis dalam posisi tegak dan mendatar, lihat Pratinjau, ketuk "Pakai foto"; periksa berkas hasil di penyimpanan app | Pratinjau kamera tidak terbalik; foto tegak sesudah `downscaleJpeg` (EXIF dibaca); ukuran berkas wajar | belum | [rencana](plans/2026-12-18-foto-ke-catatan-bagian1-saklar-kamera.md) Task 6 |
 | F-03 | Foto tidak hilang bila app dimatikan | Ambil foto, ketuk "Pakai foto", segera matikan app dari Recents, buka lagi | Berkas foto masih ada di penyimpanan app; tidak crash | belum | [rencana](plans/2026-12-18-foto-ke-catatan-bagian1-saklar-kamera.md) Task 6 |
 | F-04 | Beranda, kunci, dan detail pelajaran tanpa Suara dan Latihan | Buka Beranda, menu ⋮, layar kunci saat sesi, dan detail satu pelajaran | Menu hanya Kuis, Foto ke catatan, Pengaturan; layar kunci tanpa baris Suara dan Latihan; detail pelajaran tanpa "Chapter mastery" dan Pearson | belum | [rencana](plans/2026-12-18-foto-ke-catatan-bagian1-saklar-kamera.md) Task 2-3 |
 | F-05 | Foto yang belum dikonfirmasi tertinggal | Ambil foto, di Pratinjau tekan Kembali (bukan "Pakai foto"), buka layar tangkap lagi; periksa penyimpanan app | Tidak crash; catat perilakunya: apakah berkas foto itu tertinggal, dan apakah dipakai ulang atau dihapus | belum | [rencana](plans/2026-12-18-foto-ke-catatan-bagian1-saklar-kamera.md) Task 6 |
 | F-06 | Kamera gagal start | Buka layar tangkap di HP tanpa kamera belakang, atau saat kamera dipakai app lain | Pesan "Kamera tidak ditemukan di perangkat ini" tampil; tidak crash | belum | [rencana](plans/2026-12-18-foto-ke-catatan-bagian1-saklar-kamera.md) Task 6 |
+| F-07 | Papan diambil mendatar dengan kunci rotasi layar aktif | Nyalakan kunci rotasi layar HP, pegang HP mendatar, ambil foto papan tulis, ketuk "Pakai foto"; periksa berkas hasil | Foto tersimpan tegak (papan tidak miring 90 derajat) | belum | [rencana](plans/2026-12-18-foto-ke-catatan-bagian1-saklar-kamera.md) Task 6 |
+| F-08 | Layar diputar saat mengambil foto | Tanpa kunci rotasi, ketuk "Ambil foto" lalu segera putar HP; ulangi beberapa kali | Tidak crash; foto tidak hilang diam-diam, atau ada pesan; catat perilakunya | belum | [rencana](plans/2026-12-18-foto-ke-catatan-bagian1-saklar-kamera.md) Task 6 |
+| F-09 | Pesan gagal simpan | Penuhi penyimpanan HP sampai hampir habis, lalu ambil foto; bila bisa, juga pada foto yang gagal diproses | Pesan "Foto gagal disimpan, coba lagi" muncul; tombol "Ambil foto" tetap bisa diketuk; tidak crash | belum | [rencana](plans/2026-12-18-foto-ke-catatan-bagian1-saklar-kamera.md) Task 6 |
 
 ## Cara menambah baris
 
