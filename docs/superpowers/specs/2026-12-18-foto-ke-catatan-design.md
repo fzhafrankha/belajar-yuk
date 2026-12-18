@@ -22,6 +22,9 @@ Alasannya: sesi terkunci sekarang tidak punya bahan belajar milik murid sendiri.
 - Masuk dengan email dan kata sandi (manual) wajib ada. Masuk dengan Google ditambahkan di sampingnya.
 - Usulan yang diterima apa adanya: catatan tetap tersimpan di perangkat dan jalan offline, sinkron sesudahnya, yang terakhir menang per blok; foto asli dibuang dari server setelah dianalisis; kuota harian per akun; layar masuk hanya di luar sesi.
 
+- Distribusi: APK dari GitHub Releases. Perlu keystore rilis yang dibuat dan disimpan pemilik di luar repo; kunci itu didaftarkan di Google Cloud untuk masuk dengan Google. Kewajiban Play Store tidak berlaku sekarang.
+- Layar baru (kanvas, kamera, daftar dan masuk, persetujuan, kuota habis) dirancang langsung di gaya soft yang ada, tanpa Figma baru.
+
 ## Tujuan
 
 - Dari foto papan ke catatan tertata dalam satu langkah, dalam hitungan detik sampai puluhan detik.
