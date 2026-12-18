@@ -62,12 +62,15 @@ import app.belajaryuk.android.ui.BelajarTheme
 import app.belajaryuk.android.ui.CappedFontScale
 import app.belajaryuk.android.ui.DarkAmber
 import app.belajaryuk.android.ui.HairlineRow
+import app.belajaryuk.android.ui.LockShortcut
+import app.belajaryuk.android.ui.lockShortcuts
 import app.belajaryuk.android.ui.PrimaryLabel
 import app.belajaryuk.android.ui.ScreenWithBottomBar
 import app.belajaryuk.android.ui.tabular
 import app.belajaryuk.android.ui.formatTime
 import app.belajaryuk.android.ui.localized
 import app.belajaryuk.android.ui.webViewVersion
+import app.belajaryuk.core.FeatureFlags
 import app.belajaryuk.core.GOOGLE_HOME_URL
 import app.belajaryuk.core.Phase
 import app.belajaryuk.core.PhaseKind
@@ -214,7 +217,9 @@ private fun LockScreen(
     // The session practice was opened in, by its start. Saveable, so answers survive the process being killed.
     var practicing by rememberSaveable { mutableStateOf<Long?>(null) }
     // Only course fields are read for practice; results are only ever added, through the practice screen.
-    val practiceList = remember { practiceCourses(store.courses, loadSubjects(context)) }
+    val practiceList = remember {
+        if (FeatureFlags.CURRENT.practiceQuestions) practiceCourses(store.courses, loadSubjects(context)) else emptyList()
+    }
     // Reread every second while shown: the service, an alarm or the clock may have changed the session.
     LifecycleResumeEffect(Unit) {
         val ticker = scope.launch {
@@ -269,11 +274,11 @@ private fun LockScreen(
         )
         return
     }
-    if (sounding == s.running.window) {
+    if (FeatureFlags.CURRENT.sound && sounding == s.running.window) {
         SoundPanel(onClose = { sounding = null })
         return
     }
-    if (practicing == s.running.window.start.toEpochMilli()) {
+    if (FeatureFlags.CURRENT.practiceQuestions && practicing == s.running.window.start.toEpochMilli()) {
         PracticeScreen(
             practiceList,
             remember { practiceRepository(context) },
@@ -342,12 +347,14 @@ private fun LockScreen(
         AppRow(stringResource(R.string.lock_session_apps), sessionApps, open)
         WebRow(s.web) { browsing = s.running.window to it }
         YouTubeRow(s.web.youtube, startVideo)
-        HairlineRow(Modifier.clickable(role = Role.Button) { sounding = s.running.window }) {
-            Text(stringResource(R.string.sound_panel_open), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-        }
-        if (practiceList.isNotEmpty()) {
-            HairlineRow(Modifier.clickable(role = Role.Button) { practicing = s.running.window.start.toEpochMilli() }) {
-                Text(stringResource(R.string.practice_open), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        for (shortcut in lockShortcuts(FeatureFlags.CURRENT, practiceList.isNotEmpty())) {
+            when (shortcut) {
+                LockShortcut.Sound -> HairlineRow(Modifier.clickable(role = Role.Button) { sounding = s.running.window }) {
+                    Text(stringResource(R.string.sound_panel_open), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                }
+                LockShortcut.Practice -> HairlineRow(Modifier.clickable(role = Role.Button) { practicing = s.running.window.start.toEpochMilli() }) {
+                    Text(stringResource(R.string.practice_open), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                }
             }
         }
     }
