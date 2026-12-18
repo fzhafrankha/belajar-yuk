@@ -34,6 +34,14 @@ class PendingPhotosTest {
         assertEquals(listOf("1000.jpg", "2000.jpg"), PendingPhotos(dir).list().map { it.name })
     }
 
+    @Test fun unfinishedPartFileIsNotListed() {
+        val dir = tempDir()
+        val photos = PendingPhotos(dir)
+        photos.newFile(1000L).createNewFile()
+        File(dir, "2000.jpg.part").createNewFile()
+        assertEquals(listOf("1000.jpg"), photos.list().map { it.name })
+    }
+
     @Test fun deleteRemovesTheFile() {
         val photos = PendingPhotos(tempDir())
         val file = photos.newFile(1L).also { it.createNewFile() }

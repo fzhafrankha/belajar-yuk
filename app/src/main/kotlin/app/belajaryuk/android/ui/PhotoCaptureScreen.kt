@@ -55,6 +55,8 @@ import app.belajaryuk.android.R
 import app.belajaryuk.android.data.PendingPhotos
 import app.belajaryuk.android.data.downscaleJpeg
 import java.io.File
+import java.io.IOException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
@@ -124,8 +126,13 @@ fun PhotoCaptureScreen(onSaved: () -> Unit, onBack: () -> Unit) {
                     TextButton(onBack, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.course_back)) }
                 } else {
                     PrimaryButton(R.string.capture_shoot, enabled = !shooting) {
+                        val temp = try {
+                            File.createTempFile("capture", ".jpg", context.cacheDir)
+                        } catch (e: IOException) {
+                            Log.w(TAG, "No room for a photo", e)
+                            return@PrimaryButton
+                        }
                         shooting = true
-                        val temp = File.createTempFile("capture", ".jpg", context.cacheDir)
                         imageCapture.takePicture(
                             ImageCapture.OutputFileOptions.Builder(temp).build(),
                             ContextCompat.getMainExecutor(context),
@@ -133,10 +140,16 @@ fun PhotoCaptureScreen(onSaved: () -> Unit, onBack: () -> Unit) {
                                 override fun onImageSaved(outputFileResults: ImageCapture.OutputFileResults) {
                                     scope.launch {
                                         val target = pending.newFile(System.currentTimeMillis())
-                                        runCatching { withContext(Dispatchers.IO) { downscaleJpeg(temp, target) } }
-                                            .onSuccess { photoPath = target.path }
-                                            .onFailure { Log.w(TAG, "Downscale failed", it) }
-                                        shooting = false
+                                        try {
+                                            withContext(Dispatchers.IO) { downscaleJpeg(temp, target) }
+                                            photoPath = target.path
+                                        } catch (e: CancellationException) {
+                                            throw e
+                                        } catch (e: Exception) {
+                                            Log.w(TAG, "Downscale failed", e)
+                                        } finally {
+                                            shooting = false
+                                        }
                                     }
                                 }
 
@@ -184,12 +197,17 @@ private fun LiveCamera(imageCapture: ImageCapture, onFailed: () -> Unit) {
     val owner = LocalLifecycleOwner.current
     var surfaceRequest by remember { mutableStateOf<SurfaceRequest?>(null) }
     LaunchedEffect(owner) {
-        val provider = ProcessCameraProvider.awaitInstance(context)
-        val preview = Preview.Builder().build().apply { setSurfaceProvider { surfaceRequest = it } }
+        val provider: ProcessCameraProvider
+        val preview: Preview
         try {
+            // CameraX can fail to start even when the device declares a camera.
+            provider = ProcessCameraProvider.awaitInstance(context)
+            preview = Preview.Builder().build().apply { setSurfaceProvider { surfaceRequest = it } }
             // FEATURE_CAMERA_ANY is also true on a device with only a front camera.
             val selector = if (provider.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA)) CameraSelector.DEFAULT_BACK_CAMERA else CameraSelector.DEFAULT_FRONT_CAMERA
             provider.bindToLifecycle(owner, selector, preview, imageCapture)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.w(TAG, "Camera bind failed", e)
             onFailed()
