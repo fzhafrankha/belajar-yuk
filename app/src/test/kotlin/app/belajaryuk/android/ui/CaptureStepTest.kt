@@ -1,0 +1,33 @@
+package app.belajaryuk.android.ui
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class CaptureStepTest {
+    private fun step(
+        hasCamera: Boolean = true,
+        granted: Boolean = false,
+        requestedBefore: Boolean = false,
+        shouldShowRationale: Boolean = false,
+        hasPhoto: Boolean = false,
+    ) = captureStep(hasCamera, granted, requestedBefore, shouldShowRationale, hasPhoto)
+
+    @Test fun noCameraWinsOverEverything() =
+        assertEquals(CaptureStep.NoCamera, step(hasCamera = false, granted = true, hasPhoto = true))
+
+    @Test fun photoGoesToReview() =
+        assertEquals(CaptureStep.Review, step(granted = true, hasPhoto = true))
+
+    @Test fun photoGoesToReviewEvenWithoutPermission() =
+        assertEquals(CaptureStep.Review, step(hasPhoto = true))
+
+    @Test fun grantedGoesLive() = assertEquals(CaptureStep.Live, step(granted = true))
+
+    @Test fun neverAskedAsksPermission() = assertEquals(CaptureStep.AskPermission, step())
+
+    @Test fun deniedOnceExplains() =
+        assertEquals(CaptureStep.Explain, step(requestedBefore = true, shouldShowRationale = true))
+
+    @Test fun deniedForeverAfterRequestOpensSettings() =
+        assertEquals(CaptureStep.OpenSettings, step(requestedBefore = true, shouldShowRationale = false))
+}
