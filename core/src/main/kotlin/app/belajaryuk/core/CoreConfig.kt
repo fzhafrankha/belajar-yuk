@@ -42,6 +42,8 @@ object CoreConfig {
     const val MIN_PHASE_MINUTES = 1
     const val MAX_PHASE_MINUTES = 120
     const val PHASE_TONE_VOLUME = 80 // 0..100 of the media volume
+    const val PHOTO_MAX_EDGE_PX = 2048 // longest side of a photo kept for a note; the size limit is not yet decided
+    const val PHOTO_JPEG_QUALITY = 85
 
     const val PHASE_TONE_MS = 400
     // The tone starts late: releasing at exactly its length may clip its end.
