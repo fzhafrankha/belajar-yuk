@@ -17,8 +17,8 @@
     <string name="note_canvas_description">Note page. Drag to move, pinch to zoom, tap a text to edit it.</string>
     <string name="note_save_failed">Note could not be saved. Your changes are kept while this page stays open.</string>
     <plurals name="notes_photos_failed">
-        <item quantity="one">%d photo could not be read</item>
-        <item quantity="other">%d photos could not be read</item>
+        <item quantity="one">%d photo could not be read or has no study material</item>
+        <item quantity="other">%d photos could not be read or have no study material</item>
     </plurals>
     <string name="notes_photos_retry">Try again</string>
     <string name="notes_photos_delete_confirm">Delete the photos that could not be read? They are only on this phone.</string>

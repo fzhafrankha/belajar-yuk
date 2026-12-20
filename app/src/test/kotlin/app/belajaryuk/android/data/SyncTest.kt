@@ -266,6 +266,21 @@ class SyncTest {
         assertTrue(other.exists() && unowned.exists())
     }
 
+    @Test fun aPhotoWithNothingToStudyMakesNoNoteAndWaitsForThePerson() {
+        val photo = photo()
+        server.json("POST /analyses", 202) { """{"jobId":"j1"}""" }
+        server.json("GET /analyses/j1") {
+            """{"status":"done","scan":{"title":"Room","topics":[{"name":"Room","items":[{"text":" ","box":null}]}]}}"""
+        }
+        noSync()
+
+        repeat(2) { runBlocking { sync.run() } }
+
+        assertTrue(notes.list("u1").isEmpty())
+        assertEquals(listOf(photo), sync.failedPhotos())
+        assertEquals(1, server.count("POST /analyses"))
+    }
+
     @Test fun aRetriedPhotoKeepsItsOwner() {
         val failed = photo()
         server.json("POST /analyses", 202) { """{"jobId":"j1"}""" }

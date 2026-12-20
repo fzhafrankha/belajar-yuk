@@ -60,6 +60,8 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.activity.compose)
     implementation(libs.media3.exoplayer)
+    // Equations on the note canvas, drawn natively (no WebView, so the lock gains no way out).
+    implementation(libs.jlatexmath.android)
     implementation(libs.camera.camera2)
     implementation(libs.camera.lifecycle)
     implementation(libs.camera.compose)

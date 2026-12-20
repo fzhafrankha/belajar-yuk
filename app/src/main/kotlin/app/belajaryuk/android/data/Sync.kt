@@ -179,7 +179,10 @@ class Sync(
             }
             when (val result = waitFor(api, id)) {
                 null -> Unit // still running: the next sync asks again
-                is Analysis.Done -> {
+                is Analysis.Done -> if (result.scan.hasNothingToStudy()) {
+                    // No empty note: the photo joins the unreadable ones, for the person to retry or delete.
+                    writeJob(jobFile, job.copy(id = null, tries = CoreConfig.ANALYSIS_MAX_TRIES))
+                } else {
                     // The note is saved before the photo goes, so a crash in between costs a duplicate, never the note.
                     notes.save(noteFrom(photo, result.scan), user)
                     photos.delete(photo)
@@ -206,6 +209,8 @@ class Sync(
             waited += pollMs
         }
     }
+
+    private fun Scan.hasNothingToStudy() = topics.none { topic -> topic.items.any { it.text.isNotBlank() || it.box != null } }
 
     private fun noteFrom(photo: File, scan: Scan): Note =
         noteFromScan(scan, newId(), System.currentTimeMillis(), ::newId) { box ->
