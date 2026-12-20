@@ -31,6 +31,15 @@ class FeatureMenusTest {
     }
 
     @Test
+    fun accountComesLastBeforeSettingsOnlyWithAServer() {
+        assertEquals(
+            listOf(HomeMenuItem.Quiz, HomeMenuItem.PictureNote, HomeMenuItem.Account, HomeMenuItem.Settings),
+            homeMenuItems(FeatureFlags.CURRENT, account = true),
+        )
+        assertTrue(HomeMenuItem.Account !in homeMenuItems(FeatureFlags.CURRENT, account = false))
+    }
+
+    @Test
     fun lockShortcutsWithCurrentFlagsAreEmpty() {
         assertTrue(lockShortcuts(FeatureFlags.CURRENT, hasPracticeCourses = true).isEmpty())
     }
@@ -45,5 +54,6 @@ class FeatureMenusTest {
     @Test
     fun screenSaverRestoresCapturePhoto() {
         assertEquals(Screen.CapturePhoto, screenFromSaved(Screen.CapturePhoto.toSaved()))
+        assertEquals(Screen.Account, screenFromSaved(Screen.Account.toSaved()))
     }
 }

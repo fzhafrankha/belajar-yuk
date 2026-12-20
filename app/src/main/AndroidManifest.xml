@@ -92,6 +92,23 @@
             </intent-filter>
         </activity>
 
+        <!-- Return from a Google sign-in in the browser; only the code is read (AuthStore.parseAuthRedirect). -->
+        <activity
+            android:name=".AuthRedirectActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="auth"
+                    android:scheme="belajaryuk" />
+            </intent-filter>
+        </activity>
+
         <activity
             android:name=".lock.LockActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"

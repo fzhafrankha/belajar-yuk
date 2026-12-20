@@ -53,6 +53,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import app.belajaryuk.android.R
 import app.belajaryuk.android.data.SCHOOL_GRADES
@@ -106,6 +107,7 @@ internal fun SoftTextField(
     singleLine: Boolean = true,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
 ) {
     val source = remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
@@ -126,6 +128,7 @@ internal fun SoftTextField(
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
             singleLine = singleLine,
+            visualTransformation = visualTransformation,
             interactionSource = source,
             cursorBrush = SolidColor(colors.primary),
             decorationBox = { inner -> UnderlinedFieldFrame(label, focused) { inner() } },

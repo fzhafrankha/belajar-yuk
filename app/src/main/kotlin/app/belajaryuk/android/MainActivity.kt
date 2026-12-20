@@ -29,9 +29,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import app.belajaryuk.android.data.HistoryEntry
 import app.belajaryuk.android.data.Store
+import app.belajaryuk.android.data.Sync
 import app.belajaryuk.android.data.ThemeChoice
 import app.belajaryuk.android.lock.LockActivity
 import app.belajaryuk.android.session.SessionController
+import app.belajaryuk.android.ui.AccountScreen
 import app.belajaryuk.android.ui.AddCourseScreen
 import app.belajaryuk.android.ui.BelajarTheme
 import app.belajaryuk.android.ui.CourseEditScreen
@@ -66,6 +68,7 @@ sealed interface Screen {
     data object Quiz : Screen
     data object Sound : Screen
     data object CapturePhoto : Screen
+    data object Account : Screen
     data class Done(val entry: HistoryEntry) : Screen
 }
 
@@ -86,7 +89,7 @@ fun screenFromSaved(saved: String): Screen = when {
     saved.startsWith("CourseEdit:") -> Screen.CourseEdit(saved.removePrefix("CourseEdit:"))
     saved.startsWith("Course:") -> Screen.Course(saved.removePrefix("Course:"))
     saved.startsWith("ScoreEntry:") -> Screen.ScoreEntry(saved.removePrefix("ScoreEntry:"))
-    else -> listOf(Screen.Welcome, Screen.Setup, Screen.StartNow, Screen.Settings, Screen.Quiz, Screen.Sound, Screen.CapturePhoto, Screen.AddCourse)
+    else -> listOf(Screen.Welcome, Screen.Setup, Screen.StartNow, Screen.Settings, Screen.Quiz, Screen.Sound, Screen.CapturePhoto, Screen.AddCourse, Screen.Account)
         .firstOrNull { it.toString() == saved } ?: Screen.Home
 }
 
@@ -234,7 +237,14 @@ class MainActivity : ComponentActivity() {
                             )
                             Screen.Quiz -> QuizScreen(onDone = { screen = Screen.Home })
                             Screen.Sound -> SoundScreen(onBack = { screen = Screen.Home })
-                            Screen.CapturePhoto -> PhotoCaptureScreen(onSaved = { screen = Screen.Home }, onBack = { screen = Screen.Home })
+                            Screen.CapturePhoto -> PhotoCaptureScreen(
+                                onSaved = {
+                                    screen = Screen.Home
+                                    Sync.start(this@MainActivity) // the photo is analysed now if signed in and online
+                                },
+                                onBack = { screen = Screen.Home },
+                            )
+                            Screen.Account -> AccountScreen(onBack = { screen = Screen.Home })
                             Screen.Home -> HomeScreen(
                                 onNew = { screen = Screen.Edit(null) },
                                 onEdit = { screen = Screen.Edit(it) },
@@ -244,6 +254,7 @@ class MainActivity : ComponentActivity() {
                                 onQuiz = { screen = Screen.Quiz },
                                 onSound = { screen = Screen.Sound },
                                 onPictureNote = { screen = Screen.CapturePhoto },
+                                onAccount = { screen = Screen.Account },
                                 onCourse = { screen = Screen.Course(it) },
                                 onNewCourse = { screen = Screen.AddCourse },
                             )
