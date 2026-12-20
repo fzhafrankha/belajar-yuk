@@ -65,6 +65,7 @@ fun HomeScreen(
     onQuiz: () -> Unit,
     onSound: () -> Unit,
     onPictureNote: () -> Unit,
+    onNotes: () -> Unit,
     onCourse: (String) -> Unit,
     onNewCourse: () -> Unit,
 ) {
@@ -102,7 +103,7 @@ fun HomeScreen(
                 Modifier.weight(1f).semantics { heading() },
                 style = MaterialTheme.typography.titleLarge,
             )
-            OverflowMenu(onQuiz, onSound, onPictureNote, onSettings)
+            OverflowMenu(onQuiz, onSound, onPictureNote, onNotes, onSettings)
         }
         StatusSentence(state.dashboard)
         if (!state.permitted) {
@@ -175,7 +176,7 @@ private fun ScheduleRow(schedule: Schedule, frozen: Boolean, onOpen: () -> Unit,
 
 /** The three-dot menu in the title row; which items show follows [FeatureFlags.CURRENT]. */
 @Composable
-private fun OverflowMenu(onQuiz: () -> Unit, onSound: () -> Unit, onPictureNote: () -> Unit, onSettings: () -> Unit) {
+private fun OverflowMenu(onQuiz: () -> Unit, onSound: () -> Unit, onPictureNote: () -> Unit, onNotes: () -> Unit, onSettings: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     val label = stringResource(R.string.home_menu)
     val dots = MaterialTheme.colorScheme.onSurface
@@ -191,6 +192,7 @@ private fun OverflowMenu(onQuiz: () -> Unit, onSound: () -> Unit, onPictureNote:
                 val (text, action) = when (item) {
                     HomeMenuItem.Quiz -> R.string.quiz_title to onQuiz
                     HomeMenuItem.Sound -> R.string.sound_files_title to onSound
+                    HomeMenuItem.Notes -> R.string.notes_title to onNotes
                     HomeMenuItem.PictureNote -> R.string.picture_note_menu to onPictureNote
                     HomeMenuItem.Settings -> R.string.home_settings to onSettings
                 }

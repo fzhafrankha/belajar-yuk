@@ -1,0 +1,141 @@
+package app.belajaryuk.android.ui
+
+import androidx.compose.ui.geometry.Offset
+import app.belajaryuk.core.Block
+import app.belajaryuk.core.BlockKind
+import app.belajaryuk.core.CoreConfig
+import app.belajaryuk.core.put
+import app.belajaryuk.core.remove
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class NoteCanvasTest {
+    private fun block(id: String, x: Float, y: Float, w: Float, h: Float, kind: BlockKind = BlockKind.TEXT, deleted: Boolean = false) =
+        Block(id, kind, x, y, w, h, updatedAt = 1, deleted = deleted)
+
+    private fun near(a: Offset, b: Offset) = assertTrue((a - b).getDistance() < 1e-3f, "$a != $b")
+
+    @Test fun screenAndCanvasRoundTrip() {
+        val view = Viewport(30f, -12f, 1.5f)
+        val unit = 2f
+        near(Offset(30f, -12f), view.toScreen(Offset.Zero, unit))
+        near(Offset(60f, -6f), view.toScreen(Offset(10f, 2f), unit))
+        near(Offset(10f, 2f), view.toCanvas(Offset(60f, -6f), unit))
+        val p = Offset(123f, 456f)
+        near(p, view.toCanvas(view.toScreen(p, unit), unit))
+    }
+
+    @Test fun zoomKeepsThePointUnderTheFingers() {
+        val view = Viewport(30f, 40f, 1f)
+        val centroid = Offset(200f, 300f)
+        val under = view.toCanvas(centroid, 2f)
+        val zoomed = view.transform(centroid, Offset.Zero, 2f)
+        assertEquals(2f, zoomed.zoom)
+        near(under, zoomed.toCanvas(centroid, 2f))
+    }
+
+    @Test fun zoomIsClampedAndPanMoves() {
+        assertEquals(CoreConfig.NOTE_MAX_ZOOM, Viewport().transform(Offset.Zero, Offset.Zero, 100f).zoom)
+        assertEquals(CoreConfig.NOTE_MIN_ZOOM, Viewport().transform(Offset.Zero, Offset.Zero, 0.001f).zoom)
+        assertEquals(Viewport(5f, -7f, 1f), Viewport().transform(Offset(9f, 9f), Offset(5f, -7f), 1f))
+    }
+
+    @Test fun hitFindsTopmostLiveBlock() {
+        val under = block("under", 0f, 0f, 100f, 100f)
+        val over = block("over", 50f, 50f, 100f, 100f)
+        val gone = block("gone", 60f, 60f, 20f, 20f, deleted = true)
+        val blocks = listOf(under, over, gone)
+        assertEquals("over", hitBlock(blocks, Offset(70f, 70f), 0f)?.id)
+        assertEquals("under", hitBlock(blocks, Offset(10f, 10f), 0f)?.id)
+        assertNull(hitBlock(blocks, Offset(300f, 300f), 0f))
+        assertNull(hitBlock(blocks, Offset(155f, 155f), 10f))
+        // A thin block, such as a straight stroke, is hit within the touch size around it.
+        val line = block("line", 0f, 200f, 100f, 1f, BlockKind.STROKE)
+        assertEquals("line", hitBlock(listOf(line), Offset(50f, 208f), 10f)?.id)
+        assertNull(hitBlock(listOf(line), Offset(50f, 212f), 10f))
+    }
+
+    @Test fun topicIsHitOnlyByItsHeader() {
+        val topic = block("t", 0f, 0f, 320f, 400f, BlockKind.TOPIC)
+        assertEquals("t", hitBlock(listOf(topic), Offset(100f, 10f), 0f)?.id)
+        assertNull(hitBlock(listOf(topic), Offset(100f, 200f), 0f))
+    }
+
+    @Test fun handleIsTheBottomRightCorner() {
+        val b = block("b", 10f, 10f, 100f, 50f)
+        assertTrue(hitHandle(b, Offset(105f, 58f), 8f))
+        assertTrue(!hitHandle(b, Offset(50f, 30f), 8f))
+    }
+
+    @Test fun strokeKeepsPointsRelativeToItsBox() {
+        val s = strokeBlock("s", listOf(Offset(10f, 20f), Offset(30f, 25f), Offset(20f, 40f)), 5)!!
+        assertEquals(BlockKind.STROKE, s.kind)
+        assertEquals(listOf(10f, 20f, 20f, 20f), listOf(s.x, s.y, s.w, s.h))
+        assertEquals(listOf(0f, 0f, 20f, 5f, 10f, 20f), s.points)
+        assertNull(strokeBlock("s", listOf(Offset(1f, 1f)), 5))
+    }
+}
+
+class NoteEditorTest {
+    private val dir = kotlin.io.path.createTempDirectory("notes").toFile()
+    private val store = app.belajaryuk.android.data.NoteStore(dir)
+    private var clock = 100L
+    private fun text(id: String, text: String, at: Long) = Block(id, BlockKind.TEXT, 0f, 0f, 10f, 10f, text, updatedAt = at)
+
+    @Test fun aNewNoteIsWrittenOnlyAfterAnEdit() {
+        val editor = NoteEditor(store, "n", ownerId = "u1") { clock }
+        assertTrue(editor.flush())
+        assertNull(store.get("n"))
+        editor.change(editor.note.put(text("a", "hi", 0), clock))
+        assertTrue(editor.flush())
+        assertEquals("u1", store.get("n")?.ownerId)
+        assertEquals(listOf("hi"), store.get("n")?.note?.blocks?.map { it.text })
+    }
+
+    @Test fun aChangeOnDiskIsMergedNotOverwritten() {
+        store.save(app.belajaryuk.core.Note("n", "", 1, listOf(text("a", "one", 1))), null)
+        val editor = NoteEditor(store, "n", ownerId = "u1") { clock }
+        editor.change(editor.note.put(text("a", "mine", 0), clock))
+        // The sync brings in a block from another device while the note is open.
+        val disk = store.get("n")!!.note
+        store.save(disk.copy(blocks = disk.blocks + text("b", "theirs", 50)), null, dirty = false)
+        assertTrue(editor.flush())
+        val saved = store.get("n")!!
+        assertEquals(setOf("mine", "theirs"), saved.note.blocks.map { it.text }.toSet())
+        assertNull(saved.ownerId) // the stored owner is kept
+        assertTrue(saved.dirty)
+    }
+
+    @Test fun undoCommitsThePendingEditFirst() {
+        val editor = NoteEditor(store, "n", ownerId = null) { clock }
+        editor.change(editor.note.put(text("a", "x", 0), clock))
+        assertTrue(editor.canUndo)
+        editor.undo()
+        assertTrue(editor.note.blocks.single().deleted)
+        assertTrue(editor.canRedo)
+        editor.redo()
+        assertEquals("x", editor.note.blocks.single { !it.deleted }.text)
+    }
+
+    @Test fun anEmptyNewNoteIsNeverWritten() {
+        val editor = NoteEditor(store, "n", ownerId = null) { clock }
+        editor.change(editor.note.put(text("a", "", 0), clock))
+        assertTrue(editor.flush())
+        assertNull(store.get("n"))
+        editor.change(editor.note.remove("a", clock))
+        assertTrue(editor.flush())
+        assertNull(store.get("n"))
+    }
+
+    @Test fun ownSaveIsNotTakenForAnOutsideChange() {
+        val editor = NoteEditor(store, "n", ownerId = null) { clock }
+        val line = Block("s", BlockKind.STROKE, 287.3456f, 12.0001f, 10.5f, 3.25f, points = listOf(0.1f, 0.2f, 10.33f, 3.1f), updatedAt = 0)
+        editor.change(editor.note.put(line, clock))
+        editor.commit()
+        assertTrue(editor.flush())
+        editor.reload()
+        assertTrue(editor.canUndo)
+    }
+}

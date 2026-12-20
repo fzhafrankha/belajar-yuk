@@ -12,7 +12,7 @@ class FeatureMenusTest {
     @Test
     fun homeMenuWithCurrentFlagsHasNoSound() {
         assertEquals(
-            listOf(HomeMenuItem.Quiz, HomeMenuItem.PictureNote, HomeMenuItem.Settings),
+            listOf(HomeMenuItem.Quiz, HomeMenuItem.Notes, HomeMenuItem.PictureNote, HomeMenuItem.Settings),
             homeMenuItems(FeatureFlags.CURRENT),
         )
     }
@@ -20,7 +20,7 @@ class FeatureMenusTest {
     @Test
     fun homeMenuWithAllOnKeepsOrder() {
         assertEquals(
-            listOf(HomeMenuItem.Quiz, HomeMenuItem.Sound, HomeMenuItem.PictureNote, HomeMenuItem.Settings),
+            listOf(HomeMenuItem.Quiz, HomeMenuItem.Sound, HomeMenuItem.Notes, HomeMenuItem.PictureNote, HomeMenuItem.Settings),
             homeMenuItems(FeatureFlags(true, true, true)),
         )
     }
@@ -45,5 +45,10 @@ class FeatureMenusTest {
     @Test
     fun screenSaverRestoresCapturePhoto() {
         assertEquals(Screen.CapturePhoto, screenFromSaved(Screen.CapturePhoto.toSaved()))
+    }
+
+    @Test
+    fun screenSaverRestoresNotes() {
+        for (screen in listOf(Screen.Notes, Screen.Note("a-1"))) assertEquals(screen, screenFromSaved(screen.toSaved()))
     }
 }

@@ -1,5 +1,6 @@
 package app.belajaryuk.android.data
 
+import android.content.Context
 import app.belajaryuk.core.Note
 import app.belajaryuk.core.isNoteId
 import org.json.JSONObject
@@ -8,12 +9,20 @@ import java.io.FileOutputStream
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
+/** The one place notes are kept on the phone; every screen and the sync use this. */
+fun noteStore(context: Context): NoteStore = NoteStore(File(context.applicationContext.filesDir, NOTES_DIR))
+
+private const val NOTES_DIR = "notes"
+
 /** [ownerId] is null for a note made without an account. [dirty] means not yet sent to the server. */
 data class StoredNote(val note: Note, val ownerId: String?, val dirty: Boolean)
 
 /** One JSON file per note in [dir], so notes survive a restart. A broken file is skipped, never deleted. */
 class NoteStore(private val dir: File) {
     val imageDir: File = File(dir, "images")
+
+    /** Where the picture [id] of an IMAGE block is kept, as a JPEG. */
+    fun imageFile(id: String): File = File(imageDir, "$id.jpg")
 
     /** The notes of [ownerId] and those with no owner, without deleted ones, last edited first. */
     fun list(ownerId: String?): List<StoredNote> = all()

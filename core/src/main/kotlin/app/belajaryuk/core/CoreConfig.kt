@@ -55,6 +55,18 @@ object CoreConfig {
     const val NOTE_ITEM_MIN_HEIGHT = 80f
     const val NOTE_LINE_HEIGHT = 24f
     const val NOTE_LINE_CHARS = 30 // text that fits on one line of an item
+    // Note canvas. One canvas unit is 1 dp at zoom 1; touch sizes are screen dp.
+    const val NOTE_MIN_ZOOM = 0.25f
+    const val NOTE_MAX_ZOOM = 4f
+    const val NOTE_SAVE_DELAY_MS = 1_000L // quiet time after an edit before it is written
+    const val NOTE_TEXT_WIDTH = 240f
+    const val NOTE_STICKY_SIZE = 160f
+    const val NOTE_MIN_BLOCK = 40f
+    const val NOTE_TEXT_PADDING = 8f
+    const val NOTE_STROKE_WIDTH = 3f
+    const val NOTE_STROKE_STEP = 2f // points closer than this are not kept
+    const val NOTE_HANDLE_RADIUS_DP = 8f
+    const val NOTE_TOUCH_DP = 24f // half of the 48 dp touch target, around the handle and thin blocks
 
     const val PHASE_TONE_MS = 400
     // The tone starts late: releasing at exactly its length may clip its end.
