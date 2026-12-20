@@ -11,4 +11,5 @@
     <string name="capture_no_camera">Kamera tidak ditemukan di perangkat ini</string>
     <string name="capture_failed">Foto gagal disimpan, coba lagi</string>
     <string name="capture_photo_description">Foto papan tulis</string>
+    <string name="capture_no_permission_in_lock">Belajar Yuk! belum diizinkan memakai kamera. Izinkan setelah sesi, lewat Foto ke catatan di Beranda.</string>
 </resources>

@@ -45,6 +45,50 @@ object CoreConfig {
     const val PHOTO_MAX_EDGE_PX = 2048 // longest side of a photo kept for a note; the size limit is not yet decided
     const val PHOTO_JPEG_QUALITY = 85
 
+    // Notes. Proposals, not yet confirmed by the spec; sizes are canvas units.
+    const val NOTE_UNDO_LIMIT = 100
+    const val NOTE_TOPIC_WIDTH = 320f
+    const val NOTE_TOPIC_GAP = 40f
+    const val NOTE_TOPIC_HEADER = 56f
+    const val NOTE_PADDING = 16f // between a topic frame and its items
+    const val NOTE_ITEM_GAP = 12f
+    const val NOTE_ITEM_MIN_HEIGHT = 80f
+    const val NOTE_LINE_HEIGHT = 24f
+    const val NOTE_LINE_CHARS = 30 // text that fits on one line of an item
+    // Note canvas. One canvas unit is 1 dp at zoom 1; touch sizes are screen dp.
+    const val NOTE_MIN_ZOOM = 0.25f
+    const val NOTE_MAX_ZOOM = 4f
+    const val NOTE_SAVE_DELAY_MS = 1_000L // quiet time after an edit before it is written
+    const val NOTE_TEXT_WIDTH = 240f
+    const val NOTE_STICKY_SIZE = 160f
+    const val NOTE_MIN_BLOCK = 40f
+    const val NOTE_TEXT_PADDING = 8f
+    const val NOTE_STROKE_WIDTH = 3f
+    const val NOTE_STROKE_STEP = 2f // points closer than this are not kept
+    const val NOTE_HANDLE_RADIUS_DP = 8f
+    const val NOTE_TOUCH_DP = 24f // half of the 48 dp touch target, around the handle and thin blocks
+
+    // Account and sync with the app's own server. Proposals, not yet confirmed by the spec.
+    const val API_CONNECT_TIMEOUT_MS = 10_000
+    const val API_READ_TIMEOUT_MS = 30_000
+    const val API_MAX_JSON_BYTES = 8 * 1024 * 1024 // a /sync reply
+    const val API_MAX_IMAGE_BYTES = 4 * 1024 * 1024 // the server's MAX_IMAGE_BYTES
+    const val API_MAX_TOKEN_CHARS = 512
+    const val PASSWORD_MIN_CHARS = 8 // the server's limits
+    const val PASSWORD_MAX_CHARS = 128
+    const val MAX_EMAIL_CHARS = 254
+    const val GOOGLE_SIGN_IN_TTL_MS = 10 * 60_000L // a browser sign-in left longer than this is ignored on return
+    // The server's limits for /sync (Belajar-Yuk-Backend src/config.ts); a note past them stays on the phone only.
+    const val SYNC_MAX_NOTES = 200
+    const val SYNC_MAX_BODY_BYTES = 8 * 1024 * 1024 - 64 * 1024 // the server's 8 MiB, less room for the wrapper
+    const val NOTE_MAX_BLOCKS = 50_000
+    const val NOTE_MAX_TITLE_CHARS = 200
+    const val NOTE_MAX_TEXT_CHARS = 100_000
+    const val NOTE_MAX_POINTS = 20_000 // values, so pairs are half this
+    const val ANALYSIS_POLL_MS = 2_000L
+    const val ANALYSIS_WAIT_MS = 90_000L // per photo and sync; a job still running is picked up by the next sync
+    const val ANALYSIS_MAX_TRIES = 3 // failed analyses of one photo before it is no longer sent on its own
+
     const val PHASE_TONE_MS = 400
     // The tone starts late: releasing at exactly its length may clip its end.
     const val PHASE_TONE_RELEASE_MARGIN_MS = 200

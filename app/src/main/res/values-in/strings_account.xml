@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_title">Akun</string>
+    <string name="account_intro">Masuk supaya catatanmu ada di setiap HP dan foto papan bisa diubah menjadi catatan.</string>
+    <string name="account_email">Email</string>
+    <string name="account_password">Kata sandi</string>
+    <string name="account_password_hint">%1$d sampai %2$d karakter</string>
+    <string name="account_sign_in">Masuk</string>
+    <string name="account_create">Buat akun</string>
+    <string name="account_to_register">Baru di sini? Buat akun</string>
+    <string name="account_to_sign_in">Sudah punya akun? Masuk</string>
+    <string name="account_forgot">Lupa kata sandi</string>
+    <string name="account_send_reset">Kirim tautan atur ulang</string>
+    <string name="account_reset_sent">Bila email ini punya akun, tautan untuk membuat kata sandi baru sedang dikirim.</string>
+    <string name="account_registered">Cek emailmu dan buka tautannya. Halaman itu meminta kata sandi yang baru kamu pilih untuk memastikan akun. Lalu masuk di sini.</string>
+    <string name="account_adult">Saya berusia 18 tahun atau lebih</string>
+    <string name="account_consent">Saya setuju foto yang saya ubah menjadi catatan dikirim ke server app ini dan ke penyedia model bahasa yang dipakainya untuk membacanya (bawaannya DeepSeek, di Tiongkok). Saya tidak akan memotret wajah orang lain.</string>
+    <string name="account_google">Lanjutkan dengan Google</string>
+    <string name="account_google_register_hint">Akun Google yang baru perlu kedua kotak di atas dicentang.</string>
+    <string name="account_signed_in">Sudah masuk</string>
+    <string name="account_signed_in_as">Masuk sebagai %1$s</string>
+    <string name="account_sync_now">Sinkronkan sekarang</string>
+    <string name="account_synced">Catatanmu sudah terbaru.</string>
+    <string name="account_sync_offline">Server tidak bisa dihubungi. Catatan dan foto menunggu di HP ini dan dikirim nanti.</string>
+    <string name="account_sync_quota">Batas foto hari ini sudah tercapai. Foto yang menunggu dikirim di hari lain.</string>
+    <string name="account_sync_kept_local">Ada catatan atau gambar yang terlalu besar untuk server dan hanya tersimpan di HP ini.</string>
+    <string name="account_sign_out">Keluar</string>
+    <string name="account_sign_out_warning">Ada catatan atau foto yang belum sampai ke server. Keluar akan menghapusnya dari HP ini untuk selamanya.</string>
+    <string name="account_sign_out_anyway">Tetap keluar</string>
+    <string name="account_delete">Hapus akun</string>
+    <string name="account_delete_confirm">Akun, catatan, dan gambarmu dihapus dari server dan dari HP ini. Ini tidak bisa dibatalkan.</string>
+    <string name="account_delete_password">Kata sandi (kosongkan bila hanya memakai Google)</string>
+    <string name="account_cancel">Batal</string>
+    <string name="account_back">Kembali</string>
+    <string name="account_error_credentials">Email atau kata sandi salah.</string>
+    <string name="account_error_delete_password">Kata sandi salah.</string>
+    <string name="account_error_unverified">Pastikan emailmu dulu: buka tautan yang kami kirim.</string>
+    <string name="account_error_locked">Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.</string>
+    <string name="account_error_offline">Server tidak bisa dihubungi. Cek internetmu lalu coba lagi.</string>
+    <string name="account_error_email">Masukkan alamat email yang benar.</string>
+    <string name="account_error_password">Kata sandi perlu %1$d sampai %2$d karakter.</string>
+    <string name="account_error_adult">Akun Google ini baru di sini. Pilih Buat akun, centang kedua kotak, lalu lanjutkan dengan Google.</string>
+    <string name="account_error_google">Masuk dengan Google belum selesai. Coba lagi.</string>
+    <string name="account_error_general">Ada yang salah. Coba lagi.</string>
+    <plurals name="account_unowned_photos">
+        <item quantity="other">%1$d foto diambil sebelum masuk. Unggah ke akun ini, atau hapus?</item>
+    </plurals>
+    <string name="account_unowned_consent">Foto yang diunggah dikirim ke server app ini dan ke penyedia model bahasa yang dipakainya untuk membacanya (bawaannya DeepSeek, di Tiongkok).</string>
+    <string name="account_unowned_upload">Unggah ke akun ini</string>
+    <string name="account_unowned_delete">Hapus foto itu</string>
+</resources>

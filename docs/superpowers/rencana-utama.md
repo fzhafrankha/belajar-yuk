@@ -55,12 +55,40 @@ Semua pemeriksaan yang butuh HP asli, dari semua bagian, ada di satu tempat: [da
 
 ## Foto ke catatan
 
-Fitur baru: foto papan tulis jadi catatan. Desain: [spek](specs/2026-12-18-foto-ke-catatan-design.md). Bagian 1 (saklar fitur dan layar tangkap foto): [rencana](plans/2026-12-18-foto-ke-catatan-bagian1-saklar-kamera.md), dikerjakan di cabang `picture-to-note-bagian1` dan belum digabung ke `main`.
+Fitur baru: foto papan tulis jadi catatan. Desain: [spek](specs/2026-12-18-foto-ke-catatan-design.md). Bagian 1 (saklar fitur dan layar tangkap foto): [rencana](plans/2026-12-18-foto-ke-catatan-bagian1-saklar-kamera.md), digabung ke `main` lewat PR #11. Bagian 2 sampai 4: [rencana](plans/2026-12-20-foto-ke-catatan-bagian2-4.md), dikerjakan di cabang `picture-to-note-bagian2` dan belum digabung ke `main`.
 
 - Suara dan Latihan dimatikan lewat `FeatureFlags` (`FeatureFlags.CURRENT`: `sound = false`, `practiceQuestions = false`, `pictureNote = true`). Kodenya tetap ada, tidak dihapus.
-- Versi pertama dibagikan sebagai APK dari GitHub Releases. Belum ada unggahan foto; bagian 1 hanya mengambil dan menyimpan foto di app.
-- Terbuka: layar tangkap belum dicek di emulator. AVD `BelajarYuk_API_35` hilang saat akan dipakai, jadi pemeriksaan itu belum jalan.
-- Terbuka: pemilik tidak memegang HP asli untuk sementara. Semua baris `F-` di [daftar uji HP asli](uji-hp-asli.md#foto-ke-catatan-bagian-1-cabang-picture-to-note-bagian1) tetap `belum`.
+- Versi pertama dibagikan sebagai APK dari GitHub Releases.
+- Bagian 2 (kanvas): daftar catatan dan kanvas bebas (teks, sticky note, coretan, gambar, geser dan zoom, undo dan redo), disimpan sebagai berkas JSON di HP.
+- Bagian 3 (server dan akun): server TypeScript di repo terpisah `Belajar-Yuk-Backend`. App: daftar dengan email dan kata sandi (pernyataan 18+ dan persetujuan pengiriman foto), verifikasi email, masuk, lupa kata sandi, keluar, hapus akun, Google bila server mengaktifkannya. Foto dikirim untuk dianalisis lalu menjadi catatan; catatan disinkron lewat `/sync`, yang terakhir menang per blok.
+- Bagian 4 (sesi terkunci): baris "Catatan" di layar kunci membuka daftar, kanvas, dan "Foto papan". Di kunci tidak ada hapus catatan, menu teks, tautan, atau layar akun; kamera tidak pernah meminta izin atau membuka Pengaturan. Sinkron jalan bila sudah masuk akun.
+- Foto yang gagal dianalisis sampai batas coba muncul sebagai satu baris di daftar catatan (di luar dan di dalam kunci) dengan "Coba lagi" dan "Hapus".
+- Kanvas, daftar, dan sinkron menulis catatan lewat satu kunci per proses (`NoteStore.update`), jadi tulisan yang satu tidak menimpa yang lain.
+
+### Menjalankan server lokal untuk uji
+
+Butuh Node 24.7 atau lebih baru. Di folder repo `Belajar-Yuk-Backend`:
+
+```sh
+npm install
+LLM_FAKE=1 DATA_DIR=/tmp/belajar-yuk-data npm start
+adb reverse tcp:8080 tcp:8080
+```
+
+- `LLM_FAKE=1` memberi hasil pindaian tetap tanpa kunci API model.
+- Tanpa `SMTP_URL`, tautan verifikasi ditulis ke log server. Buka tautan itu di browser, lalu isi kata sandi yang dipakai saat mendaftar.
+- Build debug app memakai `http://localhost:8080`; build rilis tanpa `belajarYuk.serverUrl` menyembunyikan fitur akun.
+
+Diuji 2026-12-20 di emulator `BelajarYuk_API_35` (Android 15) dengan server lokal: daftar, verifikasi, masuk, foto jadi catatan, edit, sinkron sampai server, sesi terkunci (catatan, kanvas, kamera, coba keluar lewat Kembali, Home, Recents, tekan lama teks, dan pengaturan papan ketik).
+
+### Yang masih terbuka
+
+- Semua baris `F-` di [daftar uji HP asli](uji-hp-asli.md) tetap `belum`: pemilik sedang tidak memegang HP asli.
+- Masuk dengan Google belum diuji ujung ke ujung: butuh `GOOGLE_CLIENT_ID` dan keystore rilis yang terdaftar di Google Cloud.
+- Model sungguhan (DeepSeek) belum dicoba; uji hanya memakai `LLM_FAKE=1`.
+- Server belum dipasang di mana pun selain komputer sendiri; Dockerfile sudah ada.
+- Kebijakan privasi dan halaman persetujuan untuk rilis belum ditulis.
+- Selama sesi, papan ketik masih bisa membuka app lain (pengaturan, GIF, input suara). Kunci menutupnya pada putaran pantau berikutnya, sama seperti app lain; di emulator kembali dalam kurang dari satu detik.
 
 ## Yang masih terbuka dari bagian 5
 

@@ -254,6 +254,20 @@ Saklar fitur dan layar tangkap foto ([spek](specs/2026-12-18-foto-ke-catatan-des
 | F-08 | Layar diputar saat mengambil foto | Tanpa kunci rotasi, ketuk "Ambil foto" lalu segera putar HP; ulangi beberapa kali | Tidak crash; foto tidak hilang diam-diam, atau ada pesan; catat perilakunya | belum | [rencana](plans/2026-12-18-foto-ke-catatan-bagian1-saklar-kamera.md) Task 6 |
 | F-09 | Pesan gagal simpan | Penuhi penyimpanan HP sampai hampir habis, lalu ambil foto; bila bisa, juga pada foto yang gagal diproses | Pesan "Foto gagal disimpan, coba lagi" muncul; tombol "Ambil foto" tetap bisa diketuk; tidak crash | belum | [rencana](plans/2026-12-18-foto-ke-catatan-bagian1-saklar-kamera.md) Task 6 |
 
+## Foto ke catatan, bagian 2 sampai 4 (cabang `picture-to-note-bagian2`)
+
+Kanvas catatan, akun dan sinkron dengan server, serta catatan dan kamera di sesi terkunci ([spek](specs/2026-12-18-foto-ke-catatan-design.md), [rencana](plans/2026-12-20-foto-ke-catatan-bagian2-4.md)). Dicek di emulator `BelajarYuk_API_35` dengan server lokal (`LLM_FAKE=1`); semua baris di bawah `belum` karena belum dijalankan di HP asli.
+
+| ID | Yang dicek | Langkah singkat | Hasil yang diharapkan | Status | Sumber |
+| --- | --- | --- | --- | --- | --- |
+| F-10 | Geser dan zoom dua jari di kanvas | Buka satu catatan hasil foto; geser dengan satu jari di tempat kosong, cubit dua jari untuk zoom keluar dan masuk, lalu pindah dan ubah ukuran satu blok | Kanvas mengikuti jari tanpa lompat; zoom berpusat di antara dua jari; dua jari tidak memindahkan blok atau menggambar coretan; tidak crash | belum | [rencana](plans/2026-12-20-foto-ke-catatan-bagian2-4.md) Task 3 |
+| F-11 | Papan ketik pabrikan di sesi terkunci | Di sesi, buka Catatan, ketuk teks; coba tombol pengaturan papan ketik, GIF, stiker, papan klip, terjemah, input suara, dan tema (Gboard dan papan ketik bawaan HyperOS) | Tiap app yang terbuka dari papan ketik ditutup kunci dalam satu putaran pantau; kembali ke kanvas tanpa kehilangan isian; tidak ada web atau app lain yang tetap terbuka | belum | [rencana](plans/2026-12-20-foto-ke-catatan-bagian2-4.md) Task 5 |
+| F-12 | Tekan lama teks di sesi terkunci | Di sesi, buka catatan, tekan lama teks berisi alamat web atau nomor telepon, ketuk pilihan teks dan pegangannya | Teks bisa dipilih, tetapi tidak ada menu (Salin, Bagikan, Terjemahkan, Buka tautan, Telepon) yang muncul | belum | [rencana](plans/2026-12-20-foto-ke-catatan-bagian2-4.md) Task 5 |
+| F-13 | Kamera di sesi terkunci di HyperOS | Beri izin kamera di luar sesi; mulai sesi, buka Catatan, Foto papan, ambil foto, Pakai foto. Ulangi sesudah izin kamera dicabut lewat pengaturan sebelum sesi | Dengan izin: pratinjau tampil, foto jadi catatan bila masuk akun dan daring; kunci tidak pernah tertutup. Tanpa izin: hanya pesan, tidak ada dialog izin dan tidak membuka Pengaturan | belum | [rencana](plans/2026-12-20-foto-ke-catatan-bagian2-4.md) Task 5 |
+| F-14 | Masuk dengan Google kembali ke app | Server dengan `GOOGLE_CLIENT_ID` terpasang; di Akun ketuk masuk dengan Google, pilih akun di browser | Browser kembali ke app lewat `belajaryuk://auth`; Akun menampilkan sudah masuk; di tengah sesi tautan itu tidak membuka layar akun | belum | [rencana](plans/2026-12-20-foto-ke-catatan-bagian2-4.md) Task 4 |
+| F-15 | Catatan dan foto tanpa internet | Matikan data dan Wi-Fi; ambil foto, edit satu catatan; nyalakan lagi dan buka Catatan | Kanvas bisa dipakai offline; foto menunggu lalu menjadi catatan sesudah daring; suntingan sampai di server | belum | [rencana](plans/2026-12-20-foto-ke-catatan-bagian2-4.md) Task 4 |
+| F-16 | Foto yang gagal dibaca | Dengan server yang gagal menganalisis (misalnya model mati), kirim satu foto sampai batas coba habis; buka Catatan di luar dan di dalam sesi | Satu baris "1 foto tidak bisa dibaca" dengan Coba lagi dan Hapus; Coba lagi mengirim ulang; Hapus meminta konfirmasi lalu foto hilang | belum | [rencana](plans/2026-12-20-foto-ke-catatan-bagian2-4.md) Task 5 |
+
 ## Cara menambah baris
 
 1. Taruh di bagian yang sesuai. Untuk pekerjaan baru, buat bagian baru dengan awalan ID baru.

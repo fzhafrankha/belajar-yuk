@@ -12,7 +12,7 @@ class ScreenSaveTest {
     @Test fun everyScreenButDoneComesBack() {
         val screens = listOf(
             Screen.Welcome, Screen.Setup, Screen.Home, Screen.StartNow, Screen.Settings, Screen.Quiz, Screen.Sound,
-            Screen.Edit(null), Screen.Edit(""), Screen.Edit("a:b"),
+            Screen.Edit(null), Screen.Edit(""), Screen.Edit("a:b"), Screen.Notes, Screen.Note("x"),
         )
         for (screen in screens) assertEquals(screen, restored(screen))
     }

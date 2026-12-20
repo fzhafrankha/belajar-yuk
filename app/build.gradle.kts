@@ -21,6 +21,21 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+
+    // The account server. Debug talks to a local one (adb reverse tcp:8080 tcp:8080); release has none, which hides
+    // the account feature, unless -PbelajarYuk.serverUrl gives an https address.
+    val serverUrl = providers.gradleProperty("belajarYuk.serverUrl").orNull
+    buildTypes {
+        debug {
+            buildConfigField("String", "SERVER_URL", "\"${serverUrl ?: "http://localhost:8080"}\"")
+        }
+        release {
+            // An http address (meant for debug) leaves release without a server rather than sending in the clear.
+            val url = serverUrl?.takeIf { it.startsWith("https://") }.orEmpty()
+            buildConfigField("String", "SERVER_URL", "\"$url\"")
+        }
     }
 
     lint {

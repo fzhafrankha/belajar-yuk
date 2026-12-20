@@ -14,6 +14,7 @@ import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,7 +50,9 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.belajaryuk.android.MainActivity
 import app.belajaryuk.android.R
 import app.belajaryuk.android.data.ActiveSession
+import app.belajaryuk.android.data.AuthStore
 import app.belajaryuk.android.data.Store
+import app.belajaryuk.android.data.Sync
 import app.belajaryuk.android.data.loadSubjects
 import app.belajaryuk.android.practice.loadPearson
 import app.belajaryuk.android.practice.pearsonPdfSource
@@ -63,6 +66,9 @@ import app.belajaryuk.android.ui.CappedFontScale
 import app.belajaryuk.android.ui.DarkAmber
 import app.belajaryuk.android.ui.HairlineRow
 import app.belajaryuk.android.ui.LockShortcut
+import app.belajaryuk.android.ui.NoteCanvasScreen
+import app.belajaryuk.android.ui.NotesScreen
+import app.belajaryuk.android.ui.PhotoCaptureScreen
 import app.belajaryuk.android.ui.lockShortcuts
 import app.belajaryuk.android.ui.PrimaryLabel
 import app.belajaryuk.android.ui.ScreenWithBottomBar
@@ -216,6 +222,10 @@ private fun LockScreen(
     var sounding by remember { mutableStateOf<Window?>(null) }
     // The session practice was opened in, by its start. Saveable, so answers survive the process being killed.
     var practicing by rememberSaveable { mutableStateOf<Long?>(null) }
+    // Notes opened in the session with this start: the list, then an open note or the camera. Saveable, like practice.
+    var noting by rememberSaveable { mutableStateOf<Long?>(null) }
+    var openNote by rememberSaveable { mutableStateOf<String?>(null) }
+    var capturing by rememberSaveable { mutableStateOf(false) }
     // Only course fields are read for practice; results are only ever added, through the practice screen.
     val practiceList = remember {
         if (FeatureFlags.CURRENT.practiceQuestions) practiceCourses(store.courses, loadSubjects(context)) else emptyList()
@@ -293,6 +303,26 @@ private fun LockScreen(
         )
         return
     }
+    if (FeatureFlags.CURRENT.pictureNote && noting == s.running.window.start.toEpochMilli()) {
+        // Signed in, the list and the camera sync; signed out, everything stays on the phone. No account screen is reachable.
+        val owner = AuthStore(context).userId
+        Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+            val note = openNote
+            when {
+                capturing -> PhotoCaptureScreen(
+                    onSaved = {
+                        capturing = false
+                        Sync.start(context)
+                    },
+                    onBack = { capturing = false },
+                    inLock = true,
+                )
+                note != null -> NoteCanvasScreen(note, owner, onBack = { openNote = null }, inLock = true)
+                else -> NotesScreen(owner, onOpen = { openNote = it }, onBack = { noting = null }, inLock = true, onCapture = { capturing = true })
+            }
+        }
+        return
+    }
     val subject = s.subject.ifBlank { stringResource(R.string.session_untitled) }
     val endsAt = stringResource(R.string.session_until, context.formatTime(Instant.now() + left))
     val time = formatRemaining(left)
@@ -349,6 +379,15 @@ private fun LockScreen(
         YouTubeRow(s.web.youtube, startVideo)
         for (shortcut in lockShortcuts(FeatureFlags.CURRENT, practiceList.isNotEmpty())) {
             when (shortcut) {
+                LockShortcut.Notes -> HairlineRow(
+                    Modifier.clickable(role = Role.Button) {
+                        openNote = null
+                        capturing = false
+                        noting = s.running.window.start.toEpochMilli()
+                    },
+                ) {
+                    Text(stringResource(R.string.notes_title), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                }
                 LockShortcut.Sound -> HairlineRow(Modifier.clickable(role = Role.Button) { sounding = s.running.window }) {
                     Text(stringResource(R.string.sound_panel_open), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                 }

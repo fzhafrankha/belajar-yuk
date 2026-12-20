@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_title">Account</string>
+    <string name="account_intro">Sign in to keep your notes on every phone and to turn photos of the board into notes.</string>
+    <string name="account_email">Email</string>
+    <string name="account_password">Password</string>
+    <string name="account_password_hint">%1$d to %2$d characters</string>
+    <string name="account_sign_in">Sign in</string>
+    <string name="account_create">Create account</string>
+    <string name="account_to_register">New here? Create an account</string>
+    <string name="account_to_sign_in">Already have an account? Sign in</string>
+    <string name="account_forgot">Forgot password</string>
+    <string name="account_send_reset">Send reset link</string>
+    <string name="account_reset_sent">If this email has an account, a link to set a new password is on its way.</string>
+    <string name="account_registered">Check your email and open the link. The page asks for the password you just chose, to confirm your account. Then sign in here.</string>
+    <string name="account_adult">I am 18 years old or older</string>
+    <string name="account_consent">I agree that the photos I turn into notes are sent to this app\'s server and to the provider of the language model it uses to read them (by default DeepSeek, in China). I will not photograph other people\'s faces.</string>
+    <string name="account_google">Continue with Google</string>
+    <string name="account_google_register_hint">A new Google account needs both boxes above ticked.</string>
+    <string name="account_signed_in">Signed in</string>
+    <string name="account_signed_in_as">Signed in as %1$s</string>
+    <string name="account_sync_now">Sync now</string>
+    <string name="account_synced">Your notes are up to date.</string>
+    <string name="account_sync_offline">The server could not be reached. Notes and photos wait on this phone and are sent later.</string>
+    <string name="account_sync_quota">Today\'s photo limit is reached. Waiting photos are sent on another day.</string>
+    <string name="account_sync_kept_local">Some notes or pictures are too large for the server and stay on this phone only.</string>
+    <string name="account_sign_out">Sign out</string>
+    <string name="account_sign_out_warning">Some notes or photos have not reached the server yet. Signing out removes them from this phone for good.</string>
+    <string name="account_sign_out_anyway">Sign out anyway</string>
+    <string name="account_delete">Delete account</string>
+    <string name="account_delete_confirm">Your account, notes and pictures are deleted from the server and from this phone. This cannot be undone.</string>
+    <string name="account_delete_password">Password (leave empty if you only use Google)</string>
+    <string name="account_cancel">Cancel</string>
+    <string name="account_back">Back</string>
+    <string name="account_error_credentials">The email or password is wrong.</string>
+    <string name="account_error_delete_password">The password is wrong.</string>
+    <string name="account_error_unverified">Confirm your email first: open the link we sent you.</string>
+    <string name="account_error_locked">Too many tries. Wait a while and try again.</string>
+    <string name="account_error_offline">The server could not be reached. Check your internet and try again.</string>
+    <string name="account_error_email">Enter a valid email address.</string>
+    <string name="account_error_password">The password needs %1$d to %2$d characters.</string>
+    <string name="account_error_adult">This Google account is new here. Choose Create account, tick both boxes, then continue with Google.</string>
+    <string name="account_error_google">Signing in with Google did not finish. Try again.</string>
+    <string name="account_error_general">Something went wrong. Try again.</string>
+    <plurals name="account_unowned_photos">
+        <item quantity="one">%1$d photo was taken before signing in. Upload it to this account, or delete it?</item>
+        <item quantity="other">%1$d photos were taken before signing in. Upload them to this account, or delete them?</item>
+    </plurals>
+    <string name="account_unowned_consent">Uploaded photos are sent to this app\'s server and to the provider of the language model it uses to read them (by default DeepSeek, in China).</string>
+    <string name="account_unowned_upload">Upload to this account</string>
+    <string name="account_unowned_delete">Delete them</string>
+</resources>

@@ -69,6 +69,15 @@ class LockIsolationTest {
         for (file in sources) assertEquals(emptyList(), hits(code(file)), file.name)
     }
 
+    // Notes and the camera open inside the lock too: they read no scores, targets or forecast either.
+    @Test fun notesAndCameraShownInTheLockReadNoScoresTargetsOrForecast() {
+        val uiDir = File("src/main/kotlin/app/belajaryuk/android/ui")
+        for (name in listOf("NotesScreen.kt", "NoteCanvasScreen.kt", "PhotoCaptureScreen.kt")) {
+            val file = File(uiDir, name).also { check(it.isFile) { "missing $it" } }
+            assertEquals(emptyList(), hits(code(file)), name)
+        }
+    }
+
     // The past-paper viewer shows pages as pictures: nothing in it can be tapped to go anywhere.
     private val practiceFiles = listOf("PracticeScreen.kt", "PracticeFlow.kt", "PearsonScreen.kt", "PearsonFlow.kt")
 
