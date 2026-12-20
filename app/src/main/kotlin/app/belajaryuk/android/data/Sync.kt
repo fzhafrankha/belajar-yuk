@@ -91,6 +91,22 @@ class Sync(
         }
     }
 
+    /**
+     * Photos whose analysis failed [CoreConfig.ANALYSIS_MAX_TRIES] times; no sync sends them again on its own.
+     * Retry and delete take no [LOCK], which a run can hold for minutes: a run skips these photos and never writes their job.
+     * Narrow race, harmless: a run reaching a photo between its job and its file being deleted sends it once more, or ends OFFLINE.
+     */
+    fun failedPhotos(): List<File> = photos.list().filter { readJob(jobFile(it)).tries >= CoreConfig.ANALYSIS_MAX_TRIES }
+
+    /** Lets the next sync send the failed photos again, with all their tries. */
+    fun retryFailed() = failedPhotos().forEach { jobFile(it).delete() }
+
+    fun deleteFailed() = failedPhotos().forEach {
+        // The job first: a job left alone would pass its tries on to a new photo given the same name.
+        jobFile(it).delete()
+        photos.delete(it)
+    }
+
     /** Notes and photos of this account not yet on the server. */
     fun unsynced(): Int = (auth.userId?.let { notes.dirty(it).size } ?: 0) + photos.list().size
 
@@ -219,12 +235,13 @@ class Sync(
         val sent = batch.associateBy { it.id }
         val reply = api.sync(auth.seq, batch)
         for (remote in reply.notes) {
-            // Read again now: the canvas may have saved since the request left.
-            val local = notes.get(remote.id)
-            if (local?.ownerId != null && local.ownerId != user) continue // never let a reply overwrite another account's note
-            val merged = local?.let { mergeNote(it.note, remote) } ?: remote
-            val editedSince = local != null && local.dirty && local.note != sent[remote.id]
-            notes.save(merged, user, dirty = editedSince || !sameContent(merged, remote))
+            // Read again under the store's lock: the canvas may have saved since the request left, and may save again.
+            notes.update(remote.id) { local ->
+                if (local?.ownerId != null && local.ownerId != user) return@update null // never let a reply overwrite another account's note
+                val merged = local?.let { mergeNote(it.note, remote) } ?: remote
+                val editedSince = local != null && local.dirty && local.note != sent[remote.id]
+                StoredNote(merged, user, dirty = editedSince || !sameContent(merged, remote))
+            }
         }
         auth.setSeq(reply.seq)
     }

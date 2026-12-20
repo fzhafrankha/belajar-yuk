@@ -14,10 +14,11 @@ fun homeMenuItems(flags: FeatureFlags, account: Boolean = false): List<HomeMenuI
     HomeMenuItem.Settings,
 )
 
-enum class LockShortcut { Sound, Practice }
+enum class LockShortcut { Notes, Sound, Practice }
 
-/** Shortcuts on the lock screen; practice also needs a subject that has questions. */
+/** Shortcuts on the lock screen; practice also needs a subject that has questions. Never an account screen. */
 fun lockShortcuts(flags: FeatureFlags, hasPracticeCourses: Boolean): List<LockShortcut> = listOfNotNull(
+    LockShortcut.Notes.takeIf { flags.pictureNote },
     LockShortcut.Sound.takeIf { flags.sound },
     LockShortcut.Practice.takeIf { flags.practiceQuestions && hasPracticeCourses },
 )

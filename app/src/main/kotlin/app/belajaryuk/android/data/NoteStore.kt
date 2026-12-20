@@ -55,19 +55,36 @@ class NoteStore(private val dir: File) {
         }
     }
 
+    /**
+     * Reads [id], lets [change] decide what to write (null writes nothing) and writes it, while no other [update] in the
+     * process runs: the canvas and the sync both merge what is on disk before writing, and must not overwrite each other.
+     * Returns what is on disk afterwards. Throws as [save] does; the previous file then stays.
+     */
+    fun update(id: String, change: (StoredNote?) -> StoredNote?): StoredNote? = synchronized(WRITE) {
+        val current = get(id)
+        val next = change(current) ?: return current
+        save(next.note, next.ownerId, next.dirty)
+        next
+    }
+
     /** Gives every note without an owner to [ownerId], to be uploaded. */
     fun adopt(ownerId: String) {
-        all().filter { it.ownerId == null }.forEach { save(it.note, ownerId) }
+        for (id in all().filter { it.ownerId == null }.map { it.note.id }) {
+            // Read again under the lock: the canvas may have saved this note since the list was read.
+            update(id) { s -> s?.takeIf { it.ownerId == null }?.copy(ownerId = ownerId, dirty = true) }
+        }
     }
 
     /** Removes the notes of [ownerId] and the pictures that no other note uses. */
     fun wipe(ownerId: String) {
-        val (gone, kept) = all().partition { it.ownerId == ownerId }
-        val ids = gone.mapTo(HashSet()) { it.note.id }
-        val images = images(gone) - images(kept)
-        ids.forEach { file(it).delete() }
-        dir.listFiles { f -> f.name.endsWith(UNFINISHED_SUFFIX) && f.name.substringBefore('.') in ids }?.forEach { it.delete() }
-        imageDir.listFiles { f -> f.nameWithoutExtension in images }?.forEach { it.delete() }
+        synchronized(WRITE) {
+            val (gone, kept) = all().partition { it.ownerId == ownerId }
+            val ids = gone.mapTo(HashSet()) { it.note.id }
+            val images = images(gone) - images(kept)
+            ids.forEach { file(it).delete() }
+            dir.listFiles { f -> f.name.endsWith(UNFINISHED_SUFFIX) && f.name.substringBefore('.') in ids }?.forEach { it.delete() }
+            imageDir.listFiles { f -> f.nameWithoutExtension in images }?.forEach { it.delete() }
+        }
     }
 
     private fun images(notes: List<StoredNote>): Set<String> =
@@ -81,5 +98,8 @@ class NoteStore(private val dir: File) {
 
     private companion object {
         const val SUFFIX = ".json"
+
+        // One for the process, not per instance: every screen and the sync make their own NoteStore on the same folder.
+        val WRITE = Any()
     }
 }

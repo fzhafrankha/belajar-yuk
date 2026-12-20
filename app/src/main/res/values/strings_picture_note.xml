@@ -11,4 +11,5 @@
     <string name="capture_no_camera">No camera found on this device</string>
     <string name="capture_failed">Photo could not be saved, try again</string>
     <string name="capture_photo_description">Photo of the board</string>
+    <string name="capture_no_permission_in_lock">Belajar Yuk! may not use the camera yet. Allow it after the session, from Picture to note on Home.</string>
 </resources>

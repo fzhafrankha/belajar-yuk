@@ -40,8 +40,8 @@ class FeatureMenusTest {
     }
 
     @Test
-    fun lockShortcutsWithCurrentFlagsAreEmpty() {
-        assertTrue(lockShortcuts(FeatureFlags.CURRENT, hasPracticeCourses = true).isEmpty())
+    fun lockShortcutsWithCurrentFlagsAreOnlyNotes() {
+        assertEquals(listOf(LockShortcut.Notes), lockShortcuts(FeatureFlags.CURRENT, hasPracticeCourses = true))
     }
 
     @Test
@@ -49,6 +49,12 @@ class FeatureMenusTest {
         val flags = FeatureFlags(true, true, false)
         assertEquals(listOf(LockShortcut.Sound), lockShortcuts(flags, false))
         assertEquals(listOf(LockShortcut.Sound, LockShortcut.Practice), lockShortcuts(flags, true))
+    }
+
+    @Test
+    fun lockNotesFollowThePictureNoteFlag() {
+        assertEquals(listOf(LockShortcut.Notes, LockShortcut.Sound, LockShortcut.Practice), lockShortcuts(FeatureFlags(true, true, true), true))
+        assertTrue(LockShortcut.Notes !in lockShortcuts(FeatureFlags(true, true, false), true))
     }
 
     @Test

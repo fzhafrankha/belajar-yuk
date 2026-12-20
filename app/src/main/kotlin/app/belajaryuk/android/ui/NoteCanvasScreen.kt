@@ -23,6 +23,10 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.contextmenu.provider.LocalTextContextMenuDropdownProvider
+import androidx.compose.foundation.text.contextmenu.provider.LocalTextContextMenuToolbarProvider
+import androidx.compose.foundation.text.contextmenu.provider.TextContextMenuDataProvider
+import androidx.compose.foundation.text.contextmenu.provider.TextContextMenuProvider
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -85,6 +89,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.belajaryuk.android.R
 import app.belajaryuk.android.data.NoteStore
+import app.belajaryuk.android.data.StoredNote
 import app.belajaryuk.android.data.noteStoreOf
 import app.belajaryuk.core.Block
 import app.belajaryuk.core.BlockKind
@@ -191,8 +196,10 @@ internal class NoteEditor(private val store: NoteStore, noteId: String, ownerId:
     }
 
     /** Takes in a write by someone else; edits not yet written are merged with it, and undo starts over. */
-    fun reload() {
-        val disk = store.get(note.id) ?: return
+    fun reload() = takeIn(store.get(note.id))
+
+    private fun takeIn(disk: StoredNote?) {
+        disk ?: return
         owner = disk.ownerId
         if (disk.note == onDisk) return
         onDisk = disk.note
@@ -203,13 +210,20 @@ internal class NoteEditor(private val store: NoteStore, noteId: String, ownerId:
     /** Writes what changed; false if it could not be written, and it then stays waiting. */
     fun flush(): Boolean {
         if (!unsaved) return true
-        reload()
-        // A new note left with nothing in it is never written, so it does not show in the list.
-        if (onDisk == null && note.title.isBlank() && note.blocks.all { it.deleted || (it.kind == BlockKind.TEXT && it.text.isBlank()) }) return true
         return try {
-            store.save(note, owner)
-            onDisk = note
-            unsaved = false
+            // Read, merged and written under the store's lock, so a sync writing this note meanwhile is not lost.
+            var written = false
+            store.update(note.id) { disk ->
+                takeIn(disk)
+                // A new note left with nothing in it is never written, so it does not show in the list.
+                val empty = onDisk == null && note.title.isBlank() && note.blocks.all { it.deleted || (it.kind == BlockKind.TEXT && it.text.isBlank()) }
+                written = !empty
+                if (empty) null else StoredNote(note, owner, dirty = true)
+            }
+            if (written) {
+                onDisk = note
+                unsaved = false
+            }
             saveFailed = false
             true
         } catch (e: IOException) {
@@ -228,7 +242,15 @@ private sealed interface Drag {
     data class Resize(val block: Block) : Drag
 }
 
-/** Inside the lock nothing may leave the app, so the copy and paste menu is never shown. */
+/**
+ * Inside the lock nothing may leave the app, so no text menu is ever shown: it offers other apps' text actions
+ * (Translate, Search) and smart actions (open a link, call a number). Compose's newer menu reads the two
+ * [TextContextMenuProvider] locals, the older one [LocalTextToolbar]; all three are replaced.
+ */
+private object NoTextMenu : TextContextMenuProvider {
+    override suspend fun showTextContextMenu(dataProvider: TextContextMenuDataProvider) = Unit
+}
+
 private object NoTextToolbar : TextToolbar {
     override val status: TextToolbarStatus get() = TextToolbarStatus.Hidden
 
@@ -356,7 +378,12 @@ fun NoteCanvasScreen(noteId: String, ownerId: String?, onBack: () -> Unit, inLoc
     val canvasLabel = stringResource(R.string.note_canvas_description)
     val titleLabel = stringResource(R.string.note_title_label)
 
-    CompositionLocalProvider(LocalTextToolbar provides if (inLock) NoTextToolbar else LocalTextToolbar.current) {
+    val textMenus = if (inLock) {
+        arrayOf(LocalTextToolbar provides NoTextToolbar, LocalTextContextMenuToolbarProvider provides NoTextMenu, LocalTextContextMenuDropdownProvider provides NoTextMenu)
+    } else {
+        emptyArray()
+    }
+    CompositionLocalProvider(*textMenus) {
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().bottomHairline().padding(end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 TextButton(::leave, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.course_back)) }

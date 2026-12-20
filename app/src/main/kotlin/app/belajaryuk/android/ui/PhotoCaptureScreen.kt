@@ -75,9 +75,12 @@ private const val TEMP_SUFFIX = ".jpg"
 
 internal fun pendingPhotos(context: Context) = PendingPhotos(File(context.filesDir, PENDING_PHOTOS_DIR))
 
-/** Photographs a board and keeps the downscaled photo in [PendingPhotos] until it is used. */
+/**
+ * Photographs a board and keeps the downscaled photo in [PendingPhotos] until it is used. Inside the lock ([inLock]) it
+ * never asks for the camera or opens settings: both would leave the lock.
+ */
 @Composable
-fun PhotoCaptureScreen(onSaved: () -> Unit, onBack: () -> Unit) {
+fun PhotoCaptureScreen(onSaved: () -> Unit, onBack: () -> Unit, inLock: Boolean = false) {
     val context = LocalContext.current
     val activity = LocalActivity.current
     val pending = remember(context) { pendingPhotos(context) }
@@ -132,6 +135,7 @@ fun PhotoCaptureScreen(onSaved: () -> Unit, onBack: () -> Unit) {
         requestedBefore = requestedBefore,
         shouldShowRationale = rationale,
         hasPhoto = photoPath?.let { File(it).exists() } == true,
+        inLock = inLock,
     )
     val imageCapture = remember {
         ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY).build()
@@ -144,7 +148,8 @@ fun PhotoCaptureScreen(onSaved: () -> Unit, onBack: () -> Unit) {
     ScreenWithBottomBar(
         bottomBar = {
             when (step) {
-                CaptureStep.NoCamera -> TextButton(onBack, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.course_back)) }
+                CaptureStep.NoCamera, CaptureStep.NotAllowedInLock ->
+                    TextButton(onBack, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.course_back)) }
                 CaptureStep.AskPermission, CaptureStep.Explain -> PrimaryButton(R.string.capture_ask_permission) {
                     launcher.launch(Manifest.permission.CAMERA)
                 }
@@ -215,6 +220,7 @@ fun PhotoCaptureScreen(onSaved: () -> Unit, onBack: () -> Unit) {
         )
         when (step) {
             CaptureStep.NoCamera -> BodyText(R.string.capture_no_camera)
+            CaptureStep.NotAllowedInLock -> BodyText(R.string.capture_no_permission_in_lock)
             CaptureStep.AskPermission, CaptureStep.Explain, CaptureStep.OpenSettings -> BodyText(R.string.capture_explain_permission)
             CaptureStep.Live -> if (cameraFailed) {
                 BodyText(R.string.capture_no_camera)

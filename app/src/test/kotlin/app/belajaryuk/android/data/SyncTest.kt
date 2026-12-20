@@ -197,6 +197,27 @@ class SyncTest {
         assertEquals(app.belajaryuk.core.CoreConfig.ANALYSIS_MAX_TRIES, server.count("POST /analyses"))
     }
 
+    @Test fun aPhotoThatFailedEveryTryCanBeSentAgainOrDeleted() {
+        val failed = photo()
+        server.json("POST /analyses", 202) { """{"jobId":"j1"}""" }
+        server.json("GET /analyses/j1") { """{"status":"failed","error":"model"}""" }
+        noSync()
+        repeat(app.belajaryuk.core.CoreConfig.ANALYSIS_MAX_TRIES) { runBlocking { sync.run() } }
+        val waiting = photos.newFile(2).also { it.writeBytes(jpeg) } // not tried yet: neither failed nor touched
+
+        assertEquals(listOf(failed), sync.failedPhotos())
+        sync.retryFailed()
+        assertEquals(emptyList(), sync.failedPhotos())
+        runBlocking { sync.run() } // both are sent once more
+        assertEquals(app.belajaryuk.core.CoreConfig.ANALYSIS_MAX_TRIES + 2, server.count("POST /analyses"))
+
+        repeat(app.belajaryuk.core.CoreConfig.ANALYSIS_MAX_TRIES) { runBlocking { sync.run() } }
+        assertEquals(setOf(failed, waiting), sync.failedPhotos().toSet())
+        sync.deleteFailed()
+        assertEquals(emptyList(), photos.list())
+        assertEquals(emptyList(), File(folder.root, "photos").list()!!.toList()) // no job file left behind
+    }
+
     @Test fun aJobStillRunningIsAskedAgainNotSentAgain() {
         val photo = photo()
         server.json("POST /analyses", 202) { """{"jobId":"j1"}""" }

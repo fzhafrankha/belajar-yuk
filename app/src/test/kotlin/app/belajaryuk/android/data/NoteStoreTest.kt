@@ -99,4 +99,28 @@ class NoteStoreTest {
         assertNull(inner.get("../outside"))
         assertEquals(listOf("outside.json"), dir.list()!!.toList())
     }
+
+    // Two stores on one folder, as the canvas and the sync have: no read-merge-write may lose another's write.
+    @Test fun updatesFromTwoStoresNeverLoseAWrite() {
+        val other = NoteStore(dir)
+        store.save(Note("n", "", 1, emptyList()), null)
+        val perThread = 50
+        val threads = listOf(store, other).mapIndexed { t, s ->
+            Thread {
+                repeat(perThread) { i ->
+                    s.update("n") { cur ->
+                        val n = cur!!.note
+                        cur.copy(note = n.copy(blocks = n.blocks + Block("b$t-$i", BlockKind.TEXT, 0f, 0f, 1f, 1f, updatedAt = 1)))
+                    }
+                }
+            }.apply { start() }
+        }
+        threads.forEach { it.join() }
+        assertEquals(2 * perThread, store.get("n")!!.note.blocks.size)
+    }
+
+    @Test fun updateWritesNothingWhenToldNot() {
+        assertNull(store.update("n") { null })
+        assertNull(store.get("n"))
+    }
 }
