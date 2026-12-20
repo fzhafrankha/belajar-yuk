@@ -378,6 +378,7 @@ fun NoteCanvasScreen(noteId: String, ownerId: String?, onBack: () -> Unit, inLoc
     val header = MaterialTheme.typography.titleMedium.copy(color = colors.onSurface)
     val stickyText = body.copy(color = colors.onSecondaryContainer)
     val measurer = rememberTextMeasurer(TEXT_CACHE)
+    val math = remember { MathCache() }
     fun textStyleFor(kind: BlockKind) = when (kind) {
         BlockKind.TOPIC -> header
         BlockKind.STICKY -> stickyText
@@ -506,7 +507,7 @@ fun NoteCanvasScreen(noteId: String, ownerId: String?, onBack: () -> Unit, inLoc
                             val textStyle = textStyleFor(shown.kind)
                             drawBlock(shown, style, images[shown.image], shown.id == selected) { text, topLeft, size ->
                                 // The field over the block shows its text while it is typed.
-                                if (shown.id != editing && text.isNotEmpty()) drawText(measurer, text, topLeft, textStyle, TextOverflow.Clip, size = size)
+                                if (shown.id != editing && text.isNotEmpty()) drawNoteText(measurer, math, text, topLeft, textStyle, size)
                             }
                         }
                         if (stroke.size > 1) drawStroke(stroke.flatMap { listOf(it.x, it.y) }, Offset.Zero, style)

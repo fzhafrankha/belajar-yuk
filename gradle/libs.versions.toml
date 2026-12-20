@@ -5,6 +5,7 @@ composeBom = "2026.12.00"
 activityCompose = "1.13.0"
 media3 = "1.11.1"
 camerax = "1.7.0"
+jlatexmath = "0.2.0"
 orgJson = "20260814"
 androidxTestRunner = "1.7.0"
 androidxTestExtJunit = "1.3.0"
@@ -13,6 +14,7 @@ androidxTestExtJunit = "1.3.0"
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 compose-material3 = { module = "androidx.compose.material3:material3" }
 activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
+jlatexmath-android = { module = "ru.noties:jlatexmath-android", version.ref = "jlatexmath" }
 media3-exoplayer = { module = "androidx.media3:media3-exoplayer", version.ref = "media3" }
 camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camerax" }
 camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camerax" }

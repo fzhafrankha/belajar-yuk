@@ -158,6 +158,8 @@ fun noteFromScan(
 
 // shortcut: lines are estimated from the character count; the canvas can measure the text if blocks clip.
 private fun textHeight(text: String): Float {
-    val lines = text.split('\n').sumOf { maxOf(1, (it.length + CoreConfig.NOTE_LINE_CHARS - 1) / CoreConfig.NOTE_LINE_CHARS) }
+    val lines = text.split('\n').sumOf {
+        if (latexLine(it) != null) CoreConfig.NOTE_MATH_LINES else maxOf(1, (it.length + CoreConfig.NOTE_LINE_CHARS - 1) / CoreConfig.NOTE_LINE_CHARS)
+    }
     return maxOf(CoreConfig.NOTE_ITEM_MIN_HEIGHT, lines * CoreConfig.NOTE_LINE_HEIGHT + 2 * CoreConfig.NOTE_PADDING)
 }

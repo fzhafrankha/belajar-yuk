@@ -54,6 +54,8 @@ object CoreConfig {
     const val NOTE_ITEM_GAP = 12f
     const val NOTE_ITEM_MIN_HEIGHT = 80f
     const val NOTE_LINE_HEIGHT = 24f
+    const val NOTE_MATH_LINES = 2 // an equation with a fraction or a sum is about two lines tall
+    const val NOTE_MATH_MAX_CHARS = 500 // a longer line is shown as it was typed
     const val NOTE_LINE_CHARS = 30 // text that fits on one line of an item
     // Note canvas. One canvas unit is 1 dp at zoom 1; touch sizes are screen dp.
     const val NOTE_MIN_ZOOM = 0.25f
