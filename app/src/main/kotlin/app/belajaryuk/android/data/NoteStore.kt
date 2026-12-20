@@ -1,6 +1,5 @@
 package app.belajaryuk.android.data
 
-import android.content.Context
 import app.belajaryuk.core.Note
 import app.belajaryuk.core.isNoteId
 import org.json.JSONObject
@@ -8,11 +7,6 @@ import java.io.File
 import java.io.FileOutputStream
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
-
-/** The one place notes are kept on the phone; every screen and the sync use this. */
-fun noteStore(context: Context): NoteStore = NoteStore(File(context.applicationContext.filesDir, NOTES_DIR))
-
-private const val NOTES_DIR = "notes"
 
 /** [ownerId] is null for a note made without an account. [dirty] means not yet sent to the server. */
 data class StoredNote(val note: Note, val ownerId: String?, val dirty: Boolean)

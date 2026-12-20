@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import app.belajaryuk.android.BuildConfig
 import app.belajaryuk.android.R
 import app.belajaryuk.android.data.Schedule
 import app.belajaryuk.android.data.Store
@@ -66,6 +67,7 @@ fun HomeScreen(
     onSound: () -> Unit,
     onPictureNote: () -> Unit,
     onNotes: () -> Unit,
+    onAccount: () -> Unit,
     onCourse: (String) -> Unit,
     onNewCourse: () -> Unit,
 ) {
@@ -103,7 +105,7 @@ fun HomeScreen(
                 Modifier.weight(1f).semantics { heading() },
                 style = MaterialTheme.typography.titleLarge,
             )
-            OverflowMenu(onQuiz, onSound, onPictureNote, onNotes, onSettings)
+            OverflowMenu(onQuiz, onSound, onPictureNote, onNotes, onAccount, onSettings)
         }
         StatusSentence(state.dashboard)
         if (!state.permitted) {
@@ -176,7 +178,7 @@ private fun ScheduleRow(schedule: Schedule, frozen: Boolean, onOpen: () -> Unit,
 
 /** The three-dot menu in the title row; which items show follows [FeatureFlags.CURRENT]. */
 @Composable
-private fun OverflowMenu(onQuiz: () -> Unit, onSound: () -> Unit, onPictureNote: () -> Unit, onNotes: () -> Unit, onSettings: () -> Unit) {
+private fun OverflowMenu(onQuiz: () -> Unit, onSound: () -> Unit, onPictureNote: () -> Unit, onNotes: () -> Unit, onAccount: () -> Unit, onSettings: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     val label = stringResource(R.string.home_menu)
     val dots = MaterialTheme.colorScheme.onSurface
@@ -188,12 +190,13 @@ private fun OverflowMenu(onQuiz: () -> Unit, onSound: () -> Unit, onPictureNote:
             }
         }
         DropdownMenu(open, { open = false }) {
-            for (item in homeMenuItems(FeatureFlags.CURRENT)) {
+            for (item in homeMenuItems(FeatureFlags.CURRENT, account = BuildConfig.SERVER_URL.isNotBlank())) {
                 val (text, action) = when (item) {
                     HomeMenuItem.Quiz -> R.string.quiz_title to onQuiz
                     HomeMenuItem.Sound -> R.string.sound_files_title to onSound
                     HomeMenuItem.Notes -> R.string.notes_title to onNotes
                     HomeMenuItem.PictureNote -> R.string.picture_note_menu to onPictureNote
+                    HomeMenuItem.Account -> R.string.account_title to onAccount
                     HomeMenuItem.Settings -> R.string.home_settings to onSettings
                 }
                 DropdownMenuItem(

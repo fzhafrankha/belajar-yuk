@@ -12,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,7 +25,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.belajaryuk.android.R
-import app.belajaryuk.android.data.noteStore
+import app.belajaryuk.android.data.Sync
+import app.belajaryuk.android.data.noteStoreOf
 import java.io.IOException
 import java.text.DateFormat
 import java.util.Date
@@ -34,10 +36,15 @@ import java.util.UUID
 @Composable
 fun NotesScreen(ownerId: String?, onOpen: (String) -> Unit, onBack: () -> Unit, inLock: Boolean = false) {
     val context = LocalContext.current
-    val store = remember(context) { noteStore(context) }
+    val store = remember(context) { noteStoreOf(context) }
     // Polled, so notes brought in by a sync show up.
     // shortcut: every note is parsed each second on the main thread; keep a summary index if long lists stutter.
     var notes by rememberPolled { store.list(ownerId) }
+    // Opening the list sends and fetches changes; without an account or internet it does nothing.
+    LaunchedEffect(Unit) {
+        Sync(context).run()
+        notes = store.list(ownerId)
+    }
     var deleting by rememberSaveable { mutableStateOf<String?>(null) }
     BackHandler(onBack = onBack)
 

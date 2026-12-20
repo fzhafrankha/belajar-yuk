@@ -85,7 +85,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.belajaryuk.android.R
 import app.belajaryuk.android.data.NoteStore
-import app.belajaryuk.android.data.noteStore
+import app.belajaryuk.android.data.noteStoreOf
 import app.belajaryuk.core.Block
 import app.belajaryuk.core.BlockKind
 import app.belajaryuk.core.CoreConfig
@@ -251,7 +251,7 @@ fun NoteCanvasScreen(noteId: String, ownerId: String?, onBack: () -> Unit, inLoc
         LaunchedEffect(Unit) { onBack() }
         return
     }
-    val store = remember(context) { noteStore(context) }
+    val store = remember(context) { noteStoreOf(context) }
     val editor = remember(noteId) { NoteEditor(store, noteId, ownerId) }
     val note = editor.note
     // Deleted on another device while open.

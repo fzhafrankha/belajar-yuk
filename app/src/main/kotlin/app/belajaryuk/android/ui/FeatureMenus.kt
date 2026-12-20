@@ -2,14 +2,15 @@ package app.belajaryuk.android.ui
 
 import app.belajaryuk.core.FeatureFlags
 
-enum class HomeMenuItem { Quiz, Sound, Notes, PictureNote, Settings }
+enum class HomeMenuItem { Quiz, Sound, Notes, PictureNote, Account, Settings }
 
-/** Items of the Home overflow menu, in fixed order; features switched off are left out. */
-fun homeMenuItems(flags: FeatureFlags): List<HomeMenuItem> = listOfNotNull(
+/** Items of the Home overflow menu, in fixed order; features switched off are left out. [account]: a server is configured. */
+fun homeMenuItems(flags: FeatureFlags, account: Boolean = false): List<HomeMenuItem> = listOfNotNull(
     HomeMenuItem.Quiz,
     HomeMenuItem.Sound.takeIf { flags.sound },
     HomeMenuItem.Notes.takeIf { flags.pictureNote },
     HomeMenuItem.PictureNote.takeIf { flags.pictureNote },
+    HomeMenuItem.Account.takeIf { account },
     HomeMenuItem.Settings,
 )
 
