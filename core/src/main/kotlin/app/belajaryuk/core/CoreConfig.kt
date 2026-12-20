@@ -45,6 +45,17 @@ object CoreConfig {
     const val PHOTO_MAX_EDGE_PX = 2048 // longest side of a photo kept for a note; the size limit is not yet decided
     const val PHOTO_JPEG_QUALITY = 85
 
+    // Notes. Proposals, not yet confirmed by the spec; sizes are canvas units.
+    const val NOTE_UNDO_LIMIT = 100
+    const val NOTE_TOPIC_WIDTH = 320f
+    const val NOTE_TOPIC_GAP = 40f
+    const val NOTE_TOPIC_HEADER = 56f
+    const val NOTE_PADDING = 16f // between a topic frame and its items
+    const val NOTE_ITEM_GAP = 12f
+    const val NOTE_ITEM_MIN_HEIGHT = 80f
+    const val NOTE_LINE_HEIGHT = 24f
+    const val NOTE_LINE_CHARS = 30 // text that fits on one line of an item
+
     const val PHASE_TONE_MS = 400
     // The tone starts late: releasing at exactly its length may clip its end.
     const val PHASE_TONE_RELEASE_MARGIN_MS = 200
