@@ -50,6 +50,14 @@ class ApiClientTest {
         assertFailsWith<SignedOutException> { api.sync(0, emptyList()) }
 
         assertNull(auth.account)
+        assertEquals("u1", auth.captureOwner) // photos taken now still belong to the account whose session ended
+    }
+
+    @Test fun moreIsReadAndMissingMeansNoMore() {
+        server.json("POST /sync") { """{"seq":3,"notes":[],"more":true}""" }
+        assertTrue(api.sync(0, emptyList()).more)
+        server.json("POST /sync") { emptySync }
+        assertEquals(false, api.sync(0, emptyList()).more)
     }
 
     @Test fun aRateLimitedRefreshKeepsTheSession() {

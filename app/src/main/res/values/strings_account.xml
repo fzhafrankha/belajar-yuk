@@ -42,4 +42,11 @@
     <string name="account_error_adult">This Google account is new here. Choose Create account, tick both boxes, then continue with Google.</string>
     <string name="account_error_google">Signing in with Google did not finish. Try again.</string>
     <string name="account_error_general">Something went wrong. Try again.</string>
+    <plurals name="account_unowned_photos">
+        <item quantity="one">%1$d photo was taken before signing in. Upload it to this account, or delete it?</item>
+        <item quantity="other">%1$d photos were taken before signing in. Upload them to this account, or delete them?</item>
+    </plurals>
+    <string name="account_unowned_consent">Uploaded photos are sent to this app\'s server and to the provider of the language model it uses to read them (by default DeepSeek, in China).</string>
+    <string name="account_unowned_upload">Upload to this account</string>
+    <string name="account_unowned_delete">Delete them</string>
 </resources>

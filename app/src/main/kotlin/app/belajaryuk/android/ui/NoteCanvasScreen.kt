@@ -100,6 +100,7 @@ import app.belajaryuk.core.isNoteId
 import app.belajaryuk.core.mergeNote
 import app.belajaryuk.core.put
 import app.belajaryuk.core.remove
+import app.belajaryuk.core.sampleSizeFor
 import java.io.IOException
 import java.util.UUID
 import kotlin.math.roundToInt
@@ -359,9 +360,16 @@ fun NoteCanvasScreen(noteId: String, ownerId: String?, onBack: () -> Unit, inLoc
     val imageIds = note.blocks.mapNotNullTo(HashSet()) { b -> b.image.takeIf { !b.deleted } }
     LaunchedEffect(imageIds) {
         for (id in imageIds - images.keys) {
-            // shortcut: pictures are decoded at full size; downsample if large notes run out of memory.
-            withContext(Dispatchers.IO) { BitmapFactory.decodeFile(store.imageFile(id).path) }
-                ?.let { images[id] = it.asImageBitmap() }
+            // Sampled down from its bounds: a downloaded picture may be any size, and must not run the app out of memory.
+            withContext(Dispatchers.IO) {
+                runCatching {
+                    val path = store.imageFile(id).path
+                    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    BitmapFactory.decodeFile(path, bounds)
+                    val sample = sampleSizeFor(bounds.outWidth, bounds.outHeight, CoreConfig.PHOTO_MAX_EDGE_PX)
+                    BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sample })
+                }.getOrNull()
+            }?.let { images[id] = it.asImageBitmap() }
         }
     }
 

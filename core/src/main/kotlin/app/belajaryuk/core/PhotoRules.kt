@@ -22,3 +22,11 @@ fun pendingPhotoName(takenAtMillis: Long, taken: Set<String>): String {
     while ("$takenAtMillis-$n.jpg" in taken) n++
     return "$takenAtMillis-$n.jpg"
 }
+
+/** The power-of-two decode sample that brings the longest side to at most [maxEdge], so a huge picture never fills memory. */
+fun sampleSizeFor(width: Int, height: Int, maxEdge: Int): Int {
+    val longest = maxOf(width, height)
+    var sample = 1
+    while (longest / sample > maxEdge) sample *= 2
+    return sample
+}

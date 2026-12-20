@@ -34,7 +34,8 @@ class SyncTest {
     private fun reply(seq: Long, vararg notes: Note) =
         JSONObject().put("seq", seq).put("notes", org.json.JSONArray(notes.map(NoteJson::encode))).toString()
 
-    private fun photo(): File = photos.newFile(1).also { it.writeBytes(jpeg) }
+    private fun photo(owner: String? = "u1", at: Long = 1): File =
+        photos.newFile(at).also { it.writeBytes(jpeg); Sync.recordOwner(it, owner) }
 
     private fun noSync() = server.json("POST /sync") { reply(0) }
 
@@ -102,7 +103,7 @@ class SyncTest {
         assertEquals(SyncResult.DONE, runBlocking { sync.run() })
 
         assertTrue(photo.exists())
-        assertFalse(File(photo.path + ".job").exists())
+        assertTrue(JSONObject(File(photo.path + ".job").readText()).isNull("id")) // no job started, owner kept
         assertFalse(notes.get("n1")!!.dirty)
     }
 
@@ -203,7 +204,7 @@ class SyncTest {
         server.json("GET /analyses/j1") { """{"status":"failed","error":"model"}""" }
         noSync()
         repeat(app.belajaryuk.core.CoreConfig.ANALYSIS_MAX_TRIES) { runBlocking { sync.run() } }
-        val waiting = photos.newFile(2).also { it.writeBytes(jpeg) } // not tried yet: neither failed nor touched
+        val waiting = photo(at = 2) // not tried yet: neither failed nor touched
 
         assertEquals(listOf(failed), sync.failedPhotos())
         sync.retryFailed()
@@ -216,6 +217,94 @@ class SyncTest {
         sync.deleteFailed()
         assertEquals(emptyList(), photos.list())
         assertEquals(emptyList(), File(folder.root, "photos").list()!!.toList()) // no job file left behind
+    }
+
+    @Test fun onlyTheSignedInAccountsPhotosAreSent() {
+        val other = photo(owner = "u2")
+        val unowned = photo(owner = null, at = 2)
+        val legacy = photos.newFile(3).also { it.writeBytes(jpeg) } // no owner recorded at all
+        noSync()
+
+        assertEquals(SyncResult.DONE, runBlocking { sync.run() })
+
+        assertEquals(0, server.count("POST /analyses"))
+        assertTrue(other.exists() && unowned.exists() && legacy.exists())
+        assertEquals(2, sync.unownedPhotos())
+        assertEquals(0, sync.unsynced())
+    }
+
+    @Test fun photosTakenSignedOutGoOnlyOnceAdopted() {
+        val unowned = photo(owner = null)
+        server.json("POST /analyses", 202) { """{"jobId":"j1"}""" }
+        server.json("GET /analyses/j1") { """{"status":"running"}""" }
+        noSync()
+
+        runBlocking { sync.adoptPhotos() }
+        assertEquals(0, sync.unownedPhotos())
+        runBlocking { sync.run() }
+
+        assertEquals(1, server.count("POST /analyses"))
+        assertTrue(unowned.exists())
+    }
+
+    @Test fun unownedPhotosCanBeDeleted() {
+        photo(owner = null)
+        val mine = photo(at = 2)
+        sync.deleteUnownedPhotos()
+        assertEquals(listOf(mine), photos.list())
+    }
+
+    @Test fun signingOutLeavesOtherAccountsAndUnownedPhotos() {
+        val mine = photo()
+        val other = photo(owner = "u2", at = 2)
+        val unowned = photo(owner = null, at = 3)
+        server.routes["POST /auth/logout"] = { 204 to ByteArray(0) }
+
+        runBlocking { sync.signOut() }
+
+        assertFalse(mine.exists())
+        assertTrue(other.exists() && unowned.exists())
+    }
+
+    @Test fun aRetriedPhotoKeepsItsOwner() {
+        val failed = photo()
+        server.json("POST /analyses", 202) { """{"jobId":"j1"}""" }
+        server.json("GET /analyses/j1") { """{"status":"failed","error":"analysis_failed"}""" }
+        noSync()
+        repeat(app.belajaryuk.core.CoreConfig.ANALYSIS_MAX_TRIES) { runBlocking { sync.run() } }
+
+        sync.retryFailed()
+
+        assertEquals(0, sync.unownedPhotos())
+        assertTrue(failed.exists())
+    }
+
+    @Test fun aPagedReplyIsFollowedToTheEnd() {
+        server.routes["POST /sync"] = { seen ->
+            val since = JSONObject(seen.text).getLong("since")
+            val body = if (since == 0L) {
+                JSONObject(reply(5, note(block("a", 1)))).put("more", true)
+            } else {
+                JSONObject(reply(9, Note("n2", "Two", 1, emptyList())))
+            }
+            200 to body.toString().toByteArray()
+        }
+
+        assertEquals(SyncResult.DONE, runBlocking { sync.run() })
+
+        assertEquals(2, server.count("POST /sync"))
+        assertTrue(notes.get("n1") != null && notes.get("n2") != null)
+        assertEquals(9, auth.seq)
+        assertEquals(0, JSONObject(server.seen.last { it.path == "/sync" }.text).getJSONArray("notes").length())
+    }
+
+    @Test fun aPageThatDoesNotMoveOnEndsTheLoop() {
+        server.json("POST /sync") { JSONObject(reply(5)).put("more", true).toString() }
+
+        runBlocking { sync.run() }
+
+        assertTrue(server.count("POST /sync") <= 2)
+        assertEquals(5, auth.seq)
     }
 
     @Test fun aJobStillRunningIsAskedAgainNotSentAgain() {

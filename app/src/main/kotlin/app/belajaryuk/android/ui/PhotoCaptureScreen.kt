@@ -51,7 +51,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.belajaryuk.android.R
+import app.belajaryuk.android.data.AuthStore
 import app.belajaryuk.android.data.PendingPhotos
+import app.belajaryuk.android.data.Sync
 import app.belajaryuk.android.data.downscaleJpeg
 import java.io.File
 import java.io.IOException
@@ -99,7 +101,7 @@ fun PhotoCaptureScreen(onSaved: () -> Unit, onBack: () -> Unit, inLock: Boolean 
         rationale = readRationale()
     }
     fun discardPhoto() {
-        photoPath?.let { pending.delete(File(it)) }
+        photoPath?.let { Sync.forgetPhoto(File(it)) }
         photoPath = null
     }
     // Leaving without "Use photo" drops the unconfirmed photo, as Retake does.
@@ -177,7 +179,16 @@ fun PhotoCaptureScreen(onSaved: () -> Unit, onBack: () -> Unit, inLock: Boolean 
                                     scope.launch {
                                         val target = pending.newFile(System.currentTimeMillis())
                                         try {
-                                            withContext(Dispatchers.IO) { downscaleJpeg(temp, target) }
+                                            withContext(Dispatchers.IO) {
+                                                downscaleJpeg(temp, target)
+                                                // Who took it decides which account may ever send it; without a record it waits as unowned.
+                                                try {
+                                                    Sync.recordOwner(target, AuthStore(context).captureOwner)
+                                                } catch (e: IOException) {
+                                                    target.delete()
+                                                    throw e
+                                                }
+                                            }
                                             photoPath = target.path
                                         } catch (e: CancellationException) {
                                             throw e

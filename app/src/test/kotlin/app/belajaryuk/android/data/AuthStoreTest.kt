@@ -27,15 +27,28 @@ class AuthStoreTest {
         )) assertNull(parseAuthRedirect(link), link)
     }
 
-    @Test fun theVerifierIsUsedOnceAndOnlyWhileFresh() {
+    @Test fun theVerifierWaitsUntilASuccessfulExchangeOrItsExpiry() {
         val store = store()
         val challenge = store.newGoogleVerifier(now = 1_000)
-        val verifier = store.takeGoogleVerifier(now = 2_000)
-        assertEquals(challenge, verifier?.let(::pkceChallenge))
-        assertNull(store.takeGoogleVerifier(now = 2_000))
+        assertEquals(challenge, store.googleVerifier(now = 2_000)?.let(::pkceChallenge))
+        // A failed or forged link reads it but must not use it up.
+        assertEquals(challenge, store().googleVerifier(now = 3_000)?.let(::pkceChallenge))
+        store.clearGoogleVerifier()
+        assertNull(store.googleVerifier(now = 3_000))
 
         store.newGoogleVerifier(now = 1_000)
-        assertNull(store().takeGoogleVerifier(now = 1_000 + CoreConfig.GOOGLE_SIGN_IN_TTL_MS + 1))
+        assertNull(store().googleVerifier(now = 1_000 + CoreConfig.GOOGLE_SIGN_IN_TTL_MS + 1))
+        assertNull(store().googleVerifier(now = 2_000)) // an expired one is gone for good
+    }
+
+    @Test fun anExpiredSessionKeepsItsOwnerForNewPhotosUntilSignOut() {
+        store().signIn(Account("u1", "a", "r", null, false))
+        assertEquals("u1", store().captureOwner)
+        store().expire()
+        assertNull(store().account)
+        assertEquals("u1", store().captureOwner)
+        store().signOut()
+        assertNull(store().captureOwner)
     }
 
     @Test fun tokensSurviveANewInstanceAndSignOutForgetsAll() {

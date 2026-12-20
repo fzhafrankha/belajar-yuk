@@ -25,7 +25,8 @@ sealed interface Analysis {
     data object Failed : Analysis
 }
 
-class SyncReply(val seq: Long, val notes: List<Note>)
+/** [more]: the server has further pages; ask again with since = [seq]. */
+class SyncReply(val seq: Long, val notes: List<Note>, val more: Boolean = false)
 
 private class Reply(val status: Int, val body: ByteArray) {
     val json: JSONObject? get() = runCatching { JSONObject(String(body)) }.getOrNull()
@@ -81,7 +82,8 @@ class ApiClient(baseUrl: String, private val auth: AuthStore) {
             val seq = typed<Number>(o, "seq").toLong().also { require(it >= 0) }
             val array = o.getJSONArray("notes")
             // A broken note is left out, not the whole reply.
-            SyncReply(seq, (0 until array.length()).mapNotNull { i -> array.optJSONObject(i)?.let(NoteJson::decode) })
+            val more = if (o.has("more")) typed<Boolean>(o, "more") else false
+            SyncReply(seq, (0 until array.length()).mapNotNull { i -> array.optJSONObject(i)?.let(NoteJson::decode) }, more)
         }
     }
 
@@ -146,7 +148,7 @@ class ApiClient(baseUrl: String, private val auth: AuthStore) {
             // Refused: the session is over. Notes stay on the phone under their owner, for when the person signs in again.
             // Only 401: a 429 from the per-address limit is no reason to end the session.
             reply.status == HttpURLConnection.HTTP_UNAUTHORIZED -> {
-                auth.signOut()
+                auth.expire()
                 throw SignedOutException()
             }
             else -> throw ApiException(reply.status, reply.error)

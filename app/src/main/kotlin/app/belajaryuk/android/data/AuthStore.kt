@@ -96,6 +96,19 @@ class AuthStore(private val file: File) {
     /** Forgets the account and its sync state; the notes are wiped by the caller. */
     fun signOut() = update { JSONObject() }
 
+    /**
+     * The server ended the session (refresh refused). Like [signOut], but photos taken from now on still belong to this
+     * account, so they go when the same person signs in again and never to anyone else.
+     */
+    fun expire() {
+        val last = captureOwner
+        update { JSONObject().put("lastUserId", last) }
+    }
+
+    /** Owner of a photo taken now: the signed-in account, else the one whose session expired, else nobody. */
+    val captureOwner: String?
+        get() = userId ?: runCatching { typed<String>(read(), "lastUserId") }.getOrNull()
+
     /** Starts a Google sign-in; returns the challenge for the start link. Kept on disk: the browser may outlive this process. */
     fun newGoogleVerifier(now: Long): String {
         val bytes = ByteArray(VERIFIER_BYTES).also(SecureRandom()::nextBytes)
@@ -104,15 +117,20 @@ class AuthStore(private val file: File) {
         return pkceChallenge(verifier)
     }
 
-    /** The verifier of a sign-in this app started less than [CoreConfig.GOOGLE_SIGN_IN_TTL_MS] ago; used once. */
-    fun takeGoogleVerifier(now: Long): String? {
+    /**
+     * The verifier of a sign-in this app started less than [CoreConfig.GOOGLE_SIGN_IN_TTL_MS] ago. It stays until
+     * [clearGoogleVerifier] after a successful exchange, so a failed or forged link cannot use it up; an expired one is dropped.
+     */
+    fun googleVerifier(now: Long): String? {
         val o = read()
         val verifier = runCatching { typed<String>(o, "verifier") }.getOrNull()
         val at = runCatching { typed<Number>(o, "verifierAt").toLong() }.getOrNull()
-        update { it.apply { remove("verifier"); remove("verifierAt") } }
-        if (verifier == null || at == null || now < at || now - at > CoreConfig.GOOGLE_SIGN_IN_TTL_MS) return null
-        return verifier
+        if (verifier != null && at != null && now >= at && now - at <= CoreConfig.GOOGLE_SIGN_IN_TTL_MS) return verifier
+        if (verifier != null) clearGoogleVerifier()
+        return null
     }
+
+    fun clearGoogleVerifier() = update { it.apply { remove("verifier"); remove("verifierAt") } }
 
     private fun read(): JSONObject = synchronized(LOCK) { runCatching { JSONObject(file.readText()) }.getOrDefault(JSONObject()) }
 

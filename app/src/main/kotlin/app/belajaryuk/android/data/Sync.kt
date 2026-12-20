@@ -96,10 +96,30 @@ class Sync(
      * Retry and delete take no [LOCK], which a run can hold for minutes: a run skips these photos and never writes their job.
      * Narrow race, harmless: a run reaching a photo between its job and its file being deleted sends it once more, or ends OFFLINE.
      */
-    fun failedPhotos(): List<File> = photos.list().filter { readJob(jobFile(it)).tries >= CoreConfig.ANALYSIS_MAX_TRIES }
+    fun failedPhotos(): List<File> = mine().filter { readJob(jobFile(it)).tries >= CoreConfig.ANALYSIS_MAX_TRIES }
 
-    /** Lets the next sync send the failed photos again, with all their tries. */
-    fun retryFailed() = failedPhotos().forEach { jobFile(it).delete() }
+    /** Lets the next sync send the failed photos again, with all their tries; the owner stays. */
+    fun retryFailed() = failedPhotos().forEach { writeJob(jobFile(it), Job(null, 0, auth.userId)) }
+
+    /** Photos taken while nobody was signed in: sent only once the person signed in says so ([adoptPhotos]). */
+    fun unownedPhotos(): Int = unowned().size
+
+    /** Gives the photos taken signed out to the signed-in account; the next sync sends them. */
+    suspend fun adoptPhotos() = LOCK.withLock {
+        withContext(Dispatchers.IO) {
+            val user = auth.userId ?: return@withContext
+            for (photo in unowned()) writeJob(jobFile(photo), readJob(jobFile(photo)).copy(owner = user))
+        }
+    }
+
+    fun deleteUnownedPhotos() = unowned().forEach {
+        jobFile(it).delete()
+        photos.delete(it)
+    }
+
+    private fun mine(): List<File> = auth.userId?.let { user -> photos.list().filter { readJob(jobFile(it)).owner == user } }.orEmpty()
+
+    private fun unowned(): List<File> = photos.list().filter { readJob(jobFile(it)).owner == null }
 
     fun deleteFailed() = failedPhotos().forEach {
         // The job first: a job left alone would pass its tries on to a new photo given the same name.
@@ -108,9 +128,9 @@ class Sync(
     }
 
     /** Notes and photos of this account not yet on the server. */
-    fun unsynced(): Int = (auth.userId?.let { notes.dirty(it).size } ?: 0) + photos.list().size
+    fun unsynced(): Int = (auth.userId?.let { notes.dirty(it).size } ?: 0) + mine().size
 
-    /** Ends the session and removes this account's notes, pictures and waiting photos from the phone. */
+    /** Ends the session and removes this account's notes, pictures and waiting photos (not other accounts' or unowned ones). */
     suspend fun signOut() = LOCK.withLock {
         withContext(Dispatchers.IO) {
             runCatching { api?.logout() } // best effort: offline, the server lets the session expire
@@ -128,7 +148,7 @@ class Sync(
 
     private fun forget() {
         auth.userId?.let(notes::wipe)
-        for (photo in photos.list()) {
+        for (photo in mine()) {
             photos.delete(photo)
             jobFile(photo).delete()
         }
@@ -140,17 +160,18 @@ class Sync(
         for (photo in photos.list()) {
             val jobFile = jobFile(photo)
             val job = readJob(jobFile)
-            if (job.tries >= CoreConfig.ANALYSIS_MAX_TRIES) continue
+            // Never another account's photo, nor one taken signed out that the person has not given to this account.
+            if (job.owner != user || job.tries >= CoreConfig.ANALYSIS_MAX_TRIES) continue
             // The job id is kept before waiting: a photo whose job outlived the app is not sent (and paid for) twice.
             val id = job.id ?: try {
                 if (photo.length() > CoreConfig.API_MAX_IMAGE_BYTES) throw ApiException(HttpURLConnection.HTTP_ENTITY_TOO_LARGE, "too_large")
-                api.startAnalysis(photo.readBytes()).also { writeJob(jobFile, Job(it, job.tries)) }
+                api.startAnalysis(photo.readBytes()).also { writeJob(jobFile, job.copy(id = it)) }
             } catch (e: ApiException) {
                 when {
                     e.error == "quota_exceeded" -> return true
                     e.status == HttpURLConnection.HTTP_UNAVAILABLE -> return false // busy: photos wait, the notes still go
                     e.status == HttpURLConnection.HTTP_ENTITY_TOO_LARGE -> {
-                        writeJob(jobFile, Job(null, CoreConfig.ANALYSIS_MAX_TRIES))
+                        writeJob(jobFile, job.copy(id = null, tries = CoreConfig.ANALYSIS_MAX_TRIES))
                         continue
                     }
                     else -> throw e
@@ -164,7 +185,7 @@ class Sync(
                     photos.delete(photo)
                     jobFile.delete()
                 }
-                else -> writeJob(jobFile, Job(null, job.tries + 1))
+                else -> writeJob(jobFile, job.copy(id = null, tries = job.tries + 1))
             }
         }
         return false
@@ -231,9 +252,20 @@ class Sync(
     private fun isRefusal(e: ApiException) =
         e.status == HttpURLConnection.HTTP_BAD_REQUEST || e.status == HttpURLConnection.HTTP_ENTITY_TOO_LARGE
 
+    /** Sends [batch], then follows the reply's pages; `seq` is kept after each page is saved. */
     private fun send(api: ApiClient, user: String, batch: List<Note>) {
         val sent = batch.associateBy { it.id }
-        val reply = api.sync(auth.seq, batch)
+        var reply = api.sync(auth.seq, batch)
+        apply(reply, user, sent)
+        while (reply.more) {
+            val before = reply.seq
+            reply = api.sync(before, emptyList())
+            apply(reply, user, sent)
+            if (reply.seq <= before) break // a server that does not move on must not keep the app asking forever
+        }
+    }
+
+    private fun apply(reply: SyncReply, user: String, sent: Map<String, Note>) {
         for (remote in reply.notes) {
             // Read again under the store's lock: the canvas may have saved since the request left, and may save again.
             notes.update(remote.id) { local ->
@@ -266,23 +298,19 @@ class Sync(
     // Set during a run, which holds LOCK.
     private var refused = false
 
-    private class Job(val id: String?, val tries: Int)
-
-    private fun jobFile(photo: File) = File(photo.path + JOB_SUFFIX)
-
-    private fun readJob(file: File): Job = runCatching {
-        val o = JSONObject(file.readText())
-        Job(if (o.isNull("id")) null else typed<String>(o, "id"), typed<Number>(o, "tries").toInt())
-    }.getOrDefault(Job(null, 0))
-
-    private fun writeJob(file: File, job: Job) =
-        writeAtomic(file, JSONObject().put("id", job.id ?: JSONObject.NULL).put("tries", job.tries).toString().toByteArray())
-
     companion object {
         /** One sync, sign-out or account deletion at a time in the whole app. */
         private val LOCK = Mutex()
-        private const val JOB_SUFFIX = ".job" // beside a waiting photo: its analysis job and failed tries
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+        /** Records who took [photo]: [AuthStore.captureOwner] at capture, or null when nobody is signed in. */
+        fun recordOwner(photo: File, owner: String?) = writeJob(jobFile(photo), Job(null, 0, owner))
+
+        /** Removes a waiting photo and its record. */
+        fun forgetPhoto(photo: File) {
+            jobFile(photo).delete()
+            photo.delete()
+        }
 
         /** Starts a sync that outlives the screen asking for it, as after "Use photo". */
         fun start(context: Context) {
@@ -293,6 +321,28 @@ class Sync(
 }
 
 private fun newId() = UUID.randomUUID().toString()
+
+private const val JOB_SUFFIX = ".job" // beside a waiting photo: its owner, analysis job and failed tries
+
+/** [owner] null: taken signed out (or before owners were recorded). */
+private data class Job(val id: String?, val tries: Int, val owner: String?)
+
+private fun jobFile(photo: File) = File(photo.path + JOB_SUFFIX)
+
+private fun readJob(file: File): Job = runCatching {
+    val o = JSONObject(file.readText())
+    Job(
+        if (o.isNull("id")) null else typed<String>(o, "id"),
+        typed<Number>(o, "tries").toInt(),
+        if (o.isNull("owner")) null else typed<String>(o, "owner"),
+    )
+}.getOrDefault(Job(null, 0, null))
+
+private fun writeJob(file: File, job: Job) = writeAtomic(
+    file,
+    JSONObject().put("id", job.id ?: JSONObject.NULL).put("tries", job.tries).put("owner", job.owner ?: JSONObject.NULL)
+        .toString().toByteArray(),
+)
 
 /** Within the server's limits; a note past them is kept on the phone and never sent. */
 internal fun fitsServer(note: Note): Boolean =

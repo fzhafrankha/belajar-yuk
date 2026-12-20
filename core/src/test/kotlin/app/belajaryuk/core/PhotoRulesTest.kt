@@ -36,4 +36,12 @@ class PhotoRulesTest {
         val taken = setOf("1700000000000.jpg", "1700000000000-1.jpg")
         assertEquals("1700000000000-2.jpg", pendingPhotoName(1700000000000L, taken))
     }
+
+    @Test
+    fun sampleSizeHalvesUntilTheLongestSideFits() {
+        assertEquals(1, sampleSizeFor(2048, 1000, 2048))
+        assertEquals(2, sampleSizeFor(2049, 1000, 2048))
+        assertEquals(8, sampleSizeFor(1000, 16000, 2048))
+        assertEquals(1, sampleSizeFor(0, -1, 2048))
+    }
 }

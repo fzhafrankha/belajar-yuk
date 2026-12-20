@@ -42,4 +42,10 @@
     <string name="account_error_adult">Akun Google ini baru di sini. Pilih Buat akun, centang kedua kotak, lalu lanjutkan dengan Google.</string>
     <string name="account_error_google">Masuk dengan Google belum selesai. Coba lagi.</string>
     <string name="account_error_general">Ada yang salah. Coba lagi.</string>
+    <plurals name="account_unowned_photos">
+        <item quantity="other">%1$d foto diambil sebelum masuk. Unggah ke akun ini, atau hapus?</item>
+    </plurals>
+    <string name="account_unowned_consent">Foto yang diunggah dikirim ke server app ini dan ke penyedia model bahasa yang dipakainya untuk membacanya (bawaannya DeepSeek, di Tiongkok).</string>
+    <string name="account_unowned_upload">Unggah ke akun ini</string>
+    <string name="account_unowned_delete">Hapus foto itu</string>
 </resources>

@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -82,6 +83,8 @@ fun AccountScreen(onBack: () -> Unit) {
     var notice by remember { mutableStateOf<Notice?>(null) }
     var confirmingSignOut by remember { mutableStateOf(false) }
     var confirmingDelete by remember { mutableStateOf(false) }
+    // Photos taken while nobody was signed in, waiting for this account's say before they go anywhere.
+    var unownedPhotos by remember { mutableStateOf(0) }
     val google by produceState(false) { value = runCatching { withContext(Dispatchers.IO) { api.googleEnabled() } }.getOrDefault(false) }
     BackHandler(onBack = onBack)
 
@@ -133,6 +136,7 @@ fun AccountScreen(onBack: () -> Unit) {
         withContext(Dispatchers.IO) { auth.signIn(new) }
         account = new
         password = ""
+        unownedPhotos = withContext(Dispatchers.IO) { sync.unownedPhotos() }
         syncNotice(sync.run())
     }
 
@@ -140,10 +144,15 @@ fun AccountScreen(onBack: () -> Unit) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         val redirect = AuthStore.redirect
         AuthStore.redirect = null
-        val verifier = redirect?.let { auth.takeGoogleVerifier(System.currentTimeMillis()) }
+        // Read, not used up: only a successful exchange (or its expiry) ends the waiting sign-in, so a forged link cannot.
+        val verifier = redirect?.let { auth.googleVerifier(System.currentTimeMillis()) }
         if (redirect != null && verifier != null) {
             when (redirect) {
-                is AuthRedirect.Code -> work { signedIn(withContext(Dispatchers.IO) { api.googleExchange(redirect.code, verifier) }) }
+                is AuthRedirect.Code -> work {
+                    val new = withContext(Dispatchers.IO) { api.googleExchange(redirect.code, verifier) }
+                    auth.clearGoogleVerifier()
+                    signedIn(new)
+                }
                 is AuthRedirect.Failed ->
                     if (redirect.error == "adult_required") error(R.string.account_error_adult) else error(R.string.account_error_google)
             }
@@ -268,6 +277,34 @@ fun AccountScreen(onBack: () -> Unit) {
                 }
             }
         }
+    }
+
+    if (unownedPhotos > 0) {
+        AlertDialog(
+            onDismissRequest = { unownedPhotos = 0 }, // they wait and are asked about at the next sign-in
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(pluralStringResource(R.plurals.account_unowned_photos, unownedPhotos, unownedPhotos))
+                    // A plain sign-in showed no consent, so it is given here before any photo leaves the phone.
+                    Text(stringResource(R.string.account_unowned_consent), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            },
+            confirmButton = {
+                TextButton({
+                    unownedPhotos = 0
+                    work {
+                        sync.adoptPhotos()
+                        syncNotice(sync.run())
+                    }
+                }) { Text(stringResource(R.string.account_unowned_upload)) }
+            },
+            dismissButton = {
+                TextButton({
+                    unownedPhotos = 0
+                    work { withContext(Dispatchers.IO) { sync.deleteUnownedPhotos() } }
+                }) { Text(stringResource(R.string.account_unowned_delete)) }
+            },
+        )
     }
 
     if (confirmingSignOut) {
