@@ -130,6 +130,11 @@ object CoreConfig {
     const val SEMESTER_MONTHS = 6
     const val SCORE_DECIMALS = 2 // typed scores and targets keep this many decimals, the same as they are shown
     const val SCORE_LIMIT = 2000 // the oldest added are dropped past this, as with PRACTICE_LIMIT
+    // A grading scale picked or typed for an Other subject.
+    const val MAX_SCALE_DIGITS = 4 // whole-number digits of a custom scale's lowest and highest number
+    const val MAX_SCALE_LABELS = 20
+    const val MAX_SCALE_LABEL_CHARS = 8
+    const val WHOLE_NUMBER_SPAN = 100.0 // a number scale this wide or wider shows whole numbers, as 0-100 always has
 
     // Practice question packs, downloaded from GitHub releases. Proposals, not yet confirmed by the spec.
     const val PRACTICE_INDEX_URL = "https://github.com/fzhafrankha/belajar-yuk/releases/download/latihan-index/index.json"

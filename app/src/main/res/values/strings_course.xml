@@ -27,6 +27,22 @@
     <string name="course_exam_date_exam">Exam date (optional)</string>
     <string name="course_clear_date">No date</string>
     <string name="course_target">Target (optional)</string>
+    <string name="course_scale">Grading scale</string>
+    <string name="scale_pick_action">choose a scale</string>
+    <string name="scale_custom">Custom</string>
+    <string name="scale_custom_min">Lowest number</string>
+    <string name="scale_custom_max">Highest number</string>
+    <string name="scale_direction">Which is better?</string>
+    <string name="scale_higher_better">A higher number is better</string>
+    <string name="scale_lower_better">A lower number is better</string>
+    <plurals name="scale_error_number">
+        <item quantity="one">Enter a number of up to %1$d digit, for example 1 or 4.5.</item>
+        <item quantity="other">Enter a number of up to %1$d digits, for example 10 or 4.5.</item>
+    </plurals>
+    <string name="scale_error_order">The lowest number must be smaller than the highest.</string>
+    <string name="scale_range">From %1$s to %2$s</string>
+    <string name="scale_range_lower">From %1$s to %2$s, lower is better</string>
+    <string name="scale_locked">The scale cannot change once the subject has scores. Delete its scores to change it.</string>
     <string name="course_delete">Delete subject</string>
     <string name="course_delete_confirm">Delete this subject? Its scores and practice results are deleted too.</string>
 
@@ -34,6 +50,7 @@
     <string name="score_kind">Type</string>
     <string name="score_value_number">Score (0 to 100, for example 85.5)</string>
     <string name="score_value_grade">Grade</string>
+    <string name="score_value">Score</string>
     <string name="score_date">Date</string>
     <string name="score_period">Period: %1$s – %2$s</string>
     <string name="score_edit_period">Edit subject</string>
@@ -49,6 +66,8 @@
     <string name="kind_pts">PTS (mid-semester)</string>
     <string name="kind_sas">SAS (end of semester)</string>
     <string name="kind_exam">Exam</string>
+    <string name="kind_quiz">Quiz</string>
+    <string name="kind_midterm">Mid-term test</string>
 
     <string name="form_error_name_blank">Enter a name.</string>
     <plurals name="form_error_name_long">
@@ -58,7 +77,7 @@
     <string name="form_error_name_taken">The name is already used by another subject.</string>
     <string name="form_error_period">The period cannot end before it starts.</string>
     <string name="form_error_exam">The date must be inside the period.</string>
-    <string name="form_error_number">Enter a number from 0 to 100.</string>
+    <string name="form_error_number">Enter a number from %1$s to %2$s.</string>
     <string name="form_error_grade">Choose a grade.</string>
     <string name="form_error_future">The date cannot be in the future.</string>
     <string name="form_error_score_period">The date must be within the subject\'s period.</string>

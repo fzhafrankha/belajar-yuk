@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
@@ -35,6 +37,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -58,16 +61,20 @@ import androidx.compose.ui.unit.dp
 import app.belajaryuk.android.R
 import app.belajaryuk.android.data.SCHOOL_GRADES
 import app.belajaryuk.android.data.Store
+import app.belajaryuk.android.data.gradeScale
 import app.belajaryuk.android.data.loadSubjects
 import app.belajaryuk.core.CoreConfig
+import app.belajaryuk.core.CustomScaleError
 import app.belajaryuk.core.GradeScale
+import app.belajaryuk.core.NumericScale
+import app.belajaryuk.core.ScoreScale
 import app.belajaryuk.core.Track
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
 import java.util.UUID
 
-private const val MAX_NUMBER_CHARS = 6
+private const val MAX_NUMBER_CHARS = 7 // 9999.99, the widest custom scale
 private const val DISABLED_ALPHA = 0.38f
 
 internal fun trackNameRes(track: Track): Int = when (track) {
@@ -77,16 +84,21 @@ internal fun trackNameRes(track: Track): Int = when (track) {
     Track.OTHER -> R.string.track_other
 }
 
-/** Why a form is refused; the scale of [track] decides how a bad score or target is described. */
+/** Why a form is refused; [scale] decides how a bad score or target is described. */
 @Composable
-internal fun formErrorText(error: FormError, track: Track): String = when (error) {
+internal fun formErrorText(error: FormError, scale: ScoreScale): String = when (error) {
     FormError.NameBlank -> stringResource(R.string.form_error_name_blank)
     FormError.NameTooLong -> pluralStringResource(R.plurals.form_error_name_long, CoreConfig.MAX_COURSE_NAME, CoreConfig.MAX_COURSE_NAME)
     FormError.NameTaken -> stringResource(R.string.form_error_name_taken)
     FormError.PeriodEndsBeforeStart -> stringResource(R.string.form_error_period)
     FormError.ExamOutsidePeriod -> stringResource(R.string.form_error_exam)
     FormError.TargetOutOfScale, FormError.ScoreOutOfScale ->
-        stringResource(if (GradeScale.labels(track).isEmpty()) R.string.form_error_number else R.string.form_error_grade)
+        if (scale is NumericScale) {
+            val locale = LocalLocale.current.platformLocale
+            stringResource(R.string.form_error_number, formatNumber(scale.min, locale), formatNumber(scale.max, locale))
+        } else {
+            stringResource(R.string.form_error_grade)
+        }
     FormError.DateInFuture -> stringResource(R.string.form_error_future)
     FormError.ScoreOutsidePeriod -> stringResource(R.string.form_error_score_period)
 }
@@ -268,16 +280,33 @@ internal fun DateField(
     }
 }
 
-/** Grades as chips for IGCSE and A Level, a number field otherwise. Tapping the chosen grade clears it. */
+private fun numberInput(text: String) = text.filter { c -> c.isDigit() || c == ',' || c == '.' }.take(MAX_NUMBER_CHARS)
+
+/** "From 0 to 4", and for a lower-is-better scale that it is. */
 @Composable
-internal fun ScaleField(label: String, track: Track, value: String, onValue: (String) -> Unit, isError: Boolean) {
-    val labels = GradeScale.labels(track)
+internal fun rangeHint(scale: NumericScale): String {
+    val locale = LocalLocale.current.platformLocale
+    return stringResource(
+        if (scale.higherIsBetter) R.string.scale_range else R.string.scale_range_lower,
+        formatNumber(scale.min, locale),
+        formatNumber(scale.max, locale),
+    )
+}
+
+/**
+ * Grades as chips on a grade scale, a number field otherwise, with its range under it unless it is the usual 0-100.
+ * Tapping the chosen grade clears it.
+ */
+@Composable
+internal fun ScaleField(label: String, scale: ScoreScale, value: String, onValue: (String) -> Unit, isError: Boolean) {
+    val labels = scale.labels
     if (labels.isEmpty()) {
         SoftTextField(
             label,
             value,
-            { onValue(it.filter { c -> c.isDigit() || c == ',' || c == '.' }.take(MAX_NUMBER_CHARS)) },
+            { onValue(numberInput(it)) },
             isError = isError,
+            supportingText = (scale as? NumericScale)?.takeIf { it != GradeScale.PERCENT }?.let { rangeHint(it) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
         )
     } else {
@@ -290,6 +319,62 @@ internal fun ScaleField(label: String, track: Track, value: String, onValue: (St
                 }
             }
         }
+    }
+}
+
+internal val ScaleChoiceSaver = listSaver<ScaleChoice, Any>(
+    { listOf(it.key, it.min, it.max, it.higherIsBetter) },
+    { ScaleChoice(it[0] as String, it[1] as String, it[2] as String, it[3] as Boolean) },
+)
+
+/**
+ * The grading scale of an Other subject: a field that opens the presets and Custom, and for Custom its two numbers and
+ * which way is better. With [enabled] false it is shown read-only.
+ */
+@Composable
+internal fun ScalePicker(choice: ScaleChoice, onChoice: (ScaleChoice) -> Unit, enabled: Boolean = true) {
+    val language = stringResource(R.string.course_content_language)
+    val label = stringResource(R.string.course_scale)
+    val customName = stringResource(R.string.scale_custom)
+    val name = GradeScale.PRESETS.firstOrNull { it.id == choice.key }?.name?.pick(language) ?: customName
+    var picking by rememberSaveable { mutableStateOf(false) }
+    PickerField(label, name, "$label, $name", enabled = enabled, onClickLabel = stringResource(R.string.scale_pick_action)) { picking = true }
+    if (picking) {
+        fun pick(key: String) {
+            picking = false
+            onChoice(choice.copy(key = key))
+        }
+        AlertDialog(
+            onDismissRequest = { picking = false },
+            title = { Text(label) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
+                    for (preset in GradeScale.PRESETS) ChoiceRow(preset.name.pick(language), preset.id == choice.key, { pick(preset.id) })
+                    ChoiceRow(customName, choice.key == ScaleChoice.CUSTOM, { pick(ScaleChoice.CUSTOM) })
+                }
+            },
+            confirmButton = { TextButton({ picking = false }) { Text(stringResource(R.string.start_now_cancel)) } },
+        )
+    }
+    if (choice.key != ScaleChoice.CUSTOM) return
+    // A blank field is not an error yet; the save button stays off until both are filled.
+    val error = choice.error
+    val minError = error == CustomScaleError.MIN_NOT_A_NUMBER && choice.min.isNotBlank()
+    val maxError = (error == CustomScaleError.MAX_NOT_A_NUMBER && choice.max.isNotBlank()) || error == CustomScaleError.MIN_NOT_BELOW_MAX
+    val numberError = pluralStringResource(R.plurals.scale_error_number, CoreConfig.MAX_SCALE_DIGITS, CoreConfig.MAX_SCALE_DIGITS)
+    val numberKeys = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next)
+    SoftTextField(
+        stringResource(R.string.scale_custom_min), choice.min, { onChoice(choice.copy(min = numberInput(it))) },
+        enabled = enabled, isError = minError, supportingText = numberError.takeIf { minError }, keyboardOptions = numberKeys,
+    )
+    SoftTextField(
+        stringResource(R.string.scale_custom_max), choice.max, { onChoice(choice.copy(max = numberInput(it))) },
+        enabled = enabled, isError = maxError, keyboardOptions = numberKeys,
+        supportingText = if (error == CustomScaleError.MIN_NOT_BELOW_MAX) stringResource(R.string.scale_error_order) else numberError.takeIf { maxError },
+    )
+    ChoiceGroup(stringResource(R.string.scale_direction)) {
+        ChoiceRow(stringResource(R.string.scale_higher_better), choice.higherIsBetter, { onChoice(choice.copy(higherIsBetter = true)) }, enabled)
+        ChoiceRow(stringResource(R.string.scale_lower_better), !choice.higherIsBetter, { onChoice(choice.copy(higherIsBetter = false)) }, enabled)
     }
 }
 
@@ -314,9 +399,20 @@ fun CourseEditScreen(courseId: String?, onDone: () -> Unit) {
     var start by rememberSaveable { mutableStateOf((old?.periodStart ?: semester.first).toString()) }
     var end by rememberSaveable { mutableStateOf((old?.periodEnd ?: semester.second).toString()) }
     var exam by rememberSaveable { mutableStateOf(old?.examDate?.toString().orEmpty()) }
-    var target by rememberSaveable { mutableStateOf(old?.let { c -> c.target?.let { scaleText(c.track, it, locale) } }.orEmpty()) }
+    var target by rememberSaveable { mutableStateOf(old?.let { c -> c.target?.let { scaleText(c.gradeScale, it, locale) } }.orEmpty()) }
+    var scaleChoice by rememberSaveable(stateSaver = ScaleChoiceSaver) { mutableStateOf(ScaleChoice.of(old?.scale, locale)) }
+    // Scores are stored as percents of the scale they were typed in, so the scale stays while there are any.
+    val hasScores = remember { courseId != null && Store(context).scores.any { it.courseId == courseId } }
     var confirmingDelete by rememberSaveable { mutableStateOf(false) }
     val track = Track.valueOf(trackName)
+    fun scaleOf(t: Track, choice: ScaleChoice) = GradeScale.of(t, storedScale(t, choice.spec))
+    val scale = scaleOf(track, scaleChoice)
+    // A target means nothing on another scale; Merdeka and Other at 0-100 share one, so the number is kept.
+    fun changeScale(t: Track, choice: ScaleChoice) {
+        if (scaleOf(t, choice) != scale) target = ""
+        trackName = t.name
+        scaleChoice = choice
+    }
     val periodStart = LocalDate.parse(start)
     val otherNames = remember { Store(context).courses.filter { it.id != id }.map { it.name } }
     // The name does not change the link; a track that does not list the subject drops it.
@@ -324,8 +420,9 @@ fun CourseEditScreen(courseId: String?, onDone: () -> Unit) {
     val catalogId = old?.catalogId?.takeIf { linked -> curricula.firstOrNull { it.track == track }?.subjects.orEmpty().any { it.id == linked } }
     val result = validateCourse(
         id, name, track, grade.takeIf { it != 0 }, periodStart, LocalDate.parse(end),
-        exam.takeIf { it.isNotEmpty() }?.let(LocalDate::parse), target, otherNames, catalogId,
+        exam.takeIf { it.isNotEmpty() }?.let(LocalDate::parse), target, otherNames, catalogId, scaleChoice.spec,
     )
+    val scaleError = track == Track.OTHER && scaleChoice.error != null
     val nameError = (result as? Checked.Invalid)?.error
         ?.takeIf { it == FormError.NameBlank || it == FormError.NameTooLong || it == FormError.NameTaken }
     BackHandler(onBack = onDone)
@@ -342,7 +439,7 @@ fun CourseEditScreen(courseId: String?, onDone: () -> Unit) {
                     onDone()
                 },
                 Modifier.fillMaxWidth(),
-                enabled = result is Checked.Valid,
+                enabled = result is Checked.Valid && !scaleError,
             ) { Text(stringResource(R.string.schedule_save), style = PrimaryLabel) }
         },
     ) {
@@ -356,17 +453,17 @@ fun CourseEditScreen(courseId: String?, onDone: () -> Unit) {
             name,
             { name = it },
             isError = nameError != null,
-            supportingText = nameError?.let { formErrorText(it, track) },
+            supportingText = nameError?.let { formErrorText(it, scale) },
             keyboardOptions = KeyboardOptions(KeyboardCapitalization.Words, imeAction = ImeAction.Next),
         )
         ChoiceGroup(stringResource(R.string.course_track)) {
             for (choice in Track.entries) {
-                ChoiceRow(stringResource(trackNameRes(choice)), choice == track, {
-                    // A grade means nothing on the other scale; Merdeka and Other share one, so keep the number.
-                    if (GradeScale.labels(choice) != GradeScale.labels(track)) target = ""
-                    trackName = choice.name
-                })
+                ChoiceRow(stringResource(trackNameRes(choice)), choice == track, { changeScale(choice, scaleChoice) })
             }
+        }
+        if (track == Track.OTHER) {
+            ScalePicker(scaleChoice, { changeScale(track, it) }, enabled = !hasScores)
+            if (hasScores) Text(stringResource(R.string.scale_locked), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
         if (track == Track.MERDEKA) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -382,16 +479,16 @@ fun CourseEditScreen(courseId: String?, onDone: () -> Unit) {
         DateField(stringResource(R.string.course_period_start), periodStart, { start = it.toString() })
         DateField(stringResource(R.string.course_period_end), LocalDate.parse(end), { end = it.toString() })
         DateField(
-            stringResource(if (track == Track.IGCSE || track == Track.ALEVEL) R.string.course_exam_date_exam else R.string.course_exam_date_sas),
+            stringResource(if (track == Track.MERDEKA) R.string.course_exam_date_sas else R.string.course_exam_date_exam),
             exam.takeIf { it.isNotEmpty() }?.let(LocalDate::parse),
             { exam = it.toString() },
         )
         if (exam.isNotEmpty()) TextButton({ exam = "" }) { Text(stringResource(R.string.course_clear_date)) }
         val targetError = (result as? Checked.Invalid)?.error == FormError.TargetOutOfScale
-        ScaleField(stringResource(R.string.course_target), track, target, { target = it }, targetError)
+        ScaleField(stringResource(R.string.course_target), scale, target, { target = it }, targetError)
         // A name error is shown on the name field.
         (result as? Checked.Invalid)?.takeIf { it.error != nameError }?.let {
-            Text(formErrorText(it.error, track), color = MaterialTheme.colorScheme.error)
+            Text(formErrorText(it.error, scale), color = MaterialTheme.colorScheme.error)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(onDone) { Text(stringResource(R.string.start_now_cancel)) }
