@@ -2,6 +2,8 @@
 
 App Android pengunci waktu belajar. Tahap 1 masih dikerjakan.
 
+Gambaran produk, fitur, arsitektur, dan kebutuhan frame Figma: [docs/gambaran-produk-dan-arsitektur.md](docs/gambaran-produk-dan-arsitektur.md).
+
 ## Font
 
 Instrument Sans, SIL Open Font License 1.1 (`licenses/InstrumentSans-OFL.txt`).

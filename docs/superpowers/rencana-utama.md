@@ -2,6 +2,8 @@
 
 Per 2026-12-06. Status bagian di berkas ini diperbarui manual.
 
+Gambaran produk, fitur, arsitektur, dan daftar frame Figma: [gambaran-produk-dan-arsitektur.md](../gambaran-produk-dan-arsitektur.md).
+
 ## Posisi sekarang
 
 Tahap 1 bagian 1 sampai 5 sudah selesai dan digabung ke `main`. Isi kuisnya masih draf yang menunggu bacaan pemilik. Bagian 5 (suara) diverifikasi di emulator saja. Tahap 2 sub-proyek 1 (nilai, target, dashboard, perkiraan SAS) sudah digabung lewat PR #8. Sub-proyek 2 (latihan soal) dibangun di cabang `tahap2-bagian2` (belum digabung): kode, alat konten, 8 bab soal asli (Matematika Merdeka kelas 10 dan IGCSE Mathematics) dan spike PDF Pearson sudah ada; paket belum terbit ke rilis GitHub dan uji emulator menunggu itu; tugas Pearson ditunda menunggu jawaban pemilik. Rencana: [latihan soal](plans/2026-12-06-belajar-yuk-tahap2-bagian2-latihan-soal.md).
