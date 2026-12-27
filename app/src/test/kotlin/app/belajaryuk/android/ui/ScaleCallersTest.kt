@@ -92,6 +92,7 @@ class ScaleCallersTest {
         assertEquals("3.47", scoreText(scale, 86.7, Locale.US))
         assertEquals("3,5 (3,3–3,7)", rangeText(scale, Forecast(87.5, 82.5, 92.5), indonesian))
         assertEquals("B (C–A)", rangeText(other(letters, null).gradeScale, Forecast(75.0, 55.0, 85.0)))
+        assertEquals("2 (1.5–2.5)", rangeText(other(german, null).gradeScale, Forecast(80.0, 70.0, 90.0)))
     }
 
     @Test

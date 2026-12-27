@@ -52,11 +52,12 @@ internal fun scoreText(scale: ScoreScale, percent: Double, locale: Locale = Loca
 
 internal fun rangeText(track: Track, forecast: Forecast): String = rangeText(GradeScale.of(track), forecast)
 
-/** "point (low–high)"; a range inside one grade shows the grade alone. */
+/** "point (low–high)"; a range inside one grade shows the grade alone. On a lower-is-better scale the numbers still go up: "1.4 (1–3.5)". */
 internal fun rangeText(scale: ScoreScale, forecast: Forecast, locale: Locale = Locale.ROOT): String {
     val point = scoreText(scale, forecast.point, locale)
-    val low = scoreText(scale, forecast.low, locale)
-    val high = scoreText(scale, forecast.high, locale)
+    val reversed = scale is NumericScale && !scale.higherIsBetter
+    val low = scoreText(scale, if (reversed) forecast.high else forecast.low, locale)
+    val high = scoreText(scale, if (reversed) forecast.low else forecast.high, locale)
     return if (low == high) point else "$point ($low–$high)"
 }
 
