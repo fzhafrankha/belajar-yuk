@@ -39,11 +39,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.belajaryuk.android.R
+import app.belajaryuk.android.data.Course
 import app.belajaryuk.android.data.Store
+import app.belajaryuk.android.data.gradeScale
 import app.belajaryuk.android.practice.loadPearson
 import app.belajaryuk.core.FeatureFlags
 import app.belajaryuk.core.GradeScale
 import app.belajaryuk.core.Mastery
+import app.belajaryuk.core.NumericScale
 import app.belajaryuk.core.PearsonLink
 import app.belajaryuk.core.Track
 import app.belajaryuk.core.pearsonLinksFor
@@ -105,12 +108,13 @@ fun CourseScreen(courseId: String, onBack: () -> Unit, onEditCourse: () -> Unit,
     }
     val course = row.course
     val track = course.track
+    val scale = course.gradeScale
     val status = targetStatus(row)
     val result = resultText(row)
     val targetParts = targetParts(row, status)
     val chartHeading = stringResource(R.string.detail_chart_heading)
     val locale = LocalLocale.current.platformLocale
-    val latest = row.scores.lastOrNull()?.let { stringResource(R.string.detail_cd_latest, scaleText(track, it.percent, locale)) }
+    val latest = row.scores.lastOrNull()?.let { stringResource(R.string.detail_cd_latest, scaleText(scale, it.percent, locale)) }
     val chartDescription = (listOfNotNull(chartHeading, latest, result) + targetParts).joinToString(", ")
 
     // The axis shows the result against the target: a dot for a real result, a band and dot for an estimate.
@@ -127,7 +131,7 @@ fun CourseScreen(courseId: String, onBack: () -> Unit, onEditCourse: () -> Unit,
         },
     ) {
         Text(course.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
-        Text(stringResource(trackNameRes(track)), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(curriculumText(course), color = MaterialTheme.colorScheme.onSurfaceVariant)
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(chartHeading, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
@@ -144,7 +148,7 @@ fun CourseScreen(courseId: String, onBack: () -> Unit, onEditCourse: () -> Unit,
                     band = if (mayFall) markerAmber else MaterialTheme.colorScheme.primary,
                 )
                 ScoreChart(
-                    row.scores, row.outlook, course.target, track, course.periodStart, course.periodEnd,
+                    row.scores, row.outlook, course.target, scale, course.periodStart, course.periodEnd,
                     course.examDate ?: course.periodEnd, status,
                     Modifier.clearAndSetSemantics { contentDescription = chartDescription },
                 )
@@ -200,7 +204,7 @@ fun CourseScreen(courseId: String, onBack: () -> Unit, onEditCourse: () -> Unit,
                 for (score in row.scores.asReversed()) {
                     HairlineRow(Modifier.clickable(onClickLabel = openLabel, role = Role.Button, onClick = onAddScore)) {
                         Text(
-                            "${kindLabel(score.kind, track)} · ${scaleText(track, score.percent, locale)} · ${context.formatDate(score.date)}",
+                            "${kindLabel(score.kind, track)} · ${scaleText(scale, score.percent, locale)} · ${context.formatDate(score.date)}",
                             style = tabular(MaterialTheme.typography.bodyMedium),
                         )
                     }
@@ -213,6 +217,17 @@ fun CourseScreen(courseId: String, onBack: () -> Unit, onEditCourse: () -> Unit,
             TextButton(onBack) { Text(stringResource(R.string.course_back)) }
         }
     }
+}
+
+/** The curriculum, and for Other its grading scale: "Other · GPA 0–4". */
+@Composable
+private fun curriculumText(course: Course): String {
+    val curriculum = stringResource(trackNameRes(course.track))
+    if (course.track != Track.OTHER) return curriculum
+    val choice = ScaleChoice.of(course.scale, LocalLocale.current.platformLocale)
+    val preset = GradeScale.PRESETS.firstOrNull { it.id == choice.key }?.name?.pick(stringResource(R.string.course_content_language))
+    val scale = preset ?: (course.gradeScale as? NumericScale)?.let { "${stringResource(R.string.scale_custom)} (${rangeHint(it)})" }
+    return listOfNotNull(curriculum, scale).joinToString(" · ")
 }
 
 /**
@@ -244,8 +259,8 @@ private fun PearsonScoreRow(courseId: String, papers: List<PearsonLink>, onSaved
         }
     }
     val invalid = input.isNotBlank() && !valid
-    // Track.OTHER: the plain 0..100 number field, whatever this course's own scale.
-    ScaleField(stringResource(R.string.pearson_score_value), Track.OTHER, input, {
+    // The plain 0..100 number field, whatever this course's own scale.
+    ScaleField(stringResource(R.string.pearson_score_value), GradeScale.PERCENT, input, {
         input = it
         saved = null
     }, invalid)

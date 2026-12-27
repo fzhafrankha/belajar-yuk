@@ -34,21 +34,29 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import app.belajaryuk.android.R
 import app.belajaryuk.core.Forecast
+import app.belajaryuk.android.data.gradeScale
 import app.belajaryuk.core.GradeScale
+import app.belajaryuk.core.LabelledScale
+import app.belajaryuk.core.NumericScale
+import app.belajaryuk.core.ScoreScale
 import app.belajaryuk.core.Track
 import java.util.Locale
 
 private const val CHIP_BACKGROUND_ALPHA = 0.14f
 private const val CHIP_CORNER_DP = 8
 
-/** Merdeka and Other show the 0-100 number, IGCSE and A Level show the grade. */
-internal fun scoreText(track: Track, percent: Double): String = GradeScale.toLabel(track, percent)
+internal fun scoreText(track: Track, percent: Double): String = scoreText(GradeScale.of(track), percent)
+
+/** Merdeka and 0-100 show the whole number, other number scales up to two decimals, the grade scales the grade. */
+internal fun scoreText(scale: ScoreScale, percent: Double, locale: Locale = Locale.ROOT): String = scale.toLabel(percent, locale)
+
+internal fun rangeText(track: Track, forecast: Forecast): String = rangeText(GradeScale.of(track), forecast)
 
 /** "point (low–high)"; a range inside one grade shows the grade alone. */
-internal fun rangeText(track: Track, forecast: Forecast): String {
-    val point = scoreText(track, forecast.point)
-    val low = scoreText(track, forecast.low)
-    val high = scoreText(track, forecast.high)
+internal fun rangeText(scale: ScoreScale, forecast: Forecast, locale: Locale = Locale.ROOT): String {
+    val point = scoreText(scale, forecast.point, locale)
+    val low = scoreText(scale, forecast.low, locale)
+    val high = scoreText(scale, forecast.high, locale)
     return if (low == high) point else "$point ($low–$high)"
 }
 
@@ -59,7 +67,7 @@ internal sealed interface TargetStatus {
     /** A forecast whose low end is at or above the target. */
     data object OnTrack : TargetStatus
 
-    /** [by] is points for the 0-100 tracks, grades for IGCSE and A Level; never below 1. */
+    /** [by] is whole points on a 0-100 or wider number scale, else whole grades; never below 1. */
     data class Short(val by: Int) : TargetStatus
 
     /** A real result under the target that rounds to it, so the exact value is shown. */
@@ -81,29 +89,40 @@ internal fun targetStatus(row: CourseRow): TargetStatus? {
     return when (row.reaches) {
         null -> null
         true -> if (outlook is Outlook.Actual) TargetStatus.Reached else TargetStatus.OnTrack
-        false -> shortBy(row.course.track, target, value)?.let { TargetStatus.Short(it) }
+        false -> shortBy(row.course.gradeScale, target, value)?.let { TargetStatus.Short(it) }
             ?: if (outlook is Outlook.Actual) TargetStatus.Below else TargetStatus.MayFall
     }
 }
 
-/** Points for the 0-100 tracks, whole grades for the others, both from the shown values; null when they do not differ. */
-private fun shortBy(track: Track, target: Double, value: Double): Int? {
-    val labels = GradeScale.labels(track)
-    val shown = if (labels.isEmpty()) {
-        scoreText(track, target).toInt() - scoreText(track, value).toInt()
-    } else {
-        labels.indexOf(scoreText(track, value)) - labels.indexOf(scoreText(track, target))
+/**
+ * Whole points on a whole-number scale, whole grades on a grade scale, both from the shown values; null when they do
+ * not differ, and on a decimal scale (GPA 0-4), whose gap is not a whole number.
+ */
+private fun shortBy(scale: ScoreScale, target: Double, value: Double): Int? {
+    val shown = when (scale) {
+        is LabelledScale -> scale.labels.indexOf(scoreText(scale, value)) - scale.labels.indexOf(scoreText(scale, target))
+        is NumericScale -> {
+            if (!scale.wholeNumbers) return null
+            val gap = scoreText(scale, target).toInt() - scoreText(scale, value).toInt()
+            if (scale.higherIsBetter) gap else -gap
+        }
     }
     return shown.takeIf { it > 0 }
 }
 
-/** A real result as shown: rounded, except under its target while the rounded number would equal the target. */
 internal fun actualText(track: Track, percent: Double, status: TargetStatus?, locale: Locale): String =
-    if (status == TargetStatus.Below) formatNumber(percent, locale) else scoreText(track, percent)
+    actualText(GradeScale.of(track), percent, status, locale)
+
+/** A real result as shown: rounded, except under its target while the rounded number would equal the target. */
+internal fun actualText(scale: ScoreScale, percent: Double, status: TargetStatus?, locale: Locale): String =
+    if (status == TargetStatus.Below) scale.toExact(percent, locale) else scoreText(scale, percent, locale)
+
+internal fun targetValueText(track: Track, target: Double, status: TargetStatus?, locale: Locale): String =
+    targetValueText(GradeScale.of(track), target, status, locale)
 
 /** The target as shown: rounded, except beside a [TargetStatus.Below] result, which is exact, so both numbers have the same precision. */
-internal fun targetValueText(track: Track, target: Double, status: TargetStatus?, locale: Locale): String =
-    if (status == TargetStatus.Below) formatNumber(target, locale) else scoreText(track, target)
+internal fun targetValueText(scale: ScoreScale, target: Double, status: TargetStatus?, locale: Locale): String =
+    if (status == TargetStatus.Below) scale.toExact(target, locale) else scoreText(scale, target, locale)
 
 /** No score at all: the card says so and draws no line. */
 internal fun hasNoScores(row: CourseRow): Boolean = row.outlook == Outlook.NotEnough && row.scores.isEmpty()
@@ -157,9 +176,9 @@ fun StatusSentence(dashboard: Dashboard) {
 internal fun resultText(row: CourseRow): String = when (val outlook = row.outlook) {
     is Outlook.Actual -> stringResource(
         R.string.dash_result,
-        actualText(row.course.track, outlook.percent, targetStatus(row), LocalLocale.current.platformLocale),
+        actualText(row.course.gradeScale, outlook.percent, targetStatus(row), LocalLocale.current.platformLocale),
     )
-    is Outlook.Estimate -> stringResource(R.string.dash_estimate, rangeText(row.course.track, outlook.forecast))
+    is Outlook.Estimate -> stringResource(R.string.dash_estimate, rangeText(row.course.gradeScale, outlook.forecast, LocalLocale.current.platformLocale))
     Outlook.NotEnough ->
         if (hasNoScores(row)) stringResource(R.string.dash_no_scores)
         else pluralStringResource(R.plurals.dash_not_enough, row.scores.size, row.scores.size)
@@ -169,7 +188,7 @@ internal fun resultText(row: CourseRow): String = when (val outlook = row.outloo
 @Composable
 internal fun targetLabel(row: CourseRow, status: TargetStatus?): String? =
     row.course.target?.let {
-        stringResource(R.string.dash_target, targetValueText(row.course.track, it, status, LocalLocale.current.platformLocale))
+        stringResource(R.string.dash_target, targetValueText(row.course.gradeScale, it, status, LocalLocale.current.platformLocale))
     }
 
 /** "reached", "on track", "short by 3", "may fall short" or "below target"; null when it cannot be judged. */

@@ -26,6 +26,21 @@
     <string name="course_exam_date_exam">Tanggal ujian akhir (boleh kosong)</string>
     <string name="course_clear_date">Tanpa tanggal</string>
     <string name="course_target">Target (boleh kosong)</string>
+    <string name="course_scale">Skala nilai</string>
+    <string name="scale_pick_action">pilih skala</string>
+    <string name="scale_custom">Atur sendiri</string>
+    <string name="scale_custom_min">Angka terkecil</string>
+    <string name="scale_custom_max">Angka terbesar</string>
+    <string name="scale_direction">Mana yang lebih baik?</string>
+    <string name="scale_higher_better">Angka lebih besar lebih baik</string>
+    <string name="scale_lower_better">Angka lebih kecil lebih baik</string>
+    <plurals name="scale_error_number">
+        <item quantity="other">Isi angka paling banyak %1$d digit, misalnya 10 atau 4,5.</item>
+    </plurals>
+    <string name="scale_error_order">Angka terkecil harus lebih kecil dari angka terbesar.</string>
+    <string name="scale_range">Dari %1$s sampai %2$s</string>
+    <string name="scale_range_lower">Dari %1$s sampai %2$s, makin kecil makin baik</string>
+    <string name="scale_locked">Skala tidak bisa diubah setelah ada nilai. Hapus nilainya dulu untuk mengubahnya.</string>
     <string name="course_delete">Hapus pelajaran</string>
     <string name="course_delete_confirm">Hapus pelajaran ini? Nilai dan hasil latihannya ikut terhapus.</string>
 
@@ -33,6 +48,7 @@
     <string name="score_kind">Jenis</string>
     <string name="score_value_number">Nilai (0 sampai 100, misalnya 85,5)</string>
     <string name="score_value_grade">Nilai huruf atau angka</string>
+    <string name="score_value">Nilai</string>
     <string name="score_date">Tanggal</string>
     <string name="score_period">Periode: %1$s – %2$s</string>
     <string name="score_edit_period">Ubah pelajaran</string>
@@ -48,6 +64,8 @@
     <string name="kind_pts">PTS (tengah semester)</string>
     <string name="kind_sas">SAS (akhir semester)</string>
     <string name="kind_exam">Ujian akhir</string>
+    <string name="kind_quiz">Kuis</string>
+    <string name="kind_midterm">Ujian tengah semester</string>
 
     <string name="form_error_name_blank">Isi nama pelajaran.</string>
     <plurals name="form_error_name_long">
@@ -56,7 +74,7 @@
     <string name="form_error_name_taken">Nama ini sudah dipakai pelajaran lain.</string>
     <string name="form_error_period">Periode tidak boleh berakhir sebelum mulai.</string>
     <string name="form_error_exam">Tanggal harus di dalam periode.</string>
-    <string name="form_error_number">Isi angka dari 0 sampai 100.</string>
+    <string name="form_error_number">Isi angka dari %1$s sampai %2$s.</string>
     <string name="form_error_grade">Pilih nilainya.</string>
     <string name="form_error_future">Tanggal tidak boleh di masa depan.</string>
     <string name="form_error_score_period">Tanggal harus di dalam periode pelajaran.</string>

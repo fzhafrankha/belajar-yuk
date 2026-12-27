@@ -4,10 +4,12 @@ import app.belajaryuk.core.AudioPick
 import app.belajaryuk.core.BreakPlan
 import app.belajaryuk.core.ClockReading
 import app.belajaryuk.core.CoreConfig
+import app.belajaryuk.core.GradeScale
 import app.belajaryuk.core.NoiseColor
 import app.belajaryuk.core.Outcome
 import app.belajaryuk.core.RepeatMode
 import app.belajaryuk.core.RunningSession
+import app.belajaryuk.core.ScaleSpec
 import app.belajaryuk.core.ScheduleState
 import app.belajaryuk.core.ScheduleTime
 import app.belajaryuk.core.SessionTiming
@@ -211,11 +213,37 @@ object Codec {
             .put("examDate", c.examDate?.toString())
             .put("target", c.target?.takeIf { it.isFinite() })
             .put("catalog", c.catalogId)
+            .put("scale", c.scale?.let(::scaleJson))
     }.toString()
+
+    private fun scaleJson(s: ScaleSpec): JSONObject =
+        if (s.labels.isEmpty()) {
+            JSONObject().put("kind", "numeric").put("min", s.min).put("max", s.max).put("higherIsBetter", s.higherIsBetter)
+        } else {
+            JSONObject().put("kind", "labels").put("labels", JSONArray(s.labels))
+        }
+
+    /** Null for anything but a usable scale, so a bad one reads as 0..100. */
+    private fun scaleSpec(value: Any?): ScaleSpec? {
+        val o = value as? JSONObject ?: return null
+        val spec = when (o.opt("kind")) {
+            "numeric" -> ScaleSpec(
+                min = (o.opt("min") as? Number)?.toDouble() ?: return null,
+                max = (o.opt("max") as? Number)?.toDouble() ?: return null,
+                higherIsBetter = o.opt("higherIsBetter") as? Boolean ?: return null,
+            )
+            "labels" -> {
+                val a = o.opt("labels") as? JSONArray ?: return null
+                ScaleSpec(labels = List(a.length()) { a.opt(it) as? String ?: return null })
+            }
+            else -> return null
+        }
+        return spec.takeIf { GradeScale.of(it) != null }
+    }
 
     /**
      * A broken entry, one with a bad name or period, an unknown track, or a repeated id is skipped.
-     * A bad optional field (exam date, grade, target, catalog) becomes null on its own.
+     * A bad optional field (exam date, grade, target, catalog, scale) becomes null on its own; a scale is kept for Other only.
      * A course saved before catalog ids existed (no "catalog" key) gets the id of the subject in its own
      * track's [curricula] whose Indonesian or English name matches, ignoring case and outer spaces.
      */
@@ -234,6 +262,7 @@ object Codec {
             examDate = (o.opt("examDate") as? String)?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
             target = (o.opt("target") as? Number)?.toDouble()?.takeIf { it.isFinite() && it in 0.0..100.0 },
             catalogId = if (o.has("catalog")) (o.opt("catalog") as? String)?.takeIf { it.isNotBlank() } else catalogIdByName(curricula, track, name),
+            scale = scaleSpec(o.opt("scale")).takeIf { track == Track.OTHER },
         ).takeIf { name.isNotBlank() && name.length <= CoreConfig.MAX_COURSE_NAME && !periodEnd.isBefore(periodStart) }
     }.distinctBy { it.id }
 
