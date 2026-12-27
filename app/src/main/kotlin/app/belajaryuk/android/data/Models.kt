@@ -3,11 +3,14 @@ package app.belajaryuk.android.data
 import app.belajaryuk.core.AudioPick
 import app.belajaryuk.core.BreakPlan
 import app.belajaryuk.core.CoreConfig
+import app.belajaryuk.core.GradeScale
 import app.belajaryuk.core.NoiseColor
 import app.belajaryuk.core.Outcome
 import app.belajaryuk.core.RepeatMode
 import app.belajaryuk.core.RunningSession
+import app.belajaryuk.core.ScaleSpec
 import app.belajaryuk.core.ScheduleState
+import app.belajaryuk.core.ScoreScale
 import app.belajaryuk.core.Track
 import app.belajaryuk.core.WebAllow
 import java.time.Duration
@@ -68,7 +71,10 @@ enum class ScoreKind { UH, TUGAS, PTS, SAS }
 
 enum class PracticeSource { APP, MANUAL }
 
-/** [grade] is the school year; [examDate] and [target] (a percent) are optional. [catalogId] is the shipped subject it was picked from. */
+/**
+ * [grade] is the school year; [examDate] and [target] (a percent) are optional. [catalogId] is the shipped subject it was picked from.
+ * [scale] is the grading scale of an Other subject; null is 0..100.
+ */
 data class Course(
     val id: String,
     val name: String,
@@ -79,7 +85,11 @@ data class Course(
     val examDate: LocalDate?,
     val target: Double?,
     val catalogId: String? = null,
+    val scale: ScaleSpec? = null,
 )
+
+/** How this subject's scores are typed and shown. */
+val Course.gradeScale: ScoreScale get() = GradeScale.of(track, scale)
 
 /** A school score as a percent, 0..100. */
 data class SchoolScore(val id: String, val courseId: String, val kind: ScoreKind, val percent: Double, val date: LocalDate)

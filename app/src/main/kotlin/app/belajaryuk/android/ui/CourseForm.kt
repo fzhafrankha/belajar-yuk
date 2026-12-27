@@ -5,11 +5,11 @@ import app.belajaryuk.android.data.PracticeResult
 import app.belajaryuk.android.data.SCHOOL_GRADES
 import app.belajaryuk.android.data.SchoolScore
 import app.belajaryuk.core.CoreConfig
+import app.belajaryuk.core.CustomScaleError
 import app.belajaryuk.core.GradeScale
+import app.belajaryuk.core.ScaleSpec
+import app.belajaryuk.core.ScoreScale
 import app.belajaryuk.core.Track
-import java.math.RoundingMode
-import java.text.DecimalFormat
-import java.text.DecimalFormatSymbols
 import java.time.LocalDate
 import java.util.Locale
 
@@ -32,7 +32,7 @@ sealed interface Checked<out T> {
 }
 
 /**
- * [targetInput] is in the track's scale (a grade for IGCSE and A Level); blank means no target.
+ * [targetInput] is in the subject's scale (a grade for IGCSE and A Level, or the [scale] of an Other subject); blank means no target.
  * [otherNames] are the other subjects' names: history hours are matched by name, so a repeat would count twice.
  */
 fun validateCourse(
@@ -46,6 +46,7 @@ fun validateCourse(
     targetInput: String,
     otherNames: List<String>,
     catalogId: String? = null,
+    scale: ScaleSpec? = null,
 ): Checked<Course> {
     val trimmed = name.trim()
     val error = when {
@@ -57,24 +58,32 @@ fun validateCourse(
         else -> null
     }
     if (error != null) return Checked.Invalid(error)
+    val stored = storedScale(track, scale)
     val target = targetInput.takeIf { it.isNotBlank() }?.let {
-        GradeScale.toPercent(track, it) ?: return Checked.Invalid(FormError.TargetOutOfScale)
+        GradeScale.of(track, stored).toPercent(it) ?: return Checked.Invalid(FormError.TargetOutOfScale)
     }
     // The school year only means something for Merdeka.
     val schoolGrade = grade?.takeIf { track == Track.MERDEKA && it in SCHOOL_GRADES }
-    return Checked.Valid(Course(id, trimmed, track, schoolGrade, periodStart, periodEnd, examDate, target, catalogId))
+    return Checked.Valid(Course(id, trimmed, track, schoolGrade, periodStart, periodEnd, examDate, target, catalogId, stored))
 }
 
-/** The score as a percent; [input] is in the track's scale. A date outside the period would be ignored by the dashboard, so it is refused. */
+/** What is stored: a usable scale on Other only, and none for 0..100, the default, so such a subject is stored as before scales. */
+internal fun storedScale(track: Track, scale: ScaleSpec?): ScaleSpec? =
+    scale?.takeIf { track == Track.OTHER && it != ScaleSpec() && GradeScale.of(it) != null }
+
+fun validateScore(track: Track, input: String, date: LocalDate, today: LocalDate, periodStart: LocalDate, periodEnd: LocalDate) =
+    validateScore(GradeScale.of(track), input, date, today, periodStart, periodEnd)
+
+/** The score as a percent; [input] is in the subject's [scale]. A date outside the period would be ignored by the dashboard, so it is refused. */
 fun validateScore(
-    track: Track,
+    scale: ScoreScale,
     input: String,
     date: LocalDate,
     today: LocalDate,
     periodStart: LocalDate,
     periodEnd: LocalDate,
 ): Checked<Double> {
-    val percent = GradeScale.toPercent(track, input) ?: return Checked.Invalid(FormError.ScoreOutOfScale)
+    val percent = scale.toPercent(input) ?: return Checked.Invalid(FormError.ScoreOutOfScale)
     if (date.isAfter(today)) return Checked.Invalid(FormError.DateInFuture)
     if (date.isBefore(periodStart) || date.isAfter(periodEnd)) return Checked.Invalid(FormError.ScoreOutsidePeriod)
     return Checked.Valid(percent)
@@ -102,12 +111,20 @@ data class PickedSubject(val name: String, val catalogId: String?)
  * One course per name, with the current semester as its period. Blank, overlong and repeated names are left out,
  * and so are names [existing] already has: history hours are matched by name, so two would count twice.
  */
-fun pickedCourses(picks: List<PickedSubject>, track: Track, existing: List<Course>, today: LocalDate, newId: () -> String): List<Course> {
+fun pickedCourses(
+    picks: List<PickedSubject>,
+    track: Track,
+    existing: List<Course>,
+    today: LocalDate,
+    scale: ScaleSpec? = null,
+    newId: () -> String,
+): List<Course> {
+    val stored = storedScale(track, scale)
     val taken = existing.map { it.name.trim().lowercase() }.toMutableSet()
     val (periodStart, periodEnd) = defaultPeriod(today)
     return picks.map { it.copy(name = it.name.trim()) }
         .filter { it.name.isNotEmpty() && it.name.length <= CoreConfig.MAX_COURSE_NAME && taken.add(it.name.lowercase()) }
-        .map { Course(newId(), it.name, track, null, periodStart, periodEnd, null, null, it.catalogId) }
+        .map { Course(newId(), it.name, track, null, periodStart, periodEnd, null, null, it.catalogId, stored) }
 }
 
 /**
@@ -127,11 +144,32 @@ data class Records(val courses: List<Course>, val scores: List<SchoolScore>, val
 }
 
 /** [value] with the [locale]'s decimal separator, at most two decimals, no exponent and no trailing zeros. */
-fun formatNumber(value: Double, locale: Locale): String =
-    DecimalFormat(NUMBER_PATTERN, DecimalFormatSymbols(locale)).apply { roundingMode = RoundingMode.HALF_UP }.format(value)
+fun formatNumber(value: Double, locale: Locale): String = GradeScale.format(value, locale)
 
-private val NUMBER_PATTERN = "0." + "#".repeat(CoreConfig.SCORE_DECIMALS)
+fun scaleText(track: Track, percent: Double, locale: Locale): String = scaleText(GradeScale.of(track), percent, locale)
 
-/** [percent] as the user types it in the track's scale: a grade for IGCSE and A Level, else a number without a trailing zero. */
-fun scaleText(track: Track, percent: Double, locale: Locale): String =
-    if (GradeScale.labels(track).isEmpty()) formatNumber(percent, locale) else GradeScale.toLabel(track, percent)
+/** [percent] as the user types it in [scale]: a grade, else a number without a trailing zero. */
+fun scaleText(scale: ScoreScale, percent: Double, locale: Locale): String = scale.toExact(percent, locale)
+
+/** The grading scale being picked in a form: a preset id or [CUSTOM], with the typed numbers of a custom scale. */
+data class ScaleChoice(val key: String = PERCENT_KEY, val min: String = "", val max: String = "", val higherIsBetter: Boolean = true) {
+    val error: CustomScaleError? get() = if (key == CUSTOM) GradeScale.customScaleError(min, max) else null
+
+    /** Null while a custom scale has an error. */
+    val spec: ScaleSpec? get() =
+        if (key == CUSTOM) GradeScale.customScale(min, max, higherIsBetter) else GradeScale.PRESETS.firstOrNull { it.id == key }?.spec
+
+    companion object {
+        const val CUSTOM = "custom"
+        private val PERCENT_KEY = GradeScale.PRESETS.first().id
+
+        /** The choice that shows [spec]: its preset, else a custom number scale; null and bad scales are the default. */
+        fun of(spec: ScaleSpec?, locale: Locale): ScaleChoice {
+            val usable = spec?.takeIf { GradeScale.of(it) != null } ?: return ScaleChoice()
+            GradeScale.PRESETS.firstOrNull { it.spec == usable }?.let { return ScaleChoice(it.id) }
+            // Only a number scale can be custom; labels come from presets.
+            if (usable.labels.isNotEmpty()) return ScaleChoice()
+            return ScaleChoice(CUSTOM, formatNumber(usable.min, locale), formatNumber(usable.max, locale), usable.higherIsBetter)
+        }
+    }
+}

@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import app.belajaryuk.android.R
 import app.belajaryuk.android.data.SchoolScore
 import app.belajaryuk.android.data.ScoreKind
-import app.belajaryuk.core.Track
+import app.belajaryuk.core.ScoreScale
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -95,7 +95,7 @@ internal fun ScoreChart(
     scores: List<SchoolScore>,
     outlook: Outlook,
     target: Double?,
-    track: Track,
+    scale: ScoreScale,
     periodStart: LocalDate,
     periodEnd: LocalDate,
     forecastDate: LocalDate,
@@ -110,7 +110,7 @@ internal fun ScoreChart(
     val labelColor = MaterialTheme.colorScheme.onSurface
     val labelStyle = tabular(MaterialTheme.typography.labelMedium)
     val measurer = rememberTextMeasurer()
-    val targetLabel = target?.let { stringResource(R.string.dash_target, targetValueText(track, it, targetStatus, locale)) }
+    val targetLabel = target?.let { stringResource(R.string.dash_target, targetValueText(scale, it, targetStatus, locale)) }
     val forecast = (outlook as? Outlook.Estimate)?.forecast
     val actualIndex = if (outlook is Outlook.Actual) scores.indexOfLast { it.kind == ScoreKind.SAS } else -1
 
@@ -169,9 +169,9 @@ internal fun ScoreChart(
             val shown = labelledIndices(xs + listOfNotNull(forecast?.let { forecastX }), LABEL_MIN_GAP_DP.dp.toPx())
             for (i in shown) {
                 if (i < scores.size) {
-                    label(scaleText(track, scores[i].percent, locale), xs[i], points[i].y - radius)
+                    label(scaleText(scale, scores[i].percent, locale), xs[i], points[i].y - radius)
                 } else if (forecast != null) {
-                    label(scoreText(track, forecast.point), forecastX, y(forecast.point) - radius)
+                    label(scoreText(scale, forecast.point, locale), forecastX, y(forecast.point) - radius)
                 }
             }
             // Last, at the right edge, on whichever side of the line is clear of the labels already drawn.

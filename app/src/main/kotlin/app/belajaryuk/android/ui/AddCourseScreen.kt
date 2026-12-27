@@ -51,6 +51,7 @@ fun AddCourseScreen(onBack: () -> Unit, onCreated: (List<String>) -> Unit) {
     var pickedText by rememberSaveable { mutableStateOf("") }
     val picked = pickedText.split(',').filter(String::isNotEmpty)
     var typed by rememberSaveable { mutableStateOf("") }
+    var scaleChoice by rememberSaveable(stateSaver = ScaleChoiceSaver) { mutableStateOf(ScaleChoice()) }
     val track = trackName?.let(Track::valueOf)
     BackHandler { if (track != null) trackName = null else onBack() }
 
@@ -75,13 +76,13 @@ fun AddCourseScreen(onBack: () -> Unit, onCreated: (List<String>) -> Unit) {
     }
     val subjects = curricula.firstOrNull { it.track == track }?.subjects.orEmpty()
     val picks = subjects.filter { it.id in picked }.map { PickedSubject(it.name.pick(language), it.id) } + PickedSubject(typed, null)
-    val addable = pickedCourses(picks, track, existing, today) { "" }.isNotEmpty()
+    val addable = pickedCourses(picks, track, existing, today) { "" }.isNotEmpty() && (track != Track.OTHER || scaleChoice.error == null)
     ScreenWithBottomBar(
         bottomBar = {
             Button(
                 {
                     val store = Store(context)
-                    val made = pickedCourses(picks, track, store.courses, today) { UUID.randomUUID().toString() }
+                    val made = pickedCourses(picks, track, store.courses, today, scaleChoice.spec) { UUID.randomUUID().toString() }
                     store.courses = store.courses + made
                     onCreated(made.map { it.id })
                 },
@@ -118,6 +119,7 @@ fun AddCourseScreen(onBack: () -> Unit, onCreated: (List<String>) -> Unit) {
             { typed = it.take(CoreConfig.MAX_COURSE_NAME) },
             keyboardOptions = KeyboardOptions(KeyboardCapitalization.Words, imeAction = ImeAction.Done),
         )
+        if (track == Track.OTHER) ScalePicker(scaleChoice, { scaleChoice = it })
         TextButton({ trackName = null }) { Text(stringResource(R.string.course_back)) }
     }
 }
