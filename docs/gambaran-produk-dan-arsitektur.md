@@ -7,7 +7,7 @@ Per 2026-12-27, sesuai kode di `main`. Dokumen ini merangkum apa yang sudah diba
 App Android yang mengunci HP selama sesi belajar sesuai jadwal dan durasi yang dipilih pengguna. Selama sesi, semua app diblokir kecuali daftar izin. Telepon, SMS, Kontak, dan WhatsApp tidak pernah dikunci. Di atas kunci itu ada bantuan belajar: kuis teknik belajar, nilai dan perkiraan hasil, dan (fitur terbaru) foto papan tulis yang diubah menjadi catatan interaktif.
 
 - Platform: Android 8.0 ke atas. Kotlin dan Jetpack Compose. Bahasa Indonesia dan Inggris.
-- Pengguna sasaran sekarang mahasiswa. Pengaturan nilai dan dasbor yang ada masih berorientasi SMA dan IGCSE; penyesuaiannya belum diputuskan.
+- Pengguna sasaran sekarang mahasiswa, dan app cocok untuk kurikulum atau kampus mana pun lewat skala nilai bebas (bagian 2.3). Katalog pelajaran bawaan hanya Merdeka, Edexcel IGCSE, dan A Level; selebihnya pelajaran diketik sendiri.
 - Lisensi GPL-3.0-only, repo publik. Server ada di repo privat terpisah.
 - iPhone dan desktop tidak termasuk rencana dekat.
 
@@ -34,7 +34,14 @@ Status: **aktif** (di build sekarang), **dimatikan** (kode ada, saklar `FeatureF
 12 pertanyaan yang merekomendasikan teknik belajar (bukan gaya belajar), dengan alasan dan tiga langkah, lalu "Pakai di jadwal". Isi kuis masih draf yang menunggu bacaan pemilik.
 
 ### 2.3 Nilai, target, dan dasbor
-Pelajaran per kurikulum (Merdeka, Edexcel IGCSE dan A Level), nilai sekolah, target, perkiraan hasil akhir (SAS), grafik tren, jam belajar per minggu, dan sumbu target per pelajaran di Beranda. Latihan soal dan Pearson ikut mempengaruhi perkiraan, tetapi sedang **dimatikan**.
+Pelajaran, nilai, target, perkiraan hasil akhir, grafik tren, jam belajar per minggu, dan sumbu target per pelajaran di Beranda. Semua nilai disimpan sebagai persen 0 sampai 100, jadi perkiraan dan dasbor sama untuk semua skala.
+
+- **Kurikulum bawaan:** Merdeka (angka 0 sampai 100), Edexcel IGCSE (nilai 9 sampai 1), dan A Level (A* sampai E), dengan katalog pelajaran.
+- **Kurikulum lain ("Other"):** pelajaran diketik sendiri dan skala nilainya dipilih: Persen 0-100, IPK 0-4, Huruf A B C D F, Huruf A+ sampai F, IB 1-7, AP 1-5, Jerman 6-1 (1 terbaik), Prancis dan Belgia 0-20, Poin 0-10, atau **Kustom** (minimum, maksimum, dan arah "lebih tinggi lebih baik" atau "lebih rendah lebih baik"). Skala berlabel memakai chip nilai; skala angka memakai kolom ketik dengan rentang sebagai petunjuk.
+- Skala bisa diganti selama pelajaran belum punya nilai; sesudah itu hanya terbaca. Mengganti skala menghapus target yang sudah diketik, kecuali skalanya identik.
+- Bagan dan bilah target tetap memakai sumbu 0 sampai 100; label menampilkan skala pelajaran itu.
+- Istilah sekolah Indonesia (UH, PTS, SAS) hanya dipakai untuk Merdeka; yang lain memakai Kuis, Ujian tengah, dan Ujian.
+- Latihan soal dan Pearson ikut mempengaruhi perkiraan, tetapi sedang **dimatikan**.
 
 ### 2.4 Suara
 File musik sendiri, ambience online, dan noise (brown, pink, white), tetap jalan saat layar mati. **Dimatikan** lewat `FeatureFlags.sound`.
@@ -69,7 +76,7 @@ Di sesi terkunci: tidak ada layar akun, hapus catatan, menu teks (salin, bagikan
 | --- | --- |
 | Jadwal dan sesi | `ScheduleRules`, `SessionEngine`, `SessionClock`, `Phases`, `IntentionMatch` |
 | Aturan kunci | `AppRules`, `SiteRules`, `WebRules`, `YouTubeRules` |
-| Belajar | `Quiz`, `GradeScale`, `Forecast`, `Practice`, `PearsonLinks` |
+| Belajar | `Quiz`, `GradeScale` (skala bawaan dan kustom), `Forecast`, `Practice`, `PearsonLinks` |
 | Suara | `SoundRules`, `Noise` (pembangkit noise) |
 | Catatan | `Notes` (model, gabung, undo, scan ke catatan), `MathText`, `PhotoRules` |
 | Konfigurasi | `CoreConfig` (semua angka yang bisa diubah), `FeatureFlags` |
@@ -144,7 +151,8 @@ Frame Suara, Latihan, dan Pearson menggambarkan fitur yang sekarang dimatikan; j
 ### 5.3 Frame yang perlu diperbarui
 - `A · Beranda · Menu`: isi menu sekarang Kuis, Catatan, Foto ke catatan, Akun, Pengaturan (tanpa Suara). Akun hanya tampil bila server dikonfigurasi.
 - `A · Sesi berjalan`: baris Suara dan Latihan diganti satu baris **Catatan**.
-- `A · Pelajaran`: tanpa bagian "Penguasaan bab" dan skor Pearson selama latihan dimatikan.
+- `A · Pelajaran`: tanpa bagian "Penguasaan bab" dan skor Pearson selama latihan dimatikan; label nilai dan bagan mengikuti skala pelajaran (mis. 3,5 dari 4, atau huruf B).
+- `A · Tambah pelajaran`, `A · Pilih kurikulum`, `A · Ubah pelajaran`, `A · Tambah nilai`: jalur "Other" kini punya kolom **Skala nilai** (lihat 5.4, bagian Skala nilai); label jenis nilai memakai Kuis, Ujian tengah, dan Ujian untuk selain Merdeka.
 
 ### 5.4 Frame baru yang dibutuhkan (belum digambar)
 Semua gelap dan terang kecuali bagian layar kunci (hanya gelap). Satu tombol utama per layar; teksnya sudah ada di `strings_notes.xml`, `strings_picture_note.xml`, dan `strings_account.xml`.
@@ -159,6 +167,13 @@ Semua gelap dan terang kecuali bagian layar kunci (hanya gelap). Satu tombol uta
 7. `A · Catatan · Kanvas · Rumus`: blok berisi persamaan (pecahan, integral, akar, sigma) dan satu baris campuran kalimat dan rumus; di mode edit tampil teks mentah `$...$`.
 8. `A · Catatan · Kanvas · Mode coret`: tombol Coret aktif.
 9. `A · Catatan · Gagal simpan`: pesan "Catatan tidak bisa disimpan..." di kanvas.
+
+**Skala nilai (kurikulum lain)**
+- `A · Ubah pelajaran · Skala nilai`: pemilih preset (Persen, IPK, Huruf, IB, AP, Jerman, Prancis, Poin, Kustom) sebagai baris bergaris.
+- `A · Ubah pelajaran · Skala kustom`: kolom minimum, maksimum, dan pilihan arah; pesan galat "minimum harus lebih kecil dari maksimum".
+- `A · Ubah pelajaran · Skala terkunci`: skala terbaca saja dengan catatan "Hapus nilainya untuk mengubah".
+- `A · Tambah nilai · Skala angka` dan `· Skala huruf`: kolom ketik dengan petunjuk rentang (mis. "0 sampai 4") dan galat di luar rentang; deretan chip huruf atau angka.
+- `A · Pelajaran · Skala terbalik`: rentang terbaca naik (mis. "1,39 (1 sampai 3,51)") dan teks "di bawah target" pada skala desimal.
 
 **Foto papan**
 10. `A · Foto · Izin`: judul, penjelasan singkat pemakaian kamera, tombol utama "Izinkan kamera".
@@ -182,10 +197,10 @@ Semua gelap dan terang kecuali bagian layar kunci (hanya gelap). Satu tombol uta
 24. `A · Kunci · Catatan · Daftar`, `· Kanvas`, `· Rumus`, `· Foto papan`: sama seperti versi biasa tetapi tanpa hapus catatan, tanpa menu teks, dan tanpa tombol akun.
 25. `A · Kunci · Foto · Tanpa izin`: hanya pesan bahwa izin kamera diminta di luar sesi, tanpa tombol izin atau pengaturan.
 
-Jumlahnya sekitar 25 layar baru, kira-kira 45 frame bila semua punya varian terang.
+Jumlahnya sekitar 30 layar baru, kira-kira 55 frame bila semua punya varian terang.
 
 ### 5.5 Komponen Figma yang perlu ada
 Tombol utama dan teks, baris bergaris, kolom isian bergaris bawah (dengan keadaan fokus dan galat), kotak centang berlabel panjang, chip status, dialog, bilah bawah yang dipin, sumbu aturan (`RuleAxis`), timer 72 sp, blok kanvas (teks, sticky, gambar, bingkai topik, coretan, terpilih dengan pegangan), dan bilah alat kanvas.
 
 ## 6. Yang masih terbuka
-Lihat bagian "Foto ke catatan" dan "Yang masih terbuka" di [rencana utama](superpowers/rencana-utama.md): uji HP asli, model dan login Google yang belum diuji sampai selesai di perangkat nyata, kebijakan privasi dan nama pengendali data, keystore rilis, dan penyesuaian nilai dan dasbor untuk mahasiswa.
+Lihat bagian "Foto ke catatan" dan "Yang masih terbuka" di [rencana utama](superpowers/rencana-utama.md): uji HP asli, model dan login Google yang belum diuji sampai selesai di perangkat nyata, kebijakan privasi dan nama pengendali data, keystore rilis, dan rata-rata kenaikan di dasbor yang masih menjumlahkan poin persen lintas skala.
