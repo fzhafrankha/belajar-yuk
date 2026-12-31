@@ -49,7 +49,7 @@ Fungsi `sampleGraph(fungsi, xMin, xMax, titik)` mengembalikan nilai y per x. Nil
 
 **Mode kunci.** Layar catatan di dalam kunci menampilkan grafik dan boleh mengeditnya, sama seperti blok teks. Tidak ada tautan atau pilihan teks, jadi `LockIsolationTest` tetap berlaku tanpa pengecualian.
 
-**Server dan kompatibilitas.** Repo backend menerima `'graph'` di `BLOCK_KINDS` (`src/sync.ts`), dan batas `points` yang ada sudah cukup. App yang membaca jenis blok yang tidak dikenal tidak boleh rusak: blok itu dipertahankan apa adanya saat sinkron dan ditampilkan sebagai kotak "Blok tidak didukung". Satu-satunya rilis publik (`v0.1.0`) tidak memuat catatan, jadi risiko dengan app lama kecil, tetapi aturan ini tetap dipasang.
+**Server dan kompatibilitas.** Repo backend menerima `'graph'` di `BLOCK_KINDS` (`src/sync.ts`), dan batas `points` yang ada sudah cukup. Saat ini satu blok dengan jenis yang tidak dikenal membuat seluruh catatan gagal dibaca (`NoteJson.decodeBlock`). Aturan baru: blok dengan jenis tidak dikenal dilewati saat dimuat dan catatannya tetap terbuka. Salinan di server tidak terhapus, karena penggabungan server tidak menghapus blok yang tidak dikirim. Blok itu tidak ditampilkan. Satu-satunya rilis publik (`v0.1.0`) tidak memuat catatan, jadi risiko dengan app lama kecil, tetapi aturan ini tetap dipasang.
 
 **AI membuat grafik.** Pembacaan foto papan (server) boleh mengembalikan grafik, hanya bila papan menggambar grafik fungsi dengan rumus yang terbaca, atau jelas meminta menggambarnya (mis. "Gambar grafik y = x² − 4"). Persamaan biasa tetap menjadi teks LaTeX. Bentuk balasan: item mendapat kolom opsional `graph`, yaitu `{"functions": ["x^2-4"], "range": [xMin, xMax] | null}`.
 - Server (`src/llm.ts`): prompt menjelaskan kapan `graph` dipakai dan menuliskan rumus dalam ASCII yang sama dengan yang dibaca penghitung (`x^2-4`, `sin(x)`, `sqrt(x)`, `ln(x)`, `pi`); contoh balasan di prompt ditambah satu grafik. Parser membersihkan `graph`: paling banyak 3 rumus berupa teks, tiap rumus dipotong pada batas karakter, `range` hanya dua angka terbatas dengan xMin < xMax, selebihnya dibuang tanpa menggagalkan seluruh balasan.
@@ -63,7 +63,7 @@ Fungsi `sampleGraph(fungsi, xMin, xMax, titik)` mengembalikan nilai y per x. Nil
 ## Pengujian
 
 - `:core`: penyiapan rumus (koma, `ln`, perkalian tersirat, `y=`), rumus salah, `NaN` dan tak hingga memutus garis, batas baris dan karakter, rentang di `points`.
-- `Notes`: serialisasi, penggabungan, dan undo blok `GRAPH`; jenis tidak dikenal dipertahankan.
+- `Notes`: serialisasi, penggabungan, dan undo blok `GRAPH`; blok berjenis tidak dikenal dilewati tanpa menggagalkan catatan.
 - Backend: `'graph'` diterima, jenis lain yang tidak dikenal tetap ditolak, tes yang ada lulus; parser `graph` (valid, lebih dari 3 rumus, bukan teks, rentang rusak, tanpa `graph`); `LLM_FAKE` mengembalikan satu grafik untuk tes e2e.
 - Klien: `noteFromScan` dengan `graph` menghasilkan blok `GRAPH`; rumus ditolak menjadi teks; item dengan `graph` tidak memotong gambar.
 - DeepSeek asli: foto papan sintetis berisi parabola `y = x² − 4` dan papan persamaan biasa. Yang pertama harus mengembalikan `graph`, yang kedua tidak.
