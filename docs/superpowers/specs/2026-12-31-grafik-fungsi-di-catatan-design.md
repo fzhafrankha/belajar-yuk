@@ -1,6 +1,6 @@
 # Grafik fungsi di catatan: desain
 
-Status: disetujui pengguna pada 2026-12-31, dengan tambahan: AI harus bisa membuat grafik bila perlu (bagian "AI membuat grafik"). Belum ada kode.
+Status: disetujui pengguna pada 2026-12-31, dengan tambahan: AI harus bisa membuat grafik bila perlu (bagian "AI membuat grafik"). Sudah dikerjakan menurut rencana `docs/superpowers/plans/2026-12-31-grafik-fungsi-di-catatan.md`.
 
 ## Maksud
 

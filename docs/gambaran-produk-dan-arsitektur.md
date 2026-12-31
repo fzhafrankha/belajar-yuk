@@ -1,6 +1,6 @@
 # Belajar Yuk!: gambaran produk, arsitektur, dan kebutuhan frame Figma
 
-Per 2026-12-27, sesuai kode di `main`. Dokumen ini merangkum apa yang sudah dibangun; bagian 2.7 (grafik fungsi di catatan) baru ada di cabang `grafik-di-catatan` dan belum digabung ke `main`. Keputusan dan rinciannya ada di [rencana utama](superpowers/rencana-utama.md) dan spek di `superpowers/specs/`.
+Per 2026-12-31, sesuai kode di cabang `grafik-di-catatan` (digabung ke `main` bersama dokumen ini). Dokumen ini merangkum apa yang sudah dibangun. Keputusan dan rinciannya ada di [rencana utama](superpowers/rencana-utama.md) dan spek di `superpowers/specs/`.
 
 ## 1. Apa ini
 
