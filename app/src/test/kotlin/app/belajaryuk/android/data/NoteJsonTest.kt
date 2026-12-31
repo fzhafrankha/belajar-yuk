@@ -4,6 +4,7 @@ import app.belajaryuk.core.Block
 import app.belajaryuk.core.BlockKind
 import app.belajaryuk.core.Note
 import app.belajaryuk.core.Scan
+import app.belajaryuk.core.ScanGraph
 import app.belajaryuk.core.ScanItem
 import app.belajaryuk.core.ScanTopic
 import org.json.JSONObject
@@ -112,5 +113,30 @@ class NoteJsonTest {
             withBox("[0,0,\"1\",1]"),
             withBox("\"all\""),
         ).forEach { assertNull(scan(it), it) }
+    }
+
+    private fun withGraph(graph: String) =
+        """{"title":"T","topics":[{"name":"A","items":[{"text":"x","graph":$graph}]}]}"""
+
+    private fun graphOf(text: String) = scan(text)?.topics?.single()?.items?.single()?.graph
+
+    @Test fun decodeScanReadsGraph() {
+        assertEquals(ScanGraph(listOf("x^2"), listOf(-5f, 5f)), graphOf(withGraph("""{"functions":["x^2"],"range":[-5,5]}""")))
+        assertEquals(ScanGraph(listOf("x"), null), graphOf(withGraph("""{"functions":["x"],"range":null}""")))
+        assertEquals(ScanGraph(listOf("x"), null), graphOf(withGraph("""{"functions":["x"]}""")))
+        assertNull(graphOf(withGraph("null")))
+    }
+
+    @Test fun decodeScanIgnoresABrokenGraph() {
+        listOf("""{"functions":"x"}""", """{"functions":[1]}""", """{}""", "5").forEach {
+            assertNotNull(scan(withGraph(it)), it)
+            assertNull(graphOf(withGraph(it)), it)
+        }
+    }
+
+    @Test fun decodeScanRangeWithMinNotBelowMaxBecomesNull() {
+        listOf("[5,5]", "[5,-5]", "[1]", "[0,\"1\"]", "\"x\"").forEach {
+            assertEquals(ScanGraph(listOf("x"), null), graphOf(withGraph("""{"functions":["x"],"range":$it}""")), it)
+        }
     }
 }

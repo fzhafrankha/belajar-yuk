@@ -4,6 +4,7 @@ import app.belajaryuk.core.Block
 import app.belajaryuk.core.BlockKind
 import app.belajaryuk.core.Note
 import app.belajaryuk.core.Scan
+import app.belajaryuk.core.ScanGraph
 import app.belajaryuk.core.ScanItem
 import app.belajaryuk.core.ScanTopic
 import app.belajaryuk.core.isNoteId
@@ -37,7 +38,7 @@ object NoteJson {
             objects(json.getJSONArray("topics")).map { topic ->
                 ScanTopic(
                     typed(topic, "name"),
-                    objects(topic.getJSONArray("items")).map { ScanItem(typed(it, "text"), box(it)) },
+                    objects(topic.getJSONArray("items")).map { ScanItem(typed(it, "text"), box(it), graph(it)) },
                 )
             },
         )
@@ -89,6 +90,17 @@ object NoteJson {
         require(x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= MAX_EDGE && y + h <= MAX_EDGE)
         return box
     }
+
+    /** A graph that is broken is no graph: the item and the scan are still read. */
+    private fun graph(item: JSONObject): ScanGraph? = runCatching {
+        val o = item.getJSONObject("graph")
+        val functions = o.getJSONArray("functions").let { a -> (0 until a.length()).map { a.get(it) as String } }
+        ScanGraph(functions, range(o))
+    }.getOrNull()
+
+    private fun range(graph: JSONObject): List<Float>? = runCatching {
+        numbers(graph.getJSONArray("range")).takeIf { it.size == 2 && it[0] < it[1] }
+    }.getOrNull()
 
     private const val MAX_EDGE = 1.0001f // 1, plus what float addition may add
 
