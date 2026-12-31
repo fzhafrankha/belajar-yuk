@@ -1,6 +1,6 @@
 # Belajar Yuk!: gambaran produk, arsitektur, dan kebutuhan frame Figma
 
-Per 2026-12-27, sesuai kode di `main`. Dokumen ini merangkum apa yang sudah dibangun. Keputusan dan rinciannya ada di [rencana utama](superpowers/rencana-utama.md) dan spek di `superpowers/specs/`.
+Per 2026-12-27, sesuai kode di `main`. Dokumen ini merangkum apa yang sudah dibangun; bagian 2.7 (grafik fungsi di catatan) baru ada di cabang `grafik-di-catatan` dan belum digabung ke `main`. Keputusan dan rinciannya ada di [rencana utama](superpowers/rencana-utama.md) dan spek di `superpowers/specs/`.
 
 ## 1. Apa ini
 
@@ -55,7 +55,7 @@ Soal per bab di layar kunci (teks saja, tanpa tautan) dan penampil PDF past pape
 | Foto papan dari kamera di dalam app (izin kamera diminta di luar sesi) | aktif |
 | Kanvas catatan bebas ala Freeform: geser, zoom dua jari, blok teks, sticky note, coretan, gambar potongan foto, bingkai topik, undo dan redo | aktif |
 | Persamaan: tulis `$...$` atau `$$...$$` (LaTeX), tampil sebagai rumus; harga seperti `$5` tetap teks | aktif |
-| Analisis foto di server oleh model visi (bawaan DeepSeek) menjadi catatan tertata per topik, diagram dipotong dari foto | aktif |
+| Analisis foto di server oleh model visi (bawaan DeepSeek) menjadi catatan tertata per topik, diagram dipotong dari foto (grafik fungsi dengan persamaan terbaca digambar ulang sebagai blok grafik, bagian 2.7) | aktif |
 | Akun: email dan kata sandi (18+ dan persetujuan kirim foto), verifikasi email, lupa kata sandi, Google lewat browser, keluar, hapus akun | aktif bila server dikonfigurasi |
 | Sinkron antar perangkat, jalan offline, yang terakhir menang per blok | aktif |
 | Foto yang gagal dibaca atau tanpa materi: satu baris "N foto tidak terbaca atau tidak berisi materi" dengan Coba lagi dan Hapus | aktif |
@@ -64,13 +64,29 @@ Soal per bab di layar kunci (teks saja, tanpa tautan) dan penampil PDF past pape
 
 Di sesi terkunci: tidak ada layar akun, hapus catatan, menu teks (salin, bagikan), tautan, atau permintaan izin kamera.
 
+### 2.7 Grafik fungsi di catatan
+Desain: [spek](superpowers/specs/2026-12-31-grafik-fungsi-di-catatan-design.md).
+
+| Fitur | Status |
+| --- | --- |
+| Blok `GRAPH` di kanvas: sampai 3 rumus, satu per baris, digambar dengan sumbu, angka skala, dan kurva | aktif |
+| Rumus ditulis seperti di buku: `x^2-4`, `2x+1`, `0,5x`, `sin(x)`, `ln(x)`, `1/x` (koma desimal, perkalian tersirat, awalan `y=` boleh) | aktif |
+| Editor: kolom rumus serta kolom "x dari" dan "x sampai"; rentang y otomatis | aktif |
+| Nilai yang tidak terdefinisi (mis. `1/x` di 0) memutus garis; rumus yang tidak terbaca menampilkan pesan "Rumus ini tidak terbaca..." | aktif |
+| Jalan offline, ikut sinkron dan undo | aktif |
+| Di sesi terkunci: grafik tampil dan bisa diedit seperti blok teks, tanpa tautan | aktif |
+| AI: foto papan yang menggambar fungsi dengan persamaan terbaca, atau meminta menggambarnya, menjadi blok grafik | aktif |
+| Diagram batang, grafik dari tabel, 3D, persamaan implisit, geser dan zoom di dalam blok | belum (di luar versi ini) |
+
+Pembacaan foto boleh mengembalikan `graph` hanya bila papan menggambar grafik fungsi dengan persamaan yang terbaca atau jelas meminta menggambarnya. App mengubahnya menjadi blok `GRAPH`; rumus yang tidak bisa dibaca penghitung tetap menjadi teks, supaya isinya tidak hilang. Kurva tanpa persamaan yang terbaca tidak dikarang: itu tetap gambar potongan dari foto. Penghitung memakai exp4j 0.4.8 (Apache-2.0, kompatibel dengan GPL-3.0-only), yang hanya mengevaluasi ekspresi.
+
 ## 3. Arsitektur
 
 ### 3.1 Repositori dan modul
 - **`belajar-yuk`** (publik, GPL): modul Gradle `:core`, `:app`, `:spike` (percobaan awal). Konten soal dan alat pembuatnya di `content/` dan `tools/latihan/`.
 - **`Belajar-Yuk-Backend`** (privat): server TypeScript, dijalankan sebagai Cloudflare Worker.
 
-`:core` adalah Kotlin murni tanpa Android, jadi seluruh aturan bisa diuji cepat di JVM:
+`:core` adalah Kotlin murni tanpa Android (satu-satunya pustaka luar: exp4j untuk grafik), jadi seluruh aturan bisa diuji cepat di JVM:
 
 | Area | Berkas utama |
 | --- | --- |
@@ -78,12 +94,12 @@ Di sesi terkunci: tidak ada layar akun, hapus catatan, menu teks (salin, bagikan
 | Aturan kunci | `AppRules`, `SiteRules`, `WebRules`, `YouTubeRules` |
 | Belajar | `Quiz`, `GradeScale` (skala bawaan dan kustom), `Forecast`, `Practice`, `PearsonLinks` |
 | Suara | `SoundRules`, `Noise` (pembangkit noise) |
-| Catatan | `Notes` (model, gabung, undo, scan ke catatan), `MathText`, `PhotoRules` |
+| Catatan | `Notes` (model, gabung, undo, scan ke catatan), `MathText`, `Graph` (penyiapan rumus, titik kurva, rentang), `PhotoRules` |
 | Konfigurasi | `CoreConfig` (semua angka yang bisa diubah), `FeatureFlags` |
 
 ### 3.2 Lapisan app (`:app`)
 ```
-ui/       layar Compose, komponen bersama (Components.kt), tema (Theme.kt, Type.kt)
+ui/       layar Compose, komponen bersama (Components.kt), tema (Theme.kt, Type.kt), gambar rumus dan grafik (MathDraw.kt, GraphDraw.kt)
 lock/     LockActivity (layar kunci), LockService, browser, pemutar, panel suara dan latihan
 session/  SessionController, Alarms, receiver (alarm, boot, sistem)
 data/     Store (SharedPreferences), NoteStore, PendingPhotos, ApiClient, AuthStore, Sync
@@ -109,7 +125,9 @@ Izin dipakai: statistik penggunaan, tampil di atas app lain, kebijakan notifikas
 - Semua dikecualikan dari cadangan dan transfer perangkat (`data_extraction_rules.xml`).
 
 ### 3.5 Model catatan dan sinkron
-Catatan terdiri atas blok (`text`, `sticky`, `image`, `stroke`, `topic`) dengan posisi, ukuran, teks atau gambar atau titik coretan, `updatedAt`, dan tanda hapus. **Aturan gabung** (sama di app dan server): blok dicocokkan lewat id; `updatedAt` lebih besar menang; bila sama, yang terhapus menang, lalu yang datang. Hapus berupa tombstone sehingga tidak hidup lagi. Sinkron lewat satu endpoint `POST /sync` dengan kursor `since`, balasan bertahap sekitar 4 MiB per halaman.
+Catatan terdiri atas blok (`text`, `sticky`, `image`, `stroke`, `topic`, `graph`) dengan posisi, ukuran, teks atau gambar atau titik coretan, `updatedAt`, dan tanda hapus. **Aturan gabung** (sama di app dan server): blok dicocokkan lewat id; `updatedAt` lebih besar menang; bila sama, yang terhapus menang, lalu yang datang. Hapus berupa tombstone sehingga tidak hidup lagi. Sinkron lewat satu endpoint `POST /sync` dengan kursor `since`, balasan bertahap sekitar 4 MiB per halaman.
+
+Blok `graph` memakai kolom yang sudah ada: `Block.text` berisi rumus (satu per baris, paling banyak 3), `Block.points` berisi `[xMin, xMax, yMin, yMax]`; kosong berarti x dari -10 sampai 10, dan `yMin == yMax` berarti y otomatis. Server menerima jenis `graph`. Blok berjenis yang tidak dikenal dilewati saat catatan dimuat, jadi catatan tetap terbuka di app lama; salinan di server tetap utuh.
 
 ### 3.6 Backend
 - Cloudflare Worker meneruskan semua permintaan ke satu **Durable Object ber-SQLite** yang menjalankan kode server Node yang sama (`node:http`); kode yang sama juga bisa jalan lokal di Node dengan `node:sqlite`.
@@ -155,18 +173,25 @@ Frame Suara, Latihan, dan Pearson menggambarkan fitur yang sekarang dimatikan; j
 - `A · Tambah pelajaran`, `A · Pilih kurikulum`, `A · Ubah pelajaran`, `A · Tambah nilai`: jalur "Other" kini punya kolom **Skala nilai** (lihat 5.4, bagian Skala nilai); label jenis nilai memakai Kuis, Ujian tengah, dan Ujian untuk selain Merdeka.
 
 ### 5.4 Frame baru yang dibutuhkan (belum digambar)
-Semua gelap dan terang kecuali bagian layar kunci (hanya gelap). Satu tombol utama per layar; teksnya sudah ada di `strings_notes.xml`, `strings_picture_note.xml`, dan `strings_account.xml`.
+Semua gelap dan terang kecuali bagian layar kunci (hanya gelap). Satu tombol utama per layar; teksnya sudah ada di `strings_notes.xml` (termasuk teks grafik), `strings_picture_note.xml`, dan `strings_account.xml`.
 
 **Catatan**
 1. `A · Catatan · Daftar`: judul, "Catatan baru", baris catatan bergaris ("Tanpa judul" bila kosong). Kondisi: kosong, berisi, berisi dengan baris foto gagal.
 2. `A · Catatan · Foto tidak terbaca`: baris "N foto tidak terbaca atau tidak berisi materi" dengan Coba lagi dan Hapus, ditambah dialog konfirmasi hapus.
 3. `A · Catatan · Hapus`: dialog hapus catatan.
-4. `A · Catatan · Kanvas`: bar atas (Kembali, kolom judul), kanvas dengan bingkai topik, blok teks, sticky, gambar potongan, coretan; bar bawah: Teks, Sticky, Coret, Hapus, Undo, Redo (Hapus, Undo, Redo bisa nonaktif).
+4. `A · Catatan · Kanvas`: bar atas (Kembali, kolom judul), kanvas dengan bingkai topik, blok teks, sticky, gambar potongan, coretan; bar bawah: Teks, Sticky, Grafik, Coret, Hapus, Undo, Redo (Hapus, Undo, Redo bisa nonaktif).
 5. `A · Catatan · Kanvas · Pilihan`: satu blok terpilih dengan garis seleksi dan pegangan ubah ukuran di pojok.
 6. `A · Catatan · Kanvas · Mengetik`: papan ketik terbuka, blok teks sedang diedit.
 7. `A · Catatan · Kanvas · Rumus`: blok berisi persamaan (pecahan, integral, akar, sigma) dan satu baris campuran kalimat dan rumus; di mode edit tampil teks mentah `$...$`.
 8. `A · Catatan · Kanvas · Mode coret`: tombol Coret aktif.
 9. `A · Catatan · Gagal simpan`: pesan "Catatan tidak bisa disimpan..." di kanvas.
+
+**Grafik fungsi**
+- `A · Catatan · Grafik`: blok grafik di kanvas dengan sumbu, angka skala, dan kurva; satu rumus (kurva aksen) dan tiga rumus (dua kurva lain abu-abu pada ramp); satu kurva berlubang karena `1/x`.
+- `A · Catatan · Grafik · Editor`: blok terpilih, editor kecil dengan kolom rumus (satu per baris, tiga baris) serta kolom "x dari" dan "x sampai".
+- `A · Catatan · Grafik · Rumus tidak terbaca`: blok berisi pesan "Rumus ini tidak terbaca. Coba misalnya x^2 atau 2sin(x)" (di dalam blok dan di bawah kolom rumus editor).
+- `A · Catatan · Grafik · Kosong`: blok tanpa rumus dengan petunjuk "Ketik rumus, misalnya x^2".
+- `A · Kunci · Catatan · Grafik` (hanya gelap): grafik di kanvas dalam sesi terkunci, bisa dilihat dan diedit, tanpa hapus catatan dan menu teks.
 
 **Skala nilai (kurikulum lain)**
 - `A · Ubah pelajaran · Skala nilai`: pemilih preset (Persen, IPK, Huruf, IB, AP, Jerman, Prancis, Poin, Kustom) sebagai baris bergaris.
@@ -197,10 +222,10 @@ Semua gelap dan terang kecuali bagian layar kunci (hanya gelap). Satu tombol uta
 24. `A · Kunci · Catatan · Daftar`, `· Kanvas`, `· Rumus`, `· Foto papan`: sama seperti versi biasa tetapi tanpa hapus catatan, tanpa menu teks, dan tanpa tombol akun.
 25. `A · Kunci · Foto · Tanpa izin`: hanya pesan bahwa izin kamera diminta di luar sesi, tanpa tombol izin atau pengaturan.
 
-Jumlahnya sekitar 30 layar baru, kira-kira 55 frame bila semua punya varian terang.
+Jumlahnya sekitar 35 layar baru, kira-kira 65 frame bila semua punya varian terang.
 
 ### 5.5 Komponen Figma yang perlu ada
-Tombol utama dan teks, baris bergaris, kolom isian bergaris bawah (dengan keadaan fokus dan galat), kotak centang berlabel panjang, chip status, dialog, bilah bawah yang dipin, sumbu aturan (`RuleAxis`), timer 72 sp, blok kanvas (teks, sticky, gambar, bingkai topik, coretan, terpilih dengan pegangan), dan bilah alat kanvas.
+Tombol utama dan teks, baris bergaris, kolom isian bergaris bawah (dengan keadaan fokus dan galat), kotak centang berlabel panjang, chip status, dialog, bilah bawah yang dipin, sumbu aturan (`RuleAxis`), timer 72 sp, blok kanvas (teks, sticky, gambar, bingkai topik, coretan, grafik, terpilih dengan pegangan), dan bilah alat kanvas.
 
 ## 6. Yang masih terbuka
 Lihat bagian "Foto ke catatan" dan "Yang masih terbuka" di [rencana utama](superpowers/rencana-utama.md): uji HP asli, model dan login Google yang belum diuji sampai selesai di perangkat nyata, kebijakan privasi dan nama pengendali data, keystore rilis, dan rata-rata kenaikan di dasbor yang masih menjumlahkan poin persen lintas skala.

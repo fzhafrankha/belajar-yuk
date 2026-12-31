@@ -92,6 +92,10 @@ Diuji 2026-12-20 di emulator `BelajarYuk_API_35` (Android 15) dengan server loka
 - Kebijakan privasi dan halaman persetujuan untuk rilis belum ditulis.
 - Selama sesi, papan ketik masih bisa membuka app lain (pengaturan, GIF, input suara). Kunci menutupnya pada putaran pantau berikutnya, sama seperti app lain; di emulator kembali dalam kurang dari satu detik.
 
+## Grafik fungsi di catatan
+
+Fitur baru: blok grafik `y = f(x)` di kanvas catatan, dan AI yang membuat grafik dari foto papan bila perlu. Desain: [spek](specs/2026-12-31-grafik-fungsi-di-catatan-design.md). Rencana: [rencana](plans/2026-12-31-grafik-fungsi-di-catatan.md), dikerjakan di cabang `grafik-di-catatan` dan belum digabung ke `main`.
+
 ## Yang masih terbuka dari bagian 5
 
 Diverifikasi di emulator saja pada `bbc7e43`, dengan uji ulang sebagian pada `05cb6d9`; pemilik memilih melewati uji HP asli untuk sekarang. Rincian ada di [hasil uji](notes/2026-12-uji-bagian5.md): 38 LULUS, 0 GAGAL, 9 TIDAK DIUJI (baris 39: file saja). Yang ditinggalkan, termasuk hasil dua syarat daftar ambience, ada di [catatan bawaan](notes/2026-12-bawaan-bagian-5.md).
