@@ -76,6 +76,8 @@ private fun normalize(line: String): String? {
     if (text.isEmpty()) return null
     // shortcut: a run of letters and digits is one name, so "xsin(x)" or "x2" is rejected rather than split; add splitting if users type it.
     val tokens = tokenize(text) ?: return null
+    // validate() accepts "()" and "sin()", so empty parentheses are refused here.
+    if (tokens.zipWithNext().any { (a, b) -> a == Token.Symbol('(') && b == Token.Symbol(')') }) return null
     val out = StringBuilder()
     for ((i, token) in tokens.withIndex()) {
         val next = tokens.getOrNull(i + 1)
@@ -99,7 +101,9 @@ private fun normalize(line: String): String? {
 fun graphFunction(line: String): GraphFunction? {
     val text = normalize(line) ?: return null
     return try {
-        GraphFunction(ExpressionBuilder(text).variable("x").build())
+        // build() does not check operands ("x+" builds); validate() does, with x set.
+        val expression = ExpressionBuilder(text).variable("x").build().setVariable("x", 1.0)
+        if (expression.validate().isValid) GraphFunction(expression) else null
     } catch (_: RuntimeException) {
         null
     }

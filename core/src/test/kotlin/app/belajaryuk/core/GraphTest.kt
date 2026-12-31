@@ -38,6 +38,28 @@ class GraphTest {
     }
 
     @Test
+    fun `rejects malformed formulas`() {
+        for (bad in listOf("x+", "2x^", "x^", "*x", "x**2", "()", "sin()", "(x", "x)", "+", "x+*2", "2^*x", "sin", "sin x", "x(", "(+)")) {
+            assertNull(graphFunction(bad), bad)
+        }
+    }
+
+    @Test
+    fun `keeps valid formulas valid`() {
+        assertEquals(-3.0, fn("-x").at(3.0))
+        assertEquals(0.5, fn("2^-1").at(0.0))
+        assertEquals(0.25, fn("x^-2").at(2.0))
+        assertEquals(6.0, fn("2(x+1)").at(2.0))
+        assertEquals(0.0, fn("3sin(x)").at(0.0))
+        assertEquals(2.5, fn("0,5x+1").at(3.0))
+        assertEquals(4.0, fn("y=x^2").at(2.0))
+        assertEquals(-3.0, fn("-(x+1)").at(2.0))
+        assertEquals(5.0, fn("+x").at(5.0))
+        assertEquals(3.0, fn("2--1").at(0.0))
+        assertEquals(1.0, fn("sin(x)^2+cos(x)^2").at(0.7), 1e-9)
+    }
+
+    @Test
     fun `gaps are NaN`() {
         val v = sampleGraph(fn("1/x"), -1.0, 1.0, 5)
         assertEquals(5, v.size)
