@@ -6,7 +6,7 @@
 
 **Architecture:** Penghitung rumus (exp4j) dan logika rentang, sampel, dan skala ada di `:core` (Kotlin murni, tes JVM). Compose Canvas menggambar; rumus di `Block.text`, rentang di `Block.points`. Server menerima jenis `graph` dan prompt AI menambah field opsional `graph` per item.
 
-**Tech Stack:** Kotlin, Compose, exp4j 0.4.8 (Apache-2.0), Node 24 TypeScript (repo backend `/Users/isal/Documents/Belajar-Yuk-Backend`).
+**Tech Stack:** Kotlin, Compose, exp4j 0.4.8 (Apache-2.0), Node 24 TypeScript (repo backend `Belajar-Yuk-Backend`).
 
 **Spec:** `docs/superpowers/specs/2026-12-31-grafik-fungsi-di-catatan-design.md`
 
@@ -113,7 +113,7 @@
 
 ### Task 5: Server menerima grafik dan AI diminta membuatnya (repo backend)
 
-**Files** (di `/Users/isal/Documents/Belajar-Yuk-Backend`, cabang `grafik`, bukan `main`):
+**Files** (di repo `Belajar-Yuk-Backend`, cabang `grafik`, bukan `main`):
 - Modify: `src/sync.ts` (`BLOCK_KINDS` ditambah `'graph'`), `src/llm.ts` (`ScanItem.graph`, `PROMPT`, `FAKE_SCAN`, `parseScan`), `README.md` bila memuat daftar jenis blok
 - Test: `test/sync.test.ts`, dan berkas tes yang menguji `parseScan` dan `FAKE_SCAN` (`grep -ln parseScan test/*.ts`)
 
