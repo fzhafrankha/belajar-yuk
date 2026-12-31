@@ -53,7 +53,7 @@ class NoteJsonTest {
             good.replace("\"n-1\"", "\"../n\""),
             good.replace("\"a\"", "\"a/b\""),
             good.replace("img-1", ".."),
-            good.replace("\"text\",", "\"video\","),
+            good.replace("\"text\",", "5,"),
             good.replace("\"Title\"", "3"),
             good.replace("3.25,", ""),
             good.replace("3.25", "\"3\""),
@@ -63,6 +63,21 @@ class NoteJsonTest {
             assertTrue(it != good, "replacement did not apply: $it")
             assertNull(decode(it), it)
         }
+    }
+
+    @Test fun `graph block round trips`() {
+        val graph = Block("g", BlockKind.GRAPH, 0f, 0f, 280f, 220f, text = "x^2", points = listOf(-5f, 5f, 0f, 10f), updatedAt = 8)
+        val withGraph = note.copy(blocks = note.blocks + graph)
+        val json = NoteJson.encode(withGraph)
+        assertEquals("graph", json.getJSONArray("blocks").getJSONObject(3).get("kind"))
+        assertEquals(withGraph, NoteJson.decode(json))
+    }
+
+    @Test fun `unknown block kind is skipped`() {
+        val text = """{"id":"n-1","title":"T","updatedAt":1,"blocks":[
+            {"id":"h","kind":"hologram","x":0,"y":0,"w":1,"h":1,"updatedAt":1},
+            {"id":"a","kind":"text","x":0,"y":0,"w":1,"h":1,"text":"hi","updatedAt":1}]}"""
+        assertEquals(listOf("a"), decode(text)?.blocks?.map { it.id })
     }
 
     @Test fun repeatedBlockIdKeepsTheFirst() {

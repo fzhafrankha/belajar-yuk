@@ -1,7 +1,11 @@
 package app.belajaryuk.core
 
-/** [TOPIC] is the frame of one topic; its [Block.text] is the topic name. */
-enum class BlockKind { TEXT, STICKY, IMAGE, STROKE, TOPIC }
+/**
+ * [TOPIC] is the frame of one topic; its [Block.text] is the topic name.
+ * [GRAPH] draws functions of x: [Block.text] holds one formula per line, [Block.points] is empty or
+ * `[xMin, xMax, yMin, yMax]`.
+ */
+enum class BlockKind { TEXT, STICKY, IMAGE, STROKE, TOPIC, GRAPH }
 
 /** One thing on the canvas. [points] is x0,y0,x1,y1,... relative to [x],[y]. */
 data class Block(

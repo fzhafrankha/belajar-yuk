@@ -630,6 +630,7 @@ private fun DrawScope.drawBlock(
             drawRoundRect(style.placeholder, topLeft, size, corner)
         }
         BlockKind.STROKE -> drawStroke(block.points, Offset(block.x, block.y), style)
+        BlockKind.GRAPH -> Unit // drawn in Task 3
     }
     if (selected) {
         // Kept the same width on screen at any zoom.

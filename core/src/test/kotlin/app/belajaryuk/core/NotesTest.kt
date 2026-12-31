@@ -30,6 +30,15 @@ class NotesTest {
         assertEquals("gone2", mergeNote(gone, gone2).blocks.single().text)
     }
 
+    @Test fun `graph block merges like any block`() {
+        fun graph(at: Long, text: String, deleted: Boolean = false) =
+            Block("g", BlockKind.GRAPH, 0f, 0f, 280f, 220f, text = text, points = listOf(-5f, 5f, 0f, 10f), updatedAt = at, deleted = deleted)
+        assertEquals("x^2", mergeNote(note(graph(1, "x")), note(graph(2, "x^2"))).blocks.single().text)
+        assertEquals("x^2", mergeNote(note(graph(2, "x^2")), note(graph(1, "x"))).blocks.single().text)
+        assertTrue(mergeNote(note(graph(3, "x", deleted = true)), note(graph(3, "x^2"))).blocks.single().deleted)
+        assertTrue(mergeNote(note(graph(3, "x^2")), note(graph(3, "x", deleted = true))).blocks.single().deleted)
+    }
+
     @Test fun tombstoneDoesNotComeBack() {
         val before = note(block("a", 1))
         val removed = before.remove("a", 2)

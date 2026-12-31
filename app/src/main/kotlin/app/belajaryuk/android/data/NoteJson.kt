@@ -20,13 +20,13 @@ object NoteJson {
         .put("deleted", note.deleted)
         .put("blocks", JSONArray().also { array -> note.blocks.filter(::isFinite).forEach { array.put(block(it)) } })
 
-    /** A repeated block id keeps the first block. */
+    /** A repeated block id keeps the first block. A block of a kind this version does not know is left out. */
     fun decode(json: JSONObject): Note? = runCatching {
         Note(
             id = id(typed(json, "id")),
             title = typed(json, "title"),
             updatedAt = typed<Number>(json, "updatedAt").toLong(),
-            blocks = objects(json.getJSONArray("blocks")).map(::decodeBlock).distinctBy { it.id },
+            blocks = objects(json.getJSONArray("blocks")).filter(::isKnownKind).map(::decodeBlock).distinctBy { it.id },
             deleted = flag(json, "deleted"),
         )
     }.getOrNull()
@@ -55,6 +55,12 @@ object NoteJson {
         .put("points", JSONArray().also { array -> b.points.forEach { array.put(it.toDouble()) } })
         .put("updatedAt", b.updatedAt)
         .put("deleted", b.deleted)
+
+    // A kind that is not a string is not "unknown": decodeBlock rejects it, as it always has.
+    private fun isKnownKind(o: JSONObject): Boolean {
+        val kind = o.opt("kind")
+        return kind !is String || BlockKind.entries.any { it.name.lowercase() == kind }
+    }
 
     private fun decodeBlock(o: JSONObject): Block {
         val kind: String = typed(o, "kind")
