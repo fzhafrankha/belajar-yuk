@@ -117,9 +117,9 @@ fun sampleGraph(f: GraphFunction, xMin: Double, xMax: Double, samples: Int): Lis
 /** [points] is empty or `[xMin, xMax, yMin, yMax]`; an unusable x range becomes the default and `yMin == yMax` means automatic y. */
 fun graphView(points: List<Float>, functions: List<GraphFunction>): GraphView {
     val given = points.take(4).map { it.toDouble() }.takeIf { it.size == 4 && it.all(Double::isFinite) }
-    val xOk = given != null && given[0] < given[1]
-    val xMin = if (xOk && given != null) given[0] else CoreConfig.NOTE_GRAPH_X_MIN
-    val xMax = if (xOk && given != null) given[1] else CoreConfig.NOTE_GRAPH_X_MAX
+    val range = given?.takeIf { it[0] < it[1] }
+    val xMin = range?.get(0) ?: CoreConfig.NOTE_GRAPH_X_MIN
+    val xMax = range?.get(1) ?: CoreConfig.NOTE_GRAPH_X_MAX
     if (given != null && given[2] < given[3]) return GraphView(xMin, xMax, given[2], given[3])
 
     val values = functions
