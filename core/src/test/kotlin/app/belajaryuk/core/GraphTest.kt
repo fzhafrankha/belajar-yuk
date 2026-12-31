@@ -20,6 +20,16 @@ class GraphTest {
     }
 
     @Test
+    fun `log is base ten and ln is natural`() {
+        assertEquals(2.0, fn("log(100)").at(0.0), 1e-9)
+        assertEquals(1.0, fn("ln(e)").at(0.0), 1e-9)
+        assertEquals(3.0, fn("log10(1000)").at(0.0), 1e-9)
+        assertEquals(3.0, fn("log2(8)").at(0.0), 1e-9)
+        assertEquals(2.0, fn("2log(x)").at(10.0), 1e-9)
+        assertEquals(2.0, fn("LOG(x)").at(100.0), 1e-9)
+    }
+
+    @Test
     fun `rejects what is not a formula`() {
         for (bad in listOf("", "y=", "x^2; drop", "System.exit(0)", "foo(x)")) {
             assertNull(graphFunction(bad), bad)

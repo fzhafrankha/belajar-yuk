@@ -24,11 +24,13 @@ class GraphFunction internal constructor(private val expression: Expression) {
 
 data class GraphView(val xMin: Double, val xMax: Double, val yMin: Double, val yMax: Double)
 
-// Names exp4j 0.4.8 knows, so that nothing else reaches its parser.
+// Names exp4j 0.4.8 knows, so that nothing else reaches its parser. School notation differs for two:
+// `log` is base 10 (exp4j `log10`) and `ln` is natural (exp4j `log`).
 private val KNOWN_FUNCTIONS = setOf(
-    "abs", "acos", "asin", "atan", "cbrt", "ceil", "cos", "cosh", "exp", "floor", "log", "log10", "log2",
+    "abs", "acos", "asin", "atan", "cbrt", "ceil", "cos", "cosh", "exp", "floor", "ln", "log", "log10", "log2",
     "sin", "sinh", "sqrt", "tan", "tanh", "signum", "expm1", "log1p",
 )
+private val EXP4J_NAMES = mapOf("ln" to "log", "log" to "log10")
 private val CONSTANTS = setOf("x", "pi", "e")
 private const val OPERATORS = "+-*/^"
 
@@ -50,7 +52,7 @@ private fun tokenize(text: String): List<Token>? {
                 tokens += Token.Number(text.substring(start, i))
             }
             c.isLetter() -> {
-                while (i < text.length && text[i].isLetter()) i++
+                while (i < text.length && text[i].isLetterOrDigit()) i++
                 tokens += Token.Name(text.substring(start, i))
             }
             c in OPERATORS || c == '(' || c == ')' -> {
@@ -70,9 +72,9 @@ private fun isFunction(token: Token?, next: Token?) =
 private fun normalize(line: String): String? {
     if (line.length > CoreConfig.NOTE_GRAPH_MAX_CHARS) return null
     val text = line.lowercase().filterNot { it.isWhitespace() }.removePrefix("y=")
-        .replace(',', '.').replace("ln", "log").replace("π", "pi")
+        .replace(',', '.').replace("π", "pi")
     if (text.isEmpty()) return null
-    // shortcut: a run of letters is one name, so "xsin(x)" or "x2" is rejected rather than split; add splitting if users type it.
+    // shortcut: a run of letters and digits is one name, so "xsin(x)" or "x2" is rejected rather than split; add splitting if users type it.
     val tokens = tokenize(text) ?: return null
     val out = StringBuilder()
     for ((i, token) in tokens.withIndex()) {
@@ -81,7 +83,7 @@ private fun normalize(line: String): String? {
             is Token.Number -> out.append(token.text)
             is Token.Name -> {
                 if (!isFunction(token, next) && token.text !in CONSTANTS) return null
-                out.append(token.text)
+                out.append(if (isFunction(token, next)) EXP4J_NAMES[token.text] ?: token.text else token.text)
             }
             is Token.Symbol -> out.append(token.char)
         }

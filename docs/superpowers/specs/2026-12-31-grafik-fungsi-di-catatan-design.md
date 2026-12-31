@@ -37,7 +37,7 @@ Dipilih B dengan pustaka **exp4j 0.4.8** (Apache License 2.0, kompatibel dengan 
 **Penghitung (`:core`, Kotlin murni, bisa diuji di JVM).** Fungsi `graphFunction(line)` menyiapkan teks lalu menyerahkannya ke exp4j:
 - huruf kecil, buang awalan `y=` dan spasi;
 - koma desimal menjadi titik (`0,5x` jadi `0.5x`), karena pengguna menulis desimal dengan koma;
-- `ln` menjadi `log`, `π` menjadi `pi`;
+- `ln` (alami) menjadi `log` milik exp4j dan `log` (basis 10, seperti di buku sekolah) menjadi `log10`, dikerjakan pada token sehingga `log10` dan `log2` tetap dikenal; `π` menjadi `pi`;
 - perkalian tersirat: `2x`, `2(x+1)`, `)(`, `x(`, `3sin(x)` menjadi `2*x` dan seterusnya;
 - hasilnya `Result.Ok(fungsi)` atau `Result.Err` untuk rumus yang tidak dikenal.
 
