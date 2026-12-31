@@ -10,6 +10,11 @@
     <string name="note_title_label">Note title</string>
     <string name="note_add_text">Text</string>
     <string name="note_add_sticky">Sticky</string>
+    <string name="note_add_graph">Graph</string>
+    <string name="note_graph_x_from">x from</string>
+    <string name="note_graph_x_to">x to</string>
+    <string name="note_graph_bad">This formula can\'t be read. Try something like x^2 or 2sin(x)</string>
+    <string name="note_graph_empty">Type a formula, for example x^2</string>
     <string name="note_draw">Draw</string>
     <string name="note_delete_block">Delete</string>
     <string name="note_undo">Undo</string>

@@ -10,6 +10,11 @@
     <string name="note_title_label">Judul catatan</string>
     <string name="note_add_text">Teks</string>
     <string name="note_add_sticky">Sticky</string>
+    <string name="note_add_graph">Grafik</string>
+    <string name="note_graph_x_from">x dari</string>
+    <string name="note_graph_x_to">x sampai</string>
+    <string name="note_graph_bad">Rumus ini tidak terbaca. Coba misalnya x^2 atau 2sin(x)</string>
+    <string name="note_graph_empty">Ketik rumus, misalnya x^2</string>
     <string name="note_draw">Coret</string>
     <string name="note_delete_block">Hapus</string>
     <string name="note_undo">Urungkan</string>
