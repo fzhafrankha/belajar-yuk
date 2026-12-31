@@ -102,6 +102,26 @@ class GraphTest {
     }
 
     @Test
+    fun `ticks never throw or explode on degenerate ranges`() {
+        assertTrue(graphTicks(0.0, 1e-320).isEmpty())
+        assertTrue(graphTicks(0.0, 1e-323).isEmpty())
+        assertTrue(graphTicks(-1e308, 1e308).isEmpty())
+        assertTrue(graphTicks(1e300, 1e300 * 1.0000001).size <= 100)
+        assertTrue(graphTicks(1e15, 1e15 + 1).size <= 100)
+        assertTrue(graphTicks(0.0, 1.0).isNotEmpty())
+    }
+
+    @Test
+    fun `extreme formulas give a view and ticks without throwing`() {
+        for ((line, points) in listOf("exp(-2680x^2)" to emptyList(), "x^316" to listOf(0f, 0.1f, 0f, 0f), "10^-323*sin(x)" to emptyList(), "10^20" to emptyList())) {
+            val view = graphView(points, listOf(fn(line)))
+            graphTicks(view.xMin, view.xMax)
+            val ticks = graphTicks(view.yMin, view.yMax)
+            assertTrue(ticks.size <= 100, line)
+        }
+    }
+
+    @Test
     fun lines() {
         assertEquals(listOf("a", "b", "c"), graphLines("a\n\n b \nc\nd"))
     }

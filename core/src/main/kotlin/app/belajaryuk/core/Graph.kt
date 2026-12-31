@@ -139,16 +139,32 @@ fun graphView(points: List<Float>, functions: List<GraphFunction>): GraphView {
         return GraphView(xMin, xMax, low - CoreConfig.NOTE_GRAPH_FLAT_HALF_RANGE, high + CoreConfig.NOTE_GRAPH_FLAT_HALF_RANGE)
     }
     val pad = (high - low) * CoreConfig.NOTE_GRAPH_Y_PADDING
-    return GraphView(xMin, xMax, low - pad, high + pad)
+    val yMin = low - pad
+    val yMax = high + pad
+    if (!(yMin.isFinite() && yMax.isFinite() && yMax > yMin)) {
+        return GraphView(xMin, xMax, -CoreConfig.NOTE_GRAPH_FLAT_HALF_RANGE, CoreConfig.NOTE_GRAPH_FLAT_HALF_RANGE)
+    }
+    return GraphView(xMin, xMax, yMin, yMax)
 }
 
-/** Scale values inside [min]..[max], a step of 1, 2 or 5 times a power of ten, about [CoreConfig.NOTE_GRAPH_TICKS] of them. */
+/**
+ * Scale values inside [min]..[max], a step of 1, 2 or 5 times a power of ten, about [CoreConfig.NOTE_GRAPH_TICKS] of them.
+ * Empty when the range cannot carry a scale: not finite, empty, too small or too large for a step, or more than [MAX_TICKS] values.
+ */
 fun graphTicks(min: Double, max: Double): List<Double> {
     if (!min.isFinite() || !max.isFinite() || max <= min) return emptyList()
     val raw = (max - min) / CoreConfig.NOTE_GRAPH_TICKS
+    // Past these limits a step is subnormal or overflows, and the values are noise.
+    if (raw !in MIN_TICK_SPAN..MAX_TICK_SPAN) return emptyList()
     val magnitude = 10.0.pow(floor(log10(raw)))
-    val step = listOf(1.0, 2.0, 5.0, 10.0).map { it * magnitude }.first { it >= raw * (1 - 1e-9) }
-    val first = ceil(min / step - 1e-9).toLong()
-    val last = floor(max / step + 1e-9).toLong()
-    return (first..last).map { it * step }
+    val step = listOf(1.0, 2.0, 5.0, 10.0).map { it * magnitude }.firstOrNull { it >= raw * (1 - 1e-9) } ?: return emptyList()
+    if (!step.isFinite() || step <= 0.0) return emptyList()
+    val first = ceil(min / step - 1e-9)
+    val last = floor(max / step + 1e-9)
+    if (!first.isFinite() || !last.isFinite() || last < first || last - first >= MAX_TICKS) return emptyList()
+    return (first.toLong()..last.toLong()).map { it * step }
 }
+
+private const val MAX_TICKS = 100
+private const val MIN_TICK_SPAN = 1e-300
+private const val MAX_TICK_SPAN = 1e300

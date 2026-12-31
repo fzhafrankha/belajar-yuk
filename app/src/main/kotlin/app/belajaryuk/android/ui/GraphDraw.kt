@@ -90,8 +90,14 @@ internal fun DrawScope.drawGraph(block: Block, style: BlockStyle, measurer: Text
     val height = block.h * u
     val right = left + width
     val bottom = top + height
+    // A block without a positive size (a synced or hand-made one) has nothing to draw, and coerceIn would throw on it.
+    if (!(width.isFinite() && height.isFinite() && width > 0f && height > 0f)) return
     val shape = cache.shape(block.text, block.points)
     val view = shape.view
+    // A view without a finite positive span cannot be scaled: only the frame and the note are drawn.
+    val xSpan = view.xMax - view.xMin
+    val ySpan = view.yMax - view.yMin
+    val scaled = xSpan.isFinite() && ySpan.isFinite() && xSpan > 0.0 && ySpan > 0.0
 
     fun px(x: Double) = left + ((x - view.xMin) / (view.xMax - view.xMin) * width).toFloat()
     fun py(y: Double) = top + ((view.yMax - y) / (view.yMax - view.yMin) * height).toFloat()
@@ -100,37 +106,39 @@ internal fun DrawScope.drawGraph(block: Block, style: BlockStyle, measurer: Text
     val labelStyle = TextStyle(fontSize = LABEL_SP.sp, color = style.ink.copy(alpha = LABEL_ALPHA))
     drawRoundRect(style.outline, Offset(left, top), Size(width, height), CornerRadius(CORNER_DP * u), style = Stroke(u))
     clipRect(left, top, right, bottom) {
-        val axisX = px(0.0).coerceIn(left, right)
-        val axisY = py(0.0).coerceIn(top, bottom)
-        val gap = LABEL_GAP_DP * u
-        for (tick in shape.xTicks) {
-            val x = px(tick.value)
-            drawLine(style.outline.copy(alpha = GRID_ALPHA), Offset(x, top), Offset(x, bottom), u)
-        }
-        for (tick in shape.yTicks) {
-            val y = py(tick.value)
-            drawLine(style.outline.copy(alpha = GRID_ALPHA), Offset(left, y), Offset(right, y), u)
-        }
-        drawLine(style.outline, Offset(left, axisY), Offset(right, axisY), AXIS_WIDTH_DP * u)
-        drawLine(style.outline, Offset(axisX, top), Offset(axisX, bottom), AXIS_WIDTH_DP * u)
-        for (tick in shape.xTicks) {
-            val layout = measurer.measure(tick.label, labelStyle)
-            val x = (px(tick.value) - layout.size.width / 2f).coerceIn(left, maxOf(left, right - layout.size.width))
-            val below = axisY + gap
-            val y = if (below + layout.size.height <= bottom) below else axisY - gap - layout.size.height
-            drawText(layout, topLeft = Offset(x, y))
-        }
-        for (tick in shape.yTicks) {
-            if (tick.value == 0.0) continue
-            val layout = measurer.measure(tick.label, labelStyle)
-            val before = axisX - gap - layout.size.width
-            val x = if (before >= left) before else axisX + gap
-            val y = (py(tick.value) - layout.size.height / 2f).coerceIn(top, maxOf(top, bottom - layout.size.height))
-            drawText(layout, topLeft = Offset(x, y))
-        }
-        shape.curves.forEachIndexed { index, curve ->
-            val color = if (index == 0) style.primary else style.ink.copy(alpha = CURVE_ALPHAS[index.coerceAtMost(CURVE_ALPHAS.size - 1)])
-            drawCurve(curve, view, left, top, width, height, color, u)
+        if (scaled) {
+            val axisX = px(0.0).coerceIn(left, right)
+            val axisY = py(0.0).coerceIn(top, bottom)
+            val gap = LABEL_GAP_DP * u
+            for (tick in shape.xTicks) {
+                val x = px(tick.value)
+                drawLine(style.outline.copy(alpha = GRID_ALPHA), Offset(x, top), Offset(x, bottom), u)
+            }
+            for (tick in shape.yTicks) {
+                val y = py(tick.value)
+                drawLine(style.outline.copy(alpha = GRID_ALPHA), Offset(left, y), Offset(right, y), u)
+            }
+            drawLine(style.outline, Offset(left, axisY), Offset(right, axisY), AXIS_WIDTH_DP * u)
+            drawLine(style.outline, Offset(axisX, top), Offset(axisX, bottom), AXIS_WIDTH_DP * u)
+            for (tick in shape.xTicks) {
+                val layout = measurer.measure(tick.label, labelStyle)
+                val x = (px(tick.value) - layout.size.width / 2f).coerceIn(left, maxOf(left, right - layout.size.width))
+                val below = axisY + gap
+                val y = if (below + layout.size.height <= bottom) below else axisY - gap - layout.size.height
+                drawText(layout, topLeft = Offset(x, y))
+            }
+            for (tick in shape.yTicks) {
+                if (tick.value == 0.0) continue
+                val layout = measurer.measure(tick.label, labelStyle)
+                val before = axisX - gap - layout.size.width
+                val x = if (before >= left) before else axisX + gap
+                val y = (py(tick.value) - layout.size.height / 2f).coerceIn(top, maxOf(top, bottom - layout.size.height))
+                drawText(layout, topLeft = Offset(x, y))
+            }
+            shape.curves.forEachIndexed { index, curve ->
+                val color = if (index == 0) style.primary else style.ink.copy(alpha = CURVE_ALPHAS[index.coerceAtMost(CURVE_ALPHAS.size - 1)])
+                drawCurve(curve, view, left, top, width, height, color, u)
+            }
         }
         val note = when {
             shape.bad -> style.graphBad
@@ -157,8 +165,12 @@ private fun DrawScope.drawCurve(curve: DoubleArray, view: GraphView, left: Float
             continue
         }
         val x = left + width * i / (curve.size - 1)
-        val y = (top + ((view.yMax - value) / (view.yMax - view.yMin) * height).toFloat())
-            .coerceIn(top - OFFSCREEN_HEIGHTS * height, top + (OFFSCREEN_HEIGHTS + 1) * height)
+        val raw = top + ((view.yMax - value) / (view.yMax - view.yMin) * height).toFloat()
+        if (!raw.isFinite()) {
+            pen = false
+            continue
+        }
+        val y = raw.coerceIn(top - OFFSCREEN_HEIGHTS * height, top + (OFFSCREEN_HEIGHTS + 1) * height)
         if (pen && abs(y - lastY) <= height) path.lineTo(x, y) else path.moveTo(x, y)
         pen = true
         lastY = y
