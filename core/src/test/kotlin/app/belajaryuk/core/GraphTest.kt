@@ -1,0 +1,76 @@
+package app.belajaryuk.core
+
+import kotlin.math.abs
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class GraphTest {
+    private fun fn(line: String): GraphFunction = assertNotNull(graphFunction(line), line)
+
+    @Test
+    fun `normalizes typed formulas`() {
+        assertEquals(2.0, fn("y = 0,5x+1").at(2.0))
+        assertEquals(8.0, fn("2(x+1)").at(3.0))
+        assertEquals(0.0, fn("3sin(x)").at(0.0))
+        assertEquals(1.0, fn("ln(x)").at(Math.E), 1e-9)
+        assertEquals(Math.PI, fn("π*x").at(1.0), 1e-12)
+    }
+
+    @Test
+    fun `rejects what is not a formula`() {
+        for (bad in listOf("", "y=", "x^2; drop", "System.exit(0)", "foo(x)")) {
+            assertNull(graphFunction(bad), bad)
+        }
+        assertNull(graphFunction("x+".repeat(CoreConfig.NOTE_GRAPH_MAX_CHARS) + "1"))
+    }
+
+    @Test
+    fun `gaps are NaN`() {
+        val v = sampleGraph(fn("1/x"), -1.0, 1.0, 5)
+        assertEquals(5, v.size)
+        assertTrue(v[2].isNaN())
+        assertTrue(v.filterIndexed { i, _ -> i != 2 }.all { it.isFinite() })
+        assertTrue(fn("sqrt(x)").at(-1.0).isNaN())
+    }
+
+    @Test
+    fun view() {
+        val parabola = graphView(emptyList(), listOf(fn("x^2-4")))
+        assertEquals(-10.0, parabola.xMin)
+        assertEquals(10.0, parabola.xMax)
+        assertTrue(parabola.yMin <= -4.0)
+        assertTrue(parabola.yMax >= 80.0)
+        assertTrue(graphView(emptyList(), listOf(fn("1/x"))).yMax <= 10.0)
+        val flat = graphView(emptyList(), listOf(fn("3")))
+        assertTrue(flat.yMax - flat.yMin >= 2.0)
+
+        val sameX = graphView(listOf(5f, 5f, 0f, 1f), listOf(fn("x")))
+        assertEquals(-10.0, sameX.xMin)
+        assertEquals(10.0, sameX.xMax)
+
+        assertEquals(GraphView(-2.0, 2.0, -1.0, 1.0), graphView(listOf(-2f, 2f, -1f, 1f), listOf(fn("x"))))
+
+        val autoY = graphView(listOf(-2f, 2f, 0f, 0f), listOf(fn("x")))
+        assertEquals(-2.0, autoY.xMin)
+        assertEquals(2.0, autoY.xMax)
+        assertTrue(autoY.yMin < -2.0 && autoY.yMax > 2.0)
+    }
+
+    @Test
+    fun ticks() {
+        val t = graphTicks(-10.0, 10.0)
+        assertTrue(t.any { abs(it) < 1e-9 })
+        assertTrue(t.all { v -> listOf(2.0, 5.0).any { abs(v / it - Math.round(v / it)) < 1e-9 } })
+        val unit = graphTicks(0.0, 1.0)
+        assertTrue(unit.any { abs(it - 0.2) < 1e-9 })
+        assertTrue(unit.any { abs(it - 0.4) < 1e-9 })
+    }
+
+    @Test
+    fun lines() {
+        assertEquals(listOf("a", "b", "c"), graphLines("a\n\n b \nc\nd"))
+    }
+}

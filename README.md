@@ -21,3 +21,5 @@ This program is distributed in the hope that it will be useful, but WITHOUT ANY 
 ## Rumus di catatan
 
 Tulis persamaan sebagai LaTeX di antara tanda dolar, misalnya `$\frac{a}{b}$`. Ditampilkan dengan [JLaTeXMath](https://github.com/opencollab/jlatexmath) lewat [jlatexmath-android](https://github.com/noties/jlatexmath-android) (lisensi di `licenses/JLaTeXMath-LICENSE.txt`; font bawaannya punya lisensi masing-masing, disebut di berkas itu).
+
+Grafik fungsi di catatan dihitung dengan [exp4j](https://github.com/fasseg/exp4j) (Apache-2.0, lisensi di `licenses/exp4j-LICENSE.txt`).

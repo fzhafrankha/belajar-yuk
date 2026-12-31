@@ -70,6 +70,20 @@ object CoreConfig {
     const val NOTE_HANDLE_RADIUS_DP = 8f
     const val NOTE_TOUCH_DP = 24f // half of the 48 dp touch target, around the handle and thin blocks
 
+    // Function graph block. Proposals, not yet confirmed by the spec.
+    const val NOTE_GRAPH_MAX_LINES = 3 // functions drawn in one graph
+    const val NOTE_GRAPH_MAX_CHARS = 200 // the whole text of a graph, and so one formula
+    const val NOTE_GRAPH_SAMPLES = 400
+    const val NOTE_GRAPH_WIDTH = 280f
+    const val NOTE_GRAPH_HEIGHT = 220f
+    const val NOTE_GRAPH_X_MIN = -10.0
+    const val NOTE_GRAPH_X_MAX = 10.0
+    const val NOTE_GRAPH_TICKS = 6 // scale lines aimed at per axis
+    const val NOTE_GRAPH_Y_LOW_PERCENTILE = 0.05 // the automatic y range ignores the extreme values beyond these
+    const val NOTE_GRAPH_Y_HIGH_PERCENTILE = 0.95
+    const val NOTE_GRAPH_Y_PADDING = 0.1 // share of the y range added on each side
+    const val NOTE_GRAPH_FLAT_HALF_RANGE = 1.0 // y range either side of a constant
+
     // Account and sync with the app's own server. Proposals, not yet confirmed by the spec.
     const val API_CONNECT_TIMEOUT_MS = 10_000
     const val API_READ_TIMEOUT_MS = 30_000
