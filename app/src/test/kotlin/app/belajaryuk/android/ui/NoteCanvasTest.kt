@@ -138,4 +138,17 @@ class NoteEditorTest {
         editor.reload()
         assertTrue(editor.canUndo)
     }
+
+    @Test fun graphRangeReadsTheFieldsAndKeepsY() {
+        assertEquals(listOf(-5f, 5f, 0f, 0f), graphRangeFrom("-5", "5", emptyList()))
+        assertEquals(listOf(0.5f, 2f, 0f, 0f), graphRangeFrom("0,5", "2", emptyList()))
+        assertEquals(listOf(-5f, 5f, -3f, 3f), graphRangeFrom("-5", "5", listOf(-1f, 1f, -3f, 3f)))
+    }
+
+    @Test fun graphRangeRefusesWhatIsNotARange() {
+        assertEquals(emptyList(), graphRangeFrom("3", "3", emptyList()))
+        assertEquals(emptyList(), graphRangeFrom("5", "1", emptyList()))
+        assertEquals(emptyList(), graphRangeFrom("", "5", emptyList()))
+        assertEquals(emptyList(), graphRangeFrom("a", "5", emptyList()))
+    }
 }

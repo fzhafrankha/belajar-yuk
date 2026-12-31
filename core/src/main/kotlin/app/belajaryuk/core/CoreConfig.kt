@@ -83,6 +83,7 @@ object CoreConfig {
     const val NOTE_GRAPH_Y_HIGH_PERCENTILE = 0.95
     const val NOTE_GRAPH_Y_PADDING = 0.1 // share of the y range added on each side
     const val NOTE_GRAPH_FLAT_HALF_RANGE = 1.0 // y range either side of a constant
+    const val NOTE_GRAPH_FIELD_HEIGHT = 96f // the formula field under a graph being edited, three lines
 
     // Account and sync with the app's own server. Proposals, not yet confirmed by the spec.
     const val API_CONNECT_TIMEOUT_MS = 10_000
