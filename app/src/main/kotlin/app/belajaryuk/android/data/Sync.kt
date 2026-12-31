@@ -210,7 +210,7 @@ class Sync(
         }
     }
 
-    private fun Scan.hasNothingToStudy() = topics.none { topic -> topic.items.any { it.text.isNotBlank() || it.box != null } }
+    private fun Scan.hasNothingToStudy() = topics.none { topic -> topic.items.any { it.text.isNotBlank() || it.box != null || it.graph?.functions?.any(String::isNotBlank) == true } }
 
     private fun noteFrom(photo: File, scan: Scan): Note =
         noteFromScan(scan, newId(), System.currentTimeMillis(), ::newId) { box ->

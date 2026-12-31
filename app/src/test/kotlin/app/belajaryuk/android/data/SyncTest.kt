@@ -185,6 +185,20 @@ class SyncTest {
         assertTrue(made.note.id in JSONObject(server.seen.single { it.path == "/sync" }.text).getJSONArray("notes").toString())
     }
 
+    @Test fun aScanHoldingOnlyAGraphMakesANote() {
+        val photo = photo()
+        server.json("POST /analyses", 202) { """{"jobId":"j1"}""" }
+        server.json("GET /analyses/j1") {
+            """{"status":"done","scan":{"title":"","topics":[{"name":"","items":[{"text":"","box":null,"graph":{"functions":["x^2-4"]}}]}]}}"""
+        }
+        server.json("POST /sync") { reply(1) }
+
+        runBlocking { sync.run() }
+
+        assertFalse(photo.exists())
+        assertEquals(1, notes.list("u1").single().note.blocks.count { it.kind == BlockKind.GRAPH })
+    }
+
     @Test fun aFailedAnalysisKeepsThePhotoAndStopsAfterTheLastTry() {
         val photo = photo()
         server.json("POST /analyses", 202) { """{"jobId":"j1"}""" }

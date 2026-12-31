@@ -1,7 +1,11 @@
 package app.belajaryuk.core
 
-/** [TOPIC] is the frame of one topic; its [Block.text] is the topic name. */
-enum class BlockKind { TEXT, STICKY, IMAGE, STROKE, TOPIC }
+/**
+ * [TOPIC] is the frame of one topic; its [Block.text] is the topic name.
+ * [GRAPH] draws functions of x: [Block.text] holds one formula per line, [Block.points] is empty or
+ * `[xMin, xMax, yMin, yMax]`.
+ */
+enum class BlockKind { TEXT, STICKY, IMAGE, STROKE, TOPIC, GRAPH }
 
 /** One thing on the canvas. [points] is x0,y0,x1,y1,... relative to [x],[y]. */
 data class Block(
@@ -115,8 +119,11 @@ class NoteHistory(initial: Note) {
     }
 }
 
-/** [box] is x,y,w,h in 0..1 of the photo, set for a picture to be cut out of it. */
-data class ScanItem(val text: String, val box: List<Float>?)
+/** Formulas the model read as functions of x, and the x range it saw, `[xMin, xMax]`, if any. */
+data class ScanGraph(val functions: List<String>, val range: List<Float>?)
+
+/** [box] is x,y,w,h in 0..1 of the photo, set for a picture to be cut out of it. A [graph] is drawn instead of cutting [box]. */
+data class ScanItem(val text: String, val box: List<Float>?, val graph: ScanGraph? = null)
 
 data class ScanTopic(val name: String, val items: List<ScanItem>)
 
@@ -137,12 +144,24 @@ fun noteFromScan(
         val items = mutableListOf<Block>()
         var top = CoreConfig.NOTE_TOPIC_HEADER
 
-        fun add(kind: BlockKind, height: Float, text: String = "", image: String? = null) {
-            items += Block(newId(), kind, left + CoreConfig.NOTE_PADDING, top, width, height, text, image, updatedAt = now)
+        fun add(kind: BlockKind, height: Float, text: String = "", image: String? = null, points: List<Float> = emptyList()) {
+            items += Block(newId(), kind, left + CoreConfig.NOTE_PADDING, top, width, height, text, image, points, now)
             top += height + CoreConfig.NOTE_ITEM_GAP
         }
         for (item in topic.items) {
             if (item.text.isNotBlank()) add(BlockKind.TEXT, textHeight(item.text), text = item.text)
+            if (item.graph != null) {
+                // The photo's box is ignored: a graph is drawn, not cut out.
+                val (accepted, rejected) = item.graph.functions.map { it.trim() }.filter { it.isNotEmpty() }
+                    .partition { graphFunction(it) != null }
+                if (accepted.isNotEmpty()) {
+                    val range = item.graph.range?.takeIf { it.size == 2 && it[0] < it[1] }?.let { it + listOf(0f, 0f) }.orEmpty()
+                    add(BlockKind.GRAPH, CoreConfig.NOTE_GRAPH_HEIGHT, accepted.take(CoreConfig.NOTE_GRAPH_MAX_LINES).joinToString("\n"), points = range)
+                }
+                // A rejected formula stays visible as text instead of vanishing.
+                if (rejected.isNotEmpty()) rejected.joinToString("\n").let { add(BlockKind.TEXT, textHeight(it), it) }
+                continue
+            }
             val box = item.box ?: continue
             val image = imageFor(box) ?: continue
             // shortcut: the box is relative to the photo, whose shape is unknown here, so a square one is assumed;

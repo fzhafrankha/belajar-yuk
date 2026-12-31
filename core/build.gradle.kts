@@ -7,6 +7,7 @@ kotlin {
 }
 
 dependencies {
+    implementation(libs.exp4j)
     testImplementation(kotlin("test"))
 }
 

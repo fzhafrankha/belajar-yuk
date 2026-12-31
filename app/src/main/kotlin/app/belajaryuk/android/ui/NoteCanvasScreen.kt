@@ -10,6 +10,7 @@ import androidx.compose.foundation.gestures.calculateCentroid
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.contextmenu.provider.LocalTextContextMenuDropdownProvider
 import androidx.compose.foundation.text.contextmenu.provider.LocalTextContextMenuToolbarProvider
@@ -29,6 +31,7 @@ import androidx.compose.foundation.text.contextmenu.provider.TextContextMenuData
 import androidx.compose.foundation.text.contextmenu.provider.TextContextMenuProvider
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -110,8 +113,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private const val TAG = "NoteCanvas"
+private const val DEFAULT_GRAPH_TEXT = "x^2" // a new graph shows something to change
 private const val TEXT_CACHE = 64 // measured texts kept, so panning a full note does not measure them again
-private const val CORNER_DP = 8f
+internal const val CORNER_DP = 8f
 
 /** Pan and zoom: a canvas point p shows at p * zoom * unit + (x, y), with unit the pixels per dp. */
 internal data class Viewport(val x: Float = 0f, val y: Float = 0f, val zoom: Float = 1f) {
@@ -332,11 +336,11 @@ fun NoteCanvasScreen(noteId: String, ownerId: String?, onBack: () -> Unit, inLoc
         editor.commit()
     }
 
-    fun add(kind: BlockKind, w: Float, h: Float) {
+    fun add(kind: BlockKind, w: Float, h: Float, text: String = "") {
         endEdit()
         drawing = false
         val center = view.toCanvas(Offset(canvasSize.width / 2f, canvasSize.height / 2f), unit)
-        val block = Block(UUID.randomUUID().toString(), kind, center.x - w / 2, center.y - h / 2, w, h, updatedAt = 0)
+        val block = Block(UUID.randomUUID().toString(), kind, center.x - w / 2, center.y - h / 2, w, h, text = text, updatedAt = 0)
         editor.change(editor.note.put(block, editor.now()))
         selected = block.id
         editing = block.id
@@ -379,6 +383,7 @@ fun NoteCanvasScreen(noteId: String, ownerId: String?, onBack: () -> Unit, inLoc
     val stickyText = body.copy(color = colors.onSecondaryContainer)
     val measurer = rememberTextMeasurer(TEXT_CACHE)
     val math = remember { MathCache() }
+    val graphs = remember { GraphCache() }
     fun textStyleFor(kind: BlockKind) = when (kind) {
         BlockKind.TOPIC -> header
         BlockKind.STICKY -> stickyText
@@ -386,6 +391,9 @@ fun NoteCanvasScreen(noteId: String, ownerId: String?, onBack: () -> Unit, inLoc
     }
     val canvasLabel = stringResource(R.string.note_canvas_description)
     val titleLabel = stringResource(R.string.note_title_label)
+    val graphBad = stringResource(R.string.note_graph_bad)
+    val graphEmpty = stringResource(R.string.note_graph_empty)
+    val edited = note.blocks.firstOrNull { it.id == editing && !it.deleted }
 
     val textMenus = if (inLock) {
         arrayOf(LocalTextToolbar provides NoTextToolbar, LocalTextContextMenuToolbarProvider provides NoTextMenu, LocalTextContextMenuDropdownProvider provides NoTextMenu)
@@ -500,12 +508,12 @@ fun NoteCanvasScreen(noteId: String, ownerId: String?, onBack: () -> Unit, inLoc
                         translate(view.x, view.y)
                         scale(view.zoom, view.zoom, Offset.Zero)
                     }) {
-                        val style = BlockStyle(unit, view.zoom, colors.outline, colors.primary, colors.onSurface, colors.secondaryContainer, colors.surfaceVariant)
+                        val style = BlockStyle(unit, view.zoom, colors.outline, colors.primary, colors.onSurface, colors.secondaryContainer, colors.surfaceVariant, graphBad, graphEmpty)
                         for (block in note.blocks) {
                             if (block.deleted) continue
                             val shown = preview?.takeIf { it.id == block.id } ?: block
                             val textStyle = textStyleFor(shown.kind)
-                            drawBlock(shown, style, images[shown.image], shown.id == selected) { text, topLeft, size ->
+                            drawBlock(shown, style, images[shown.image], shown.id == selected, { drawGraph(shown, style, measurer, graphs) }) { text, topLeft, size ->
                                 // The field over the block shows its text while it is typed.
                                 if (shown.id != editing && text.isNotEmpty()) drawNoteText(measurer, math, text, topLeft, textStyle, size)
                             }
@@ -514,16 +522,25 @@ fun NoteCanvasScreen(noteId: String, ownerId: String?, onBack: () -> Unit, inLoc
                     }
                 }
 
-                val edited = note.blocks.firstOrNull { it.id == editing && !it.deleted }
                 if (edited != null) {
                     val requester = remember(edited.id) { FocusRequester() }
                     val pos = view.toScreen(Offset(edited.x, edited.y), unit)
                     val topic = edited.kind == BlockKind.TOPIC
-                    val height = if (topic) minOf(edited.h, CoreConfig.NOTE_TOPIC_HEADER) else edited.h
+                    val graph = edited.kind == BlockKind.GRAPH
+                    val height = when {
+                        topic -> minOf(edited.h, CoreConfig.NOTE_TOPIC_HEADER)
+                        graph -> CoreConfig.NOTE_GRAPH_FIELD_HEIGHT
+                        else -> edited.h
+                    }
+                    // A graph's formulas are typed under it, so the graph stays in view and follows each keystroke.
+                    val fieldY = if (graph) pos.y + edited.h * view.zoom * unit else pos.y
                     BasicTextField(
                         edited.text,
-                        { text -> update(edited.id) { it.copy(text = text) } },
-                        Modifier.offset { IntOffset(pos.x.roundToInt(), pos.y.roundToInt()) }
+                        { text ->
+                            val fits = !graph || (text.length <= CoreConfig.NOTE_GRAPH_MAX_CHARS && text.count { it == '\n' } < CoreConfig.NOTE_GRAPH_MAX_LINES)
+                            if (fits) update(edited.id) { it.copy(text = text) }
+                        },
+                        Modifier.offset { IntOffset(pos.x.roundToInt(), fieldY.roundToInt()) }
                             .wrapContentSize(Alignment.TopStart, unbounded = true)
                             .graphicsLayer {
                                 scaleX = view.zoom
@@ -531,6 +548,7 @@ fun NoteCanvasScreen(noteId: String, ownerId: String?, onBack: () -> Unit, inLoc
                                 transformOrigin = TransformOrigin(0f, 0f)
                             }
                             .requiredSize(edited.w.dp, height.dp)
+                            .then(if (graph) Modifier.background(colors.surfaceVariant, RoundedCornerShape(CORNER_DP.dp)) else Modifier)
                             .padding(CoreConfig.NOTE_TEXT_PADDING.dp)
                             .focusRequester(requester),
                         textStyle = textStyleFor(edited.kind),
@@ -539,11 +557,14 @@ fun NoteCanvasScreen(noteId: String, ownerId: String?, onBack: () -> Unit, inLoc
                         // Text and sticky blocks grow to fit what is typed.
                         onTextLayout = { layout ->
                             val need = layout.size.height / unit + 2 * CoreConfig.NOTE_TEXT_PADDING
-                            if (!topic && need > edited.h + 1) update(edited.id) { it.copy(h = need) }
+                            if (!topic && !graph && need > edited.h + 1) update(edited.id) { it.copy(h = need) }
                         },
                     )
                     LaunchedEffect(requester) { requester.requestFocus() }
                 }
+            }
+            if (edited != null && edited.kind == BlockKind.GRAPH) {
+                GraphRangeBar(edited) { points -> update(edited.id) { it.copy(points = points) } }
             }
             Row(
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp),
@@ -552,6 +573,9 @@ fun NoteCanvasScreen(noteId: String, ownerId: String?, onBack: () -> Unit, inLoc
             ) {
                 ToolButton(R.string.note_add_text) { add(BlockKind.TEXT, CoreConfig.NOTE_TEXT_WIDTH, CoreConfig.NOTE_ITEM_MIN_HEIGHT) }
                 ToolButton(R.string.note_add_sticky) { add(BlockKind.STICKY, CoreConfig.NOTE_STICKY_SIZE, CoreConfig.NOTE_STICKY_SIZE) }
+                ToolButton(R.string.note_add_graph) {
+                    add(BlockKind.GRAPH, CoreConfig.NOTE_GRAPH_WIDTH, CoreConfig.NOTE_GRAPH_HEIGHT, DEFAULT_GRAPH_TEXT)
+                }
                 FilterChip(
                     selected = drawing,
                     onClick = {
@@ -585,12 +609,51 @@ fun NoteCanvasScreen(noteId: String, ownerId: String?, onBack: () -> Unit, inLoc
     }
 }
 
+/** The x range of a graph as two number fields; [onRange] gets the new `points`, empty when the fields are not a range. */
+@Composable
+private fun GraphRangeBar(block: Block, onRange: (List<Float>) -> Unit) {
+    val given = block.points.takeIf { it.size >= 4 && it[0] < it[1] }
+    var from by remember(block.id) { mutableStateOf(rangeText(given?.get(0) ?: CoreConfig.NOTE_GRAPH_X_MIN.toFloat())) }
+    var to by remember(block.id) { mutableStateOf(rangeText(given?.get(1) ?: CoreConfig.NOTE_GRAPH_X_MAX.toFloat())) }
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        OutlinedTextField(
+            from,
+            { from = it; onRange(graphRangeFrom(from, to, block.points)) },
+            Modifier.weight(1f),
+            label = { Text(stringResource(R.string.note_graph_x_from)) },
+            singleLine = true,
+        )
+        OutlinedTextField(
+            to,
+            { to = it; onRange(graphRangeFrom(from, to, block.points)) },
+            Modifier.weight(1f),
+            label = { Text(stringResource(R.string.note_graph_x_to)) },
+            singleLine = true,
+        )
+    }
+}
+
+private fun rangeText(value: Float): String = if (value == value.roundToInt().toFloat()) value.roundToInt().toString() else value.toString()
+
+/**
+ * The `points` of a graph from the two x fields (a comma or a point as the decimal mark), keeping the y range of [old];
+ * empty, which means the default x range, when a field is empty or not a number or the range is not from small to large.
+ */
+internal fun graphRangeFrom(xFrom: String, xTo: String, old: List<Float>): List<Float> {
+    fun number(text: String) = text.trim().replace(',', '.').toFloatOrNull()?.takeIf { it.isFinite() }
+    val from = number(xFrom) ?: return emptyList()
+    val to = number(xTo) ?: return emptyList()
+    if (from >= to) return emptyList()
+    val y = if (old.size >= 4) old.subList(2, 4) else listOf(0f, 0f)
+    return listOf(from, to) + y
+}
+
 @Composable
 private fun ToolButton(label: Int, enabled: Boolean = true, onClick: () -> Unit) {
     TextButton(onClick, Modifier.heightIn(min = 48.dp), enabled = enabled) { Text(stringResource(label)) }
 }
 
-private class BlockStyle(
+internal class BlockStyle(
     val unit: Float,
     val zoom: Float,
     val outline: Color,
@@ -598,6 +661,8 @@ private class BlockStyle(
     val ink: Color,
     val sticky: Color,
     val placeholder: Color,
+    val graphBad: String,
+    val graphEmpty: String,
 )
 
 /** Draws [block] in dp-sized pixels; the caller has applied pan and zoom. [text] draws a block's text in a box. */
@@ -606,6 +671,7 @@ private fun DrawScope.drawBlock(
     style: BlockStyle,
     image: ImageBitmap?,
     selected: Boolean,
+    graph: () -> Unit,
     text: (String, Offset, Size) -> Unit,
 ) {
     val u = style.unit
@@ -630,6 +696,7 @@ private fun DrawScope.drawBlock(
             drawRoundRect(style.placeholder, topLeft, size, corner)
         }
         BlockKind.STROKE -> drawStroke(block.points, Offset(block.x, block.y), style)
+        BlockKind.GRAPH -> graph()
     }
     if (selected) {
         // Kept the same width on screen at any zoom.
