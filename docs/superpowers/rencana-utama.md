@@ -94,7 +94,9 @@ Diuji 2026-12-20 di emulator `BelajarYuk_API_35` (Android 15) dengan server loka
 
 ## Grafik fungsi di catatan
 
-Fitur baru: blok grafik `y = f(x)` di kanvas catatan, dan AI yang membuat grafik dari foto papan bila perlu. Desain: [spek](specs/2026-12-31-grafik-fungsi-di-catatan-design.md). Rencana: [rencana](plans/2026-12-31-grafik-fungsi-di-catatan.md), dikerjakan di cabang `grafik-di-catatan` dan belum digabung ke `main`.
+Fitur baru: blok grafik `y = f(x)` di kanvas catatan, dan AI yang membuat grafik dari foto papan bila perlu. Desain: [spek](specs/2026-12-31-grafik-fungsi-di-catatan-design.md). Rencana: [rencana](plans/2026-12-31-grafik-fungsi-di-catatan.md), digabung ke `main` pada 2026-12-31 (PR #15).
+
+Lanjutan: mengetuk garis grafik menandai satu titik dan menampilkan koordinatnya `(x; y)`. Desain: [spek](specs/2027-01-02-titik-grafik-design.md). Rencana: [rencana](plans/2027-01-02-titik-grafik.md), digabung ke `main` pada 2027-01-02.
 
 ## Yang masih terbuka dari bagian 5
 

@@ -1,13 +1,18 @@
 package app.belajaryuk.android.ui
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import app.belajaryuk.core.Block
 import app.belajaryuk.core.BlockKind
 import app.belajaryuk.core.CoreConfig
+import app.belajaryuk.core.GraphPoint
 import app.belajaryuk.core.put
 import app.belajaryuk.core.remove
+import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -75,6 +80,130 @@ class NoteCanvasTest {
         assertEquals(listOf(10f, 20f, 20f, 20f), listOf(s.x, s.y, s.w, s.h))
         assertEquals(listOf(0f, 0f, 20f, 5f, 10f, 20f), s.points)
         assertNull(strokeBlock("s", listOf(Offset(1f, 1f)), 5))
+    }
+
+    private val graph = block("g", 40f, 60f, CoreConfig.NOTE_GRAPH_WIDTH, CoreConfig.NOTE_GRAPH_HEIGHT, BlockKind.GRAPH).copy(text = "x^2")
+
+    /** Where (x, y) of [graph] shows on the canvas. */
+    private fun GraphCache.at(x: Double, y: Double, graph: Block = this@NoteCanvasTest.graph): Offset {
+        val view = shape(graph.text, graph.points).view
+        return Offset(
+            graph.x + ((x - view.xMin) / (view.xMax - view.xMin) * graph.w).toFloat(),
+            graph.y + ((view.yMax - y) / (view.yMax - view.yMin) * graph.h).toFloat(),
+        )
+    }
+
+    @Test fun graphValueKeepsThreeSignificantDigits() {
+        assertEquals("1.23", formatGraphValue(1.23456, Locale.US))
+        assertEquals("1,23", formatGraphValue(1.23456, Locale("id", "ID")))
+        assertEquals("0.000123", formatGraphValue(0.000123456, Locale.US))
+        assertEquals("-0.0004", formatGraphValue(-0.0004, Locale.US))
+        assertEquals("123456", formatGraphValue(123456.0, Locale.US))
+        assertEquals("123456789012", formatGraphValue(123456789012.0, Locale.US))
+        for (zero in listOf(0.0, -0.0, 1e-12, -1e-12)) assertEquals("0", formatGraphValue(zero, Locale.US))
+    }
+
+    @Test fun hugeGraphValueIsShortAndTinyOneIsZero() {
+        assertEquals("1.23e+12", formatGraphValue(1.234e12, Locale.US))
+        assertEquals("-1,23e+12", formatGraphValue(-1.234e12, Locale("id", "ID")))
+        assertEquals("1e+12", formatGraphValue(999_999_999_999.9, Locale.US)) // rounding adds the digit that is over the limit
+        assertEquals("2.69e+43", formatGraphValue(Math.exp(100.0), Locale.US))
+        assertEquals("1.8e+308", formatGraphValue(Double.MAX_VALUE, Locale.US))
+        assertEquals("0", formatGraphValue(Double.MIN_VALUE, Locale.US))
+        assertEquals("0", formatGraphValue(-Double.MIN_VALUE, Locale.US))
+    }
+
+    @Test fun graphPointLabelJoinsWithSemicolon() {
+        assertEquals("(2; 4)", graphPointLabel(GraphPoint(0, 2.0, 4.0), Locale.US))
+        assertEquals("(-1,5; 2,25)", graphPointLabel(GraphPoint(0, -1.5, 2.25), Locale("id", "ID")))
+    }
+
+    @Test fun graphProbeFollowsTheBlockItWasMadeFor() {
+        val cache = GraphCache()
+        val probe = cache.probe(graph, cache.at(2.0, 4.0), CoreConfig.NOTE_TOUCH_DP)!!
+        val point = probe.point
+        assertTrue(probe.on(graph))
+        assertEquals(2.0, point.x, 0.05)
+        assertEquals(point.x * point.x, point.y, 1e-9)
+        assertTrue(probe.on(graph.copy(x = 500f, w = 90f))) // moved or resized, still the same line
+        assertFalse(probe.on(graph.copy(id = "other")))
+        assertFalse(probe.on(graph.copy(text = "x^3")))
+        assertFalse(probe.on(graph.copy(points = listOf(-5f, 5f, 0f, 0f))))
+    }
+
+    @Test fun graphProbeEndsWhenItsBlockIsGoneOrChanged() {
+        val cache = GraphCache()
+        val probe = cache.probe(graph, cache.at(2.0, 4.0), CoreConfig.NOTE_TOUCH_DP)!!
+        val other = graph.copy(id = "other")
+        assertTrue(probe.onAny(listOf(other, graph)))
+        assertFalse(probe.onAny(listOf(other)))
+        assertFalse(probe.onAny(listOf(other, graph.copy(deleted = true))))
+        assertFalse(probe.onAny(listOf(other, graph.copy(text = "x^2*2"))))
+        assertFalse(probe.onAny(listOf(other, graph.copy(points = listOf(-5f, 5f, 0f, 0f)))))
+    }
+
+    @Test fun graphLabelShowsTheValueAtItsRoundedX() {
+        val cache = GraphCache()
+        val probe = cache.probe(graph, cache.at(2.0025, 2.0025 * 2.0025), CoreConfig.NOTE_TOUCH_DP)!!
+        assertEquals(GraphPoint(0, 2.0, 4.0), probe.point)
+        assertEquals("(2; 4)", probe.label(Locale.US))
+        assertEquals("(2; 4)", probe.label(Locale.US))
+        val decimal = cache.probe(graph, cache.at(1.5, 2.25), CoreConfig.NOTE_TOUCH_DP)!!
+        assertEquals("(1.5; 2.25)", decimal.label(Locale.US))
+        assertEquals("(1,5; 2,25)", decimal.label(Locale("id", "ID")))
+    }
+
+    @Test fun graphPointStaysExactWhenTheRoundedXIsNotBesideIt() {
+        val cache = GraphCache()
+        // No value at x = 2.
+        val gap = graph.copy(text = "sqrt(x-2.001)", points = listOf(0f, 5f, -1f, 3f))
+        val edge = cache.probe(gap, cache.at(2.0015, 0.0224, gap), CoreConfig.NOTE_TOUCH_DP)!!.point
+        assertTrue(edge.x >= 2.001 && edge.y.isFinite(), "$edge")
+        // x = 10 is far to the left of the tap in so narrow a range.
+        val narrow = graph.copy(points = listOf(10f, 10.1f, 99f, 103f))
+        assertEquals(10.04, cache.probe(narrow, cache.at(10.04, 10.04 * 10.04, narrow), CoreConfig.NOTE_TOUCH_DP)!!.point.x, 1e-3)
+    }
+
+    private val labelBlock = Rect(100f, 200f, 380f, 420f)
+
+    private fun inside(inner: Rect, outer: Rect) = assertTrue(
+        inner.left >= outer.left - 1e-3f && inner.top >= outer.top - 1e-3f && inner.right <= outer.right + 1e-3f && inner.bottom <= outer.bottom + 1e-3f,
+        "$inner is not inside $outer",
+    )
+
+    @Test fun graphLabelTurnsInwardAtTheEdges() {
+        val chip = Size(80f, 24f)
+        assertEquals(Rect(Offset(206f, 270f), chip), graphLabelRect(Offset(200f, 300f), chip, labelBlock, 6f)) // above right
+        assertEquals(Rect(Offset(284f, 270f), chip), graphLabelRect(Offset(370f, 300f), chip, labelBlock, 6f)) // right edge: left
+        assertEquals(Rect(Offset(206f, 216f), chip), graphLabelRect(Offset(200f, 210f), chip, labelBlock, 6f)) // top edge: below
+        for (at in listOf(labelBlock.topLeft, labelBlock.topRight, labelBlock.bottomLeft, labelBlock.bottomRight)) {
+            val placed = graphLabelRect(at, chip, labelBlock, 6f)
+            inside(placed, labelBlock)
+            assertEquals(chip, placed.size)
+        }
+    }
+
+    @Test fun graphLabelShrinksToFitASmallBlock() {
+        val small = Rect(Offset(100f, 200f), Size(CoreConfig.NOTE_MIN_BLOCK, CoreConfig.NOTE_MIN_BLOCK))
+        for (at in listOf(small.topLeft, small.center, small.bottomRight)) {
+            val wide = graphLabelRect(at, Size(80f, 24f), small, 6f)
+            inside(wide, small)
+            assertEquals(Size(40f, 12f), wide.size) // both sides by the same factor
+            val tall = graphLabelRect(at, Size(40f, 80f), small, 6f)
+            inside(tall, small)
+            assertEquals(Size(20f, 40f), tall.size)
+        }
+    }
+
+    @Test fun graphProbeIsNullFarFromTheLine() {
+        val cache = GraphCache()
+        val inside = Offset(graph.x + graph.w / 2, graph.y + 10f)
+        assertNull(cache.probe(graph, inside, CoreConfig.NOTE_TOUCH_DP))
+        assertNull(cache.probe(graph.copy(w = 0f), inside, CoreConfig.NOTE_TOUCH_DP))
+        // Zoomed in, the same finger covers less of the canvas.
+        val beside = cache.at(0.0, 0.0) + Offset(0f, -15f)
+        assertTrue(cache.probe(graph, beside, CoreConfig.NOTE_TOUCH_DP) != null)
+        assertNull(cache.probe(graph, beside, CoreConfig.NOTE_TOUCH_DP / CoreConfig.NOTE_MAX_ZOOM))
     }
 }
 

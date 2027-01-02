@@ -317,6 +317,11 @@ fun NoteCanvasScreen(noteId: String, ownerId: String?, onBack: () -> Unit, inLoc
     var preview by remember { mutableStateOf<Block?>(null) }
     val stroke = remember { mutableStateListOf<Offset>() }
     var canvasSize by remember { mutableStateOf(IntSize.Zero) }
+    val graphs = remember { GraphCache() }
+    // The tapped point of a graph; only shown, never saved.
+    var probe by remember { mutableStateOf<GraphProbe?>(null) }
+    // Cleared, not only hidden, so that undo does not bring an old mark back.
+    LaunchedEffect(note) { if (probe?.onAny(note.blocks) == false) probe = null }
 
     fun update(id: String, edit: (Block) -> Block) {
         val block = editor.note.blocks.firstOrNull { it.id == id && !it.deleted } ?: return
@@ -350,6 +355,7 @@ fun NoteCanvasScreen(noteId: String, ownerId: String?, onBack: () -> Unit, inLoc
         val hit = hitBlock(editor.note.blocks, p, CoreConfig.NOTE_TOUCH_DP / view.zoom)
         endEdit()
         selected = hit?.id
+        probe = hit?.takeIf { it.kind == BlockKind.GRAPH }?.let { graphs.probe(it, p, CoreConfig.NOTE_TOUCH_DP / view.zoom) }
         if (hit != null && hit.kind != BlockKind.IMAGE && hit.kind != BlockKind.STROKE) editing = hit.id
     }
 
@@ -383,7 +389,6 @@ fun NoteCanvasScreen(noteId: String, ownerId: String?, onBack: () -> Unit, inLoc
     val stickyText = body.copy(color = colors.onSecondaryContainer)
     val measurer = rememberTextMeasurer(TEXT_CACHE)
     val math = remember { MathCache() }
-    val graphs = remember { GraphCache() }
     fun textStyleFor(kind: BlockKind) = when (kind) {
         BlockKind.TOPIC -> header
         BlockKind.STICKY -> stickyText
@@ -513,7 +518,7 @@ fun NoteCanvasScreen(noteId: String, ownerId: String?, onBack: () -> Unit, inLoc
                             if (block.deleted) continue
                             val shown = preview?.takeIf { it.id == block.id } ?: block
                             val textStyle = textStyleFor(shown.kind)
-                            drawBlock(shown, style, images[shown.image], shown.id == selected, { drawGraph(shown, style, measurer, graphs) }) { text, topLeft, size ->
+                            drawBlock(shown, style, images[shown.image], shown.id == selected, { drawGraph(shown, style, measurer, graphs, probe?.takeIf { it.on(shown) }) }) { text, topLeft, size ->
                                 // The field over the block shows its text while it is typed.
                                 if (shown.id != editing && text.isNotEmpty()) drawNoteText(measurer, math, text, topLeft, textStyle, size)
                             }

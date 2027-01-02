@@ -1,6 +1,6 @@
 # Belajar Yuk!: gambaran produk, arsitektur, dan kebutuhan frame Figma
 
-Per 2026-12-31, sesuai kode di cabang `grafik-di-catatan` (digabung ke `main` bersama dokumen ini). Dokumen ini merangkum apa yang sudah dibangun. Keputusan dan rinciannya ada di [rencana utama](superpowers/rencana-utama.md) dan spek di `superpowers/specs/`.
+Per 2027-01-02, sesuai kode di `main`, termasuk grafik fungsi dan ketukan titik di grafik (bagian 2.7). Dokumen ini merangkum apa yang sudah dibangun. Keputusan dan rinciannya ada di [rencana utama](superpowers/rencana-utama.md) dan spek di `superpowers/specs/`.
 
 ## 1. Apa ini
 
@@ -65,7 +65,7 @@ Soal per bab di layar kunci (teks saja, tanpa tautan) dan penampil PDF past pape
 Di sesi terkunci: tidak ada layar akun, hapus catatan, menu teks (salin, bagikan), tautan, atau permintaan izin kamera.
 
 ### 2.7 Grafik fungsi di catatan
-Desain: [spek](superpowers/specs/2026-12-31-grafik-fungsi-di-catatan-design.md).
+Desain: [spek](superpowers/specs/2026-12-31-grafik-fungsi-di-catatan-design.md). Ketukan titik: [spek](superpowers/specs/2027-01-02-titik-grafik-design.md).
 
 | Fitur | Status |
 | --- | --- |
@@ -74,6 +74,7 @@ Desain: [spek](superpowers/specs/2026-12-31-grafik-fungsi-di-catatan-design.md).
 | Editor: kolom rumus serta kolom "x dari" dan "x sampai"; rentang y otomatis | aktif |
 | Nilai yang tidak terdefinisi (mis. `1/x` di 0) memutus garis; rumus yang tidak terbaca menampilkan pesan "Rumus ini tidak terbaca..." | aktif |
 | Jalan offline, ikut sinkron dan undo | aktif |
+| Ketuk garis: satu titik pada garis ditandai dengan bulatan berwarna garis dan label koordinat `(x; y)` (3 angka penting); tanda hilang saat rumus atau rentang berubah, dan tidak disimpan di catatan | aktif |
 | Di sesi terkunci: grafik tampil dan bisa diedit seperti blok teks, tanpa tautan | aktif |
 | AI: foto papan yang menggambar fungsi dengan persamaan terbaca, atau meminta menggambarnya, menjadi blok grafik | aktif |
 | Diagram batang, grafik dari tabel, 3D, persamaan implisit, geser dan zoom di dalam blok | belum (di luar versi ini) |
@@ -191,6 +192,7 @@ Semua gelap dan terang kecuali bagian layar kunci (hanya gelap). Satu tombol uta
 - `A · Catatan · Grafik · Editor`: blok terpilih, editor kecil dengan kolom rumus (satu per baris, tiga baris) serta kolom "x dari" dan "x sampai".
 - `A · Catatan · Grafik · Rumus tidak terbaca`: blok berisi pesan "Rumus ini tidak terbaca. Coba misalnya x^2 atau 2sin(x)" (di dalam blok dan di bawah kolom rumus editor).
 - `A · Catatan · Grafik · Kosong`: blok tanpa rumus dengan petunjuk "Ketik rumus, misalnya x^2".
+- `A · Catatan · Grafik · Titik`: blok grafik dengan satu titik ditandai: bulatan berwarna garis dan label `(x; y)` di atas-kanannya, misalnya `(2; 4)` pada `x^2`; satu varian dengan dua rumus supaya warna bulatan mengikuti garis yang diketuk.
 - `A · Kunci · Catatan · Grafik` (hanya gelap): grafik di kanvas dalam sesi terkunci, bisa dilihat dan diedit, tanpa hapus catatan dan menu teks.
 
 **Skala nilai (kurikulum lain)**
@@ -222,7 +224,7 @@ Semua gelap dan terang kecuali bagian layar kunci (hanya gelap). Satu tombol uta
 24. `A · Kunci · Catatan · Daftar`, `· Kanvas`, `· Rumus`, `· Foto papan`: sama seperti versi biasa tetapi tanpa hapus catatan, tanpa menu teks, dan tanpa tombol akun.
 25. `A · Kunci · Foto · Tanpa izin`: hanya pesan bahwa izin kamera diminta di luar sesi, tanpa tombol izin atau pengaturan.
 
-Jumlahnya sekitar 35 layar baru, kira-kira 65 frame bila semua punya varian terang.
+Jumlahnya sekitar 36 layar baru, kira-kira 67 frame bila semua punya varian terang.
 
 ### 5.5 Komponen Figma yang perlu ada
 Tombol utama dan teks, baris bergaris, kolom isian bergaris bawah (dengan keadaan fokus dan galat), kotak centang berlabel panjang, chip status, dialog, bilah bawah yang dipin, sumbu aturan (`RuleAxis`), timer 72 sp, blok kanvas (teks, sticky, gambar, bingkai topik, coretan, grafik, terpilih dengan pegangan), dan bilah alat kanvas.
