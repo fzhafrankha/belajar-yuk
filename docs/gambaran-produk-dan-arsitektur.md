@@ -1,6 +1,6 @@
 # Belajar Yuk!: gambaran produk, arsitektur, dan kebutuhan frame Figma
 
-Per 2027-01-02, sesuai kode di cabang `grafik-di-catatan` (digabung ke `main` bersama dokumen ini); ketukan titik di grafik (bagian 2.7) baru ada di cabang `titik-grafik` dan belum digabung ke `main`. Dokumen ini merangkum apa yang sudah dibangun. Keputusan dan rinciannya ada di [rencana utama](superpowers/rencana-utama.md) dan spek di `superpowers/specs/`.
+Per 2027-01-02, sesuai kode di `main`, termasuk grafik fungsi dan ketukan titik di grafik (bagian 2.7). Dokumen ini merangkum apa yang sudah dibangun. Keputusan dan rinciannya ada di [rencana utama](superpowers/rencana-utama.md) dan spek di `superpowers/specs/`.
 
 ## 1. Apa ini
 
@@ -74,7 +74,7 @@ Desain: [spek](superpowers/specs/2026-12-31-grafik-fungsi-di-catatan-design.md).
 | Editor: kolom rumus serta kolom "x dari" dan "x sampai"; rentang y otomatis | aktif |
 | Nilai yang tidak terdefinisi (mis. `1/x` di 0) memutus garis; rumus yang tidak terbaca menampilkan pesan "Rumus ini tidak terbaca..." | aktif |
 | Jalan offline, ikut sinkron dan undo | aktif |
-| Ketuk garis: satu titik pada garis ditandai dengan bulatan berwarna garis dan label koordinat `(x; y)` (3 angka penting); tanda hilang saat rumus atau rentang berubah, dan tidak disimpan di catatan | aktif di cabang `titik-grafik` |
+| Ketuk garis: satu titik pada garis ditandai dengan bulatan berwarna garis dan label koordinat `(x; y)` (3 angka penting); tanda hilang saat rumus atau rentang berubah, dan tidak disimpan di catatan | aktif |
 | Di sesi terkunci: grafik tampil dan bisa diedit seperti blok teks, tanpa tautan | aktif |
 | AI: foto papan yang menggambar fungsi dengan persamaan terbaca, atau meminta menggambarnya, menjadi blok grafik | aktif |
 | Diagram batang, grafik dari tabel, 3D, persamaan implisit, geser dan zoom di dalam blok | belum (di luar versi ini) |
