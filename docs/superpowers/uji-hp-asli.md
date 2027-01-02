@@ -268,13 +268,14 @@ Kanvas catatan, akun dan sinkron dengan server, serta catatan dan kamera di sesi
 | F-15 | Catatan dan foto tanpa internet | Matikan data dan Wi-Fi; ambil foto, edit satu catatan; nyalakan lagi dan buka Catatan | Kanvas bisa dipakai offline; foto menunggu lalu menjadi catatan sesudah daring; suntingan sampai di server | belum | [rencana](plans/2026-12-20-foto-ke-catatan-bagian2-4.md) Task 4 |
 | F-16 | Foto yang gagal dibaca | Dengan server yang gagal menganalisis (misalnya model mati), kirim satu foto sampai batas coba habis; buka Catatan di luar dan di dalam sesi | Satu baris "1 foto tidak bisa dibaca" dengan Coba lagi dan Hapus; Coba lagi mengirim ulang; Hapus meminta konfirmasi lalu foto hilang | belum | [rencana](plans/2026-12-20-foto-ke-catatan-bagian2-4.md) Task 5 |
 
-## Grafik fungsi di catatan (cabang `grafik-di-catatan`)
+## Grafik fungsi di catatan (cabang `grafik-di-catatan`, G-02 di `titik-grafik`)
 
-Blok grafik di kanvas catatan ([spek](specs/2026-12-31-grafik-fungsi-di-catatan-design.md), [rencana](plans/2026-12-31-grafik-fungsi-di-catatan.md))
+Blok grafik di kanvas catatan ([spek](specs/2026-12-31-grafik-fungsi-di-catatan-design.md), [rencana](plans/2026-12-31-grafik-fungsi-di-catatan.md)) dan ketukan titik ([spek](specs/2027-01-02-titik-grafik-design.md), [rencana](plans/2027-01-02-titik-grafik.md))
 
 | ID | Yang dicek | Langkah singkat | Hasil yang diharapkan | Status | Sumber |
 | --- | --- | --- | --- | --- | --- |
 | G-01 | Grafik di HP asli | Buka catatan, ketuk Grafik, ubah rumus jadi dua baris (`x^2-4` dan `2x`), ketik `0,5x` dan `1/x`, ubah x dari 0 sampai 5; geser dan ubah ukuran blok; ulangi di dalam sesi terkunci | Kurva dan angka skala terbaca di layar kecil; papan ketik angka dan minus bisa dipakai di kolom x; tidak ada menu teks di sesi terkunci; geser kanvas tetap mulus dengan beberapa grafik | belum | [rencana](plans/2026-12-31-grafik-fungsi-di-catatan.md) Task 3 |
+| G-02 | Ketuk titik di grafik di HP asli (Redmi Note 11, HyperOS) | Buka catatan dengan grafik `x^2`; ketuk garis di dekat x = 2, ketuk di luar garis, ubah rumus, lalu ulangi dengan dua rumus dan di dalam sesi terkunci | Bulatan dan label `(x; y)` muncul di titik yang diketuk dan mengikuti jari; label terbaca di layar kecil dan tidak keluar dari blok; ketukan di luar garis atau perubahan rumus menghapus tanda; geser kanvas tetap mulus | belum | [rencana](plans/2027-01-02-titik-grafik.md) Task 3 |
 
 ## Cara menambah baris
 
