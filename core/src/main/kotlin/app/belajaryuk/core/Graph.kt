@@ -2,7 +2,10 @@ package app.belajaryuk.core
 
 import kotlin.math.ceil
 import kotlin.math.floor
+import kotlin.math.hypot
 import kotlin.math.log10
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import net.objecthunter.exp4j.Expression
@@ -145,6 +148,54 @@ fun graphView(points: List<Float>, functions: List<GraphFunction>): GraphView {
         return GraphView(xMin, xMax, -CoreConfig.NOTE_GRAPH_FLAT_HALF_RANGE, CoreConfig.NOTE_GRAPH_FLAT_HALF_RANGE)
     }
     return GraphView(xMin, xMax, yMin, yMax)
+}
+
+/** A point on the line of formula number [curve] (counted among the understood formulas). */
+data class GraphPoint(val curve: Int, val x: Double, val y: Double)
+
+/**
+ * The point on a line of [functions] nearest to a tap, within [reach]. The tap is [tapX] and [tapY], fractions of the
+ * block (0 at the left and top); [width], [height] and [reach] are in the same units, so distance counts the same both ways.
+ * Null when no line passes within [reach] or the view cannot be scaled.
+ */
+fun graphPick(functions: List<GraphFunction>, view: GraphView, width: Double, height: Double, tapX: Double, tapY: Double, reach: Double): GraphPoint? {
+    val xSpan = view.xMax - view.xMin
+    val ySpan = view.yMax - view.yMin
+    val usable = listOf(xSpan, ySpan, width, height, tapX, tapY, reach).all(Double::isFinite) && xSpan > 0.0 && ySpan > 0.0 && width > 0.0 && height > 0.0 && reach >= 0.0
+    if (!usable) return null
+    val tapU = tapX * width
+    val tapV = tapY * height
+    val around = reach / width * xSpan
+    val centre = view.xMin + tapX * xSpan
+    var best: GraphPoint? = null
+    var bestDistance = reach
+    functions.forEachIndexed { index, f ->
+        var lo = max(view.xMin, centre - around)
+        var hi = min(view.xMax, centre + around)
+        var found: GraphPoint? = null
+        var foundDistance = Double.MAX_VALUE
+        repeat(CoreConfig.NOTE_GRAPH_PICK_ROUNDS) {
+            val step = (hi - lo) / CoreConfig.NOTE_GRAPH_PICK_STEPS
+            for (i in 0..CoreConfig.NOTE_GRAPH_PICK_STEPS) {
+                val x = lo + step * i
+                val y = f.at(x)
+                if (y.isNaN()) continue
+                val distance = hypot((x - view.xMin) / xSpan * width - tapU, (view.yMax - y) / ySpan * height - tapV)
+                if (distance < foundDistance) {
+                    foundDistance = distance
+                    found = GraphPoint(index, x, y)
+                }
+            }
+            val at = found ?: return@forEachIndexed
+            lo = max(view.xMin, at.x - step)
+            hi = min(view.xMax, at.x + step)
+        }
+        if (found != null && foundDistance <= bestDistance) {
+            best = found
+            bestDistance = foundDistance
+        }
+    }
+    return best
 }
 
 /**

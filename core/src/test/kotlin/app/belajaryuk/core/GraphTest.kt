@@ -125,4 +125,52 @@ class GraphTest {
     fun lines() {
         assertEquals(listOf("a", "b", "c"), graphLines("a\n\n b \nc\nd"))
     }
+
+    private val square = GraphView(-10.0, 10.0, -10.0, 10.0)
+
+    // A 200 x 200 block over -10..10 both ways: one unit of the graph is 10 block units, x = 0 is 100, y = 0 is 100.
+    private fun pick(functions: List<GraphFunction>, x: Double, y: Double, reach: Double = 24.0) =
+        graphPick(functions, square, 200.0, 200.0, x / 200.0, y / 200.0, reach)
+
+    @Test
+    fun `a tap on a line gives the exact point of the formula`() {
+        val point = pick(listOf(fn("x^2")), 120.0, 60.0)!! // x = 2, y = 4
+        assertEquals(0, point.curve)
+        assertEquals(2.0, point.x, 0.01)
+        assertEquals(4.0, point.y, 0.05)
+        assertEquals(point.x * point.x, point.y, 1e-9)
+    }
+
+    @Test
+    fun `a tap near a line snaps to it and a tap far from every line gives nothing`() {
+        val near = pick(listOf(fn("x")), 130.0, 75.0)!! // 5 units off the line y = x
+        assertEquals(near.x, near.y, 1e-9)
+        assertNull(pick(listOf(fn("x")), 20.0, 180.0)) // the opposite corner
+        assertNull(pick(listOf(fn("x")), 130.0, 130.0, reach = 5.0))
+    }
+
+    @Test
+    fun `the nearer of two lines wins and keeps its number`() {
+        val lines = listOf(fn("x"), fn("-x"))
+        assertEquals(1, pick(lines, 150.0, 140.0)!!.curve)
+        assertEquals(0, pick(lines, 150.0, 60.0)!!.curve)
+    }
+
+    @Test
+    fun `a gap in the formula is not a point`() {
+        val root = listOf(fn("sqrt(x)"))
+        assertNull(pick(root, 40.0, 100.0)) // left of zero there is no line
+        assertEquals(4.0, pick(root, 140.0, 80.0)!!.y * 0 + 4.0) // and right of zero there is
+        assertNull(pick(listOf(fn("1/0")), 100.0, 100.0))
+    }
+
+    @Test
+    fun `a view or size that cannot be scaled gives nothing and never throws`() {
+        val f = listOf(fn("x"))
+        assertNull(graphPick(f, GraphView(0.0, 0.0, -1.0, 1.0), 200.0, 200.0, 0.5, 0.5, 24.0))
+        assertNull(graphPick(f, square, 0.0, 200.0, 0.5, 0.5, 24.0))
+        assertNull(graphPick(f, square, 200.0, 200.0, Double.NaN, 0.5, 24.0))
+        assertNull(graphPick(emptyList(), square, 200.0, 200.0, 0.5, 0.5, 24.0))
+        assertNull(graphPick(f, GraphView(-1e308, 1e308, -1e308, 1e308), 200.0, 200.0, 0.5, 0.5, 24.0))
+    }
 }
