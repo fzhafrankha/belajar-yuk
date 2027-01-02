@@ -17,15 +17,22 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import app.belajaryuk.core.Block
 import app.belajaryuk.core.CoreConfig
+import app.belajaryuk.core.GraphFunction
+import app.belajaryuk.core.GraphPoint
 import app.belajaryuk.core.GraphView
 import app.belajaryuk.core.graphFunction
 import app.belajaryuk.core.graphLines
+import app.belajaryuk.core.graphPick
 import app.belajaryuk.core.graphTicks
 import app.belajaryuk.core.graphView
 import app.belajaryuk.core.sampleGraph
+import java.math.BigDecimal
+import java.math.RoundingMode
 import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.floor
+import kotlin.math.log10
 
 private const val CACHE_SIZE = 16 // graphs kept sampled, so panning a note does not evaluate every formula again
 private const val LABEL_SP = 10f
@@ -36,6 +43,12 @@ private const val LABEL_ALPHA = 0.7f
 private const val LABEL_GAP_DP = 2f
 private const val MAX_TICK_DECIMALS = 6
 private const val OFFSCREEN_HEIGHTS = 10f // a value further out than this many block heights is drawn at that distance
+private const val POINT_RADIUS_DP = 5f
+private const val POINT_LABEL_SP = 12f
+private const val POINT_LABEL_GAP_DP = 6f // between the point and its label
+private const val POINT_LABEL_PAD_DP = 4f
+private const val VALUE_DIGITS = 3 // significant digits in the label of a point
+private const val MAX_VALUE_DECIMALS = 6
 private val CURVE_ALPHAS = floatArrayOf(1f, 0.7f, 0.45f) // the first function in the accent, the others in ink
 
 internal class Tick(val value: Double, val label: String)
@@ -43,6 +56,7 @@ internal class Tick(val value: Double, val label: String)
 internal class GraphShape(
     val bad: Boolean,
     val view: GraphView,
+    val functions: List<GraphFunction>, // in the order of curves
     val curves: List<DoubleArray>,
     val xTicks: List<Tick>,
     val yTicks: List<Tick>,
@@ -74,6 +88,7 @@ internal class GraphCache {
         return GraphShape(
             bad = parsed.any { it == null },
             view = view,
+            functions = functions,
             curves = functions.map { sampleGraph(it, view.xMin, view.xMax, CoreConfig.NOTE_GRAPH_SAMPLES).toDoubleArray() },
             xTicks = ticks(view.xMin, view.xMax),
             yTicks = ticks(view.yMin, view.yMax),
@@ -81,8 +96,38 @@ internal class GraphCache {
     }
 }
 
-/** A graph block: axes at zero (or the nearest edge), scale, one line per formula, and a note when a formula is not understood. */
-internal fun DrawScope.drawGraph(block: Block, style: BlockStyle, measurer: TextMeasurer, cache: GraphCache) {
+/** A tapped point and the graph it was read from, so that it goes away when the formulas or the range change. */
+internal class GraphProbe(val block: String, val text: String, val points: List<Float>, val point: GraphPoint)
+
+/** The point of a line of [block] nearest to the canvas point [p]; null when no line passes within [touch]. */
+internal fun GraphCache.probe(block: Block, p: Offset, touch: Float): GraphProbe? {
+    if (!(block.w > 0f && block.h > 0f)) return null
+    val shape = shape(block.text, block.points)
+    val tapX = (p.x - block.x) / block.w.toDouble()
+    val tapY = (p.y - block.y) / block.h.toDouble()
+    val point = graphPick(shape.functions, shape.view, block.w.toDouble(), block.h.toDouble(), tapX, tapY, touch.toDouble()) ?: return null
+    return GraphProbe(block.id, block.text, block.points, point)
+}
+
+/** The point, while [block] is still the graph it was read from. */
+internal fun GraphProbe.on(block: Block): GraphPoint? = point.takeIf { this.block == block.id && text == block.text && points == block.points }
+
+/** [value] to three significant digits, at most [MAX_VALUE_DECIMALS] decimals; whole digits are never rounded away. */
+internal fun formatGraphValue(value: Double, locale: Locale): String {
+    val decimals = (VALUE_DIGITS - 1 - floor(log10(abs(value)))).coerceIn(0.0, MAX_VALUE_DECIMALS.toDouble()).toInt()
+    val numbers = NumberFormat.getNumberInstance(locale).apply {
+        isGroupingUsed = false
+        maximumFractionDigits = decimals
+    }
+    // Rounded as a BigDecimal, which has no negative zero, so nothing is written as "-0".
+    return numbers.format(BigDecimal(value).setScale(decimals, RoundingMode.HALF_EVEN))
+}
+
+/** "(x; y)": a semicolon, because the decimal mark may be a comma. */
+internal fun graphPointLabel(point: GraphPoint, locale: Locale): String = "(${formatGraphValue(point.x, locale)}; ${formatGraphValue(point.y, locale)})"
+
+/** A graph block: axes at zero (or the nearest edge), scale, one line per formula, the tapped point [probe], and a note when a formula is not understood. */
+internal fun DrawScope.drawGraph(block: Block, style: BlockStyle, measurer: TextMeasurer, cache: GraphCache, probe: GraphPoint? = null) {
     val u = style.unit
     val left = block.x * u
     val top = block.y * u
@@ -101,6 +146,7 @@ internal fun DrawScope.drawGraph(block: Block, style: BlockStyle, measurer: Text
 
     fun px(x: Double) = left + ((x - view.xMin) / (view.xMax - view.xMin) * width).toFloat()
     fun py(y: Double) = top + ((view.yMax - y) / (view.yMax - view.yMin) * height).toFloat()
+    fun curveColor(index: Int) = if (index == 0) style.primary else style.ink.copy(alpha = CURVE_ALPHAS[index.coerceAtMost(CURVE_ALPHAS.size - 1)])
 
     val pad = CoreConfig.NOTE_TEXT_PADDING * u
     val labelStyle = TextStyle(fontSize = LABEL_SP.sp, color = style.ink.copy(alpha = LABEL_ALPHA))
@@ -136,8 +182,21 @@ internal fun DrawScope.drawGraph(block: Block, style: BlockStyle, measurer: Text
                 drawText(layout, topLeft = Offset(x, y))
             }
             shape.curves.forEachIndexed { index, curve ->
-                val color = if (index == 0) style.primary else style.ink.copy(alpha = CURVE_ALPHAS[index.coerceAtMost(CURVE_ALPHAS.size - 1)])
-                drawCurve(curve, view, left, top, width, height, color, u)
+                drawCurve(curve, view, left, top, width, height, curveColor(index), u)
+            }
+            if (probe != null) {
+                val at = Offset(px(probe.x), py(probe.y))
+                drawCircle(curveColor(probe.curve), POINT_RADIUS_DP * u, at)
+                val layout = measurer.measure(graphPointLabel(probe, Locale.getDefault()), TextStyle(fontSize = POINT_LABEL_SP.sp, color = style.ink))
+                val inset = POINT_LABEL_PAD_DP * u
+                val chip = Size(layout.size.width + 2 * inset, layout.size.height + 2 * inset)
+                val away = POINT_LABEL_GAP_DP * u
+                // Above and to the right, or on the other side where the block ends.
+                val x = if (at.x + away + chip.width <= right) at.x + away else at.x - away - chip.width
+                val y = if (at.y - away - chip.height >= top) at.y - away - chip.height else at.y + away
+                val corner = Offset(x.coerceIn(left, maxOf(left, right - chip.width)), y.coerceIn(top, maxOf(top, bottom - chip.height)))
+                drawRoundRect(style.placeholder, corner, chip, CornerRadius(inset))
+                drawText(layout, topLeft = corner + Offset(inset, inset))
             }
         }
         val note = when {

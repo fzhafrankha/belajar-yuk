@@ -4,8 +4,10 @@ import androidx.compose.ui.geometry.Offset
 import app.belajaryuk.core.Block
 import app.belajaryuk.core.BlockKind
 import app.belajaryuk.core.CoreConfig
+import app.belajaryuk.core.GraphPoint
 import app.belajaryuk.core.put
 import app.belajaryuk.core.remove
+import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -75,6 +77,55 @@ class NoteCanvasTest {
         assertEquals(listOf(10f, 20f, 20f, 20f), listOf(s.x, s.y, s.w, s.h))
         assertEquals(listOf(0f, 0f, 20f, 5f, 10f, 20f), s.points)
         assertNull(strokeBlock("s", listOf(Offset(1f, 1f)), 5))
+    }
+
+    private val graph = block("g", 40f, 60f, CoreConfig.NOTE_GRAPH_WIDTH, CoreConfig.NOTE_GRAPH_HEIGHT, BlockKind.GRAPH).copy(text = "x^2")
+
+    /** Where (x, y) of [graph] shows on the canvas. */
+    private fun GraphCache.at(x: Double, y: Double): Offset {
+        val view = shape(graph.text, graph.points).view
+        return Offset(
+            graph.x + ((x - view.xMin) / (view.xMax - view.xMin) * graph.w).toFloat(),
+            graph.y + ((view.yMax - y) / (view.yMax - view.yMin) * graph.h).toFloat(),
+        )
+    }
+
+    @Test fun graphValueKeepsThreeSignificantDigits() {
+        assertEquals("1.23", formatGraphValue(1.23456, Locale.US))
+        assertEquals("1,23", formatGraphValue(1.23456, Locale("id", "ID")))
+        assertEquals("0.000123", formatGraphValue(0.000123456, Locale.US))
+        assertEquals("-0.0004", formatGraphValue(-0.0004, Locale.US))
+        assertEquals("123456", formatGraphValue(123456.0, Locale.US))
+        assertEquals("1000000000000", formatGraphValue(1e12, Locale.US))
+        for (zero in listOf(0.0, -0.0, 1e-12, -1e-12)) assertEquals("0", formatGraphValue(zero, Locale.US))
+    }
+
+    @Test fun graphPointLabelJoinsWithSemicolon() {
+        assertEquals("(2; 4)", graphPointLabel(GraphPoint(0, 2.0, 4.0), Locale.US))
+        assertEquals("(-1,5; 2,25)", graphPointLabel(GraphPoint(0, -1.5, 2.25), Locale("id", "ID")))
+    }
+
+    @Test fun graphProbeFollowsTheBlockItWasMadeFor() {
+        val cache = GraphCache()
+        val probe = cache.probe(graph, cache.at(2.0, 4.0), CoreConfig.NOTE_TOUCH_DP)!!
+        val point = probe.on(graph)!!
+        assertEquals(2.0, point.x, 0.05)
+        assertEquals(point.x * point.x, point.y, 1e-9)
+        assertEquals(point, probe.on(graph.copy(x = 500f, w = 90f))) // moved or resized, still the same line
+        assertNull(probe.on(graph.copy(id = "other")))
+        assertNull(probe.on(graph.copy(text = "x^3")))
+        assertNull(probe.on(graph.copy(points = listOf(-5f, 5f, 0f, 0f))))
+    }
+
+    @Test fun graphProbeIsNullFarFromTheLine() {
+        val cache = GraphCache()
+        val inside = Offset(graph.x + graph.w / 2, graph.y + 10f)
+        assertNull(cache.probe(graph, inside, CoreConfig.NOTE_TOUCH_DP))
+        assertNull(cache.probe(graph.copy(w = 0f), inside, CoreConfig.NOTE_TOUCH_DP))
+        // Zoomed in, the same finger covers less of the canvas.
+        val beside = cache.at(0.0, 0.0) + Offset(0f, -15f)
+        assertTrue(cache.probe(graph, beside, CoreConfig.NOTE_TOUCH_DP) != null)
+        assertNull(cache.probe(graph, beside, CoreConfig.NOTE_TOUCH_DP / CoreConfig.NOTE_MAX_ZOOM))
     }
 }
 
