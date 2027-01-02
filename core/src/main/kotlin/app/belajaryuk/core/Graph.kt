@@ -175,9 +175,10 @@ fun graphPick(functions: List<GraphFunction>, view: GraphView, width: Double, he
         if (lo > hi) return@forEachIndexed // the tap is farther than [reach] to the side of the view
         var found: GraphPoint? = null
         var foundDistance = Double.MAX_VALUE
-        repeat(CoreConfig.NOTE_GRAPH_PICK_ROUNDS) {
-            val step = (hi - lo) / CoreConfig.NOTE_GRAPH_PICK_STEPS
-            for (i in 0..CoreConfig.NOTE_GRAPH_PICK_STEPS) {
+        repeat(CoreConfig.NOTE_GRAPH_PICK_ROUNDS) { round ->
+            val steps = if (round == 0) CoreConfig.NOTE_GRAPH_PICK_FIRST_STEPS else CoreConfig.NOTE_GRAPH_PICK_STEPS
+            val step = (hi - lo) / steps
+            for (i in 0..steps) {
                 val x = lo + step * i
                 val y = f.at(x)
                 if (y.isNaN() || y < view.yMin || y > view.yMax) continue // the line is not drawn there

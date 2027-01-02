@@ -238,4 +238,53 @@ class GraphTest {
         assertTrue(point.y <= square.yMax, "${point.y}")
         assertTrue(point.x <= 3.17, "${point.x}")
     }
+
+    // The default 280 x 220 block with automatic y, taps in dp from the top left, reach 24 dp.
+    private fun pickInBlock(functions: List<GraphFunction>, x: Double, y: Double): GraphPoint? {
+        val view = graphView(emptyList(), functions)
+        return graphPick(functions, view, 280.0, 220.0, x / 280.0, y / 220.0, 24.0)
+    }
+
+    private fun distanceInBlock(functions: List<GraphFunction>, point: GraphPoint, x: Double, y: Double): Double {
+        val view = graphView(emptyList(), functions)
+        val px = (point.x - view.xMin) / (view.xMax - view.xMin) * 280.0
+        val py = (view.yMax - point.y) / (view.yMax - view.yMin) * 220.0
+        return kotlin.math.hypot(px - x, py - y)
+    }
+
+    @Test
+    fun `a tap near the steep branch of one over x squared snaps to the nearest branch`() {
+        val f = listOf(fn("1/x^2"))
+        val point = pickInBlock(f, 149.72, 70.89)!!
+        assertEquals(0.623, point.x, 0.02)
+        assertTrue(distanceInBlock(f, point, 149.72, 70.89) < 1.1)
+    }
+
+    @Test
+    fun `a tap on an oscillating line snaps to the nearest wave`() {
+        val f = listOf(fn("sin(3x)"))
+        val point = pickInBlock(f, 140.05, 86.69)!!
+        assertEquals(0.085, point.x, 0.02)
+        assertTrue(distanceInBlock(f, point, 140.05, 86.69) < 1.2)
+    }
+
+    @Test
+    fun `the nearest branch keeps its formula number when two formulas compete`() {
+        val f = listOf(fn("ln(x-100)"), fn("1/x^2")) // the first is nothing but gaps, so the view is the same as for one formula
+        val point = pickInBlock(f, 149.72, 70.89)!!
+        assertEquals(1, point.curve)
+        assertEquals(0.623, point.x, 0.02)
+    }
+
+    @Test
+    fun `tan with two branches in reach returns the nearer branch`() {
+        // Branches cross y = 0 at x = 0 and x = pi; both are inside the 24 dp reach of a tap between them.
+        val f = listOf(fn("tan(x)"))
+        val view = graphView(emptyList(), f)
+        fun tap(x: Double) = (x - view.xMin) / (view.xMax - view.xMin) * 280.0 to (view.yMax - 0.0) / (view.yMax - view.yMin) * 220.0
+        val nearZero = tap(1.4)
+        assertTrue(pickInBlock(f, nearZero.first, nearZero.second)!!.x in -Math.PI / 2..Math.PI / 2)
+        val nearPi = tap(1.75)
+        assertTrue(pickInBlock(f, nearPi.first, nearPi.second)!!.x in Math.PI / 2..3 * Math.PI / 2)
+    }
 }

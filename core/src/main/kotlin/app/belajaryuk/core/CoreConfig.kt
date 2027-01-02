@@ -84,7 +84,8 @@ object CoreConfig {
     const val NOTE_GRAPH_Y_PADDING = 0.1 // share of the y range added on each side
     const val NOTE_GRAPH_FLAT_HALF_RANGE = 1.0 // y range either side of a constant
     const val NOTE_GRAPH_FIELD_HEIGHT = 96f // the formula field under a graph being edited, three lines
-    const val NOTE_GRAPH_PICK_STEPS = 24 // points tried across the touch reach, per round
+    const val NOTE_GRAPH_PICK_FIRST_STEPS = 200 // points tried across the touch reach in the first round, dense enough not to miss a steep or oscillating branch
+    const val NOTE_GRAPH_PICK_STEPS = 24 // points tried across the narrowed range, per later round
     const val NOTE_GRAPH_PICK_ROUNDS = 6 // each round narrows the search to the best point's neighbours
 
     // Account and sync with the app's own server. Proposals, not yet confirmed by the spec.
