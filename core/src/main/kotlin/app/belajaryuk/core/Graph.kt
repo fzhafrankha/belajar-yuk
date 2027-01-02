@@ -168,10 +168,11 @@ fun graphPick(functions: List<GraphFunction>, view: GraphView, width: Double, he
     val around = reach / width * xSpan
     val centre = view.xMin + tapX * xSpan
     var best: GraphPoint? = null
-    var bestDistance = reach
+    var bestDistance = Double.MAX_VALUE
     functions.forEachIndexed { index, f ->
         var lo = max(view.xMin, centre - around)
         var hi = min(view.xMax, centre + around)
+        if (lo > hi) return@forEachIndexed // the tap is farther than [reach] to the side of the view
         var found: GraphPoint? = null
         var foundDistance = Double.MAX_VALUE
         repeat(CoreConfig.NOTE_GRAPH_PICK_ROUNDS) {
@@ -190,7 +191,8 @@ fun graphPick(functions: List<GraphFunction>, view: GraphView, width: Double, he
             lo = max(view.xMin, at.x - step)
             hi = min(view.xMax, at.x + step)
         }
-        if (found != null && foundDistance <= bestDistance) {
+        // A tie keeps the earlier formula.
+        if (found != null && foundDistance <= reach && foundDistance < bestDistance) {
             best = found
             bestDistance = foundDistance
         }

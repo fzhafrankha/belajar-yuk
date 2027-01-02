@@ -145,7 +145,7 @@ class GraphTest {
     fun `a tap near a line snaps to it and a tap far from every line gives nothing`() {
         val near = pick(listOf(fn("x")), 130.0, 75.0)!! // 5 units off the line y = x
         assertEquals(near.x, near.y, 1e-9)
-        assertNull(pick(listOf(fn("x")), 20.0, 180.0)) // the opposite corner
+        assertNull(pick(listOf(fn("x")), 20.0, 20.0)) // the opposite corner
         assertNull(pick(listOf(fn("x")), 130.0, 130.0, reach = 5.0))
     }
 
@@ -160,7 +160,9 @@ class GraphTest {
     fun `a gap in the formula is not a point`() {
         val root = listOf(fn("sqrt(x)"))
         assertNull(pick(root, 40.0, 100.0)) // left of zero there is no line
-        assertEquals(4.0, pick(root, 140.0, 80.0)!!.y * 0 + 4.0) // and right of zero there is
+        val right = pick(root, 140.0, 80.0)!! // x = 4, y = 2: and right of zero there is
+        assertEquals(4.0, right.x, 0.05)
+        assertEquals(2.0, right.y, 0.05)
         assertNull(pick(listOf(fn("1/0")), 100.0, 100.0))
     }
 
@@ -172,5 +174,61 @@ class GraphTest {
         assertNull(graphPick(f, square, 200.0, 200.0, Double.NaN, 0.5, 24.0))
         assertNull(graphPick(emptyList(), square, 200.0, 200.0, 0.5, 0.5, 24.0))
         assertNull(graphPick(f, GraphView(-1e308, 1e308, -1e308, 1e308), 200.0, 200.0, 0.5, 0.5, 24.0))
+    }
+
+    @Test
+    fun `a tap around the gap of one over x gives no point in the gap`() {
+        val f = listOf(fn("1/x"))
+        for (tapX in listOf(90.0, 98.0, 100.0, 102.0, 110.0)) {
+            for (tapY in listOf(20.0, 90.0, 100.0, 110.0, 180.0)) {
+                val point = pick(f, tapX, tapY)
+                if (point != null) {
+                    assertTrue(point.x != 0.0 && point.y.isFinite(), "x=${point.x} y=${point.y}")
+                    assertEquals(1.0, point.x * point.y, 1e-9)
+                }
+            }
+        }
+        // x = 0 lies inside the reach and is a gap, yet the branch beside it is found.
+        val branch = pick(f, 104.0, 20.0)!! // a point of the branch x > 0, high up
+        assertTrue(branch.x > 0.0)
+    }
+
+    @Test
+    fun `a tap at the left or right edge stays inside the x range`() {
+        val f = listOf(fn("x"))
+        for (tapX in listOf(0.0, 1.0)) {
+            val point = graphPick(f, square, 200.0, 200.0, tapX, 1.0 - tapX, 24.0)!!
+            assertTrue(point.x in square.xMin..square.xMax, "x=${point.x}")
+        }
+        assertEquals(-10.0, graphPick(f, square, 200.0, 200.0, 0.0, 1.0, 24.0)!!.x, 1e-9)
+        assertEquals(10.0, graphPick(f, square, 200.0, 200.0, 1.0, 0.0, 24.0)!!.x, 1e-9)
+        // A tap farther outside the view than the reach finds nothing rather than a point beyond the range.
+        assertNull(graphPick(f, square, 200.0, 200.0, 2.0, 2.0, 24.0))
+    }
+
+    @Test
+    fun `three formulas pick the nearest and keep their number`() {
+        val lines = listOf(fn("x"), fn("0"), fn("-x"))
+        assertEquals(0, pick(lines, 150.0, 60.0)!!.curve) // near y = x at x = 5
+        assertEquals(1, pick(lines, 150.0, 98.0)!!.curve) // near y = 0
+        assertEquals(2, pick(lines, 150.0, 140.0)!!.curve) // near y = -x
+    }
+
+    @Test
+    fun `a reach of zero needs a tap exactly on the line`() {
+        val f = listOf(fn("x"))
+        val exact = pick(f, 100.0, 100.0, reach = 0.0)!! // the origin
+        assertEquals(0.0, exact.x, 1e-12)
+        assertEquals(0.0, exact.y, 1e-12)
+        assertNull(pick(f, 100.0, 101.0, reach = 0.0))
+        assertNull(pick(f, 140.0, 100.0, reach = 0.0))
+    }
+
+    @Test
+    fun `a very steep line is still found`() {
+        // y = 1000 x crosses the tap height at x = 0.001, between the samples of the first rounds.
+        val point = pick(listOf(fn("1000*x")), 100.0, 90.0)!!
+        assertEquals(0.001, point.x, 1e-5)
+        assertNull(pick(listOf(fn("1000*x")), 140.0, 90.0))
     }
 }
