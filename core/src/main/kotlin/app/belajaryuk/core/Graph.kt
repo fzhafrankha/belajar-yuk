@@ -180,7 +180,7 @@ fun graphPick(functions: List<GraphFunction>, view: GraphView, width: Double, he
             for (i in 0..CoreConfig.NOTE_GRAPH_PICK_STEPS) {
                 val x = lo + step * i
                 val y = f.at(x)
-                if (y.isNaN()) continue
+                if (y.isNaN() || y < view.yMin || y > view.yMax) continue // the line is not drawn there
                 val distance = hypot((x - view.xMin) / xSpan * width - tapU, (view.yMax - y) / ySpan * height - tapV)
                 if (distance < foundDistance) {
                     foundDistance = distance

@@ -231,4 +231,11 @@ class GraphTest {
         assertEquals(0.001, point.x, 1e-5)
         assertNull(pick(listOf(fn("1000*x")), 140.0, 90.0))
     }
+
+    @Test
+    fun `a point where the line leaves the view is not offered`() {
+        val point = pick(listOf(fn("x^2")), 135.0, 2.0)!! // beside the top edge, where x^2 passes 10 at x = 3.16
+        assertTrue(point.y <= square.yMax, "${point.y}")
+        assertTrue(point.x <= 3.17, "${point.x}")
+    }
 }
